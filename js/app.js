@@ -524,7 +524,10 @@ class App {
           <div class="tags-list">
             ${tagElements}
             <button type="button" class="btn-add-tag" title="Открыть меню выбора тегов" data-card-id="${card.id}" data-tab="${tab}">
-              +
+              <svg class="btn-add-tag-icon" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                <line x1="8" y1="3" x2="8" y2="13"></line>
+                <line x1="3" y1="8" x2="13" y2="8"></line>
+              </svg>
             </button>
           </div>
         </div>

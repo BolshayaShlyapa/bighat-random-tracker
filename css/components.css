@@ -968,26 +968,36 @@
 
 /* Wireframe "+" Button */
 .btn-add-tag {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
+  width: 26px;
+  height: 26px;
+  border-radius: 5px;
   background: #141924;
   border: 1.5px solid var(--gold-border);
   color: var(--gold-light);
-  font-size: 16px;
-  font-weight: bold;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   transition: var(--transition);
+  padding: 0;
+  flex-shrink: 0;
 }
 
 .btn-add-tag:hover {
   background: var(--gold-primary);
-  color: #000;
-  box-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
-  transform: scale(1.1);
+  border-color: var(--gold-bright);
+  color: #0d1117;
+  box-shadow: 0 0 10px rgba(212, 175, 55, 0.45);
+  transform: translateY(-1px);
+}
+
+.btn-add-tag:active {
+  transform: translateY(0);
+}
+
+.btn-add-tag-icon {
+  display: block;
+  pointer-events: none;
 }
 
 /* ==========================================================================
