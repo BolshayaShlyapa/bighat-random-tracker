@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="./css/dark-souls-theme.css">
   <link rel="stylesheet" href="./css/components.css">
 </head>
-<body>
+<body class="instruction-open">
 
   <div class="app-container">
     <!-- APP HEADER (Wireframe 1, 2, 3 Header) -->
@@ -88,10 +88,11 @@
     </header>
 
     <!-- INSTRUCTION SUB-BANNER -->
-    <aside class="paste-instruction-banner">
-      <span>🔥 <strong>Быстрый захват:</strong> Сделайте скриншот <span class="kbd-badge">Win + Shift + S</span> &rarr; Выберите слот карточки &rarr; Нажмите <span class="kbd-badge">Ctrl + V</span></span>
-      <span>&bull;</span>
-      <span>🔍 <strong>Просмотр товаров:</strong> Нажмите на любой скриншот, чтобы увеличить и рассмотреть мелкие иконки</span>
+    <aside class="paste-instruction-banner" id="paste-instruction-banner">
+      <div class="banner-text">
+        <span>🔥 <strong>Быстрый захват:</strong> Разверните игру в окне без рамки, сделайте скриншот <span class="kbd-badge">Win + Shift + S</span> либо <span class="kbd-badge">prt sc</span>, выберите нужный слот и нажмите <span class="kbd-badge">Ctrl + V</span> , 🔍 <strong>Быстрый просмотр:</strong> Нажмите на любой скриншот, чтобы увеличить и рассмотреть детали.</span>
+      </div>
+      <button type="button" class="btn-close-banner" id="btn-close-banner" title="Скрыть мини-инструкцию">&times;</button>
     </aside>
 
     <!-- MAIN CARDS VIEWPORT -->
@@ -139,54 +140,25 @@
       </div>
     </div>
 
-    <!-- HELP MODAL -->
-    <div id="help-modal" class="bighat-modal modal-hidden">
-      <div class="modal-backdrop"></div>
-      <div class="modal-window form-modal-window" style="max-width: 600px;">
+    <!-- LARGE INSTRUCTION MODAL (Shown on app startup, background blurred until closed) -->
+    <div id="help-modal" class="bighat-modal">
+      <div class="modal-backdrop instruction-backdrop"></div>
+      <div class="modal-window instruction-modal-window">
         <div class="modal-header">
           <div class="modal-title-group">
             <span class="modal-rune">&#128366;</span>
-            <h3 class="modal-title">ИНСТРУКЦИЯ ПО РАБОТЕ С ТРЕКЕРОМ</h3>
+            <h3 class="modal-title">ИНСТРУКЦИЯ</h3>
           </div>
           <button class="modal-close-btn" title="Закрыть">&times;</button>
         </div>
 
-        <div class="help-modal-body">
-          <div class="help-step-item">
-            <div class="help-step-num">1</div>
-            <div class="help-step-text">
-              <strong>Снимок экрана во время игры:</strong>
-              <p>В Dark Souls 2 откройте меню магазина у торговца или сундук и нажмите <span class="kbd-badge">Win + Shift + S</span> для выделения области экрана.</p>
-            </div>
-          </div>
-
-          <div class="help-step-item">
-            <div class="help-step-num">2</div>
-            <div class="help-step-text">
-              <strong>Быстрая вставка (Ctrl+V):</strong>
-              <p>Переключитесь в BigHat Tracker, кликните по нужному слоту карточки (он подсветится оранжевым пламенем) и нажмите <span class="kbd-badge">Ctrl + V</span>.</p>
-            </div>
-          </div>
-
-          <div class="help-step-item">
-            <div class="help-step-num">3</div>
-            <div class="help-step-text">
-              <strong>Тегирование:</strong>
-              <p>Нажмите кнопку <span class="kbd-badge">+</span> под карточкой, чтобы добавить теги найденных предметов (Оружие, Титанит, Заклинания, Кольца). Это позволит моментально находить нужные товары через строку поиска!</p>
-            </div>
-          </div>
-
-          <div class="help-step-item">
-            <div class="help-step-num">4</div>
-            <div class="help-step-text">
-              <strong>Боссы и Арены:</strong>
-              <p>Во вкладке «Боссы» отмечайте, какой именно босс появился на арене (в рандомайзере боссы меняются местами) и прикрепляйте скриншот дропа его души.</p>
-            </div>
-          </div>
+        <div class="instruction-modal-body" id="instruction-modal-body">
+          <!-- Пустая область для будущей инструкции -->
         </div>
 
         <div class="modal-footer">
-          <button type="button" class="bighat-btn btn-gold btn-close-help">Понятно, к игре!</button>
+          <button type="button" class="bighat-btn btn-sm btn-secondary" id="btn-restore-banner" style="margin-right: auto;" title="Показать мини-инструкцию под шапкой">👁️ Показать мини-подсказку под шапкой</button>
+          <button type="button" class="bighat-btn btn-gold btn-close-help">Закрыть</button>
         </div>
       </div>
     </div>

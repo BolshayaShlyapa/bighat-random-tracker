@@ -18,6 +18,7 @@ class App {
 
   init() {
     this.bindHeaderEvents();
+    this.bindMiniBanner();
     this.bindModals();
     this.renderAll();
 
@@ -115,23 +116,68 @@ class App {
       addCardBtn.addEventListener('click', () => this.openAddCardModal());
     }
 
-    // Help Button
+    // Help Button (Opens large instruction modal)
     const helpBtn = document.getElementById('btn-help');
     if (helpBtn) {
       helpBtn.addEventListener('click', () => {
         const helpModal = document.getElementById('help-modal');
-        if (helpModal) helpModal.classList.remove('modal-hidden');
+        if (helpModal) {
+          helpModal.classList.remove('modal-hidden');
+          document.body.classList.add('instruction-open');
+        }
+      });
+    }
+  }
+
+  // Mini-instruction banner under header
+  bindMiniBanner() {
+    const banner = document.getElementById('paste-instruction-banner');
+    const closeBtn = document.getElementById('btn-close-banner');
+    const restoreBtn = document.getElementById('btn-restore-banner');
+
+    if (!banner) return;
+
+    // Check if user previously closed the banner
+    const isHidden = localStorage.getItem('bighat_hide_mini_instruction') === 'true';
+    if (isHidden) {
+      banner.classList.add('banner-hidden');
+    }
+
+    if (closeBtn) {
+      closeBtn.addEventListener('click', () => {
+        banner.classList.add('banner-hidden');
+        localStorage.setItem('bighat_hide_mini_instruction', 'true');
+        pasteHandler.showToast('Мини-инструкция скрыта', 'info');
+      });
+    }
+
+    if (restoreBtn) {
+      restoreBtn.addEventListener('click', () => {
+        banner.classList.remove('banner-hidden');
+        localStorage.removeItem('bighat_hide_mini_instruction');
+        pasteHandler.showToast('Мини-инструкция включена под шапкой', 'info');
       });
     }
   }
 
   bindModals() {
-    // Help Modal
+    // Large Instruction Modal (with blurred background)
     const helpModal = document.getElementById('help-modal');
     if (helpModal) {
-      helpModal.querySelector('.modal-backdrop').addEventListener('click', () => helpModal.classList.add('modal-hidden'));
-      helpModal.querySelector('.modal-close-btn').addEventListener('click', () => helpModal.classList.add('modal-hidden'));
-      helpModal.querySelector('.btn-close-help').addEventListener('click', () => helpModal.classList.add('modal-hidden'));
+      const closeInstructionModal = () => {
+        helpModal.classList.add('modal-hidden');
+        document.body.classList.remove('instruction-open');
+      };
+
+      helpModal.querySelector('.modal-backdrop')?.addEventListener('click', closeInstructionModal);
+      helpModal.querySelector('.modal-close-btn')?.addEventListener('click', closeInstructionModal);
+      helpModal.querySelector('.btn-close-help')?.addEventListener('click', closeInstructionModal);
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !helpModal.classList.contains('modal-hidden')) {
+          closeInstructionModal();
+        }
+      });
     }
 
     // Add Card Modal

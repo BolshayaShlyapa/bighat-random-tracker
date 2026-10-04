@@ -226,19 +226,64 @@
 
 /* Quick guide / paste indicator banner */
 .paste-instruction-banner {
+  position: relative;
   background: linear-gradient(90deg, rgba(234, 88, 12, 0.12) 0%, rgba(212, 175, 55, 0.08) 50%, rgba(56, 189, 248, 0.08) 100%);
   border-bottom: 1px solid rgba(212, 175, 55, 0.2);
-  padding: 6px 24px;
+  padding: 8px 48px 8px 24px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 16px;
-  font-size: 12px;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.5;
   color: var(--text-muted);
+  transition: opacity 0.25s ease, max-height 0.25s ease, padding 0.25s ease;
+}
+
+.paste-instruction-banner.banner-hidden {
+  display: none !important;
+}
+
+.paste-instruction-banner .banner-text {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .paste-instruction-banner strong {
   color: var(--gold-light);
+}
+
+.paste-instruction-banner span {
+  display: inline-block;
+}
+
+.btn-close-banner {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-dim);
+  font-size: 20px;
+  line-height: 1;
+  width: 26px;
+  height: 26px;
+  border-radius: 4px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition);
+}
+
+.btn-close-banner:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(212, 175, 55, 0.3);
+  transform: translateY(-50%) scale(1.1);
 }
 
 .kbd-badge {
@@ -1221,12 +1266,51 @@
   border-color: var(--gold-primary);
 }
 
-.help-modal-body {
+.help-modal-body,
+.instruction-modal-body {
   padding: 20px 24px;
   display: flex;
   flex-direction: column;
   gap: 16px;
   line-height: 1.6;
+}
+
+.instruction-modal-window {
+  width: 90%;
+  max-width: 920px;
+  min-height: 500px;
+  display: flex;
+  flex-direction: column;
+}
+
+.instruction-modal-body {
+  flex: 1;
+  min-height: 380px;
+  padding: 24px 30px;
+  background: radial-gradient(circle at 50% 30%, rgba(22, 28, 40, 0.45) 0%, rgba(8, 10, 15, 0.95) 100%);
+  overflow-y: auto;
+}
+
+.instruction-backdrop {
+  background: rgba(3, 5, 10, 0.78) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+}
+
+/* Background blur behind the instruction modal */
+body.instruction-open .app-header,
+body.instruction-open .paste-instruction-banner,
+body.instruction-open .main-content {
+  filter: blur(10px);
+  -webkit-filter: blur(10px);
+  pointer-events: none;
+  user-select: none;
+}
+
+.app-header,
+.paste-instruction-banner,
+.main-content {
+  transition: filter 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .help-step-item {
