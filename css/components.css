@@ -570,6 +570,35 @@
   color: var(--gold-bright);
 }
 
+.slot-empty-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-delete-empty-slot {
+  background: transparent;
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  color: #fca5a5;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.btn-delete-empty-slot:hover {
+  background: rgba(220, 38, 38, 0.25);
+  border-color: var(--crimson-red);
+  color: #fff;
+  transform: scale(1.1);
+}
+
 /* Filled Slot - 100% width, natural height, zero cropping */
 .slot-thumbnail-container {
   position: relative;

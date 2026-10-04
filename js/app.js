@@ -355,7 +355,12 @@ class App {
                 <span class="slot-empty-title">Слот для скриншота</span>
                 <span class="slot-paste-hint">Нажмите для выбора этого слота, а затем Ctrl+V</span>
               </div>
-              <button type="button" class="bighat-btn btn-xs btn-outline-gold btn-upload-slot">Загрузить файл</button>
+              <div class="slot-empty-actions">
+                <button type="button" class="bighat-btn btn-xs btn-outline-gold btn-upload-slot">Загрузить файл</button>
+                ${index >= 3 ? `
+                  <button type="button" class="btn-delete-empty-slot" title="Удалить добавленный слот" data-slot-id="${slot.id}" data-card-id="${card.id}" data-tab="${tab}">&times;</button>
+                ` : ''}
+              </div>
             </div>
           `}
         </div>
@@ -389,8 +394,8 @@ class App {
           ${slotsHtml}
         </div>
 
-        <!-- Add Slot Button if less than 6 slots -->
-        ${card.slots && card.slots.length < 5 ? `
+        <!-- Add Slot Button (up to 8 slots for merchants, allowing 6th slot) -->
+        ${card.slots && (tab === 'merchants' ? card.slots.length < 8 : card.slots.length < 6) ? `
           <button type="button" class="btn-add-slot-row" data-card-id="${card.id}" data-tab="${tab}">
             + Добавить слот для скриншота
           </button>
@@ -482,6 +487,16 @@ class App {
           e.stopPropagation();
           pasteHandler.setActiveTarget(tab, cardId, slotId, slotEl);
           pasteHandler.selectFileForSlot(tab, cardId, slotId);
+        });
+      }
+
+      // Delete extra empty slot button
+      const deleteEmptyBtn = slotEl.querySelector('.btn-delete-empty-slot');
+      if (deleteEmptyBtn) {
+        deleteEmptyBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          storage.deleteSlot(tab, cardId, slotId);
+          pasteHandler.showToast('🗑 Слот удалён', 'info');
         });
       }
     });
