@@ -1,0 +1,281 @@
+/**
+ * BigHat RANDOM TRACKER - Paste & Image Upload Handler
+ * Handles Win+Shift+S -> Ctrl+V clipboard paste, drag & drop, file upload & optimization
+ */
+import { storage } from './storage.js';
+
+class PasteHandler {
+  constructor() {
+    this.activeTarget = null; // { tab, cardId, slotId }
+    this.initGlobalListeners();
+  }
+
+  // Set currently selected card and slot for paste
+  setActiveTarget(tab, cardId, slotId, element) {
+    // Remove active styling from previously selected slots
+    document.querySelectorAll('.slot-active-target').forEach(el => {
+      el.classList.remove('slot-active-target');
+      const hint = el.querySelector('.slot-paste-hint');
+      if (hint) hint.textContent = 'Нажмите или Ctrl+V для вставки';
+    });
+
+    this.activeTarget = { tab, cardId, slotId };
+
+    if (element) {
+      element.classList.add('slot-active-target');
+      const hint = element.querySelector('.slot-paste-hint');
+      if (hint) hint.textContent = '⚡ Готов к вставке: нажмите Ctrl+V прямо сейчас!';
+    }
+  }
+
+  clearActiveTarget() {
+    this.activeTarget = null;
+    document.querySelectorAll('.slot-active-target').forEach(el => {
+      el.classList.remove('slot-active-target');
+    });
+  }
+
+  initGlobalListeners() {
+    // Global Paste Event Listener
+    window.addEventListener('paste', async (e) => {
+      // If user is typing in a regular text input/search, don't hijack unless image is in clipboard
+      const activeTag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
+      const isInput = activeTag === 'input' || activeTag === 'textarea';
+
+      const items = e.clipboardData && e.clipboardData.items;
+      if (!items) return;
+
+      let imageFile = null;
+      for (let i = 0; i < items.length; i++) {
+        if (items[i].type.indexOf('image') !== -1) {
+          imageFile = items[i].getAsFile();
+          break;
+        }
+      }
+
+      if (!imageFile) {
+        // Plain text paste into search/input, let default happen
+        return;
+      }
+
+      // We have an image in clipboard!
+      e.preventDefault();
+
+      // If no specific slot was selected, find active card or default to first empty slot in active tab
+      let target = this.activeTarget;
+      if (!target) {
+        target = this.findBestSlotTarget();
+      }
+
+      if (!target) {
+        this.showToast('⚠️ Выберите слот или карточку для вставки скриншота!', 'warning');
+        return;
+      }
+
+      try {
+        const optimizedDataUrl = await this.optimizeImage(imageFile);
+        const card = storage.getCard(target.tab, target.cardId);
+        const slot = card ? card.slots.find(s => s.id === target.slotId) : null;
+        const targetName = card ? `${card.name} (${slot ? slot.label : 'Слот'})` : 'Карточка';
+
+        storage.setSlotImage(target.tab, target.cardId, target.slotId, optimizedDataUrl);
+        this.showToast(`🔥 Скриншот сохранён в: ${targetName}`, 'success');
+        this.playSoulAudio();
+      } catch (err) {
+        console.error('Failed to process image:', err);
+        this.showToast('❌ Ошибка обработки изображения', 'error');
+      }
+    });
+
+    // Global click listener to clear active selection when clicking outside
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.screenshot-slot') && !e.target.closest('.card-header') && !e.target.closest('.modal')) {
+        // keep target if inside modal
+      }
+    });
+  }
+
+  // Find first empty slot in currently active tab's first visible card
+  findBestSlotTarget() {
+    const activeTabButton = document.querySelector('.tab-button.active');
+    const tab = activeTabButton ? activeTabButton.dataset.tab : 'merchants';
+    
+    // Look for currently focused or first card in container
+    const activeTabContainer = document.getElementById(`${tab}-container`);
+    if (!activeTabContainer) return null;
+
+    const visibleCards = activeTabContainer.querySelectorAll('.tracker-card:not([style*="display: none"])');
+    if (visibleCards.length === 0) return null;
+
+    for (const cardEl of visibleCards) {
+      const cardId = cardEl.dataset.cardId;
+      // Find empty slot
+      const emptySlotEl = cardEl.querySelector('.screenshot-slot.is-empty');
+      if (emptySlotEl) {
+        return { tab, cardId, slotId: emptySlotEl.dataset.slotId };
+      }
+    }
+
+    // If all full, use first slot of first card
+    const firstCard = visibleCards[0];
+    const firstSlot = firstCard.querySelector('.screenshot-slot');
+    if (firstCard && firstSlot) {
+      return { tab, cardId: firstCard.dataset.cardId, slotId: firstSlot.dataset.slotId };
+    }
+
+    return null;
+  }
+
+  // Handle Drag & Drop on a specific slot element
+  attachDragAndDrop(slotElement, tab, cardId, slotId) {
+    slotElement.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      slotElement.classList.add('drag-over');
+    });
+
+    slotElement.addEventListener('dragleave', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      slotElement.classList.remove('drag-over');
+    });
+
+    slotElement.addEventListener('drop', async (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      slotElement.classList.remove('drag-over');
+
+      const files = e.dataTransfer.files;
+      if (files && files.length > 0 && files[0].type.startsWith('image/')) {
+        try {
+          const optimized = await this.optimizeImage(files[0]);
+          storage.setSlotImage(tab, cardId, slotId, optimized);
+          const card = storage.getCard(tab, cardId);
+          this.showToast(`🔥 Скриншот добавлен: ${card ? card.name : ''}`, 'success');
+          this.playSoulAudio();
+        } catch (err) {
+          console.error(err);
+          this.showToast('Ошибка при загрузке изображения', 'error');
+        }
+      }
+    });
+  }
+
+  // Open native file selector for a slot
+  selectFileForSlot(tab, cardId, slotId) {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    input.onchange = async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (file) {
+        try {
+          const optimized = await this.optimizeImage(file);
+          storage.setSlotImage(tab, cardId, slotId, optimized);
+          this.showToast('🔥 Скриншот загружен', 'success');
+          this.playSoulAudio();
+        } catch (err) {
+          this.showToast('Ошибка загрузки файла', 'error');
+        }
+      }
+    };
+    input.click();
+  }
+
+  // Downscale and compress image to fit LocalStorage smoothly without sacrificing readable DS2 text
+  optimizeImage(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (readerEvent) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDimension = 1440; // High resolution enough for tiny DS2 icons
+          let width = img.width;
+          let height = img.height;
+
+          if (width > maxDimension || height > maxDimension) {
+            if (width > height) {
+              height = Math.round((height * maxDimension) / width);
+              width = maxDimension;
+            } else {
+              width = Math.round((width * maxDimension) / height);
+              height = maxDimension;
+            }
+          }
+
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+
+          // 0.85 jpeg provides high fidelity and small byte size
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+          resolve(dataUrl);
+        };
+        img.onerror = reject;
+        img.src = readerEvent.target.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // Visual Toast Notification System
+  showToast(message, type = 'info') {
+    let container = document.getElementById('toast-container');
+    if (!container) {
+      container = document.createElement('div');
+      container.id = 'toast-container';
+      document.body.appendChild(container);
+    }
+
+    const toast = document.createElement('div');
+    toast.className = `tracker-toast toast-${type}`;
+    toast.innerHTML = `
+      <span class="toast-icon">${type === 'success' ? '🔥' : type === 'warning' ? '⚠️' : '⚔️'}</span>
+      <span class="toast-msg">${message}</span>
+    `;
+
+    container.appendChild(toast);
+
+    setTimeout(() => {
+      toast.classList.add('show');
+    }, 10);
+
+    setTimeout(() => {
+      toast.classList.remove('show');
+      setTimeout(() => toast.remove(), 400);
+    }, 3200);
+  }
+
+  // Web Audio API dark fantasy bonfire / soul chime sound
+  playSoulAudio() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(587.33, ctx.currentTime); // D5
+      osc.frequency.exponentialRampToValueAtTime(880.00, ctx.currentTime + 0.15); // A5
+      osc.frequency.exponentialRampToValueAtTime(1174.66, ctx.currentTime + 0.35); // D6
+      
+      gain.gain.setValueAtTime(0.08, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
+      
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      
+      osc.start();
+      osc.stop(ctx.currentTime + 0.6);
+    } catch (e) {
+      // Audio might be muted or not allowed prior to interaction
+    }
+  }
+}
+
+export const pasteHandler = new PasteHandler();

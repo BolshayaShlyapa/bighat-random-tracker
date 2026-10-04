@@ -1,0 +1,213 @@
+/**
+ * BigHat RANDOM TRACKER - LocalStorage & State Management
+ */
+import { getInitialData, TAG_CATEGORIES, DS2_BOSSES } from './mock-data.js';
+
+const STORAGE_KEY = 'bighat_random_tracker_ds2_v1';
+
+class StorageService {
+  constructor() {
+    this.data = this.loadData();
+    this.listeners = [];
+  }
+
+  subscribe(listener) {
+    this.listeners.push(listener);
+    return () => {
+      this.listeners = this.listeners.filter(l => l !== listener);
+    };
+  }
+
+  notify() {
+    this.saveData(this.data);
+    this.listeners.forEach(fn => fn(this.data));
+  }
+
+  loadData() {
+    try {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (parsed.merchants && parsed.bosses && parsed.locations) {
+          return parsed;
+        }
+      }
+    } catch (e) {
+      console.warn('Failed to parse stored tracker data, restoring initial mock data:', e);
+    }
+    const initial = getInitialData();
+    this.saveData(initial);
+    return initial;
+  }
+
+  saveData(data) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    } catch (e) {
+      console.error('Failed to save to localStorage (storage quota might be exceeded):', e);
+      if (e.name === 'QuotaExceededError') {
+        alert('Предупреждение: Память браузера (LocalStorage) заполнена. Рекомендуется удалить старые скриншоты или сделать экспорт данных.');
+      }
+    }
+  }
+
+  resetToDemo() {
+    this.data = getInitialData();
+    this.notify();
+  }
+
+  exportJson() {
+    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(this.data, null, 2));
+    const downloadAnchor = document.createElement('a');
+    downloadAnchor.setAttribute("href", dataStr);
+    const date = new Date().toISOString().slice(0, 10);
+    downloadAnchor.setAttribute("download", `bighat_random_tracker_backup_${date}.json`);
+    document.body.appendChild(downloadAnchor);
+    downloadAnchor.click();
+    downloadAnchor.remove();
+  }
+
+  importJson(jsonString) {
+    try {
+      const parsed = JSON.parse(jsonString);
+      if (parsed.merchants && parsed.bosses && parsed.locations) {
+        this.data = parsed;
+        this.notify();
+        return true;
+      }
+      throw new Error('Некорректная структура файла');
+    } catch (err) {
+      console.error('Import error:', err);
+      alert('Ошибка при импорте файла: неверный формат BigHat Tracker JSON');
+      return false;
+    }
+  }
+
+  // Find card in specific tab
+  getCard(tab, cardId) {
+    if (!this.data[tab]) return null;
+    return this.data[tab].find(c => c.id === cardId);
+  }
+
+  // Update image in a card slot
+  setSlotImage(tab, cardId, slotId, imageDataUrl) {
+    const card = this.getCard(tab, cardId);
+    if (!card) return false;
+    const slot = card.slots.find(s => s.id === slotId);
+    if (slot) {
+      slot.image = imageDataUrl;
+      this.notify();
+      return true;
+    }
+    return false;
+  }
+
+  // Remove image from slot
+  removeSlotImage(tab, cardId, slotId) {
+    const card = this.getCard(tab, cardId);
+    if (!card) return false;
+    const slot = card.slots.find(s => s.id === slotId);
+    if (slot) {
+      slot.image = null;
+      this.notify();
+      return true;
+    }
+    return false;
+  }
+
+  // Add new screenshot slot to a card
+  addSlot(tab, cardId, customLabel) {
+    const card = this.getCard(tab, cardId);
+    if (!card) return null;
+    const nextNum = card.slots.length + 1;
+    const newSlot = {
+      id: `s_${Date.now()}_${Math.random().toString(36).substr(2, 4)}`,
+      label: customLabel || `Слот ${nextNum}: Дополнительный скриншот`,
+      image: null
+    };
+    card.slots.push(newSlot);
+    this.notify();
+    return newSlot;
+  }
+
+  // Delete slot from card
+  deleteSlot(tab, cardId, slotId) {
+    const card = this.getCard(tab, cardId);
+    if (!card || card.slots.length <= 1) return false;
+    card.slots = card.slots.filter(s => s.id !== slotId);
+    this.notify();
+    return true;
+  }
+
+  // Add tag to card
+  addTag(tab, cardId, tagId) {
+    const card = this.getCard(tab, cardId);
+    if (!card) return false;
+    if (!card.tags) card.tags = [];
+    if (!card.tags.includes(tagId)) {
+      card.tags.push(tagId);
+      this.notify();
+      return true;
+    }
+    return false;
+  }
+
+  // Remove tag from card
+  removeTag(tab, cardId, tagId) {
+    const card = this.getCard(tab, cardId);
+    if (!card || !card.tags) return false;
+    card.tags = card.tags.filter(t => t !== tagId);
+    this.notify();
+    return true;
+  }
+
+  // Set spawned boss in boss arena
+  setSpawnedBoss(cardId, boss) {
+    const card = this.getCard('bosses', cardId);
+    if (!card) return false;
+    card.spawnedBoss = boss;
+    this.notify();
+    return true;
+  }
+
+  // Toggle status indicator (e.g. checkbox in card)
+  toggleStatus(tab, cardId, statusKey) {
+    const card = this.getCard(tab, cardId);
+    if (!card || !card.status) return false;
+    if (typeof card.status[statusKey] === 'boolean') {
+      card.status[statusKey] = !card.status[statusKey];
+    } else if (typeof card.status[statusKey] === 'number') {
+      card.status[statusKey] = (card.status[statusKey] + 1) % 10; // ascetic level
+    }
+    this.notify();
+    return true;
+  }
+
+  // Add custom card
+  addCard(tab, cardData) {
+    if (!this.data[tab]) return false;
+    const newCard = {
+      id: `${tab[0]}_${Date.now()}`,
+      slots: [
+        { id: "s1", label: "Слот 1: Основной скриншот", image: null },
+        { id: "s2", label: "Слот 2: Дополнительный лут", image: null },
+        { id: "s3", label: "Слот 3: Особые предметы", image: null }
+      ],
+      tags: [],
+      ...cardData
+    };
+    this.data[tab].push(newCard);
+    this.notify();
+    return newCard;
+  }
+
+  // Delete card
+  deleteCard(tab, cardId) {
+    if (!this.data[tab]) return false;
+    this.data[tab] = this.data[tab].filter(c => c.id !== cardId);
+    this.notify();
+    return true;
+  }
+}
+
+export const storage = new StorageService();

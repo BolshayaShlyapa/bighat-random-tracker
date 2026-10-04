@@ -1,0 +1,560 @@
+/**
+ * BigHat RANDOM TRACKER - Main Application Controller
+ * Dark Souls 2: Scholar of the First Sin Randomizer
+ */
+import { storage } from './storage.js';
+import { TAG_CATEGORIES, DS2_BOSSES } from './mock-data.js';
+import { pasteHandler } from './paste-handler.js';
+import { tagPicker } from './tag-picker.js';
+import { bossPicker } from './boss-picker.js';
+import { lightbox } from './lightbox.js';
+
+class App {
+  constructor() {
+    this.currentTab = 'merchants';
+    this.searchQuery = '';
+    this.init();
+  }
+
+  init() {
+    this.bindHeaderEvents();
+    this.bindModals();
+    this.renderAll();
+
+    // Subscribe to storage changes to re-render automatically
+    storage.subscribe(() => {
+      this.renderCurrentTab();
+      this.updateStats();
+    });
+
+    // Keyboard shortcut '/' to focus search
+    window.addEventListener('keydown', (e) => {
+      if (e.key === '/' && document.activeElement.tagName !== 'INPUT') {
+        e.preventDefault();
+        const searchInput = document.getElementById('search-input');
+        if (searchInput) searchInput.focus();
+      }
+    });
+  }
+
+  // Header & Navigation events
+  bindHeaderEvents() {
+    // Tabs
+    const tabButtons = document.querySelectorAll('.tab-button');
+    tabButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tabButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        this.currentTab = btn.dataset.tab;
+        pasteHandler.clearActiveTarget();
+        this.renderCurrentTab();
+      });
+    });
+
+    // Search bar
+    const searchInput = document.getElementById('search-input');
+    const searchClear = document.getElementById('search-clear');
+
+    searchInput.addEventListener('input', (e) => {
+      this.searchQuery = e.target.value.toLowerCase().trim();
+      searchClear.style.display = this.searchQuery ? 'block' : 'none';
+      this.renderCurrentTab();
+    });
+
+    searchClear.addEventListener('click', () => {
+      searchInput.value = '';
+      this.searchQuery = '';
+      searchClear.style.display = 'none';
+      this.renderCurrentTab();
+      searchInput.focus();
+    });
+
+    // Reset Demo
+    const resetBtn = document.getElementById('btn-reset-demo');
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        if (confirm('Восстановить исходные демо-данные? Все добавленные вручную скриншоты будут сброшены.')) {
+          storage.resetToDemo();
+          pasteHandler.showToast('✨ Демо-данные успешно восстановлены!', 'success');
+        }
+      });
+    }
+
+    // Export JSON
+    const exportBtn = document.getElementById('btn-export-json');
+    if (exportBtn) {
+      exportBtn.addEventListener('click', () => {
+        storage.exportJson();
+        pasteHandler.showToast('💾 Бэкап рандомайзера экспортирован!', 'success');
+      });
+    }
+
+    // Import JSON
+    const importInput = document.getElementById('import-file-input');
+    const importBtn = document.getElementById('btn-import-json');
+    if (importBtn && importInput) {
+      importBtn.addEventListener('click', () => importInput.click());
+      importInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = (evt) => {
+            const success = storage.importJson(evt.target.result);
+            if (success) {
+              pasteHandler.showToast('📦 Данные рандомайзера успешно импортированы!', 'success');
+            }
+          };
+          reader.readAsText(file);
+        }
+      });
+    }
+
+    // Add Card Button
+    const addCardBtn = document.getElementById('btn-add-card');
+    if (addCardBtn) {
+      addCardBtn.addEventListener('click', () => this.openAddCardModal());
+    }
+
+    // Help Button
+    const helpBtn = document.getElementById('btn-help');
+    if (helpBtn) {
+      helpBtn.addEventListener('click', () => {
+        const helpModal = document.getElementById('help-modal');
+        if (helpModal) helpModal.classList.remove('modal-hidden');
+      });
+    }
+  }
+
+  bindModals() {
+    // Help Modal
+    const helpModal = document.getElementById('help-modal');
+    if (helpModal) {
+      helpModal.querySelector('.modal-backdrop').addEventListener('click', () => helpModal.classList.add('modal-hidden'));
+      helpModal.querySelector('.modal-close-btn').addEventListener('click', () => helpModal.classList.add('modal-hidden'));
+      helpModal.querySelector('.btn-close-help').addEventListener('click', () => helpModal.classList.add('modal-hidden'));
+    }
+
+    // Add Card Modal
+    const addCardModal = document.getElementById('add-card-modal');
+    if (addCardModal) {
+      addCardModal.querySelector('.modal-backdrop').addEventListener('click', () => addCardModal.classList.add('modal-hidden'));
+      addCardModal.querySelector('.modal-close-btn').addEventListener('click', () => addCardModal.classList.add('modal-hidden'));
+      addCardModal.querySelector('.btn-cancel-add-card').addEventListener('click', () => addCardModal.classList.add('modal-hidden'));
+
+      const form = document.getElementById('add-card-form');
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('new-card-name').value.trim();
+        const location = document.getElementById('new-card-location').value.trim();
+        const tab = document.getElementById('new-card-tab').value;
+
+        if (!name) return;
+
+        storage.addCard(tab, {
+          name,
+          location: location || 'Дранглик',
+          avatar: tab === 'merchants' ? './assets/images/merchant_melentia.jpg' : tab === 'bosses' ? './assets/images/arena_last_giant.jpg' : './assets/images/location_majula.jpg',
+          status: tab === 'bosses' ? { defeated: false, asceticCount: 0, lootCollected: false } : { unlocked: true, asceticCount: 0 },
+          spawnedBoss: tab === 'bosses' ? { id: "unknown", name: "Не исследован (Нажмите для выбора)", icon: "❓", category: "Неизвестно" } : null
+        });
+
+        form.reset();
+        addCardModal.classList.add('modal-hidden');
+        pasteHandler.showToast(`✨ Добавлена новая карточка: ${name}`, 'success');
+      });
+    }
+  }
+
+  openAddCardModal() {
+    const addCardModal = document.getElementById('add-card-modal');
+    if (addCardModal) {
+      document.getElementById('new-card-tab').value = this.currentTab;
+      addCardModal.classList.remove('modal-hidden');
+      document.getElementById('new-card-name').focus();
+    }
+  }
+
+  renderAll() {
+    this.renderCurrentTab();
+    this.updateStats();
+  }
+
+  updateStats() {
+    const statsEl = document.getElementById('header-stats');
+    if (!statsEl) return;
+
+    const data = storage.data;
+    const merchantsCount = data.merchants ? data.merchants.length : 0;
+    const bossesCount = data.bosses ? data.bosses.length : 0;
+    const locationsCount = data.locations ? data.locations.length : 0;
+
+    let totalScreens = 0;
+    ['merchants', 'bosses', 'locations'].forEach(t => {
+      (data[t] || []).forEach(c => {
+        (c.slots || []).forEach(s => {
+          if (s.image) totalScreens++;
+        });
+      });
+    });
+
+    statsEl.innerHTML = `
+      <span class="stat-pill" title="Всего торговцев, боссов и локаций">&#128081; Карточек: <strong>${merchantsCount + bossesCount + locationsCount}</strong></span>
+      <span class="stat-pill" title="Сохраненных скриншотов">&#128248; Скринов: <strong>${totalScreens}</strong></span>
+    `;
+  }
+
+  renderCurrentTab() {
+    const container = document.getElementById('main-content-container');
+    if (!container) return;
+
+    const list = storage.data[this.currentTab] || [];
+    const query = this.searchQuery;
+
+    // Filter items
+    const filtered = list.filter(card => {
+      if (!query) return true;
+      const matchName = card.name.toLowerCase().includes(query);
+      const matchLoc = card.location && card.location.toLowerCase().includes(query);
+      const matchBoss = card.spawnedBoss && card.spawnedBoss.name.toLowerCase().includes(query);
+      const matchTags = (card.tags || []).some(tId => {
+        const tag = this.findTagDefinition(tId);
+        return (tag && tag.name.toLowerCase().includes(query)) || tId.toLowerCase().includes(query);
+      });
+      return matchName || matchLoc || matchBoss || matchTags;
+    });
+
+    if (filtered.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-state-icon">&#128373;</div>
+          <h3 class="empty-state-title">Ничего не найдено</h3>
+          <p class="empty-state-desc">По запросу «${query}» в текущей вкладке ничего нет.</p>
+          <button class="bighat-btn btn-secondary" onclick="document.getElementById('search-clear').click()">Сбросить поиск</button>
+        </div>
+      `;
+      return;
+    }
+
+    container.innerHTML = '';
+    const cardsWrapper = document.createElement('div');
+    cardsWrapper.id = `${this.currentTab}-container`;
+    cardsWrapper.className = 'cards-grid-container';
+
+    filtered.forEach(card => {
+      const cardEl = this.createCardElement(card, this.currentTab);
+      cardsWrapper.appendChild(cardEl);
+    });
+
+    container.appendChild(cardsWrapper);
+  }
+
+  // Create Card Component (Wireframe 1, 2, 3)
+  createCardElement(card, tab) {
+    const cardEl = document.createElement('div');
+    cardEl.className = `tracker-card card-${tab}`;
+    cardEl.dataset.cardId = card.id;
+
+    // Helper: Find Tag object
+    const tagElements = (card.tags || []).map(tagId => {
+      const tag = this.findTagDefinition(tagId);
+      const name = tag ? tag.name : tagId.replace(/^custom_/, '');
+      const icon = tag ? tag.icon : '🏷️';
+      return `
+        <span class="tag-pill" data-tag-id="${tagId}">
+          <span class="tag-pill-icon">${icon}</span>
+          <span class="tag-pill-label">${name}</span>
+          <button type="button" class="tag-remove-btn" title="Удалить тег" data-tag-id="${tagId}">&times;</button>
+        </span>
+      `;
+    }).join('');
+
+    // Left Column Content
+    let statusDotsHtml = '';
+    if (tab === 'merchants') {
+      const s = card.status || {};
+      statusDotsHtml = `
+        <div class="status-indicators">
+          <label class="status-box ${s.movedToMajula ? 'active' : ''}" title="Переехал в Маджулу" data-status-key="movedToMajula">
+            <span class="status-square">${s.movedToMajula ? '■' : '□'}</span> Маджула
+          </label>
+          <label class="status-box ${s.unlocked ? 'active' : ''}" title="Диалог завершен / Открыт" data-status-key="unlocked">
+            <span class="status-square">${s.unlocked ? '■' : '□'}</span> Открыт
+          </label>
+          <label class="status-box ${s.maxInventory ? 'active' : ''}" title="Максимальный инвентарь" data-status-key="maxInventory">
+            <span class="status-square">${s.maxInventory ? '■' : '□'}</span> Max
+          </label>
+        </div>
+      `;
+    } else if (tab === 'bosses') {
+      const s = card.status || {};
+      statusDotsHtml = `
+        <div class="status-indicators">
+          <label class="status-box ${s.defeated ? 'active' : ''}" title="Босс повержен" data-status-key="defeated">
+            <span class="status-square">${s.defeated ? '■' : '□'}</span> Повержен
+          </label>
+          <label class="status-box ${s.lootCollected ? 'active' : ''}" title="Лут и душа собраны" data-status-key="lootCollected">
+            <span class="status-square">${s.lootCollected ? '■' : '□'}</span> Лут взят
+          </label>
+          <label class="status-box status-ascetic" title="Уровень Угля Вражды (нажмите для изменения)" data-status-key="asceticCount">
+            <span class="status-square">&#128293;</span> +${s.asceticCount || 0}
+          </label>
+        </div>
+      `;
+    } else {
+      const s = card.status || {};
+      statusDotsHtml = `
+        <div class="status-indicators">
+          <label class="status-box ${s.cleared ? 'active' : ''}" title="Локация зачищена" data-status-key="cleared">
+            <span class="status-square">${s.cleared ? '■' : '□'}</span> Зачищено
+          </label>
+          <label class="status-box ${s.farmable ? 'active' : ''}" title="Абуз аскетиком доступен" data-status-key="farmable">
+            <span class="status-square">${s.farmable ? '■' : '□'}</span> Абуз
+          </label>
+          <label class="status-box status-ascetic" title="Уровень Угля Вражды (нажмите для изменения)" data-status-key="asceticCount">
+            <span class="status-square">&#128293;</span> +${s.asceticCount || 0}
+          </label>
+        </div>
+      `;
+    }
+
+    // Right Column: Boss spawn selector row (specifically for Tab 2 Bosses wireframe)
+    let bossSpawnRowHtml = '';
+    if (tab === 'bosses') {
+      const b = card.spawnedBoss || { id: "unknown", name: "Не исследован (Нажмите для выбора)", icon: "❓", category: "Неизвестно" };
+      bossSpawnRowHtml = `
+        <div class="boss-spawn-banner" data-card-id="${card.id}">
+          <div class="boss-spawn-left">
+            <div class="boss-spawn-avatar">${b.icon || '👑'}</div>
+            <div class="boss-spawn-info">
+              <span class="boss-spawn-label">ЗАСПАВНИВШИЙСЯ БОСС:</span>
+              <strong class="boss-spawn-name">${b.name}</strong>
+              <span class="boss-spawn-cat">${b.category || ''}</span>
+            </div>
+          </div>
+          <button type="button" class="bighat-btn btn-sm btn-gold btn-choose-boss" title="Выбрать босса">
+            &#128081; Сменить босса
+          </button>
+        </div>
+      `;
+    }
+
+    // Right Column: Screenshot Slots
+    const slotsHtml = (card.slots || []).map((slot, index) => {
+      const hasImage = !!slot.image;
+      return `
+        <div class="screenshot-slot ${hasImage ? 'has-image' : 'is-empty'}" data-slot-id="${slot.id}" data-card-id="${card.id}" data-tab="${tab}">
+          ${hasImage ? `
+            <div class="slot-thumbnail-container">
+              <img src="${slot.image}" alt="${slot.label}" class="slot-thumbnail" loading="lazy" />
+              <div class="slot-badge-label">${slot.label}</div>
+              <div class="slot-actions-overlay">
+                <button type="button" class="bighat-btn btn-sm btn-gold btn-view-screen" title="Открыть на весь экран с масштабом">&#128065; Просмотр</button>
+                <button type="button" class="bighat-btn btn-sm btn-secondary btn-replace-screen" title="Заменить скриншот (или нажмите Ctrl+V)">&#128260; Заменить</button>
+                <button type="button" class="bighat-btn btn-sm btn-danger btn-delete-screen" title="Удалить скриншот">&times;</button>
+              </div>
+            </div>
+          ` : `
+            <div class="slot-empty-prompt">
+              <div class="slot-empty-icon">&#128248;</div>
+              <div class="slot-empty-texts">
+                <span class="slot-empty-title">${slot.label}</span>
+                <span class="slot-paste-hint">Нажмите для выбора слота или нажмите <strong>Ctrl+V</strong></span>
+              </div>
+              <button type="button" class="bighat-btn btn-xs btn-outline-gold btn-upload-slot">Загрузить файл</button>
+            </div>
+          `}
+        </div>
+      `;
+    }).join('');
+
+    cardEl.innerHTML = `
+      <!-- LEFT COLUMN (Fixed ~220px) as per wireframe -->
+      <div class="card-left-column">
+        <div class="card-avatar-wrapper">
+          <img src="${card.avatar}" alt="${card.name}" class="card-avatar-img" onerror="this.src='./assets/images/bighat_logo.jpg'" />
+          <div class="card-avatar-border"></div>
+        </div>
+        
+        <!-- Status indicator dots (3 squares in wireframe) -->
+        ${statusDotsHtml}
+
+        <!-- Fixed Name under avatar -->
+        <div class="card-name-plate">
+          <h4 class="card-entity-name">${card.name}</h4>
+          <span class="card-entity-sub">${card.location || ''}</span>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN (Screenshot slots + tags) as per wireframe -->
+      <div class="card-right-column">
+        ${bossSpawnRowHtml}
+
+        <!-- Screenshot Slots List -->
+        <div class="screenshot-slots-container">
+          ${slotsHtml}
+        </div>
+
+        <!-- Add Slot Button if less than 6 slots -->
+        ${card.slots && card.slots.length < 5 ? `
+          <button type="button" class="btn-add-slot-row" data-card-id="${card.id}" data-tab="${tab}">
+            + Добавить слот для скриншота
+          </button>
+        ` : ''}
+
+        <!-- Tags Bar (Wireframe 1 & 3) -->
+        <div class="card-tags-footer">
+          <div class="tags-list">
+            ${tagElements}
+            <button type="button" class="btn-add-tag" title="Открыть меню выбора тегов" data-card-id="${card.id}" data-tab="${tab}">
+              +
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    // Bind card interactive events
+    this.attachCardEventListeners(cardEl, card, tab);
+
+    return cardEl;
+  }
+
+  attachCardEventListeners(cardEl, card, tab) {
+    // Status checkboxes click
+    cardEl.querySelectorAll('.status-box').forEach(box => {
+      box.addEventListener('click', () => {
+        const key = box.dataset.statusKey;
+        storage.toggleStatus(tab, card.id, key);
+      });
+    });
+
+    // Boss selector button (Wireframe 2)
+    const bossBtn = cardEl.querySelector('.btn-choose-boss');
+    if (bossBtn) {
+      bossBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        bossPicker.open(card.id);
+      });
+    }
+
+    // Slots events
+    cardEl.querySelectorAll('.screenshot-slot').forEach(slotEl => {
+      const slotId = slotEl.dataset.slotId;
+      const cardId = slotEl.dataset.cardId;
+      const slotObj = (card.slots || []).find(s => s.id === slotId);
+
+      // Attach Drag & Drop
+      pasteHandler.attachDragAndDrop(slotEl, tab, cardId, slotId);
+
+      // Clicking slot selects it for paste
+      slotEl.addEventListener('click', (e) => {
+        // If clicking action buttons inside, ignore
+        if (e.target.closest('button')) return;
+
+        pasteHandler.setActiveTarget(tab, cardId, slotId, slotEl);
+
+        // If empty, also allow instant upload on double click or prompt
+        if (slotEl.classList.contains('is-empty')) {
+          pasteHandler.showToast(`🎯 Выбран слот: "${slotObj ? slotObj.label : 'Слот'}". Нажмите Ctrl+V для вставки!`, 'info');
+        } else if (slotObj && slotObj.image) {
+          // Open lightbox
+          lightbox.open({
+            tab,
+            cardId,
+            slotId,
+            imageSrc: slotObj.image,
+            title: `${card.name} — ${slotObj.label}`
+          });
+        }
+      });
+
+      // View screenshot button
+      const viewBtn = slotEl.querySelector('.btn-view-screen');
+      if (viewBtn) {
+        viewBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          lightbox.open({
+            tab,
+            cardId,
+            slotId,
+            imageSrc: slotObj.image,
+            title: `${card.name} — ${slotObj.label}`
+          });
+        });
+      }
+
+      // Replace screenshot button
+      const replaceBtn = slotEl.querySelector('.btn-replace-screen');
+      if (replaceBtn) {
+        replaceBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          pasteHandler.setActiveTarget(tab, cardId, slotId, slotEl);
+          pasteHandler.selectFileForSlot(tab, cardId, slotId);
+        });
+      }
+
+      // Delete screenshot button
+      const deleteBtn = slotEl.querySelector('.btn-delete-screen');
+      if (deleteBtn) {
+        deleteBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (confirm('Очистить этот скриншот?')) {
+            storage.removeSlotImage(tab, cardId, slotId);
+            pasteHandler.showToast('🗑 Скриншот удалён', 'info');
+          }
+        });
+      }
+
+      // Upload file button on empty slot
+      const uploadBtn = slotEl.querySelector('.btn-upload-slot');
+      if (uploadBtn) {
+        uploadBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          pasteHandler.setActiveTarget(tab, cardId, slotId, slotEl);
+          pasteHandler.selectFileForSlot(tab, cardId, slotId);
+        });
+      }
+    });
+
+    // Add slot button
+    const addSlotBtn = cardEl.querySelector('.btn-add-slot-row');
+    if (addSlotBtn) {
+      addSlotBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        storage.addSlot(tab, card.id);
+        pasteHandler.showToast('➕ Слот добавлен', 'info');
+      });
+    }
+
+    // Add tag button (+)
+    const addTagBtn = cardEl.querySelector('.btn-add-tag');
+    if (addTagBtn) {
+      addTagBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        tagPicker.open(tab, card.id, addTagBtn);
+      });
+    }
+
+    // Remove tag (x)
+    cardEl.querySelectorAll('.tag-remove-btn').forEach(xBtn => {
+      xBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const tagId = xBtn.dataset.tagId;
+        storage.removeTag(tab, card.id, tagId);
+      });
+    });
+  }
+
+  findTagDefinition(tagId) {
+    for (const cat of TAG_CATEGORIES) {
+      const found = cat.tags.find(t => t.id === tagId);
+      if (found) return found;
+    }
+    return null;
+  }
+}
+
+// Start app when DOM ready
+document.addEventListener('DOMContentLoaded', () => {
+  window.bigHatApp = new App();
+});

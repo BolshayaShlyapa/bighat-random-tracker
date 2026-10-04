@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BigHat RANDOM TRACKER — Dark Souls 2: SotFS Randomizer</title>
+  
+  <!-- SEO & Favicon Meta -->
+  <meta name="description" content="Десктопный трекер товаров торговцев, наград боссов и локаций для Dark Souls 2 Scholar of the First Sin Randomizer со скриншотами через Ctrl+V и тегами.">
+  <link rel="icon" type="image/jpeg" href="./assets/images/bighat_logo.jpg">
+
+  <!-- Google Fonts: Cinzel, Cinzel Decorative, Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@600;700;800&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="./css/dark-souls-theme.css">
+  <link rel="stylesheet" href="./css/components.css">
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- APP HEADER (Wireframe 1, 2, 3 Header) -->
+    <header class="app-header">
+      <div class="header-top-row">
+        
+        <!-- LEFT: LOGO & APP TITLE -->
+        <div class="header-logo-group" onclick="location.reload()" title="BigHat RANDOM TRACKER">
+          <img src="./assets/images/bighat_logo.jpg" alt="Big Hat Logan Tracker Logo" class="header-logo-img">
+          <div class="header-brand-titles">
+            <span class="brand-main-title">BigHat RANDOM TRACKER</span>
+            <span class="brand-sub-title">DS2: SotFS Randomizer</span>
+          </div>
+        </div>
+
+        <!-- CENTER: TABS (Торговцы, Боссы, Локации) -->
+        <nav class="header-tabs-nav" aria-label="Разделы трекера">
+          <button type="button" class="tab-button active" data-tab="merchants" id="tab-btn-merchants">
+            <span class="tab-icon">&#129497;</span> Торговцы
+          </button>
+          <button type="button" class="tab-button" data-tab="bosses" id="tab-btn-bosses">
+            <span class="tab-icon">&#128081;</span> Боссы
+          </button>
+          <button type="button" class="tab-button" data-tab="locations" id="tab-btn-locations">
+            <span class="tab-icon">&#127985;</span> Локации
+          </button>
+        </nav>
+
+        <!-- RIGHT: SEARCH & ACTIONS -->
+        <div class="header-right-actions">
+          <!-- Search input -->
+          <div class="search-wrapper">
+            <span class="search-icon">&#128269;</span>
+            <input type="text" id="search-input" class="search-input" placeholder="Поиск по имени или тегу..." autocomplete="off">
+            <span class="search-shortcut-hint">/</span>
+            <button id="search-clear" class="btn-clear" style="display:none;" title="Очистить поиск">&times;</button>
+          </div>
+
+          <!-- Stats Pill -->
+          <div id="header-stats" class="header-stats">
+            <!-- Dynamically populated -->
+          </div>
+
+          <!-- Header Action buttons -->
+          <div class="header-action-group">
+            <button type="button" class="bighat-btn btn-sm btn-gold" id="btn-add-card" title="Добавить новую карточку">
+              + Карточка
+            </button>
+            <button type="button" class="bighat-btn btn-sm btn-secondary" id="btn-export-json" title="Сохранить бэкап данных в файл JSON">
+              💾 Экспорт
+            </button>
+            <button type="button" class="bighat-btn btn-sm btn-secondary" id="btn-import-json" title="Загрузить бэкап из JSON">
+              📂 Импорт
+            </button>
+            <input type="file" id="import-file-input" accept=".json" style="display:none;">
+            <button type="button" class="bighat-btn btn-sm btn-secondary" id="btn-reset-demo" title="Сбросить всё и вернуть демо-данные">
+              🔄 Демо
+            </button>
+            <button type="button" class="bighat-btn btn-sm btn-secondary" id="btn-help" title="Справка и горячие клавиши">
+              ❓
+            </button>
+          </div>
+
+        </div>
+
+      </div>
+    </header>
+
+    <!-- INSTRUCTION SUB-BANNER -->
+    <aside class="paste-instruction-banner">
+      <span>🔥 <strong>Быстрый захват:</strong> Сделайте скриншот <span class="kbd-badge">Win + Shift + S</span> &rarr; Выберите слот карточки &rarr; Нажмите <span class="kbd-badge">Ctrl + V</span></span>
+      <span>&bull;</span>
+      <span>🔍 <strong>Просмотр товаров:</strong> Нажмите на любой скриншот, чтобы увеличить и рассмотреть мелкие иконки</span>
+    </aside>
+
+    <!-- MAIN CARDS VIEWPORT -->
+    <main class="main-content" id="main-content-container">
+      <!-- Cards dynamically rendered by app.js -->
+    </main>
+
+    <!-- ADD CARD MODAL -->
+    <div id="add-card-modal" class="bighat-modal modal-hidden">
+      <div class="modal-backdrop"></div>
+      <div class="modal-window form-modal-window">
+        <div class="modal-header">
+          <div class="modal-title-group">
+            <span class="modal-rune">&#10022;</span>
+            <h3 class="modal-title">ДОБАВИТЬ НОВУЮ КАРТОЧКУ</h3>
+          </div>
+          <button class="modal-close-btn" title="Закрыть">&times;</button>
+        </div>
+
+        <form id="add-card-form" class="modal-form-body">
+          <div class="form-group">
+            <label for="new-card-tab">Раздел трекера:</label>
+            <select id="new-card-tab">
+              <option value="merchants">Торговцы</option>
+              <option value="bosses">Боссы (Арены)</option>
+              <option value="locations">Локации</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="new-card-name">Название (Торговец / Арена / Локация):</label>
+            <input type="text" id="new-card-name" placeholder="например: Стрейд из Олафиса" required autocomplete="off">
+          </div>
+
+          <div class="form-group">
+            <label for="new-card-location">Местоположение / Описание:</label>
+            <input type="text" id="new-card-location" placeholder="например: Забытая Крепость, верхняя камера" autocomplete="off">
+          </div>
+
+          <div class="modal-footer" style="padding-top:16px;">
+            <button type="button" class="bighat-btn btn-secondary btn-cancel-add-card">Отмена</button>
+            <button type="submit" class="bighat-btn btn-gold">Создать карточку</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- HELP MODAL -->
+    <div id="help-modal" class="bighat-modal modal-hidden">
+      <div class="modal-backdrop"></div>
+      <div class="modal-window form-modal-window" style="max-width: 600px;">
+        <div class="modal-header">
+          <div class="modal-title-group">
+            <span class="modal-rune">&#128366;</span>
+            <h3 class="modal-title">ИНСТРУКЦИЯ ПО РАБОТЕ С ТРЕКЕРОМ</h3>
+          </div>
+          <button class="modal-close-btn" title="Закрыть">&times;</button>
+        </div>
+
+        <div class="help-modal-body">
+          <div class="help-step-item">
+            <div class="help-step-num">1</div>
+            <div class="help-step-text">
+              <strong>Снимок экрана во время игры:</strong>
+              <p>В Dark Souls 2 откройте меню магазина у торговца или сундук и нажмите <span class="kbd-badge">Win + Shift + S</span> для выделения области экрана.</p>
+            </div>
+          </div>
+
+          <div class="help-step-item">
+            <div class="help-step-num">2</div>
+            <div class="help-step-text">
+              <strong>Быстрая вставка (Ctrl+V):</strong>
+              <p>Переключитесь в BigHat Tracker, кликните по нужному слоту карточки (он подсветится оранжевым пламенем) и нажмите <span class="kbd-badge">Ctrl + V</span>.</p>
+            </div>
+          </div>
+
+          <div class="help-step-item">
+            <div class="help-step-num">3</div>
+            <div class="help-step-text">
+              <strong>Тегирование:</strong>
+              <p>Нажмите кнопку <span class="kbd-badge">+</span> под карточкой, чтобы добавить теги найденных предметов (Оружие, Титанит, Заклинания, Кольца). Это позволит моментально находить нужные товары через строку поиска!</p>
+            </div>
+          </div>
+
+          <div class="help-step-item">
+            <div class="help-step-num">4</div>
+            <div class="help-step-text">
+              <strong>Боссы и Арены:</strong>
+              <p>Во вкладке «Боссы» отмечайте, какой именно босс появился на арене (в рандомайзере боссы меняются местами) и прикрепляйте скриншот дропа его души.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="bighat-btn btn-gold btn-close-help">Понятно, к игре!</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOAST NOTIFICATIONS CONTAINER -->
+    <div id="toast-container"></div>
+  </div>
+
+  <!-- Main Application Script (ES Module) -->
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
