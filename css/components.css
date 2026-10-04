@@ -930,13 +930,16 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  height: 26px;
+  box-sizing: border-box;
   background: #10141f;
   border: 1px solid #2d3748;
-  border-radius: 16px;
-  padding: 4px 10px;
+  border-radius: 13px;
+  padding: 0 10px;
   font-size: 12px;
   color: #e2e8f0;
   transition: var(--transition);
+  line-height: 1;
 }
 
 .tag-pill:hover {
@@ -945,19 +948,32 @@
 }
 
 .tag-pill-icon {
-  font-size: 13px;
+  font-size: 12px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tag-pill-label {
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
 }
 
 .tag-remove-btn {
   background: transparent;
   border: none;
   color: #64748b;
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1;
   cursor: pointer;
-  padding: 0 2px;
+  padding: 0;
+  margin-left: 2px;
   border-radius: 50%;
-  display: flex;
+  width: 14px;
+  height: 14px;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
 }
@@ -970,6 +986,7 @@
 .btn-add-tag {
   width: 26px;
   height: 26px;
+  box-sizing: border-box;
   border-radius: 5px;
   background: #141924;
   border: 1.5px solid var(--gold-border);
