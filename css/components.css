@@ -146,6 +146,24 @@
   font-size: 15px;
 }
 
+.tab-icon-img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  flex-shrink: 0;
+  display: block;
+  pointer-events: none;
+  transition: var(--transition);
+}
+
+.tab-button:hover .tab-icon-img {
+  filter: drop-shadow(0 0 6px rgba(212, 175, 55, 0.45));
+}
+
+.tab-button.active .tab-icon-img {
+  filter: drop-shadow(0 0 6px rgba(234, 88, 12, 0.6));
+}
+
 /* Right Section: Search & Actions */
 .header-right-actions {
   display: flex;
