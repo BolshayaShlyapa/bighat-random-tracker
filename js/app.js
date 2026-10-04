@@ -225,7 +225,7 @@ class App {
           name,
           location: location || 'Дранглик',
           avatar: tab === 'merchants' ? './assets/images/merchant_melentia.jpg' : tab === 'bosses' ? './assets/images/arena_last_giant.jpg' : './assets/images/location_majula.jpg',
-          status: tab === 'bosses' ? { defeated: false, asceticCount: 0, lootCollected: false } : tab === 'merchants' ? { hasGift: false, isImportant: false } : { cleared: false, farmable: false, asceticCount: 0 },
+          status: tab === 'bosses' ? { asceticCount: 0, isImportant: false } : tab === 'merchants' ? { hasGift: false, isImportant: false } : { cleared: false, farmable: false, asceticCount: 0 },
           spawnedBoss: tab === 'bosses' ? { id: "unknown", name: "Не исследован (Нажмите для выбора)", icon: "❓", category: "Неизвестно" } : null
         });
 
@@ -294,8 +294,8 @@ class App {
       return matchName || matchLoc || matchBoss || matchTags;
     });
 
-    // Sort merchants: important merchants to the very top
-    if (this.currentTab === 'merchants') {
+    // Sort merchants and bosses: important items to the very top
+    if (this.currentTab === 'merchants' || this.currentTab === 'bosses') {
       filtered.sort((a, b) => {
         const aImp = Boolean(a.status?.isImportant);
         const bImp = Boolean(b.status?.isImportant);
@@ -335,7 +335,7 @@ class App {
 
   // Create Card Component (Wireframe 1, 2, 3)
   createCardElement(card, tab) {
-    const isImportant = tab === 'merchants' && Boolean(card.status?.isImportant);
+    const isImportant = (tab === 'merchants' || tab === 'bosses') && Boolean(card.status?.isImportant);
     const cardEl = document.createElement('div');
     cardEl.className = `tracker-card card-${tab} ${isImportant ? 'is-important' : ''}`;
     cardEl.dataset.cardId = card.id;
@@ -355,24 +355,24 @@ class App {
     }).join('');
 
     // Left Column Content
+    const lockClosedSvg = `
+      <svg class="status-lock-svg" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        <circle cx="12" cy="16" r="1.2" fill="currentColor"></circle>
+      </svg>`;
+
+    const lockOpenSvg = `
+      <svg class="status-lock-svg lock-open" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+        <path d="M7 11V7a5 5 0 0 1 9.9-1"></path>
+        <circle cx="12" cy="16" r="1.2" fill="currentColor"></circle>
+      </svg>`;
+
     let statusDotsHtml = '';
     if (tab === 'merchants') {
       const s = card.status || {};
       const isFound = (card.slots || []).some(slot => Boolean(slot.image));
-
-      const lockClosedSvg = `
-        <svg class="status-lock-svg" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-          <circle cx="12" cy="16" r="1.2" fill="currentColor"></circle>
-        </svg>`;
-
-      const lockOpenSvg = `
-        <svg class="status-lock-svg lock-open" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-          <path d="M7 11V7a5 5 0 0 1 9.9-1"></path>
-          <circle cx="12" cy="16" r="1.2" fill="currentColor"></circle>
-        </svg>`;
 
       statusDotsHtml = `
         <div class="status-indicators merchant-status-indicators">
@@ -394,17 +394,24 @@ class App {
       `;
     } else if (tab === 'bosses') {
       const s = card.status || {};
+      const isDefeated = (card.slots || []).some(slot => Boolean(slot.image));
+
       statusDotsHtml = `
-        <div class="status-indicators">
-          <label class="status-box ${s.defeated ? 'active' : ''}" title="Босс повержен" data-status-key="defeated">
-            <span class="status-square">${s.defeated ? '■' : '□'}</span> Повержен
-          </label>
-          <label class="status-box ${s.lootCollected ? 'active' : ''}" title="Лут и душа собраны" data-status-key="lootCollected">
-            <span class="status-square">${s.lootCollected ? '■' : '□'}</span> Лут взят
-          </label>
-          <label class="status-box status-ascetic" title="Уровень Угля Вражды (нажмите для изменения)" data-status-key="asceticCount">
-            <span class="status-square">&#128293;</span> +${s.asceticCount || 0}
-          </label>
+        <div class="status-indicators boss-status-indicators">
+          <div class="status-row">
+            <label class="status-box status-ascetic" title="Уголь Вражды (+1 при нажатии, до +8, далее сброс)" data-status-key="asceticCount">
+              <span class="status-square">&#128293;</span> Уголь +${s.asceticCount || 0}
+            </label>
+            <label class="status-box status-box-important ${s.isImportant ? 'active' : ''}" title="Важный Дроп (нажмите, чтобы поднять босспит в самый верх)" data-status-key="isImportant">
+              <span class="status-square">${s.isImportant ? '■' : '□'}</span> Важный Дроп
+            </label>
+          </div>
+          <div class="status-row status-row-sub">
+            <div class="status-box status-found-badge ${isDefeated ? 'is-found active' : 'not-found'}" title="${isDefeated ? 'Босс повержен (скриншот загружен)' : 'Босс еще не повержен (загрузите скриншот в карточку)'}">
+              <span class="status-lock-icon">${isDefeated ? lockOpenSvg : lockClosedSvg}</span>
+              <span class="status-lock-text">Повержен</span>
+            </div>
+          </div>
         </div>
       `;
     } else {

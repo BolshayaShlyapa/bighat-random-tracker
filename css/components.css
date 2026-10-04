@@ -441,21 +441,24 @@
   flex-wrap: wrap;
 }
 
-.status-indicators.merchant-status-indicators {
+.status-indicators.merchant-status-indicators,
+.status-indicators.boss-status-indicators {
   flex-direction: column;
   gap: 6px;
   flex-wrap: nowrap;
 }
 
-.merchant-status-indicators .status-row {
+.merchant-status-indicators .status-row,
+.boss-status-indicators .status-row {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 6px;
   width: 100%;
 }
 
-.merchant-status-indicators .status-row-sub {
+.merchant-status-indicators .status-row-sub,
+.boss-status-indicators .status-row-sub {
   margin-top: 2px;
 }
 
@@ -561,6 +564,12 @@
   border-color: var(--ember-amber);
   color: var(--ember-bright);
   background: rgba(234, 88, 12, 0.1);
+}
+
+.status-box.status-ascetic:hover {
+  border-color: #f97316;
+  background: rgba(234, 88, 12, 0.22);
+  color: #fdba74;
 }
 
 .status-square {

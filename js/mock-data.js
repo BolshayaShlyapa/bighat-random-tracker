@@ -334,7 +334,7 @@ export function getInitialData() {
         name: "Арена Последнего Гиганта",
         location: "Лес Павших Гигантов (Подвал)",
         avatar: "./assets/images/arena_last_giant.jpg",
-        status: { defeated: true, asceticCount: 1, lootCollected: true },
+        status: { asceticCount: 1, isImportant: false },
         spawnedBoss: {
           id: "fume_knight",
           name: "Дымный Рыцарь (Fume Knight)",
@@ -351,7 +351,7 @@ export function getInitialData() {
         name: "Арена Всадника на Драконе",
         location: "Башня Хейда (Круглая арена у моря)",
         avatar: "./assets/images/arena_dragonrider.jpg",
-        status: { defeated: true, asceticCount: 0, lootCollected: true },
+        status: { asceticCount: 0, isImportant: false },
         spawnedBoss: {
           id: "pursuer",
           name: "Преследователь (The Pursuer)",

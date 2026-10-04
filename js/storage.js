@@ -36,6 +36,13 @@ class StorageService {
               if (m.status.isImportant === undefined) m.status.isImportant = false;
             });
           }
+          if (Array.isArray(parsed.bosses)) {
+            parsed.bosses.forEach(b => {
+              if (!b.status) b.status = {};
+              if (b.status.asceticCount === undefined) b.status.asceticCount = 0;
+              if (b.status.isImportant === undefined) b.status.isImportant = false;
+            });
+          }
           return parsed;
         }
       }
@@ -187,10 +194,13 @@ class StorageService {
       const nextVal = !card.status.isImportant;
       card.status.isImportant = nextVal;
       card.status.importantAt = nextVal ? Date.now() : 0;
+    } else if (statusKey === 'asceticCount') {
+      const current = typeof card.status.asceticCount === 'number' ? card.status.asceticCount : 0;
+      card.status.asceticCount = current >= 8 ? 0 : current + 1;
     } else if (typeof card.status[statusKey] === 'boolean') {
       card.status[statusKey] = !card.status[statusKey];
     } else if (typeof card.status[statusKey] === 'number') {
-      card.status[statusKey] = (card.status[statusKey] + 1) % 10; // ascetic level
+      card.status[statusKey] = (card.status[statusKey] + 1) % 9; // ascetic level up to 8
     } else {
       card.status[statusKey] = true;
     }
