@@ -70,6 +70,15 @@ class App {
       searchInput.focus();
     });
 
+    const searchWrapper = document.querySelector('.search-wrapper');
+    if (searchWrapper && searchInput) {
+      searchWrapper.addEventListener('click', (e) => {
+        if (e.target !== searchClear) {
+          searchInput.focus();
+        }
+      });
+    }
+
     // Reset Demo
     const resetBtn = document.getElementById('btn-reset-demo');
     if (resetBtn) {
@@ -110,10 +119,26 @@ class App {
       });
     }
 
-    // Add Card Button
-    const addCardBtn = document.getElementById('btn-add-card');
-    if (addCardBtn) {
-      addCardBtn.addEventListener('click', () => this.openAddCardModal());
+    // Seed Inputs (up to 15 digits, digits only, persisted in localStorage)
+    ['seed-items', 'seed-enemies'].forEach(id => {
+      const input = document.getElementById(id);
+      if (input) {
+        const saved = localStorage.getItem(`bighat_${id}`);
+        if (saved) input.value = saved;
+
+        input.addEventListener('input', (e) => {
+          e.target.value = e.target.value.replace(/\D/g, '').slice(0, 15);
+          localStorage.setItem(`bighat_${id}`, e.target.value);
+        });
+      }
+    });
+
+    // Save Run Button (placeholder - does nothing for now as requested)
+    const saveRunBtn = document.getElementById('btn-save-run');
+    if (saveRunBtn) {
+      saveRunBtn.addEventListener('click', () => {
+        // Пока ничего не делает по требованию пользователя
+      });
     }
 
     // Help Button (Opens large instruction modal)

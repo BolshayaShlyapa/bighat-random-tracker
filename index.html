@@ -16,7 +16,7 @@
 
   <!-- Stylesheets -->
   <link rel="stylesheet" href="./css/dark-souls-theme.css">
-  <link rel="stylesheet" href="./css/components.css?v=8">
+  <link rel="stylesheet" href="./css/components.css?v=12">
 </head>
 <body class="instruction-open">
 
@@ -55,31 +55,21 @@
           <div class="search-wrapper">
             <span class="search-icon">&#128269;</span>
             <input type="text" id="search-input" class="search-input" placeholder="Поиск по имени или тегу..." autocomplete="off">
-            <span class="search-shortcut-hint">/</span>
             <button id="search-clear" class="btn-clear" style="display:none;" title="Очистить поиск">&times;</button>
           </div>
 
-          <!-- Stats Pill -->
-          <div id="header-stats" class="header-stats">
-            <!-- Dynamically populated -->
+          <!-- Unobtrusive seeds inputs (до 15 цифр) -->
+          <div class="seeds-group" title="Сиды рандомайзера для сохранения забега">
+            <input type="text" id="seed-items" class="seed-input" placeholder="Сид предметов" maxlength="15" inputmode="numeric" autocomplete="off" title="Сид зарандомленных предметов (до 15 цифр)">
+            <input type="text" id="seed-enemies" class="seed-input" placeholder="Сид врагов" maxlength="15" inputmode="numeric" autocomplete="off" title="Сид зарандомленных врагов (до 15 цифр)">
           </div>
 
           <!-- Header Action buttons -->
           <div class="header-action-group">
-            <button type="button" class="bighat-btn btn-sm btn-gold" id="btn-add-card" title="Добавить новую карточку">
-              + Карточка
+            <button type="button" class="bighat-btn btn-sm btn-gold btn-save-run" id="btn-save-run" title="Сохранить забег">
+              💾 Сохранить Забег
             </button>
-            <button type="button" class="bighat-btn btn-sm btn-secondary" id="btn-export-json" title="Сохранить бэкап данных в файл JSON">
-              💾 Экспорт
-            </button>
-            <button type="button" class="bighat-btn btn-sm btn-secondary" id="btn-import-json" title="Загрузить бэкап из JSON">
-              📂 Импорт
-            </button>
-            <input type="file" id="import-file-input" accept=".json" style="display:none;">
-            <button type="button" class="bighat-btn btn-sm btn-secondary" id="btn-reset-demo" title="Сбросить всё и вернуть демо-данные">
-              🔄 Демо
-            </button>
-            <button type="button" class="bighat-btn btn-sm btn-secondary" id="btn-help" title="Справка и горячие клавиши">
+            <button type="button" class="bighat-btn btn-sm btn-secondary" id="btn-help" title="Справка и инструкция">
               ❓
             </button>
           </div>
