@@ -442,14 +442,16 @@
 }
 
 .status-indicators.merchant-status-indicators,
-.status-indicators.boss-status-indicators {
+.status-indicators.boss-status-indicators,
+.status-indicators.location-status-indicators {
   flex-direction: column;
   gap: 6px;
   flex-wrap: nowrap;
 }
 
 .merchant-status-indicators .status-row,
-.boss-status-indicators .status-row {
+.boss-status-indicators .status-row,
+.location-status-indicators .status-row {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -458,7 +460,8 @@
 }
 
 .merchant-status-indicators .status-row-sub,
-.boss-status-indicators .status-row-sub {
+.boss-status-indicators .status-row-sub,
+.location-status-indicators .status-row-sub {
   margin-top: 2px;
 }
 
@@ -623,6 +626,20 @@
   border-radius: var(--radius-sm);
   padding: 10px 14px;
   margin-bottom: 4px;
+  cursor: pointer;
+  transition: var(--transition);
+  user-select: none;
+}
+
+.boss-spawn-banner:hover {
+  border-color: var(--gold-primary);
+  background: linear-gradient(90deg, #1f2638 0%, #161b27 100%);
+  box-shadow: 0 0 14px rgba(212, 175, 55, 0.2);
+  transform: translateY(-1px);
+}
+
+.boss-spawn-banner:active {
+  transform: translateY(0);
 }
 
 .boss-spawn-left {

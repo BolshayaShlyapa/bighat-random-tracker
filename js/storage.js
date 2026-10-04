@@ -43,6 +43,13 @@ class StorageService {
               if (b.status.isImportant === undefined) b.status.isImportant = false;
             });
           }
+          if (Array.isArray(parsed.locations)) {
+            parsed.locations.forEach(l => {
+              if (!l.status) l.status = {};
+              if (l.status.explored === undefined) l.status.explored = Boolean(l.status.cleared);
+              if (l.status.isImportant === undefined) l.status.isImportant = false;
+            });
+          }
           return parsed;
         }
       }

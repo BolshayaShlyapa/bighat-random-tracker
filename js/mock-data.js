@@ -370,7 +370,7 @@ export function getInitialData() {
         name: "Маджула (Majula)",
         location: "Главный хаб Дранглика",
         avatar: "./assets/images/location_majula.jpg",
-        status: { asceticCount: 2, cleared: true, farmable: true },
+        status: { explored: true, isImportant: false },
         slots: [
           { id: "s1", label: "Слот 1", image: null },
           { id: "s2", label: "Слот 2", image: null },
@@ -383,7 +383,7 @@ export function getInitialData() {
         name: "Лес Павших Гигантов",
         location: "Вторая костёрная зона (Башня кардинала)",
         avatar: "./assets/images/location_forest.jpg",
-        status: { asceticCount: 1, cleared: false, farmable: true },
+        status: { explored: false, isImportant: false },
         slots: [
           { id: "s1", label: "Слот 1", image: null },
           { id: "s2", label: "Слот 2", image: null },

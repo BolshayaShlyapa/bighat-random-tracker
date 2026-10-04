@@ -225,7 +225,7 @@ class App {
           name,
           location: location || 'Дранглик',
           avatar: tab === 'merchants' ? './assets/images/merchant_melentia.jpg' : tab === 'bosses' ? './assets/images/arena_last_giant.jpg' : './assets/images/location_majula.jpg',
-          status: tab === 'bosses' ? { asceticCount: 0, isImportant: false } : tab === 'merchants' ? { hasGift: false, isImportant: false } : { cleared: false, farmable: false, asceticCount: 0 },
+          status: tab === 'bosses' ? { asceticCount: 0, isImportant: false } : tab === 'merchants' ? { hasGift: false, isImportant: false } : { explored: false, isImportant: false },
           spawnedBoss: tab === 'bosses' ? { id: "unknown", name: "Не исследован (Нажмите для выбора)", icon: "❓", category: "Неизвестно" } : null
         });
 
@@ -294,8 +294,8 @@ class App {
       return matchName || matchLoc || matchBoss || matchTags;
     });
 
-    // Sort merchants and bosses: important items to the very top
-    if (this.currentTab === 'merchants' || this.currentTab === 'bosses') {
+    // Sort merchants, bosses, and locations: important items to the very top
+    if (this.currentTab === 'merchants' || this.currentTab === 'bosses' || this.currentTab === 'locations') {
       filtered.sort((a, b) => {
         const aImp = Boolean(a.status?.isImportant);
         const bImp = Boolean(b.status?.isImportant);
@@ -335,7 +335,7 @@ class App {
 
   // Create Card Component (Wireframe 1, 2, 3)
   createCardElement(card, tab) {
-    const isImportant = (tab === 'merchants' || tab === 'bosses') && Boolean(card.status?.isImportant);
+    const isImportant = (tab === 'merchants' || tab === 'bosses' || tab === 'locations') && Boolean(card.status?.isImportant);
     const cardEl = document.createElement('div');
     cardEl.className = `tracker-card card-${tab} ${isImportant ? 'is-important' : ''}`;
     cardEl.dataset.cardId = card.id;
@@ -416,17 +416,24 @@ class App {
       `;
     } else {
       const s = card.status || {};
+      const isAshes = (card.slots || []).some(slot => Boolean(slot.image));
+
       statusDotsHtml = `
-        <div class="status-indicators">
-          <label class="status-box ${s.cleared ? 'active' : ''}" title="Локация зачищена" data-status-key="cleared">
-            <span class="status-square">${s.cleared ? '■' : '□'}</span> Зачищено
-          </label>
-          <label class="status-box ${s.farmable ? 'active' : ''}" title="Абуз аскетиком доступен" data-status-key="farmable">
-            <span class="status-square">${s.farmable ? '■' : '□'}</span> Абуз
-          </label>
-          <label class="status-box status-ascetic" title="Уровень Угля Вражды (нажмите для изменения)" data-status-key="asceticCount">
-            <span class="status-square">&#128293;</span> +${s.asceticCount || 0}
-          </label>
+        <div class="status-indicators location-status-indicators">
+          <div class="status-row">
+            <label class="status-box ${s.explored ? 'active' : ''}" title="Локация исследована (нажмите для отметки)" data-status-key="explored">
+              <span class="status-square">${s.explored ? '■' : '□'}</span> Исследовано
+            </label>
+            <label class="status-box status-box-important ${s.isImportant ? 'active' : ''}" title="Важный лут (нажмите, чтобы поднять в самый верх)" data-status-key="isImportant">
+              <span class="status-square">${s.isImportant ? '■' : '□'}</span> Важный лут
+            </label>
+          </div>
+          <div class="status-row status-row-sub">
+            <div class="status-box status-found-badge ${isAshes ? 'is-found active' : 'not-found'}" title="${isAshes ? 'Жаждет угли (скриншот загружен)' : 'Жаждет угли (загрузите скриншот в карточку)'}">
+              <span class="status-lock-icon">${isAshes ? lockOpenSvg : lockClosedSvg}</span>
+              <span class="status-lock-text">Жаждет угли</span>
+            </div>
+          </div>
         </div>
       `;
     }
@@ -436,7 +443,7 @@ class App {
     if (tab === 'bosses') {
       const b = card.spawnedBoss || { id: "unknown", name: "Не исследован (Нажмите для выбора)", icon: "❓", category: "Неизвестно" };
       bossSpawnRowHtml = `
-        <div class="boss-spawn-banner" data-card-id="${card.id}">
+        <div class="boss-spawn-banner" data-card-id="${card.id}" title="Нажмите, чтобы выбрать или изменить заспавнившегося босса">
           <div class="boss-spawn-left">
             <div class="boss-spawn-avatar">${b.icon || '👑'}</div>
             <div class="boss-spawn-info">
@@ -445,9 +452,6 @@ class App {
               <span class="boss-spawn-cat">${b.category || ''}</span>
             </div>
           </div>
-          <button type="button" class="bighat-btn btn-sm btn-gold btn-choose-boss" title="Выбрать босса">
-            &#128081; Сменить босса
-          </button>
         </div>
       `;
     }
@@ -543,10 +547,10 @@ class App {
       });
     });
 
-    // Boss selector button (Wireframe 2)
-    const bossBtn = cardEl.querySelector('.btn-choose-boss');
-    if (bossBtn) {
-      bossBtn.addEventListener('click', (e) => {
+    // Boss selector banner click (Wireframe 2)
+    const bossBanner = cardEl.querySelector('.boss-spawn-banner');
+    if (bossBanner) {
+      bossBanner.addEventListener('click', (e) => {
         e.stopPropagation();
         bossPicker.open(card.id);
       });
