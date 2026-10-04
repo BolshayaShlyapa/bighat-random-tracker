@@ -3,7 +3,7 @@
  */
 import { getInitialData, TAG_CATEGORIES, DS2_BOSSES } from './mock-data.js';
 
-const STORAGE_KEY = 'bighat_random_tracker_ds2_v1';
+const STORAGE_KEY = 'bighat_random_tracker_ds2_v2';
 
 class StorageService {
   constructor() {

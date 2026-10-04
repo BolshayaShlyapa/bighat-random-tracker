@@ -453,11 +453,18 @@ class App {
 
         pasteHandler.setActiveTarget(tab, cardId, slotId, slotEl);
 
-        // If empty, also allow instant upload on double click or prompt
+        // If empty, toast prompt
         if (slotEl.classList.contains('is-empty')) {
           pasteHandler.showToast(`🎯 Выбран слот: "${slotObj ? slotObj.label : 'Слот'}". Нажмите Ctrl+V для вставки!`, 'info');
-        } else if (slotObj && slotObj.image) {
-          // Open lightbox
+        } else {
+          pasteHandler.showToast(`🎯 Слот выбран: нажмите Ctrl+V для замены скриншота`, 'info');
+        }
+      });
+
+      // Double-click on slot also opens lightbox
+      slotEl.addEventListener('dblclick', (e) => {
+        if (e.target.closest('button')) return;
+        if (slotObj && slotObj.image) {
           lightbox.open({
             tab,
             cardId,
