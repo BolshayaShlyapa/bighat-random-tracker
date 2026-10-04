@@ -164,6 +164,12 @@
   filter: drop-shadow(0 0 6px rgba(234, 88, 12, 0.6));
 }
 
+.tab-label {
+  display: inline-block;
+  transform: translateY(2px);
+  line-height: 1;
+}
+
 /* Right Section: Search & Actions */
 .header-right-actions {
   display: flex;
