@@ -133,6 +133,38 @@ class App {
       }
     });
 
+    // New Run Button (resets all tags, statuses, and screenshots across all tabs)
+    const newRunBtn = document.getElementById('btn-new-run');
+    if (newRunBtn) {
+      newRunBtn.addEventListener('click', () => {
+        if (!confirm('Начать новый забег?\n\nВсе скриншоты, теги и статусы на всех вкладках будут сброшены.')) {
+          return;
+        }
+
+        storage.resetRun();
+
+        // Очистить сиды забега
+        ['seed-items', 'seed-enemies'].forEach(id => {
+          const input = document.getElementById(id);
+          if (input) input.value = '';
+          localStorage.removeItem(`bighat_${id}`);
+        });
+
+        // Сбросить активную цель вставки и поиск
+        pasteHandler.clearActiveTarget();
+        const searchInput = document.getElementById('search-input');
+        const searchClear = document.getElementById('search-clear');
+        if (searchInput && searchInput.value) {
+          searchInput.value = '';
+          if (searchClear) searchClear.style.display = 'none';
+          this.searchQuery = '';
+          this.renderCurrentTab();
+        }
+
+        pasteHandler.showToast('💀 Начат новый забег! Все скриншоты, теги и статусы сброшены.', 'warning');
+      });
+    }
+
     // Save Run Button (placeholder - does nothing for now as requested)
     const saveRunBtn = document.getElementById('btn-save-run');
     if (saveRunBtn) {

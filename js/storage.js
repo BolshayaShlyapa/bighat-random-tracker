@@ -77,6 +77,38 @@ class StorageService {
     this.notify();
   }
 
+  resetRun() {
+    ['merchants', 'bosses', 'locations'].forEach(tab => {
+      if (Array.isArray(this.data[tab])) {
+        this.data[tab].forEach(card => {
+          // 1. Сброс всех тегов
+          card.tags = [];
+
+          // 2. Сброс всех скриншотов во всех слотах
+          if (Array.isArray(card.slots)) {
+            card.slots.forEach(slot => {
+              slot.image = null;
+            });
+          }
+
+          // 3. Сброс всех статусов
+          if (tab === 'merchants') {
+            card.status = { hasGift: false, isImportant: false };
+          } else if (tab === 'bosses') {
+            card.status = { asceticCount: 0, isImportant: false };
+            card.spawnedBoss = { id: "unknown", name: "Не исследован (Нажмите для выбора)", icon: "❓", category: "Неизвестно" };
+          } else if (tab === 'locations') {
+            card.status = { explored: false, isImportant: false };
+          } else {
+            card.status = { isImportant: false };
+          }
+        });
+      }
+    });
+
+    this.notify();
+  }
+
   exportJson() {
     const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(this.data, null, 2));
     const downloadAnchor = document.createElement('a');

@@ -16,7 +16,7 @@
 
   <!-- Stylesheets -->
   <link rel="stylesheet" href="./css/dark-souls-theme.css?v=2">
-  <link rel="stylesheet" href="./css/components.css?v=25">
+  <link rel="stylesheet" href="./css/components.css?v=26">
 </head>
 <body class="instruction-open">
 
@@ -66,10 +66,15 @@
 
           <!-- Header Action buttons -->
           <div class="header-action-group">
-            <button type="button" class="bighat-btn btn-sm btn-gold btn-save-run" id="btn-save-run" title="Сохранить забег">
-              💾 Сохранить Забег
-            </button>
-            <button type="button" class="bighat-btn btn-sm btn-secondary" id="btn-help" title="Справка и инструкция">
+            <div class="run-buttons-group">
+              <button type="button" class="bighat-btn btn-new-run" id="btn-new-run" title="Начать новый забег (сбросить все теги, статусы и скриншоты)">
+                💀 Новый забег
+              </button>
+              <button type="button" class="bighat-btn btn-save-run" id="btn-save-run" title="Сохранить забег">
+                💾 Сохранить забег
+              </button>
+            </div>
+            <button type="button" class="bighat-btn btn-secondary btn-help" id="btn-help" title="Справка и инструкция">
               ❓
             </button>
           </div>
@@ -160,6 +165,6 @@
   </div>
 
   <!-- Main Application Script (ES Module) -->
-  <script type="module" src="./js/app.js?v=4"></script>
+  <script type="module" src="./js/app.js?v=5"></script>
 </body>
 </html>
