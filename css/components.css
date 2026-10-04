@@ -590,46 +590,35 @@
   transition: transform 0.2s ease;
 }
 
-.slot-badge-label {
+/* Corner Delete Button on Filled Slot (only cross button, as requested) */
+.btn-delete-screen-corner {
   position: absolute;
   top: 8px;
-  left: 12px;
-  background: rgba(8, 10, 15, 0.88);
-  border: 1px solid rgba(212, 175, 55, 0.5);
-  border-radius: 4px;
-  padding: 3px 10px;
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--gold-light);
-  backdrop-filter: blur(6px);
-  pointer-events: none;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
-  z-index: 2;
-}
-
-/* Floating Action Toolbar in top right corner - does not obscure or blur screenshot */
-.slot-actions-overlay {
-  position: absolute;
-  top: 8px;
-  right: 12px;
-  background: rgba(8, 10, 15, 0.92);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-sm);
-  backdrop-filter: blur(8px);
+  right: 8px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(15, 18, 26, 0.88);
+  border: 1.5px solid rgba(239, 68, 68, 0.5);
+  color: #fca5a5;
+  font-size: 18px;
+  line-height: 1;
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 6px;
-  opacity: 0;
-  transition: opacity 0.2s ease, transform 0.2s ease;
-  transform: translateY(-2px);
-  z-index: 3;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.7);
+  justify-content: center;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition: var(--transition);
+  z-index: 10;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
 }
 
-.screenshot-slot:hover .slot-actions-overlay {
-  opacity: 1;
-  transform: translateY(0);
+.btn-delete-screen-corner:hover {
+  background: rgba(220, 38, 38, 0.95);
+  border-color: #ef4444;
+  color: #ffffff;
+  transform: scale(1.12);
+  box-shadow: 0 0 12px rgba(239, 68, 68, 0.7);
 }
 
 .btn-add-slot-row {

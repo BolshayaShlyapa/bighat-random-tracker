@@ -345,20 +345,15 @@ class App {
         <div class="screenshot-slot ${hasImage ? 'has-image' : 'is-empty'}" data-slot-id="${slot.id}" data-card-id="${card.id}" data-tab="${tab}">
           ${hasImage ? `
             <div class="slot-thumbnail-container">
-              <img src="${slot.image}" alt="${slot.label}" class="slot-thumbnail" loading="lazy" />
-              <div class="slot-badge-label">${slot.label}</div>
-              <div class="slot-actions-overlay">
-                <button type="button" class="bighat-btn btn-sm btn-gold btn-view-screen" title="Открыть на весь экран с масштабом">&#128065; Просмотр</button>
-                <button type="button" class="bighat-btn btn-sm btn-secondary btn-replace-screen" title="Заменить скриншот (или нажмите Ctrl+V)">&#128260; Заменить</button>
-                <button type="button" class="bighat-btn btn-sm btn-danger btn-delete-screen" title="Удалить скриншот">&times;</button>
-              </div>
+              <img src="${slot.image}" alt="Скриншот" class="slot-thumbnail" loading="lazy" />
+              <button type="button" class="btn-delete-screen-corner" title="Удалить скриншот">&times;</button>
             </div>
           ` : `
             <div class="slot-empty-prompt">
               <div class="slot-empty-icon">&#128248;</div>
               <div class="slot-empty-texts">
-                <span class="slot-empty-title">${slot.label}</span>
-                <span class="slot-paste-hint">Нажмите для выбора слота или нажмите <strong>Ctrl+V</strong></span>
+                <span class="slot-empty-title">Слот для скриншота</span>
+                <span class="slot-paste-hint">Нажмите для выбора этого слота, а затем Ctrl+V</span>
               </div>
               <button type="button" class="bighat-btn btn-xs btn-outline-gold btn-upload-slot">Загрузить файл</button>
             </div>
@@ -452,13 +447,6 @@ class App {
         if (e.target.closest('button')) return;
 
         pasteHandler.setActiveTarget(tab, cardId, slotId, slotEl);
-
-        // If empty, toast prompt
-        if (slotEl.classList.contains('is-empty')) {
-          pasteHandler.showToast(`🎯 Выбран слот: "${slotObj ? slotObj.label : 'Слот'}". Нажмите Ctrl+V для вставки!`, 'info');
-        } else {
-          pasteHandler.showToast(`🎯 Слот выбран: нажмите Ctrl+V для замены скриншота`, 'info');
-        }
       });
 
       // Double-click on slot also opens lightbox
@@ -475,37 +463,12 @@ class App {
         }
       });
 
-      // View screenshot button
-      const viewBtn = slotEl.querySelector('.btn-view-screen');
-      if (viewBtn) {
-        viewBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          lightbox.open({
-            tab,
-            cardId,
-            slotId,
-            imageSrc: slotObj.image,
-            title: `${card.name} — ${slotObj.label}`
-          });
-        });
-      }
-
-      // Replace screenshot button
-      const replaceBtn = slotEl.querySelector('.btn-replace-screen');
-      if (replaceBtn) {
-        replaceBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          pasteHandler.setActiveTarget(tab, cardId, slotId, slotEl);
-          pasteHandler.selectFileForSlot(tab, cardId, slotId);
-        });
-      }
-
-      // Delete screenshot button
-      const deleteBtn = slotEl.querySelector('.btn-delete-screen');
+      // Delete screenshot button (corner cross)
+      const deleteBtn = slotEl.querySelector('.btn-delete-screen-corner');
       if (deleteBtn) {
         deleteBtn.addEventListener('click', (e) => {
           e.stopPropagation();
-          if (confirm('Очистить этот скриншот?')) {
+          if (confirm('Удалить этот скриншот?')) {
             storage.removeSlotImage(tab, cardId, slotId);
             pasteHandler.showToast('🗑 Скриншот удалён', 'info');
           }

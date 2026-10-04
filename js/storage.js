@@ -3,7 +3,7 @@
  */
 import { getInitialData, TAG_CATEGORIES, DS2_BOSSES } from './mock-data.js';
 
-const STORAGE_KEY = 'bighat_random_tracker_ds2_v2';
+const STORAGE_KEY = 'bighat_random_tracker_ds2_v3';
 
 class StorageService {
   constructor() {
@@ -122,7 +122,7 @@ class StorageService {
     const nextNum = card.slots.length + 1;
     const newSlot = {
       id: `s_${Date.now()}_${Math.random().toString(36).substr(2, 4)}`,
-      label: customLabel || `Слот ${nextNum}: Дополнительный скриншот`,
+      label: customLabel || `Слот ${nextNum}`,
       image: null
     };
     card.slots.push(newSlot);
@@ -189,9 +189,9 @@ class StorageService {
     const newCard = {
       id: `${tab[0]}_${Date.now()}`,
       slots: [
-        { id: "s1", label: "Слот 1: Основной скриншот", image: null },
-        { id: "s2", label: "Слот 2: Дополнительный лут", image: null },
-        { id: "s3", label: "Слот 3: Особые предметы", image: null }
+        { id: "s1", label: "Слот 1", image: null },
+        { id: "s2", label: "Слот 2", image: null },
+        { id: "s3", label: "Слот 3", image: null }
       ],
       tags: [],
       ...cardData

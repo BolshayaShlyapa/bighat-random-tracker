@@ -5,7 +5,6 @@ import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const PORT = 8080;
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -19,7 +18,7 @@ const MIME_TYPES = {
   '.ico': 'image/x-icon'
 };
 
-const server = http.createServer((req, res) => {
+function handleRequest(req, res) {
   let reqPath = decodeURI(req.url.split('?')[0]);
   if (reqPath === '/') reqPath = '/index.html';
 
@@ -41,19 +40,19 @@ const server = http.createServer((req, res) => {
       res.end(content);
     }
   });
-});
+}
 
-server.on('error', (err) => {
-  if (err.code === 'EADDRINUSE') {
-    console.log(`Port ${PORT} in use, trying port 3000...`);
-    server.listen(3000, '127.0.0.1', () => {
-      console.log(`BigHat Random Tracker running at http://localhost:3000/`);
-    });
-  } else {
-    console.error(err);
-  }
-});
+function startServerOnPort(port) {
+  const srv = http.createServer(handleRequest);
+  srv.listen(port, '127.0.0.1', () => {
+    console.log(`BigHat Random Tracker running at http://localhost:${port}/`);
+  });
+  srv.on('error', (err) => {
+    console.warn(`Port ${port} not available:`, err.message);
+  });
+  return srv;
+}
 
-server.listen(PORT, '127.0.0.1', () => {
-  console.log(`BigHat Random Tracker running at http://localhost:${PORT}/`);
-});
+// Support both port 3000 and port 8080 simultaneously
+startServerOnPort(3000);
+startServerOnPort(8080);

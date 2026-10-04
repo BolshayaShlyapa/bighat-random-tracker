@@ -308,11 +308,11 @@ export function getInitialData() {
         avatar: "./assets/images/merchant_melentia.jpg",
         status: { movedToMajula: true, unlocked: true, maxInventory: true },
         slots: [
-          { id: "s1", label: "Слот 1: Основные товары", image: null },
-          { id: "s2", label: "Слот 2: Товары после Маджулы", image: null },
-          { id: "s3", label: "Слот 3: Дополнительные расходники", image: null }
+          { id: "s1", label: "Слот 1", image: null },
+          { id: "s2", label: "Слот 2", image: null },
+          { id: "s3", label: "Слот 3", image: null }
         ],
-        tags: ["sword", "titanite_shard", "branch", "human_effigy", "ascetic", "ring_serpent_silver"]
+        tags: []
       },
       {
         id: "m_maughlin",
@@ -321,11 +321,11 @@ export function getInitialData() {
         avatar: "./assets/images/merchant_maughlin.jpg",
         status: { movedToMajula: true, unlocked: true, maxInventory: false },
         slots: [
-          { id: "s1", label: "Слот 1: Комплекты доспехов", image: null },
-          { id: "s2", label: "Слот 2: Уникальные шлемы и щиты", image: null },
-          { id: "s3", label: "Слот 3: Босс-сеты (после 16к душ)", image: null }
+          { id: "s1", label: "Слот 1", image: null },
+          { id: "s2", label: "Слот 2", image: null },
+          { id: "s3", label: "Слот 3", image: null }
         ],
-        tags: ["armor_set", "jester", "shield", "greatshield", "heavy_armor"]
+        tags: []
       }
     ],
     bosses: [
@@ -342,9 +342,9 @@ export function getInitialData() {
           category: "DLC: Мглистая Башня"
         },
         slots: [
-          { id: "s1", label: "Слот 1: Дроп с босса и душа", image: null }
+          { id: "s1", label: "Слот 1", image: null }
         ],
-        tags: ["boss_weapon", "ultragreatsword", "twinkling", "fume_knight"]
+        tags: []
       },
       {
         id: "b_dragonrider",
@@ -359,9 +359,9 @@ export function getInitialData() {
           category: "Ранняя игра"
         },
         slots: [
-          { id: "s1", label: "Слот 1: Дроп с босса и душа", image: null }
+          { id: "s1", label: "Слот 1", image: null }
         ],
-        tags: ["ring_blades", "boss_weapon", "twinkling"]
+        tags: []
       }
     ],
     locations: [
@@ -372,11 +372,11 @@ export function getInitialData() {
         avatar: "./assets/images/location_majula.jpg",
         status: { asceticCount: 2, cleared: true, farmable: true },
         slots: [
-          { id: "s1", label: "Слот 1: Сундуки в Особняке и Колодец", image: null },
-          { id: "s2", label: "Слот 2: Проход к Гигантам и Побережье", image: null },
-          { id: "s3", label: "Слот 3: Яма Маджулы (Gutter Drop)", image: null }
+          { id: "s1", label: "Слот 1", image: null },
+          { id: "s2", label: "Слот 2", image: null },
+          { id: "s3", label: "Слот 3", image: null }
         ],
-        tags: ["estus_shard", "soul_vessel", "ascetic", "ring_binding"]
+        tags: []
       },
       {
         id: "l_forest",
@@ -385,11 +385,11 @@ export function getInitialData() {
         avatar: "./assets/images/location_forest.jpg",
         status: { asceticCount: 1, cleared: false, farmable: true },
         slots: [
-          { id: "s1", label: "Слот 1: Комната с баллистами и сундуки", image: null },
-          { id: "s2", label: "Слот 2: Трупы на крышах и дерево гиганта", image: null },
-          { id: "s3", label: "Слот 3: Деревянный сундук у костра", image: null }
+          { id: "s1", label: "Слот 1", image: null },
+          { id: "s2", label: "Слот 2", image: null },
+          { id: "s3", label: "Слот 3", image: null }
         ],
-        tags: ["ring_chloranthy", "titanite_chunk", "soldier_key", "titanite_shard"]
+        tags: []
       }
     ]
   };

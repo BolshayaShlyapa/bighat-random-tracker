@@ -16,7 +16,7 @@ class PasteHandler {
     document.querySelectorAll('.slot-active-target').forEach(el => {
       el.classList.remove('slot-active-target');
       const hint = el.querySelector('.slot-paste-hint');
-      if (hint) hint.textContent = 'Нажмите или Ctrl+V для вставки';
+      if (hint) hint.textContent = 'Нажмите для выбора этого слота, а затем Ctrl+V';
     });
 
     this.activeTarget = { tab, cardId, slotId };
@@ -24,7 +24,7 @@ class PasteHandler {
     if (element) {
       element.classList.add('slot-active-target');
       const hint = element.querySelector('.slot-paste-hint');
-      if (hint) hint.textContent = '⚡ Готов к вставке: нажмите Ctrl+V прямо сейчас!';
+      if (hint) hint.textContent = '⚡ Слот выбран: нажмите Ctrl+V для вставки (или Esc для отмены)';
     }
   }
 
@@ -32,12 +32,19 @@ class PasteHandler {
     this.activeTarget = null;
     document.querySelectorAll('.slot-active-target').forEach(el => {
       el.classList.remove('slot-active-target');
+      const hint = el.querySelector('.slot-paste-hint');
+      if (hint) hint.textContent = 'Нажмите для выбора этого слота, а затем Ctrl+V';
     });
   }
 
   initGlobalListeners() {
     // Global Paste Event Listener
     window.addEventListener('paste', async (e) => {
+      // IF NO SLOT IS SELECTED, DO NOTHING!
+      if (!this.activeTarget) {
+        return;
+      }
+
       // If user is typing in a regular text input/search, don't hijack unless image is in clipboard
       const activeTag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
       const isInput = activeTag === 'input' || activeTag === 'textarea';
@@ -54,31 +61,20 @@ class PasteHandler {
       }
 
       if (!imageFile) {
-        // Plain text paste into search/input, let default happen
         return;
       }
 
-      // We have an image in clipboard!
+      // We have an image in clipboard and an active slot selected!
       e.preventDefault();
 
-      // If no specific slot was selected, find active card or default to first empty slot in active tab
-      let target = this.activeTarget;
-      if (!target) {
-        target = this.findBestSlotTarget();
-      }
-
-      if (!target) {
-        this.showToast('⚠️ Выберите слот или карточку для вставки скриншота!', 'warning');
-        return;
-      }
-
+      const target = this.activeTarget;
       try {
         const optimizedDataUrl = await this.optimizeImage(imageFile);
         const card = storage.getCard(target.tab, target.cardId);
-        const slot = card ? card.slots.find(s => s.id === target.slotId) : null;
-        const targetName = card ? `${card.name} (${slot ? slot.label : 'Слот'})` : 'Карточка';
+        const targetName = card ? card.name : 'Карточка';
 
         storage.setSlotImage(target.tab, target.cardId, target.slotId, optimizedDataUrl);
+        this.clearActiveTarget();
         this.showToast(`🔥 Скриншот сохранён в: ${targetName}`, 'success');
         this.playSoulAudio();
       } catch (err) {
@@ -87,10 +83,17 @@ class PasteHandler {
       }
     });
 
-    // Global click listener to clear active selection when clicking outside
+    // Pressing Esc key clears slot activation
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && this.activeTarget) {
+        this.clearActiveTarget();
+      }
+    });
+
+    // Clicking outside clears active slot selection
     document.addEventListener('click', (e) => {
-      if (!e.target.closest('.screenshot-slot') && !e.target.closest('.card-header') && !e.target.closest('.modal')) {
-        // keep target if inside modal
+      if (this.activeTarget && !e.target.closest('.screenshot-slot') && !e.target.closest('.modal-window')) {
+        this.clearActiveTarget();
       }
     });
   }
