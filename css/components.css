@@ -270,7 +270,7 @@
 .header-action-group {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 20px;
 }
 
 /* Quick guide / paste indicator banner */
