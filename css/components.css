@@ -1654,6 +1654,17 @@ body.instruction-open .main-content {
   text-align: center;
 }
 
+.empty-state-img {
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto 16px auto;
+  filter: drop-shadow(0 0 14px rgba(212, 175, 55, 0.3)) drop-shadow(0 6px 12px rgba(0, 0, 0, 0.9));
+  pointer-events: none;
+  user-select: none;
+}
+
 .empty-state-icon {
   font-size: 48px;
   margin-bottom: 12px;

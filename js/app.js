@@ -343,7 +343,7 @@ class App {
     if (filtered.length === 0) {
       container.innerHTML = `
         <div class="empty-state">
-          <div class="empty-state-icon">&#128373;</div>
+          <img src="./assets/images/empty_search_hollow.png" alt="" class="empty-state-img">
           <h3 class="empty-state-title">Ничего не найдено</h3>
           <p class="empty-state-desc">По запросу «${query}» в текущей вкладке ничего нет.</p>
           <button class="bighat-btn btn-secondary" onclick="document.getElementById('search-clear').click()">Сбросить поиск</button>
