@@ -225,7 +225,7 @@ class App {
           name,
           location: location || 'Дранглик',
           avatar: tab === 'merchants' ? './assets/images/merchant_melentia.jpg' : tab === 'bosses' ? './assets/images/arena_last_giant.jpg' : './assets/images/location_majula.jpg',
-          status: tab === 'bosses' ? { defeated: false, asceticCount: 0, lootCollected: false } : { unlocked: true, asceticCount: 0 },
+          status: tab === 'bosses' ? { defeated: false, asceticCount: 0, lootCollected: false } : tab === 'merchants' ? { hasGift: false, isImportant: false } : { cleared: false, farmable: false, asceticCount: 0 },
           spawnedBoss: tab === 'bosses' ? { id: "unknown", name: "Не исследован (Нажмите для выбора)", icon: "❓", category: "Неизвестно" } : null
         });
 
@@ -294,6 +294,20 @@ class App {
       return matchName || matchLoc || matchBoss || matchTags;
     });
 
+    // Sort merchants: important merchants to the very top
+    if (this.currentTab === 'merchants') {
+      filtered.sort((a, b) => {
+        const aImp = Boolean(a.status?.isImportant);
+        const bImp = Boolean(b.status?.isImportant);
+        if (aImp && !bImp) return -1;
+        if (!aImp && bImp) return 1;
+        if (aImp && bImp) {
+          return (b.status?.importantAt || 0) - (a.status?.importantAt || 0);
+        }
+        return 0;
+      });
+    }
+
     if (filtered.length === 0) {
       container.innerHTML = `
         <div class="empty-state">
@@ -321,8 +335,9 @@ class App {
 
   // Create Card Component (Wireframe 1, 2, 3)
   createCardElement(card, tab) {
+    const isImportant = tab === 'merchants' && Boolean(card.status?.isImportant);
     const cardEl = document.createElement('div');
-    cardEl.className = `tracker-card card-${tab}`;
+    cardEl.className = `tracker-card card-${tab} ${isImportant ? 'is-important' : ''}`;
     cardEl.dataset.cardId = card.id;
 
     // Helper: Find Tag object
@@ -343,17 +358,38 @@ class App {
     let statusDotsHtml = '';
     if (tab === 'merchants') {
       const s = card.status || {};
+      const isFound = (card.slots || []).some(slot => Boolean(slot.image));
+
+      const lockClosedSvg = `
+        <svg class="status-lock-svg" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          <circle cx="12" cy="16" r="1.2" fill="currentColor"></circle>
+        </svg>`;
+
+      const lockOpenSvg = `
+        <svg class="status-lock-svg lock-open" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 9.9-1"></path>
+          <circle cx="12" cy="16" r="1.2" fill="currentColor"></circle>
+        </svg>`;
+
       statusDotsHtml = `
-        <div class="status-indicators">
-          <label class="status-box ${s.movedToMajula ? 'active' : ''}" title="Переехал в Маджулу" data-status-key="movedToMajula">
-            <span class="status-square">${s.movedToMajula ? '■' : '□'}</span> Маджула
-          </label>
-          <label class="status-box ${s.unlocked ? 'active' : ''}" title="Диалог завершен / Открыт" data-status-key="unlocked">
-            <span class="status-square">${s.unlocked ? '■' : '□'}</span> Открыт
-          </label>
-          <label class="status-box ${s.maxInventory ? 'active' : ''}" title="Максимальный инвентарь" data-status-key="maxInventory">
-            <span class="status-square">${s.maxInventory ? '■' : '□'}</span> Max
-          </label>
+        <div class="status-indicators merchant-status-indicators">
+          <div class="status-row">
+            <label class="status-box status-box-gift ${s.hasGift ? 'active' : ''}" title="Подарок получен от НПС (нажмите для отметки)" data-status-key="hasGift">
+              <span class="status-square">${s.hasGift ? '■' : '□'}</span> Подарок
+            </label>
+            <label class="status-box status-box-important ${s.isImportant ? 'active' : ''}" title="Важный торговец (нажмите, чтобы поднять в самый верх)" data-status-key="isImportant">
+              <span class="status-square">${s.isImportant ? '■' : '□'}</span> Важный
+            </label>
+          </div>
+          <div class="status-row status-row-sub">
+            <div class="status-box status-found-badge ${isFound ? 'is-found active' : 'not-found'}" title="${isFound ? 'Торговец найден (скриншот загружен)' : 'Торговец не найден (загрузите скриншот в карточку)'}">
+              <span class="status-lock-icon">${isFound ? lockOpenSvg : lockClosedSvg}</span>
+              <span class="status-lock-text">Найден</span>
+            </div>
+          </div>
         </div>
       `;
     } else if (tab === 'bosses') {
@@ -495,6 +531,7 @@ class App {
     cardEl.querySelectorAll('.status-box').forEach(box => {
       box.addEventListener('click', () => {
         const key = box.dataset.statusKey;
+        if (!key) return;
         storage.toggleStatus(tab, card.id, key);
       });
     });

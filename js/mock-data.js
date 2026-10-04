@@ -306,7 +306,7 @@ export function getInitialData() {
         name: "Старуха Мелентия",
         location: "Лес Павших Гигантов → Маджула",
         avatar: "./assets/images/merchant_melentia.jpg",
-        status: { movedToMajula: true, unlocked: true, maxInventory: true },
+        status: { hasGift: false, isImportant: false },
         slots: [
           { id: "s1", label: "Слот 1", image: null },
           { id: "s2", label: "Слот 2", image: null },
@@ -319,7 +319,7 @@ export function getInitialData() {
         name: "Маглин из Вольгена",
         location: "Маджула (Лавка Брони)",
         avatar: "./assets/images/merchant_maughlin.jpg",
-        status: { movedToMajula: true, unlocked: true, maxInventory: false },
+        status: { hasGift: false, isImportant: false },
         slots: [
           { id: "s1", label: "Слот 1", image: null },
           { id: "s2", label: "Слот 2", image: null },

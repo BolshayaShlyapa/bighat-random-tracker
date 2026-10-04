@@ -430,7 +430,7 @@
   box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.6);
 }
 
-/* Status Indicators (3 checkboxes / squares under avatar as shown in wireframe) */
+/* Status Indicators (checkboxes / squares under avatar) */
 .status-indicators {
   display: flex;
   align-items: center;
@@ -441,10 +441,28 @@
   flex-wrap: wrap;
 }
 
+.status-indicators.merchant-status-indicators {
+  flex-direction: column;
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+
+.merchant-status-indicators .status-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.merchant-status-indicators .status-row-sub {
+  margin-top: 2px;
+}
+
 .status-box {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   font-size: 11px;
   font-weight: 500;
   color: var(--text-dim);
@@ -466,6 +484,77 @@
   border-color: var(--gold-primary);
   background: rgba(212, 175, 55, 0.12);
   color: var(--gold-bright);
+}
+
+/* Gift Status Box */
+.status-box.status-box-gift.active {
+  border-color: #eab308;
+  background: rgba(234, 179, 8, 0.14);
+  color: #fef08a;
+  box-shadow: 0 0 8px rgba(234, 179, 8, 0.2);
+}
+
+/* Important Status Box */
+.status-box.status-box-important.active {
+  border-color: #f59e0b;
+  background: rgba(245, 158, 11, 0.16);
+  color: #fde047;
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.28);
+}
+
+/* Found Lock Status Badge (Non-clickable) */
+.status-box.status-found-badge {
+  pointer-events: none !important;
+  cursor: default !important;
+  user-select: none;
+  font-size: 11px;
+  padding: 3px 12px;
+  gap: 6px;
+  border-radius: 4px;
+}
+
+/* Found Badge - Locked (No screenshots uploaded yet) */
+.status-box.status-found-badge.not-found {
+  border-color: #1e2433;
+  background: #07090e;
+  color: #64748b;
+  opacity: 0.78;
+}
+
+.status-box.status-found-badge.not-found .status-lock-svg {
+  color: #64748b;
+}
+
+/* Found Badge - Unlocked (Screenshot uploaded into block) */
+.status-box.status-found-badge.is-found {
+  border-color: #d4af37;
+  background: rgba(212, 175, 55, 0.14);
+  color: #fef08a;
+  box-shadow: 0 0 10px rgba(212, 175, 55, 0.25);
+  opacity: 1;
+}
+
+.status-box.status-found-badge.is-found .status-lock-svg {
+  color: #fde047;
+  filter: drop-shadow(0 0 3px rgba(253, 224, 71, 0.5));
+}
+
+.status-lock-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+}
+
+.status-lock-svg {
+  display: block;
+}
+
+/* Highlight important merchant cards */
+.tracker-card.is-important {
+  border-color: rgba(245, 158, 11, 0.45);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.8), 0 0 16px rgba(245, 158, 11, 0.12);
 }
 
 .status-box.status-ascetic {

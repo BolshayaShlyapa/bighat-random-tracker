@@ -29,6 +29,13 @@ class StorageService {
       if (stored) {
         const parsed = JSON.parse(stored);
         if (parsed.merchants && parsed.bosses && parsed.locations) {
+          if (Array.isArray(parsed.merchants)) {
+            parsed.merchants.forEach(m => {
+              if (!m.status) m.status = {};
+              if (m.status.hasGift === undefined) m.status.hasGift = false;
+              if (m.status.isImportant === undefined) m.status.isImportant = false;
+            });
+          }
           return parsed;
         }
       }
@@ -173,11 +180,19 @@ class StorageService {
   // Toggle status indicator (e.g. checkbox in card)
   toggleStatus(tab, cardId, statusKey) {
     const card = this.getCard(tab, cardId);
-    if (!card || !card.status) return false;
-    if (typeof card.status[statusKey] === 'boolean') {
+    if (!card) return false;
+    if (!card.status) card.status = {};
+
+    if (statusKey === 'isImportant') {
+      const nextVal = !card.status.isImportant;
+      card.status.isImportant = nextVal;
+      card.status.importantAt = nextVal ? Date.now() : 0;
+    } else if (typeof card.status[statusKey] === 'boolean') {
       card.status[statusKey] = !card.status[statusKey];
     } else if (typeof card.status[statusKey] === 'number') {
       card.status[statusKey] = (card.status[statusKey] + 1) % 10; // ascetic level
+    } else {
+      card.status[statusKey] = true;
     }
     this.notify();
     return true;
