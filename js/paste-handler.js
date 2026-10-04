@@ -16,7 +16,7 @@ class PasteHandler {
     document.querySelectorAll('.slot-active-target').forEach(el => {
       el.classList.remove('slot-active-target');
       const hint = el.querySelector('.slot-paste-hint');
-      if (hint) hint.textContent = 'Нажмите для выбора этого слота, а затем Ctrl+V';
+      if (hint) hint.innerHTML = 'Нажмите для выбора этого слота, а затем <span class="kbd-badge">Ctrl + V</span>';
     });
 
     this.activeTarget = { tab, cardId, slotId };
@@ -24,7 +24,7 @@ class PasteHandler {
     if (element) {
       element.classList.add('slot-active-target');
       const hint = element.querySelector('.slot-paste-hint');
-      if (hint) hint.textContent = '⚡ Слот выбран: нажмите Ctrl+V для вставки (или Esc для отмены)';
+      if (hint) hint.innerHTML = '⚡ Слот выбран: нажмите <span class="kbd-badge">Ctrl + V</span> для вставки (или <span class="kbd-badge">Esc</span> для отмены)';
     }
   }
 
@@ -33,7 +33,7 @@ class PasteHandler {
     document.querySelectorAll('.slot-active-target').forEach(el => {
       el.classList.remove('slot-active-target');
       const hint = el.querySelector('.slot-paste-hint');
-      if (hint) hint.textContent = 'Нажмите для выбора этого слота, а затем Ctrl+V';
+      if (hint) hint.innerHTML = 'Нажмите для выбора этого слота, а затем <span class="kbd-badge">Ctrl + V</span>';
     });
   }
 

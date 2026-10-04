@@ -69,7 +69,7 @@
 }
 
 .brand-title-line {
-  font-family: var(--font-display);
+  font-family: 'Cinzel Decorative', 'Cinzel', Georgia, serif;
   font-size: 15px;
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -116,10 +116,10 @@
   align-items: center;
   gap: 8px;
   padding: 8px 20px;
-  font-family: var(--font-serif);
+  font-family: 'Alegreya Sans SC', sans-serif;
   font-size: 14px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  font-weight: 500;
+  letter-spacing: 1px;
   text-transform: uppercase;
   color: var(--text-muted);
   background: transparent;
@@ -262,8 +262,9 @@
 
 .btn-save-run {
   white-space: nowrap;
-  font-weight: 600;
-  letter-spacing: 0.03em;
+  font-family: 'Alegreya Sans SC', sans-serif;
+  font-weight: 500;
+  letter-spacing: 1px;
 }
 
 .header-action-group {
@@ -335,6 +336,8 @@
 }
 
 .kbd-badge {
+  display: inline-block;
+  vertical-align: middle;
   background: #181d28;
   border: 1px solid #475569;
   border-radius: 3px;
@@ -343,6 +346,8 @@
   font-family: monospace;
   color: #f1f5f9;
   box-shadow: 0 1px 2px rgba(0,0,0,0.5);
+  line-height: normal;
+  letter-spacing: 0.5px;
 }
 
 /* ==========================================================================
@@ -591,9 +596,11 @@
 }
 
 .card-entity-name {
-  font-family: var(--font-serif);
-  font-size: 15px;
+  font-family: 'Forum', serif;
+  font-size: 16px;
   font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
   color: var(--gold-light);
   line-height: 1.2;
   margin-bottom: 3px;
@@ -601,8 +608,9 @@
 
 .card-entity-sub {
   display: block;
-  font-size: 11px;
-  color: var(--text-dim);
+  font-family: 'Alegreya Sans', sans-serif;
+  font-size: 13px;
+  color: #9a9388;
 }
 
 /* --------------------------------------------------------------------------
@@ -666,21 +674,26 @@
 }
 
 .boss-spawn-label {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
+  font-family: 'Alegreya Sans SC', sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 1px;
   color: var(--ember-bright);
 }
 
 .boss-spawn-name {
-  font-family: var(--font-serif);
+  font-family: 'Forum', serif;
   font-size: 16px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
   color: var(--text-main);
 }
 
 .boss-spawn-cat {
-  font-size: 11px;
-  color: var(--text-dim);
+  font-family: 'Alegreya Sans', sans-serif;
+  font-size: 13px;
+  color: #9a9388;
 }
 
 /* --------------------------------------------------------------------------
@@ -733,6 +746,12 @@
   border-color: var(--ember-bright) !important;
 }
 
+.screenshot-slot.slot-active-target .kbd-badge {
+  border-color: rgba(249, 115, 22, 0.7);
+  box-shadow: 0 0 6px rgba(249, 115, 22, 0.4);
+  color: #ffedd5;
+}
+
 /* Drag over feedback */
 .screenshot-slot.drag-over {
   border-color: var(--soul-blue) !important;
@@ -762,16 +781,18 @@
 }
 
 .slot-empty-title {
-  font-family: var(--font-serif);
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
+  font-family: 'Alegreya Sans SC', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 1px;
+  text-transform: uppercase;
   color: #cbd5e1;
 }
 
 .slot-paste-hint {
-  font-size: 12px;
-  color: #64748b;
+  font-family: 'Alegreya Sans', sans-serif;
+  font-size: 13px;
+  color: #9a9388;
 }
 
 .slot-paste-hint strong {
@@ -863,8 +884,11 @@
   background: transparent;
   border: 1px dashed #334155;
   border-radius: 20px;
-  color: #64748b;
-  font-size: 12px;
+  color: #9a9388;
+  font-family: 'Alegreya Sans SC', sans-serif;
+  font-weight: 500;
+  letter-spacing: 1px;
+  font-size: 13px;
   padding: 5px 16px;
   cursor: pointer;
   transition: var(--transition);

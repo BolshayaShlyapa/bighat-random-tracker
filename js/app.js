@@ -471,7 +471,7 @@ class App {
               <div class="slot-empty-icon">&#128248;</div>
               <div class="slot-empty-texts">
                 <span class="slot-empty-title">Слот для скриншота</span>
-                <span class="slot-paste-hint">Нажмите для выбора этого слота, а затем Ctrl+V</span>
+                <span class="slot-paste-hint">Нажмите для выбора этого слота, а затем <span class="kbd-badge">Ctrl + V</span></span>
               </div>
               <div class="slot-empty-actions">
                 <button type="button" class="bighat-btn btn-xs btn-outline-gold btn-upload-slot">Загрузить файл</button>

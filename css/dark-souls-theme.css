@@ -50,9 +50,10 @@
   --shadow-ember: 0 0 20px rgba(234, 88, 12, 0.35);
 
   /* Font Families */
-  --font-serif: 'Cinzel', Georgia, serif;
+  --font-serif: 'Forum', Georgia, serif;
+  --font-sc: 'Alegreya Sans SC', sans-serif;
+  --font-sans: 'Alegreya Sans', sans-serif;
   --font-display: 'Cinzel Decorative', 'Cinzel', Georgia, serif;
-  --font-sans: 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
 
   /* Radii & Transitions */
   --radius-sm: 4px;
@@ -130,11 +131,11 @@ h1, h2, h3, h4, h5 {
   justify-content: center;
   gap: 6px;
   padding: 8px 16px;
-  font-family: var(--font-sans);
+  font-family: var(--font-sc);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 1px;
   border-radius: var(--radius-sm);
   border: 1px solid transparent;
   cursor: pointer;
