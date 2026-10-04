@@ -133,11 +133,11 @@ class App {
       }
     });
 
-    // New Run Button (resets all tags, statuses, and screenshots across all tabs)
+    // New Run Button (resets all tags, statuses, screenshots, and slots across all tabs)
     const newRunBtn = document.getElementById('btn-new-run');
     if (newRunBtn) {
       newRunBtn.addEventListener('click', () => {
-        if (!confirm('Начать новый забег?\n\nВсе скриншоты, теги и статусы на всех вкладках будут сброшены.')) {
+        if (!confirm('Начать новый забег?\n\nВсе скриншоты, дополнительные слоты, теги и статусы на всех вкладках будут сброшены к стартовым.')) {
           return;
         }
 
@@ -161,7 +161,7 @@ class App {
           this.renderCurrentTab();
         }
 
-        pasteHandler.showToast('💀 Начат новый забег! Все скриншоты, теги и статусы сброшены.', 'warning');
+        pasteHandler.showToast('💀 Начат новый забег! Скриншоты, слоты, теги и статусы сброшены к стартовым.', 'warning');
       });
     }
 

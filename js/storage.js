@@ -84,11 +84,17 @@ class StorageService {
           // 1. Сброс всех тегов
           card.tags = [];
 
-          // 2. Сброс всех скриншотов во всех слотах
-          if (Array.isArray(card.slots)) {
-            card.slots.forEach(slot => {
-              slot.image = null;
-            });
+          // 2. Сброс слотов к стартовым значениям (1 слот для боссов, 3 слота для торговцев и локаций)
+          if (tab === 'bosses') {
+            card.slots = [
+              { id: "s1", label: "Слот 1", image: null }
+            ];
+          } else {
+            card.slots = [
+              { id: "s1", label: "Слот 1", image: null },
+              { id: "s2", label: "Слот 2", image: null },
+              { id: "s3", label: "Слот 3", image: null }
+            ];
           }
 
           // 3. Сброс всех статусов
@@ -250,13 +256,17 @@ class StorageService {
   // Add custom card
   addCard(tab, cardData) {
     if (!this.data[tab]) return false;
+    const starterSlots = tab === 'bosses'
+      ? [{ id: "s1", label: "Слот 1", image: null }]
+      : [
+          { id: "s1", label: "Слот 1", image: null },
+          { id: "s2", label: "Слот 2", image: null },
+          { id: "s3", label: "Слот 3", image: null }
+        ];
+
     const newCard = {
       id: `${tab[0]}_${Date.now()}`,
-      slots: [
-        { id: "s1", label: "Слот 1", image: null },
-        { id: "s2", label: "Слот 2", image: null },
-        { id: "s3", label: "Слот 3", image: null }
-      ],
+      slots: starterSlots,
       tags: [],
       ...cardData
     };
