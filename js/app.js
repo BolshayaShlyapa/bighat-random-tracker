@@ -402,8 +402,8 @@ class App {
             <label class="status-box status-ascetic" title="Уголь Вражды (+1 при нажатии, до +8, далее сброс)" data-status-key="asceticCount">
               <span class="status-square">&#128293;</span> Уголь +${s.asceticCount || 0}
             </label>
-            <label class="status-box status-box-important ${s.isImportant ? 'active' : ''}" title="Важный Дроп (нажмите, чтобы поднять босспит в самый верх)" data-status-key="isImportant">
-              <span class="status-square">${s.isImportant ? '■' : '□'}</span> Важный Дроп
+            <label class="status-box status-box-important ${s.isImportant ? 'active' : ''}" title="Важный дроп (нажмите, чтобы поднять босспит в самый верх)" data-status-key="isImportant">
+              <span class="status-square">${s.isImportant ? '■' : '□'}</span> Важный дроп
             </label>
           </div>
           <div class="status-row status-row-sub">
