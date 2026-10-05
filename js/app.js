@@ -3,7 +3,7 @@
  * Dark Souls 2: Scholar of the First Sin Randomizer
  */
 import { storage } from './storage.js';
-import { TAG_CATEGORIES, DS2_BOSSES, renderResistancesHtml } from './mock-data.js';
+import { TAG_CATEGORIES, DS2_BOSSES, renderResistancesHtml, renderLocationBadgesHtml } from './mock-data.js';
 import { pasteHandler } from './paste-handler.js';
 import { tagPicker } from './tag-picker.js';
 import { bossPicker } from './boss-picker.js';
@@ -542,7 +542,11 @@ class App {
               <span class="covenant-prefix">Ковенант:</span> <span class="covenant-name">«${card.covenant}»</span>
             </div>
           ` : ''}
-          <span class="card-entity-sub">${card.location || ''}</span>
+          ${card.location ? `
+            <div class="card-entity-sub card-entity-locations">
+              ${renderLocationBadgesHtml(card.location)}
+            </div>
+          ` : ''}
         </div>
       </div>
 

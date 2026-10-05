@@ -273,6 +273,22 @@ export function renderResistancesHtml(resistances) {
   `;
 }
 
+/**
+ * Splits location string by comma and renders each location part in its own framed badge.
+ * e.g. "Колокольня Луны, Башня Солнца" -> [Колокольня Луны], [Башня Солнца]
+ */
+export function renderLocationBadgesHtml(locationStr) {
+  if (!locationStr || typeof locationStr !== 'string' || !locationStr.trim()) return '';
+  const parts = locationStr.split(',').map(s => s.trim()).filter(Boolean);
+  if (parts.length === 0) return '';
+
+  return parts.map((part, index) => {
+    const isLast = index === parts.length - 1;
+    const comma = !isLast ? '<span class="card-location-comma">,</span>' : '';
+    return `<span class="card-location-item"><span class="card-location-frame">${part}</span>${comma}</span>`;
+  }).join(' ');
+}
+
 // Dark Souls 2 Bosses Database (41 Bosses with icons & dual melee/ranged resistances)
 export const DS2_BOSSES = [
   {
