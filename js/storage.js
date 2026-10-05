@@ -3,7 +3,7 @@
  */
 import { getInitialData, TAG_CATEGORIES, DS2_BOSSES } from './mock-data.js';
 
-const STORAGE_KEY = 'bighat_random_tracker_ds2_v3';
+const STORAGE_KEY = 'bighat_random_tracker_ds2_v4';
 
 class StorageService {
   constructor() {
@@ -25,10 +25,30 @@ class StorageService {
 
   loadData() {
     try {
-      const stored = localStorage.getItem(STORAGE_KEY);
+      let stored = localStorage.getItem(STORAGE_KEY);
+      // Migrate from v3 if v4 doesn't exist yet
+      if (!stored) {
+        const v3Stored = localStorage.getItem('bighat_random_tracker_ds2_v3');
+        if (v3Stored) {
+          try {
+            const v3Parsed = JSON.parse(v3Stored);
+            const initial = getInitialData();
+            stored = JSON.stringify({
+              merchants: initial.merchants,
+              bosses: v3Parsed.bosses || initial.bosses,
+              locations: v3Parsed.locations || initial.locations
+            });
+          } catch (_) {}
+        }
+      }
+
       if (stored) {
         const parsed = JSON.parse(stored);
         if (parsed.merchants && parsed.bosses && parsed.locations) {
+          // If stored merchants list has old mock data (fewer than 40 or old test IDs)
+          if (!Array.isArray(parsed.merchants) || parsed.merchants.length < 40 || parsed.merchants.some(m => m.id === 'm_melentia')) {
+            parsed.merchants = getInitialData().merchants;
+          }
           if (Array.isArray(parsed.merchants)) {
             parsed.merchants.forEach(m => {
               if (!m.status) m.status = {};
@@ -50,6 +70,7 @@ class StorageService {
               if (l.status.isImportant === undefined) l.status.isImportant = false;
             });
           }
+          this.saveData(parsed);
           return parsed;
         }
       }

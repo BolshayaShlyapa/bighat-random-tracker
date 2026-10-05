@@ -698,6 +698,37 @@
   margin-bottom: 3px;
 }
 
+.card-covenant-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: linear-gradient(90deg, rgba(212, 175, 55, 0.16) 0%, rgba(20, 16, 8, 0.6) 100%);
+  border: 1px solid rgba(212, 175, 55, 0.4);
+  border-left: 2.5px solid var(--gold-primary);
+  border-radius: 2px;
+  padding: 2px 6px;
+  margin: 3px 0 5px 0;
+  font-family: 'Alegreya Sans SC', sans-serif;
+  font-size: 11.5px;
+  line-height: 1.25;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+
+.card-covenant-badge .covenant-prefix {
+  color: var(--text-muted);
+  font-weight: 500;
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.card-covenant-badge .covenant-name {
+  color: #f6d878;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-shadow: 0 0 6px rgba(212, 175, 55, 0.4);
+}
+
 .card-entity-sub {
   display: block;
   font-family: 'Alegreya Sans', sans-serif;

@@ -318,12 +318,13 @@ class App {
       if (!query) return true;
       const matchName = card.name.toLowerCase().includes(query);
       const matchLoc = card.location && card.location.toLowerCase().includes(query);
+      const matchCovenant = card.covenant && card.covenant.toLowerCase().includes(query);
       const matchBoss = card.spawnedBoss && card.spawnedBoss.name.toLowerCase().includes(query);
       const matchTags = (card.tags || []).some(tId => {
         const tag = this.findTagDefinition(tId);
         return (tag && tag.name.toLowerCase().includes(query)) || tId.toLowerCase().includes(query);
       });
-      return matchName || matchLoc || matchBoss || matchTags;
+      return matchName || matchLoc || matchCovenant || matchBoss || matchTags;
     });
 
     // Sort merchants, bosses, and locations: important items to the very top
@@ -531,6 +532,11 @@ class App {
         <!-- Fixed Name under avatar -->
         <div class="card-name-plate">
           <h4 class="card-entity-name">${card.name}</h4>
+          ${card.covenant ? `
+            <div class="card-covenant-badge" title="Лидер ковенанта: «${card.covenant}»">
+              <span class="covenant-prefix">Ковенант:</span> <span class="covenant-name">«${card.covenant}»</span>
+            </div>
+          ` : ''}
           <span class="card-entity-sub">${card.location || ''}</span>
         </div>
       </div>

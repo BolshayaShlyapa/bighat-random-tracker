@@ -214,120 +214,236 @@ export const DS2_BOSSES = [
   { id: "aava", name: "Аава, Питомец Короля (Aava)", icon: "🐅", category: "DLC: Элеум Лойс" }
 ];
 
-// Initial Mock Data (2 Cards per Tab, fully detailed with screenshots & tags)
+// Full Dark Souls 2 Merchants & NPCs Database (40 Characters)
+export const DS2_MERCHANTS_DATA = [
+  {
+    slug: "torgovets_brony_maglin",
+    name: "Торговец броней Маглин",
+    location: "Маджула"
+  },
+  {
+    slug: "staraya_torgovka_melentiya",
+    name: "Старая торговка Мелентия",
+    location: "Лес Павших Гигантов, Маджула"
+  },
+  {
+    slug: "torgovka_rudoy_hloenn",
+    name: "Торговка рудой Хлоэнн",
+    location: "Долина Жатвы, Маджула"
+  },
+  {
+    slug: "agdeyn_khranitel_sklepa",
+    name: "Агдейн Хранитель склепа",
+    location: "Склеп Нежити"
+  },
+  {
+    slug: "alsanna_nemoy_orakul",
+    name: "Альсанна немой оракул",
+    location: "Храм Зимы"
+  },
+  {
+    slug: "benhart_iz_dzhugo",
+    name: "Бенхарт из Джуго",
+    location: "Маджула, Дальние Земли"
+  },
+  {
+    slug: "vendrik_iz_proshlogo",
+    name: "Вендрик из прошлого",
+    location: "Склеп Нежити"
+  },
+  {
+    slug: "vozhd_vengarl",
+    name: "Вождь Венгарл",
+    location: "Темные Руины"
+  },
+  {
+    slug: "grandal_idushchiy_vo_tme",
+    name: "Грандал идущий во Тьме",
+    location: "Темнолесье, Дальние Земли",
+    covenant: "Пилигримы Тьмы"
+  },
+  {
+    slug: "dobrodushnyy_peyt",
+    name: "Добродушный Пэйт",
+    location: "Лес Павших Гигантов, Дальние Земли"
+  },
+  {
+    slug: "zashchitnik_kolokolni",
+    name: "Защитник Колокольни",
+    location: "Колокольня Луны, Башня Солнца",
+    covenant: "Хранители Колокола"
+  },
+  {
+    slug: "kantsler_vellager",
+    name: "Канцлер Веллагер",
+    location: "Замок Дранглик"
+  },
+  {
+    slug: "izumrudnyy_vestnik",
+    name: "Изумрудный Вестник",
+    location: "Маджула, Гнездо Дракона"
+  },
+  {
+    slug: "kapitan_drammond",
+    name: "Капитан Драммонд",
+    location: "Память Ваммара"
+  },
+  {
+    slug: "kartograf_keyl",
+    name: "Картограф Кейл",
+    location: "Лес Павших Гигантов, Маджула"
+  },
+  {
+    slug: "karkhillion_fold",
+    name: "Кархиллион Фолд",
+    location: "Безлюдная пристань, Маджула"
+  },
+  {
+    slug: "korolevskiy_mag_navlaan",
+    name: "Королевский маг Навлаан",
+    location: "Цитадель Алдии"
+  },
+  {
+    slug: "kreiton_skitalets",
+    name: "Крейтон Скиталец",
+    location: "Темнолесье, Дальние Земли"
+  },
+  {
+    slug: "kromvel_izbavitel",
+    name: "Кромвель Избавитель",
+    location: "Бухта Брайт-Стоун Тселдора"
+  },
+  {
+    slug: "krysinyy_korol",
+    name: "Крысиный Король",
+    location: "Яма Маджулы, Двери Фарроса",
+    covenant: "Орден Крысиного Короля"
+  },
+  {
+    slug: "kuznets_lenigrast",
+    name: "Кузнец Лениграст",
+    location: "Маджула"
+  },
+  {
+    slug: "lestnichiy_gilligan",
+    name: "Лестничий Гиллиган",
+    location: "Земляной пик, Маджула"
+  },
+  {
+    slug: "lisiya_iz_lindelta",
+    name: "Лисия из Линдельта",
+    location: "Башня Хейда, Механизм Ротонды"
+  },
+  {
+    slug: "lukatiel_iz_mirry",
+    name: "Лукатиэль из Мирры",
+    location: "Забытая Крепость, Дальние Земли"
+  },
+  {
+    slug: "magerold_iz_lanafir",
+    name: "Магеролд из Ланафира",
+    location: "Железная Цитадель",
+    covenant: "Реликвии Дракона"
+  },
+  {
+    slug: "makdaff_tverdaya_ruka",
+    name: "МакДафф Твердая Рука",
+    location: "Забытая Крепость"
+  },
+  {
+    slug: "malyutka_gren",
+    name: "Малютка Грен",
+    location: "Чистилище Нежити",
+    covenant: "Братство Крови"
+  },
+  {
+    slug: "milaya_shalkuar",
+    name: "Милая Шалкуар",
+    location: "Маджула"
+  },
+  {
+    slug: "milibet",
+    name: "Милибет",
+    location: "Междумирье"
+  },
+  {
+    slug: "milfanito",
+    name: "Мильфанито",
+    location: "Храм Аманы, Замок Дранглик"
+  },
+  {
+    slug: "odinokiy_gavlan",
+    name: "Одинокий Гавлан",
+    location: "Безлюдная Пристань, Дальние Земли"
+  },
+  {
+    slug: "oruzheynik_ornifeks",
+    name: "Оружейник Орнифекс",
+    location: "Темнолесье, Бухта Брайт-Стоун Тселдора"
+  },
+  {
+    slug: "poluskorpion_tark",
+    name: "Полускорпион Тарк",
+    location: "Темнолесье"
+  },
+  {
+    slug: "rozabet_iz_melfii",
+    name: "Розабет из Мельфии",
+    location: "Маджула"
+  },
+  {
+    slug: "siniy_strazh_targrey",
+    name: "Синий Страж Таргрей",
+    location: "Башня Хейда",
+    covenant: "Синие Стражи"
+  },
+  {
+    slug: "streyd_iz_olafisa",
+    name: "Стрэйд из Олафиса",
+    location: "Забытая Крепость"
+  },
+  {
+    slug: "unylyy_solden",
+    name: "Унылый Солден",
+    location: "Маджула",
+    covenant: "Лазурный Путь"
+  },
+  {
+    slug: "felkin_izgoy",
+    name: "Фелкин Изгой",
+    location: "Роща Охотника"
+  },
+  {
+    slug: "nasledniki_solntsa",
+    name: "Наследники Солнца",
+    location: "Разрушенная статуя, Земляной Пик"
+  },
+  {
+    slug: "obshchestvo_chempionov",
+    name: "Общество Чемпионов",
+    location: "Камень чемпионов, Маджула"
+  }
+];
+
+// Initial Data Generator
 export function getInitialData() {
-  // Pre-generate SVG mock screenshots
-  const melentiaScreen1 = createDs2MockScreenshot({
-    title: "Мелентия — Оружие & Расходники",
-    subtitle: "Лес Павших Гигантов",
-    souls: "12,400",
-    items: [
-      { name: "Огненный длинный меч +2", icon: "🗡️", category: "Оружие", rarity: "Рандомизировано", cost: "3,200" },
-      { name: "Осколок титанита x5", icon: "🔹", category: "Титанит", rarity: "Материал", cost: "1,000" },
-      { name: "Ветвь былого (Branch)", icon: "🌿", category: "Ключевой", rarity: "Критично", cost: "6,500" },
-      { name: "Человеческая фигурка x3", icon: "👤", category: "Расходник", rarity: "Ценный", cost: "1,500" }
-    ]
-  });
-
-  const melentiaScreen2 = createDs2MockScreenshot({
-    title: "Мелентия — Заклинания & Кольца",
-    subtitle: "После переезда в Маджулу",
-    souls: "28,900",
-    items: [
-      { name: "Кольцо Серебряного Змея +1", icon: "🐍", category: "Кольцо", rarity: "Души +20%", cost: "5,000" },
-      { name: "Копье души (Soul Spear)", icon: "⚡", category: "Волшебство", rarity: "Мощное", cost: "7,500" },
-      { name: "Уголь вражды (Bonfire Ascetic) x1", icon: "🔥", category: "Расходник", rarity: "Абуз", cost: "4,000" }
-    ]
-  });
-
-  const maughlinScreen1 = createDs2MockScreenshot({
-    title: "Маглин — Броня и Сеты",
-    subtitle: "Лавка в Маджуле",
-    souls: "35,100",
-    items: [
-      { name: "Сет Алвы (Alva Set)", icon: "🦺", category: "Сет брони", rarity: "Высокая защита", cost: "8,200" },
-      { name: "Шлем Шута (Jester's Cap)", icon: "🎭", category: "Шлем", rarity: "Повышает дроп", cost: "3,500" },
-      { name: "Большой щит Дранглика", icon: "🛡️", category: "Щит", rarity: "100% блок", cost: "4,200" }
-    ]
-  });
-
-  const bossGiantScreen = createDs2MockScreenshot({
-    title: "Арена Гиганта — Дроп: Дымный Рыцарь",
-    subtitle: "Босс повержен: Fume Knight",
-    souls: "84,000",
-    type: "boss",
-    items: [
-      { name: "Душа Дымного Рыцаря", icon: "👑", category: "Душа босса", rarity: "Транспозиция", cost: "40,000" },
-      { name: "Дымный Меч (Fume Ultra Greatsword)", icon: "🗡️", category: "Оружие", rarity: "S-скейл", cost: "Дроп" },
-      { name: "Мерцающий титанит x3", icon: "✨", category: "Материал", rarity: "Улучшение", cost: "Дроп" }
-    ]
-  });
-
-  const bossDragonriderScreen = createDs2MockScreenshot({
-    title: "Арена Хейда — Дроп: Преследователь",
-    subtitle: "Босс повержен: The Pursuer",
-    souls: "24,500",
-    type: "boss",
-    items: [
-      { name: "Кольцо Клинков +1 (Ring of Blades)", icon: "🗡️", category: "Кольцо", rarity: "+35 физ.урон", cost: "Дроп" },
-      { name: "Душа Преследователя", icon: "👑", category: "Душа босса", rarity: "Оружие / Щит", cost: "10,000" },
-      { name: "Мерцающий титанит x1", icon: "✨", category: "Материал", rarity: "Улучшение", cost: "Дроп" }
-    ]
-  });
-
-  const locMajulaScreen1 = createDs2MockScreenshot({
-    title: "Маджула: Особняк и Колодец",
-    subtitle: "Фарм через Bonfire Ascetic #1",
-    souls: "15,200",
-    type: "chest",
-    items: [
-      { name: "Осколок фляги с эстусом (Estus Shard)", icon: "🧪", category: "Улучшение", rarity: "Колодец", cost: "Лут" },
-      { name: "Сосуд души (Soul Vessel x2)", icon: "🏺", category: "Респек", rarity: "Подвал особняка", cost: "Лут" },
-      { name: "Уголь вражды x1", icon: "🔥", category: "Аскетик", rarity: "Сундук", cost: "Лут" }
-    ]
-  });
-
-  const locForestScreen1 = createDs2MockScreenshot({
-    title: "Лес Павших Гигантов: Баллиста и Подвал",
-    subtitle: "Фарм через Bonfire Ascetic #1",
-    souls: "8,900",
-    type: "chest",
-    items: [
-      { name: "Кольцо восстановления (Ring of Restoration)", icon: "💍", category: "Кольцо", rarity: "Реген HP", cost: "Лут" },
-      { name: "Обломок титанита x3 (Titanite Chunk)", icon: "💎", category: "Титанит", rarity: "Абуз аскетиком", cost: "Лут" },
-      { name: "Ключ солдата (Soldier Key)", icon: "🔑", category: "Ключ", rarity: "Открывает двери", cost: "Лут" }
-    ]
-  });
+  const merchants = DS2_MERCHANTS_DATA.map(m => ({
+    id: `m_${m.slug}`,
+    name: m.name,
+    location: m.location,
+    covenant: m.covenant || null,
+    avatar: `./assets/images/personazhi_torgovtsy/${m.slug}.jpg`,
+    status: { hasGift: false, isImportant: false },
+    slots: [
+      { id: "s1", label: "Слот 1", image: null },
+      { id: "s2", label: "Слот 2", image: null },
+      { id: "s3", label: "Слот 3", image: null }
+    ],
+    tags: []
+  }));
 
   return {
-    merchants: [
-      {
-        id: "m_melentia",
-        name: "Старуха Мелентия",
-        location: "Лес Павших Гигантов → Маджула",
-        avatar: "./assets/images/merchant_melentia.jpg",
-        status: { hasGift: false, isImportant: false },
-        slots: [
-          { id: "s1", label: "Слот 1", image: null },
-          { id: "s2", label: "Слот 2", image: null },
-          { id: "s3", label: "Слот 3", image: null }
-        ],
-        tags: []
-      },
-      {
-        id: "m_maughlin",
-        name: "Маглин из Вольгена",
-        location: "Маджула (Лавка Брони)",
-        avatar: "./assets/images/merchant_maughlin.jpg",
-        status: { hasGift: false, isImportant: false },
-        slots: [
-          { id: "s1", label: "Слот 1", image: null },
-          { id: "s2", label: "Слот 2", image: null },
-          { id: "s3", label: "Слот 3", image: null }
-        ],
-        tags: []
-      }
-    ],
+    merchants,
     bosses: [
       {
         id: "b_last_giant",
