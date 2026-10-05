@@ -2,7 +2,7 @@
  * BigHat RANDOM TRACKER - Boss Selector Modal
  * Used in Boss Arenas tab (wireframe 2) to track randomized boss spawns
  */
-import { DS2_BOSSES } from './mock-data.js';
+import { DS2_BOSSES, renderResistancesHtml } from './mock-data.js';
 import { storage } from './storage.js';
 
 class BossPicker {
@@ -101,10 +101,12 @@ class BossPicker {
       const card = document.createElement('div');
       card.className = `boss-select-card ${isSelected ? 'is-selected' : ''}`;
       card.innerHTML = `
-        <div class="boss-icon-circle">${boss.icon}</div>
+        <div class="boss-icon-square">
+          <img src="${boss.icon}" alt="${boss.name}" class="boss-icon-img" />
+        </div>
         <div class="boss-info">
           <div class="boss-name">${boss.name}</div>
-          <div class="boss-category">${boss.category}</div>
+          ${renderResistancesHtml(boss.resistances)}
         </div>
         ${isSelected ? '<span class="selected-badge">&#10003; На арене</span>' : ''}
       `;

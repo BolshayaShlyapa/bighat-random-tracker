@@ -3,7 +3,7 @@
  * Dark Souls 2: Scholar of the First Sin Randomizer
  */
 import { storage } from './storage.js';
-import { TAG_CATEGORIES, DS2_BOSSES } from './mock-data.js';
+import { TAG_CATEGORIES, DS2_BOSSES, renderResistancesHtml } from './mock-data.js';
 import { pasteHandler } from './paste-handler.js';
 import { tagPicker } from './tag-picker.js';
 import { bossPicker } from './boss-picker.js';
@@ -475,14 +475,19 @@ class App {
     let bossSpawnRowHtml = '';
     if (tab === 'bosses') {
       const b = card.spawnedBoss || { id: "unknown", name: "Не исследован (Нажмите для выбора)", icon: "❓", category: "Неизвестно" };
+      const isKnown = b.id && b.id !== 'unknown';
+      const isImg = b.icon && (b.icon.includes('/') || b.icon.endsWith('.jpg') || b.icon.endsWith('.png'));
+
       bossSpawnRowHtml = `
         <div class="boss-spawn-banner" data-card-id="${card.id}" title="Нажмите, чтобы выбрать или изменить заспавнившегося босса">
           <div class="boss-spawn-left">
-            <div class="boss-spawn-avatar">${b.icon || '👑'}</div>
+            <div class="boss-spawn-avatar">
+              ${isImg ? `<img src="${b.icon}" alt="${b.name}" class="boss-spawn-avatar-img" />` : (b.icon || '👑')}
+            </div>
             <div class="boss-spawn-info">
               <span class="boss-spawn-label">ЗАСПАВНИВШИЙСЯ БОСС:</span>
               <strong class="boss-spawn-name">${b.name}</strong>
-              <span class="boss-spawn-cat">${b.category || ''}</span>
+              ${isKnown && b.resistances ? renderResistancesHtml(b.resistances) : `<span class="boss-spawn-cat">${b.category || ''}</span>`}
             </div>
           </div>
         </div>

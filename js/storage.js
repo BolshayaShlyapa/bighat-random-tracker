@@ -61,6 +61,12 @@ class StorageService {
               if (!b.status) b.status = {};
               if (b.status.asceticCount === undefined) b.status.asceticCount = 0;
               if (b.status.isImportant === undefined) b.status.isImportant = false;
+              if (b.spawnedBoss && b.spawnedBoss.id && b.spawnedBoss.id !== 'unknown') {
+                const liveBoss = DS2_BOSSES.find(db => db.id === b.spawnedBoss.id);
+                if (liveBoss) {
+                  b.spawnedBoss = { ...liveBoss };
+                }
+              }
             });
           }
           if (Array.isArray(parsed.locations)) {
