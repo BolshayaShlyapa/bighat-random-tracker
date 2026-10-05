@@ -815,8 +815,9 @@
   transform: translateY(0);
 }
 
-/* Close/Clear cross button for spawned boss (subtle gray, borderless, strictly equal top/right corner distance) */
-.btn-clear-spawned-boss {
+/* Close/Clear cross button for spawned boss & screenshot slots (subtle gray, borderless, strictly equal top/right corner distance) */
+.btn-clear-spawned-boss,
+.btn-delete-screen-corner {
   position: absolute;
   top: 6px;
   right: 6px;
@@ -830,19 +831,21 @@
   justify-content: center;
   cursor: pointer;
   transition: color 0.15s ease, opacity 0.15s ease, transform 0.15s ease;
-  z-index: 5;
+  z-index: 10;
   padding: 0;
   opacity: 0.7;
 }
 
-.btn-clear-spawned-boss:hover {
+.btn-clear-spawned-boss:hover,
+.btn-delete-screen-corner:hover {
   background: transparent;
   color: #f1f5f9;
   opacity: 1;
   transform: scale(1.15);
 }
 
-.btn-clear-spawned-boss:active {
+.btn-clear-spawned-boss:active,
+.btn-delete-screen-corner:active {
   transform: scale(0.95);
   color: #ef4444;
 }
@@ -1061,36 +1064,7 @@
   transition: transform 0.2s ease;
 }
 
-/* Corner Delete Button on Filled Slot (only cross button, as requested) */
-.btn-delete-screen-corner {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: rgba(15, 18, 26, 0.88);
-  border: 1.5px solid rgba(239, 68, 68, 0.5);
-  color: #fca5a5;
-  font-size: 18px;
-  line-height: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  backdrop-filter: blur(6px);
-  transition: var(--transition);
-  z-index: 10;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
-}
 
-.btn-delete-screen-corner:hover {
-  background: rgba(220, 38, 38, 0.95);
-  border-color: #ef4444;
-  color: #ffffff;
-  transform: scale(1.12);
-  box-shadow: 0 0 12px rgba(239, 68, 68, 0.7);
-}
 
 .btn-add-slot-row {
   align-self: flex-start;

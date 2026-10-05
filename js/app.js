@@ -568,7 +568,12 @@ class App {
           ${hasImage ? `
             <div class="slot-thumbnail-container">
               <img src="${slot.image}" alt="Скриншот" class="slot-thumbnail" loading="lazy" />
-              <button type="button" class="btn-delete-screen-corner" title="Удалить скриншот">&times;</button>
+              <button type="button" class="btn-delete-screen-corner" title="Удалить скриншот">
+                <svg class="clear-boss-cross-svg" viewBox="0 0 10 10" width="10" height="10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none">
+                  <line x1="1.5" y1="1.5" x2="8.5" y2="8.5"></line>
+                  <line x1="8.5" y1="1.5" x2="1.5" y2="8.5"></line>
+                </svg>
+              </button>
             </div>
           ` : `
             <div class="slot-empty-prompt">
