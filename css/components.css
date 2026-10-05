@@ -1416,7 +1416,7 @@
 
 .boss-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(460px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(540px, 1fr));
   gap: 12px;
   padding: 16px 20px;
   overflow-y: auto;
@@ -1520,14 +1520,15 @@
 .boss-resists-table {
   display: flex;
   flex-direction: column;
-  gap: 3.5px;
-  margin-top: 4px;
+  gap: 4px;
+  margin-top: 5px;
+  width: fit-content;
 }
 
 .resists-line {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 4.5px;
   flex-wrap: nowrap;
 }
 
@@ -1535,9 +1536,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 20px;
-  height: 20px;
-  min-width: 20px;
+  width: 22px;
+  height: 22px;
+  min-width: 22px;
   background: rgba(8, 11, 16, 0.9);
   border: 1px solid rgba(212, 175, 55, 0.35);
   border-radius: 4px;
@@ -1555,34 +1556,38 @@
   border-color: rgba(96, 165, 250, 0.5);
 }
 
-/* Framed group boxes */
+/* Framed group boxes with fixed-width column tracks for perfect vertical alignment */
 .resist-group {
-  display: inline-flex;
+  display: inline-grid;
   align-items: center;
-  gap: 2.5px;
-  padding: 1.5px 3.5px;
+  gap: 3px;
+  padding: 2px 3.5px;
   border-radius: 4px;
+  box-sizing: border-box;
   background: rgba(12, 16, 24, 0.75);
   border: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.4);
 }
 
-/* Magic frame: subtle arcane / sapphire tint */
+/* Magic frame (4 items): subtle arcane / sapphire tint */
 .resist-group.frame-magic {
+  grid-template-columns: repeat(4, 43px);
   background: rgba(14, 20, 32, 0.85);
   border-color: rgba(147, 197, 253, 0.28);
   box-shadow: 0 0 6px rgba(56, 189, 248, 0.08);
 }
 
-/* Physical frame: subtle polished iron / steel tint */
+/* Physical frame (3 items): subtle polished iron / steel tint */
 .resist-group.frame-phys {
+  grid-template-columns: repeat(3, 43px);
   background: rgba(20, 24, 34, 0.85);
   border-color: rgba(203, 213, 225, 0.28);
   box-shadow: 0 0 6px rgba(148, 163, 184, 0.08);
 }
 
-/* Status frame: subtle toxicity / crimson glow */
+/* Status frame (2 items): subtle toxicity / crimson glow */
 .resist-group.frame-status {
+  grid-template-columns: repeat(2, 43px);
   background: rgba(26, 15, 20, 0.85);
   border-color: rgba(244, 63, 94, 0.3);
   box-shadow: 0 0 6px rgba(244, 63, 94, 0.08);
@@ -1590,18 +1595,22 @@
 
 /* Chips inside groups */
 .resist-chip {
-  display: inline-flex;
+  display: flex;
   align-items: center;
+  justify-content: flex-start;
   gap: 2px;
+  width: 100%;
+  height: 20px;
+  box-sizing: border-box;
   background: rgba(0, 0, 0, 0.45);
   border: 1px solid rgba(255, 255, 255, 0.07);
   border-radius: 3px;
-  padding: 1px 3.5px 1px 2.5px;
+  padding: 1px 3px 1px 2px;
   font-family: 'Alegreya Sans', sans-serif;
-  font-size: 10.5px;
   line-height: 1;
   transition: all 0.15s ease;
   user-select: none;
+  overflow: hidden;
 }
 
 .resist-chip:hover {
@@ -1612,6 +1621,7 @@
 .resist-chip-icon {
   width: 13px;
   height: 13px;
+  min-width: 13px;
   object-fit: contain;
   display: block;
   flex-shrink: 0;
@@ -1621,6 +1631,11 @@
   font-weight: 700;
   color: #cbd5e1;
   font-size: 10px;
+  letter-spacing: -0.2px;
+  font-variant-numeric: tabular-nums;
+  flex: 1;
+  text-align: right;
+  white-space: nowrap;
 }
 
 /* Vulnerability (negative resistance: boss takes extra damage!) */
@@ -1630,6 +1645,7 @@
 }
 .resist-chip.is-weak .resist-chip-val {
   color: #4ade80;
+  font-size: 9.5px;
   text-shadow: 0 0 5px rgba(74, 222, 128, 0.4);
 }
 
