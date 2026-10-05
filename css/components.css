@@ -797,6 +797,11 @@
   cursor: pointer;
   transition: var(--transition);
   user-select: none;
+  position: relative;
+}
+
+.boss-spawn-banner.has-spawned-boss {
+  padding-right: 36px;
 }
 
 .boss-spawn-banner:hover {
@@ -808,6 +813,43 @@
 
 .boss-spawn-banner:active {
   transform: translateY(0);
+}
+
+/* Close/Clear cross button for spawned boss (subtle gray, borderless, strictly equal top/right corner distance) */
+.btn-clear-spawned-boss {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 14px;
+  height: 14px;
+  background: transparent;
+  border: none;
+  color: #717684;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color 0.15s ease, opacity 0.15s ease, transform 0.15s ease;
+  z-index: 5;
+  padding: 0;
+  opacity: 0.7;
+}
+
+.btn-clear-spawned-boss:hover {
+  background: transparent;
+  color: #f1f5f9;
+  opacity: 1;
+  transform: scale(1.15);
+}
+
+.btn-clear-spawned-boss:active {
+  transform: scale(0.95);
+  color: #ef4444;
+}
+
+.clear-boss-cross-svg {
+  display: block;
+  pointer-events: none;
 }
 
 .boss-spawn-left {

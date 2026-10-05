@@ -537,10 +537,10 @@ class App {
       const isImg = b.icon && (b.icon.includes('/') || b.icon.endsWith('.jpg') || b.icon.endsWith('.png'));
 
       bossSpawnRowHtml = `
-        <div class="boss-spawn-banner" data-card-id="${card.id}" title="Нажмите, чтобы выбрать или изменить заспавнившегося босса">
+        <div class="boss-spawn-banner ${isKnown ? 'has-spawned-boss' : ''}" data-card-id="${card.id}" title="${isKnown ? 'Нажмите, чтобы изменить заспавнившегося босса' : 'Нажмите, чтобы выбрать заспавнившегося босса'}">
           <div class="boss-spawn-left">
             <div class="boss-spawn-avatar">
-              ${isImg ? `<img src="${b.icon}" alt="${b.name}" class="boss-spawn-avatar-img" />` : (b.icon || '👑')}
+              ${isImg ? `<img src="${b.icon}" alt="${b.name}" class="boss-spawn-avatar-img" />` : (b.icon || '❓')}
             </div>
             <div class="boss-spawn-info">
               <span class="boss-spawn-label">ЗАСПАВНИВШИЙСЯ БОСС:</span>
@@ -548,6 +548,14 @@ class App {
               ${isKnown && b.resistances ? renderResistancesHtml(b.resistances) : `<span class="boss-spawn-cat">${b.category || ''}</span>`}
             </div>
           </div>
+          ${isKnown ? `
+            <button type="button" class="btn-clear-spawned-boss" data-card-id="${card.id}" title="Сбросить босса (оставить область не исследованной)">
+              <svg class="clear-boss-cross-svg" viewBox="0 0 10 10" width="10" height="10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none">
+                <line x1="1.5" y1="1.5" x2="8.5" y2="8.5"></line>
+                <line x1="8.5" y1="1.5" x2="1.5" y2="8.5"></line>
+              </svg>
+            </button>
+          ` : ''}
         </div>
       `;
     }
@@ -659,8 +667,18 @@ class App {
     const bossBanner = cardEl.querySelector('.boss-spawn-banner');
     if (bossBanner) {
       bossBanner.addEventListener('click', (e) => {
+        if (e.target.closest('.btn-clear-spawned-boss')) return;
         e.stopPropagation();
         bossPicker.open(card.id);
+      });
+    }
+
+    const clearBossBtn = cardEl.querySelector('.btn-clear-spawned-boss');
+    if (clearBossBtn) {
+      clearBossBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        storage.setSpawnedBoss(card.id, null);
       });
     }
 

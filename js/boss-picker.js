@@ -38,6 +38,7 @@ class BossPicker {
         </div>
 
         <div class="modal-footer">
+          <button type="button" class="bighat-btn btn-sm btn-outline-danger btn-reset-spawned-choice" id="btn-reset-boss-choice" style="display:none; margin-right:auto;">Оставить не исследованной</button>
           <button class="bighat-btn btn-sm btn-secondary modal-close-action">Отмена</button>
         </div>
       </div>
@@ -49,6 +50,12 @@ class BossPicker {
     el.querySelector('.modal-backdrop').addEventListener('click', () => this.close());
     el.querySelector('.modal-close-btn').addEventListener('click', () => this.close());
     el.querySelector('.modal-close-action').addEventListener('click', () => this.close());
+    el.querySelector('#btn-reset-boss-choice')?.addEventListener('click', () => {
+      if (this.currentCardId) {
+        storage.setSpawnedBoss(this.currentCardId, null);
+        this.close();
+      }
+    });
 
     const filterInput = el.querySelector('#boss-filter-input');
     const clearBtn = el.querySelector('#boss-filter-clear');
@@ -82,6 +89,12 @@ class BossPicker {
     filterInput.value = '';
     this.modalEl.querySelector('#boss-filter-clear').style.display = 'none';
 
+    const resetBtn = this.modalEl.querySelector('#btn-reset-boss-choice');
+    if (resetBtn) {
+      const isKnown = card.spawnedBoss && card.spawnedBoss.id && card.spawnedBoss.id !== 'unknown';
+      resetBtn.style.display = isKnown ? 'inline-block' : 'none';
+    }
+
     this.renderBosses(card.spawnedBoss);
     this.modalEl.classList.remove('boss-modal-hidden');
     filterInput.focus();
@@ -113,7 +126,11 @@ class BossPicker {
 
       card.addEventListener('click', () => {
         if (this.currentCardId) {
-          storage.setSpawnedBoss(this.currentCardId, boss);
+          if (isSelected) {
+            storage.setSpawnedBoss(this.currentCardId, null);
+          } else {
+            storage.setSpawnedBoss(this.currentCardId, boss);
+          }
           this.close();
         }
       });
