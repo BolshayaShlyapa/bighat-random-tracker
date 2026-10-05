@@ -1188,7 +1188,7 @@ export const DS2_BOSSES = [
     }
   },
   {
-    "id": "vendrick",
+    "id": "vendrik",
     "name": "Вендрик",
     "icon": "./assets/images/ikonki_bossov/vendrik.jpg",
     "category": "Склеп Нежити",

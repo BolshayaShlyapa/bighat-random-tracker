@@ -82,7 +82,7 @@ class StorageService {
               const arenaDef = DS2_BOSS_ARENAS_DATA.find(a => `b_${a.id}` === b.id);
               if (arenaDef) {
                 if (!b.originalBossName) b.originalBossName = arenaDef.originalBossName;
-                if (!b.avatar || b.avatar.includes('arena_')) {
+                if (!b.avatar || b.avatar.includes('arena_') || b.avatar.includes('bighat_logo') || b.id === 'b_vendrik') {
                   const bossDef = DS2_BOSSES.find(bd => bd.id === arenaDef.id);
                   if (bossDef) b.avatar = bossDef.icon;
                 }
