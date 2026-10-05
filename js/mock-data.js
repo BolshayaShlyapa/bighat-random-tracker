@@ -277,7 +277,7 @@ export function renderResistancesHtml(resistances) {
 export const DS2_BOSSES = [
   {
     "id": "last_giant",
-    "name": "Последний Гигант (The Last Giant)",
+    "name": "Последний гигант",
     "icon": "./assets/images/ikonki_bossov/posledniy_gigant.jpg",
     "category": "Лес Павших Гигантов",
     "resistances": {
@@ -306,38 +306,8 @@ export const DS2_BOSSES = [
     }
   },
   {
-    "id": "pursuer",
-    "name": "Преследователь (The Pursuer)",
-    "icon": "./assets/images/ikonki_bossov/presledovatel.jpg",
-    "category": "Лес Павших Гигантов",
-    "resistances": {
-      "melee": {
-        "magic": "30%",
-        "lightning": "10%",
-        "fire": "30%",
-        "dark": "50%",
-        "slash": "7%",
-        "strike": "-20%",
-        "thrust": "7%",
-        "poison": "50%",
-        "bleed": "Иммунитет"
-      },
-      "ranged": {
-        "magic": "41%",
-        "lightning": "24%",
-        "fire": "41%",
-        "dark": "58%",
-        "slash": "21%",
-        "strike": "-2%",
-        "thrust": "21%",
-        "poison": "50%",
-        "bleed": "Иммунитет"
-      }
-    }
-  },
-  {
     "id": "dragonrider",
-    "name": "Всадник на Драконе (Dragonrider)",
+    "name": "Драконий всадник",
     "icon": "./assets/images/ikonki_bossov/drakoniy_vsadnik.jpg",
     "category": "Башня Хейда",
     "resistances": {
@@ -366,98 +336,8 @@ export const DS2_BOSSES = [
     }
   },
   {
-    "id": "old_dragonslayer",
-    "name": "Старый Драконоборец (Old Dragonslayer)",
-    "icon": "./assets/images/ikonki_bossov/drevniy_drakonoborec.jpg",
-    "category": "Собор Лазурного Пути",
-    "resistances": {
-      "melee": {
-        "magic": "30%",
-        "lightning": "30%",
-        "fire": "30%",
-        "dark": "50%",
-        "slash": "0%",
-        "strike": "0%",
-        "thrust": "0%",
-        "poison": "30%",
-        "bleed": "30%"
-      },
-      "ranged": {
-        "magic": "41%",
-        "lightning": "41%",
-        "fire": "41%",
-        "dark": "58%",
-        "slash": "15%",
-        "strike": "15%",
-        "thrust": "15%",
-        "poison": "30%",
-        "bleed": "30%"
-      }
-    }
-  },
-  {
-    "id": "flexile_sentry",
-    "name": "Гибкий Часовой (Flexile Sentry)",
-    "icon": "./assets/images/ikonki_bossov/gibkiy_chasovoy.jpg",
-    "category": "Безлюдная Пристань",
-    "resistances": {
-      "melee": {
-        "magic": "30%",
-        "lightning": "15%",
-        "fire": "45%",
-        "dark": "30%",
-        "slash": "0%",
-        "strike": "0%",
-        "thrust": "0%",
-        "poison": "30%",
-        "bleed": "30%"
-      },
-      "ranged": {
-        "magic": "41%",
-        "lightning": "28%",
-        "fire": "53%",
-        "dark": "41%",
-        "slash": "15%",
-        "strike": "15%",
-        "thrust": "15%",
-        "poison": "30%",
-        "bleed": "30%"
-      }
-    }
-  },
-  {
-    "id": "ruin_sentinels",
-    "name": "Стражи Руин (Ruin Sentinels)",
-    "icon": "./assets/images/ikonki_bossov/strazhi_ruin.jpg",
-    "category": "Забытая Крепость",
-    "resistances": {
-      "melee": {
-        "magic": "30%",
-        "lightning": "15%",
-        "fire": "30%",
-        "dark": "30%",
-        "slash": "7%",
-        "strike": "-35%",
-        "thrust": "7%",
-        "poison": "30%",
-        "bleed": "Иммунитет"
-      },
-      "ranged": {
-        "magic": "41%",
-        "lightning": "28%",
-        "fire": "41%",
-        "dark": "41%",
-        "slash": "16%",
-        "strike": "-22%",
-        "thrust": "16%",
-        "poison": "30%",
-        "bleed": "Иммунитет"
-      }
-    }
-  },
-  {
     "id": "lost_sinner",
-    "name": "Забытая Грешница (Lost Sinner)",
+    "name": "Забытая Грешница",
     "icon": "./assets/images/ikonki_bossov/zabytaya_greshnitsa.jpg",
     "category": "Холм Грешников",
     "resistances": {
@@ -486,248 +366,8 @@ export const DS2_BOSSES = [
     }
   },
   {
-    "id": "belfry_gargoyles",
-    "name": "Горгульи Колокольни (Belfry Gargoyles)",
-    "icon": "./assets/images/ikonki_bossov/gorguli_s_bashni.jpg",
-    "category": "Колокольня Луны",
-    "resistances": {
-      "melee": {
-        "magic": "15%",
-        "lightning": "30%",
-        "fire": "30%",
-        "dark": "30%",
-        "slash": "7%",
-        "strike": "-35%",
-        "thrust": "7%",
-        "poison": "50%",
-        "bleed": "Иммунитет"
-      },
-      "ranged": {
-        "magic": "28%",
-        "lightning": "41%",
-        "fire": "41%",
-        "dark": "41%",
-        "slash": "16%",
-        "strike": "-22%",
-        "thrust": "16%",
-        "poison": "50%",
-        "bleed": "Иммунитет"
-      }
-    }
-  },
-  {
-    "id": "skeleton_lords",
-    "name": "Повелители Скелетов (Skeleton Lords)",
-    "icon": "./assets/images/ikonki_bossov/poveliteli_skeletov.jpg",
-    "category": "Роща Охотника",
-    "resistances": {
-      "melee": {
-        "magic": "50%",
-        "lightning": "30%",
-        "fire": "10%",
-        "dark": "30%",
-        "slash": "0%",
-        "strike": "-50%",
-        "thrust": "40%",
-        "poison": "Иммунитет",
-        "bleed": "Иммунитет"
-      },
-      "ranged": {
-        "magic": "58%",
-        "lightning": "41%",
-        "fire": "24%",
-        "dark": "41%",
-        "slash": "10%",
-        "strike": "-35%",
-        "thrust": "46%",
-        "poison": "Иммунитет",
-        "bleed": "Иммунитет"
-      }
-    }
-  },
-  {
-    "id": "chariot",
-    "name": "Колесница Палача (Executioner's Chariot)",
-    "icon": "./assets/images/ikonki_bossov/kolesnica_palacha.jpg",
-    "category": "Чистилище Нежити",
-    "resistances": {
-      "melee": {
-        "magic": "30%",
-        "lightning": "15%",
-        "fire": "15%",
-        "dark": "50%",
-        "slash": "0%",
-        "strike": "15%",
-        "thrust": "0%",
-        "poison": "30%",
-        "bleed": "15%"
-      },
-      "ranged": {
-        "magic": "41%",
-        "lightning": "28%",
-        "fire": "28%",
-        "dark": "58%",
-        "slash": "15%",
-        "strike": "28%",
-        "thrust": "15%",
-        "poison": "30%",
-        "bleed": "15%"
-      }
-    }
-  },
-  {
-    "id": "covetous_demon",
-    "name": "Алчный Демон (Covetous Demon)",
-    "icon": "./assets/images/ikonki_bossov/alchnyy_demon.jpg",
-    "category": "Долина Жатвы",
-    "resistances": {
-      "melee": {
-        "magic": "15%",
-        "lightning": "50%",
-        "fire": "15%",
-        "dark": "30%",
-        "slash": "-10%",
-        "strike": "30%",
-        "thrust": "-35%",
-        "poison": "85%",
-        "bleed": "15%"
-      },
-      "ranged": {
-        "magic": "28%",
-        "lightning": "58%",
-        "fire": "28%",
-        "dark": "41%",
-        "slash": "7%",
-        "strike": "41%",
-        "thrust": "-15%",
-        "poison": "85%",
-        "bleed": "15%"
-      }
-    }
-  },
-  {
-    "id": "mytha",
-    "name": "Мита, Губительная Королева (Mytha)",
-    "icon": "./assets/images/ikonki_bossov/mita_gubitelnaya_koroleva.jpg",
-    "category": "Земляной Пик",
-    "resistances": {
-      "melee": {
-        "magic": "50%",
-        "lightning": "50%",
-        "fire": "15%",
-        "dark": "30%",
-        "slash": "7%",
-        "strike": "-10%",
-        "thrust": "-20%",
-        "poison": "Иммунитет",
-        "bleed": "30%"
-      },
-      "ranged": {
-        "magic": "58%",
-        "lightning": "58%",
-        "fire": "28%",
-        "dark": "41%",
-        "slash": "21%",
-        "strike": "7%",
-        "thrust": "-2%",
-        "poison": "Иммунитет",
-        "bleed": "30%"
-      }
-    }
-  },
-  {
-    "id": "smelter_demon",
-    "name": "Демон из Плавильни (Smelter Demon)",
-    "icon": "./assets/images/ikonki_bossov/demon_iz_plavilni.jpg",
-    "category": "Железная Цитадель",
-    "resistances": {
-      "melee": {
-        "magic": "30%",
-        "lightning": "30%",
-        "fire": "70%",
-        "dark": "30%",
-        "slash": "7%",
-        "strike": "-10%",
-        "thrust": "7%",
-        "poison": "30%",
-        "bleed": "Иммунитет"
-      },
-      "ranged": {
-        "magic": "41%",
-        "lightning": "41%",
-        "fire": "75%",
-        "dark": "41%",
-        "slash": "21%",
-        "strike": "7%",
-        "thrust": "21%",
-        "poison": "30%",
-        "bleed": "Иммунитет"
-      }
-    }
-  },
-  {
-    "id": "old_iron_king",
-    "name": "Старый Железный Король (Old Iron King)",
-    "icon": "./assets/images/ikonki_bossov/staryy_zheleznyy_korol.jpg",
-    "category": "Железная Цитадель",
-    "resistances": {
-      "melee": {
-        "magic": "30%",
-        "lightning": "15%",
-        "fire": "85%",
-        "dark": "30%",
-        "slash": "0%",
-        "strike": "-20%",
-        "thrust": "0%",
-        "poison": "50%",
-        "bleed": "Иммунитет"
-      },
-      "ranged": {
-        "magic": "41%",
-        "lightning": "28%",
-        "fire": "87%",
-        "dark": "41%",
-        "slash": "15%",
-        "strike": "-2%",
-        "thrust": "15%",
-        "poison": "50%",
-        "bleed": "Иммунитет"
-      }
-    }
-  },
-  {
-    "id": "rotten",
-    "name": "Гниющий (The Rotten)",
-    "icon": "./assets/images/ikonki_bossov/gnoyuschiy.jpg",
-    "category": "Черная Расселина",
-    "resistances": {
-      "melee": {
-        "magic": "30%",
-        "lightning": "15%",
-        "fire": "30%",
-        "dark": "50%",
-        "slash": "-10%",
-        "strike": "15%",
-        "thrust": "-35%",
-        "poison": "70%",
-        "bleed": "15%"
-      },
-      "ranged": {
-        "magic": "41%",
-        "lightning": "28%",
-        "fire": "41%",
-        "dark": "58%",
-        "slash": "7%",
-        "strike": "28%",
-        "thrust": "-15%",
-        "poison": "70%",
-        "bleed": "15%"
-      }
-    }
-  },
-  {
     "id": "scorpioness_najka",
-    "name": "Скорпион Нажка (Scorpioness Najka)",
+    "name": "Скорпион Нажка",
     "icon": "./assets/images/ikonki_bossov/skorpion_nazhka.jpg",
     "category": "Темнолесье",
     "resistances": {
@@ -756,68 +396,8 @@ export const DS2_BOSSES = [
     }
   },
   {
-    "id": "royal_rat_authority",
-    "name": "Командир Крысиной Гвардии (Royal Rat Authority)",
-    "icon": "./assets/images/ikonki_bossov/komandir_krysinoi_gvardii.jpg",
-    "category": "Двери Фарроса",
-    "resistances": {
-      "melee": {
-        "magic": "30%",
-        "lightning": "30%",
-        "fire": "10%",
-        "dark": "30%",
-        "slash": "0%",
-        "strike": "0%",
-        "thrust": "0%",
-        "poison": "70%",
-        "bleed": "30%"
-      },
-      "ranged": {
-        "magic": "41%",
-        "lightning": "41%",
-        "fire": "24%",
-        "dark": "41%",
-        "slash": "10%",
-        "strike": "10%",
-        "thrust": "10%",
-        "poison": "70%",
-        "bleed": "30%"
-      }
-    }
-  },
-  {
-    "id": "royal_rat_vanguard",
-    "name": "Боец Крысиной Гвардии (Royal Rat Vanguard)",
-    "icon": "./assets/images/ikonki_bossov/boec_krysinoi_gvardii.jpg",
-    "category": "Могила Святых",
-    "resistances": {
-      "melee": {
-        "magic": "30%",
-        "lightning": "30%",
-        "fire": "10%",
-        "dark": "30%",
-        "slash": "0%",
-        "strike": "0%",
-        "thrust": "0%",
-        "poison": "70%",
-        "bleed": "30%"
-      },
-      "ranged": {
-        "magic": "30%",
-        "lightning": "30%",
-        "fire": "10%",
-        "dark": "30%",
-        "slash": "0%",
-        "strike": "0%",
-        "thrust": "0%",
-        "poison": "70%",
-        "bleed": "30%"
-      }
-    }
-  },
-  {
     "id": "prowling_magus",
-    "name": "Странствующий Маг и Прихожане (Prowling Magus)",
+    "name": "Странствующий маг и прихожане",
     "icon": "./assets/images/ikonki_bossov/stranstvuyuschiy_mag_i_prihozhane.jpg",
     "category": "Бухта Брайт-Стоун Тселдора",
     "resistances": {
@@ -847,7 +427,7 @@ export const DS2_BOSSES = [
   },
   {
     "id": "freja",
-    "name": "Фрея, Любимица Герцога (Duke's Dear Freja)",
+    "name": "Фрея Возлюбленная Герцога",
     "icon": "./assets/images/ikonki_bossov/freya_vozlyublennaya_gertcoga.jpg",
     "category": "Бухта Брайт-Стоун Тселдора",
     "resistances": {
@@ -876,8 +456,158 @@ export const DS2_BOSSES = [
     }
   },
   {
+    "id": "skeleton_lords",
+    "name": "Повелители скелетов",
+    "icon": "./assets/images/ikonki_bossov/poveliteli_skeletov.jpg",
+    "category": "Роща Охотника",
+    "resistances": {
+      "melee": {
+        "magic": "50%",
+        "lightning": "30%",
+        "fire": "10%",
+        "dark": "30%",
+        "slash": "0%",
+        "strike": "-50%",
+        "thrust": "40%",
+        "poison": "Иммунитет",
+        "bleed": "Иммунитет"
+      },
+      "ranged": {
+        "magic": "58%",
+        "lightning": "41%",
+        "fire": "24%",
+        "dark": "41%",
+        "slash": "10%",
+        "strike": "-35%",
+        "thrust": "46%",
+        "poison": "Иммунитет",
+        "bleed": "Иммунитет"
+      }
+    }
+  },
+  {
+    "id": "covetous_demon",
+    "name": "Алчный Демон",
+    "icon": "./assets/images/ikonki_bossov/alchnyy_demon.jpg",
+    "category": "Долина Жатвы",
+    "resistances": {
+      "melee": {
+        "magic": "15%",
+        "lightning": "50%",
+        "fire": "15%",
+        "dark": "30%",
+        "slash": "-10%",
+        "strike": "30%",
+        "thrust": "-35%",
+        "poison": "85%",
+        "bleed": "15%"
+      },
+      "ranged": {
+        "magic": "28%",
+        "lightning": "58%",
+        "fire": "28%",
+        "dark": "41%",
+        "slash": "7%",
+        "strike": "41%",
+        "thrust": "-15%",
+        "poison": "85%",
+        "bleed": "15%"
+      }
+    }
+  },
+  {
+    "id": "mytha",
+    "name": "Мита Губительная Королева",
+    "icon": "./assets/images/ikonki_bossov/mita_gubitelnaya_koroleva.jpg",
+    "category": "Земляной Пик",
+    "resistances": {
+      "melee": {
+        "magic": "50%",
+        "lightning": "50%",
+        "fire": "15%",
+        "dark": "30%",
+        "slash": "7%",
+        "strike": "-10%",
+        "thrust": "-20%",
+        "poison": "Иммунитет",
+        "bleed": "30%"
+      },
+      "ranged": {
+        "magic": "58%",
+        "lightning": "58%",
+        "fire": "28%",
+        "dark": "41%",
+        "slash": "21%",
+        "strike": "7%",
+        "thrust": "-2%",
+        "poison": "Иммунитет",
+        "bleed": "30%"
+      }
+    }
+  },
+  {
+    "id": "old_iron_king",
+    "name": "Старый Железный Король",
+    "icon": "./assets/images/ikonki_bossov/staryy_zheleznyy_korol.jpg",
+    "category": "Железная Цитадель",
+    "resistances": {
+      "melee": {
+        "magic": "30%",
+        "lightning": "15%",
+        "fire": "85%",
+        "dark": "30%",
+        "slash": "0%",
+        "strike": "-20%",
+        "thrust": "0%",
+        "poison": "50%",
+        "bleed": "Иммунитет"
+      },
+      "ranged": {
+        "magic": "41%",
+        "lightning": "28%",
+        "fire": "87%",
+        "dark": "41%",
+        "slash": "15%",
+        "strike": "-2%",
+        "thrust": "15%",
+        "poison": "50%",
+        "bleed": "Иммунитет"
+      }
+    }
+  },
+  {
+    "id": "rotten",
+    "name": "Гниющий",
+    "icon": "./assets/images/ikonki_bossov/gnoyuschiy.jpg",
+    "category": "Черная Расселина",
+    "resistances": {
+      "melee": {
+        "magic": "30%",
+        "lightning": "15%",
+        "fire": "30%",
+        "dark": "50%",
+        "slash": "-10%",
+        "strike": "15%",
+        "thrust": "-35%",
+        "poison": "70%",
+        "bleed": "15%"
+      },
+      "ranged": {
+        "magic": "41%",
+        "lightning": "28%",
+        "fire": "41%",
+        "dark": "58%",
+        "slash": "7%",
+        "strike": "28%",
+        "thrust": "-15%",
+        "poison": "70%",
+        "bleed": "15%"
+      }
+    }
+  },
+  {
     "id": "twin_dragonriders",
-    "name": "Два Драконьих Всадника (Twin Dragonriders)",
+    "name": "Два Драконьих всадника",
     "icon": "./assets/images/ikonki_bossov/dva_drakonikh_vsadnika.jpg",
     "category": "Замок Дранглик",
     "resistances": {
@@ -907,7 +637,7 @@ export const DS2_BOSSES = [
   },
   {
     "id": "looking_glass_knight",
-    "name": "Зеркальный Рыцарь (Looking Glass Knight)",
+    "name": "Зеркальный рыцарь",
     "icon": "./assets/images/ikonki_bossov/zerkalnyy_rytsar.jpg",
     "category": "Замок Дранглик",
     "resistances": {
@@ -937,7 +667,7 @@ export const DS2_BOSSES = [
   },
   {
     "id": "demon_of_song",
-    "name": "Демон Песни (Demon of Song)",
+    "name": "Демон песни",
     "icon": "./assets/images/ikonki_bossov/demon_pesni.jpg",
     "category": "Храм Аманы",
     "resistances": {
@@ -967,7 +697,7 @@ export const DS2_BOSSES = [
   },
   {
     "id": "velstadt",
-    "name": "Вельстадт, Королевский Защитник (Velstadt)",
+    "name": "Вельстадт королевский защитник",
     "icon": "./assets/images/ikonki_bossov/velstadt_korolevskiy_zaschitnik.jpg",
     "category": "Склеп Нежити",
     "resistances": {
@@ -996,38 +726,8 @@ export const DS2_BOSSES = [
     }
   },
   {
-    "id": "vendrick",
-    "name": "Король Вендрик (King Vendrick)",
-    "icon": "./assets/images/ikonki_bossov/vendrik.jpg",
-    "category": "Склеп Нежити",
-    "resistances": {
-      "melee": {
-        "magic": "30%",
-        "lightning": "30%",
-        "fire": "30%",
-        "dark": "50%",
-        "slash": "0%",
-        "strike": "0%",
-        "thrust": "0%",
-        "poison": "Иммунитет",
-        "bleed": "30%"
-      },
-      "ranged": {
-        "magic": "41%",
-        "lightning": "41%",
-        "fire": "41%",
-        "dark": "58%",
-        "slash": "15%",
-        "strike": "15%",
-        "thrust": "15%",
-        "poison": "Иммунитет",
-        "bleed": "30%"
-      }
-    }
-  },
-  {
     "id": "guardian_dragon",
-    "name": "Дракон-Страж (Guardian Dragon)",
+    "name": "Дракон Страж",
     "icon": "./assets/images/ikonki_bossov/drakon_strazh.jpg",
     "category": "Цитадель Алдии",
     "resistances": {
@@ -1056,38 +756,8 @@ export const DS2_BOSSES = [
     }
   },
   {
-    "id": "ancient_dragon",
-    "name": "Древний Дракон (Ancient Dragon)",
-    "icon": "./assets/images/ikonki_bossov/drevniy_drakon.jpg",
-    "category": "Храм Дракона",
-    "resistances": {
-      "melee": {
-        "magic": "30%",
-        "lightning": "30%",
-        "fire": "85%",
-        "dark": "30%",
-        "slash": "0%",
-        "strike": "0%",
-        "thrust": "0%",
-        "poison": "70%",
-        "bleed": "50%"
-      },
-      "ranged": {
-        "magic": "41%",
-        "lightning": "41%",
-        "fire": "87%",
-        "dark": "41%",
-        "slash": "15%",
-        "strike": "15%",
-        "thrust": "15%",
-        "poison": "70%",
-        "bleed": "50%"
-      }
-    }
-  },
-  {
     "id": "giant_lord",
-    "name": "Повелитель Гигантов (Giant Lord)",
+    "name": "Повелитель гигантов",
     "icon": "./assets/images/ikonki_bossov/povelitel_gigantov.jpg",
     "category": "Память Джейка",
     "resistances": {
@@ -1116,38 +786,8 @@ export const DS2_BOSSES = [
     }
   },
   {
-    "id": "darklurker",
-    "name": "Прячущийся во Тьме (Darklurker)",
-    "icon": "./assets/images/ikonki_bossov/pryachuschiy­sya_vo_tme.jpg",
-    "category": "Темная Бездна Былого",
-    "resistances": {
-      "melee": {
-        "magic": "30%",
-        "lightning": "15%",
-        "fire": "30%",
-        "dark": "70%",
-        "slash": "0%",
-        "strike": "0%",
-        "thrust": "0%",
-        "poison": "Иммунитет",
-        "bleed": "Иммунитет"
-      },
-      "ranged": {
-        "magic": "41%",
-        "lightning": "28%",
-        "fire": "41%",
-        "dark": "75%",
-        "slash": "0%",
-        "strike": "0%",
-        "thrust": "0%",
-        "poison": "Иммунитет",
-        "bleed": "Иммунитет"
-      }
-    }
-  },
-  {
     "id": "throne_duo",
-    "name": "Защитник и Смотритель Трона",
+    "name": "Защитник трона и Смотритель трона",
     "icon": "./assets/images/ikonki_bossov/zaschitnik_trona_i_smotreltel_trona.jpg",
     "category": "Трон Желания",
     "resistances": {
@@ -1177,7 +817,7 @@ export const DS2_BOSSES = [
   },
   {
     "id": "nashandra",
-    "name": "Нашандра (Nashandra)",
+    "name": "Нашандра",
     "icon": "./assets/images/ikonki_bossov/nashandra.jpg",
     "category": "Трон Желания",
     "resistances": {
@@ -1206,8 +846,368 @@ export const DS2_BOSSES = [
     }
   },
   {
+    "id": "pursuer",
+    "name": "Преследователь",
+    "icon": "./assets/images/ikonki_bossov/presledovatel.jpg",
+    "category": "Лес Павших Гигантов",
+    "resistances": {
+      "melee": {
+        "magic": "30%",
+        "lightning": "10%",
+        "fire": "30%",
+        "dark": "50%",
+        "slash": "7%",
+        "strike": "-20%",
+        "thrust": "7%",
+        "poison": "50%",
+        "bleed": "Иммунитет"
+      },
+      "ranged": {
+        "magic": "41%",
+        "lightning": "24%",
+        "fire": "41%",
+        "dark": "58%",
+        "slash": "21%",
+        "strike": "-2%",
+        "thrust": "21%",
+        "poison": "50%",
+        "bleed": "Иммунитет"
+      }
+    }
+  },
+  {
+    "id": "old_dragonslayer",
+    "name": "Древний Драконоборец",
+    "icon": "./assets/images/ikonki_bossov/drevniy_drakonoborec.jpg",
+    "category": "Собор Лазурного Пути",
+    "resistances": {
+      "melee": {
+        "magic": "30%",
+        "lightning": "30%",
+        "fire": "30%",
+        "dark": "50%",
+        "slash": "0%",
+        "strike": "0%",
+        "thrust": "0%",
+        "poison": "30%",
+        "bleed": "30%"
+      },
+      "ranged": {
+        "magic": "41%",
+        "lightning": "41%",
+        "fire": "41%",
+        "dark": "58%",
+        "slash": "15%",
+        "strike": "15%",
+        "thrust": "15%",
+        "poison": "30%",
+        "bleed": "30%"
+      }
+    }
+  },
+  {
+    "id": "flexile_sentry",
+    "name": "Гибкий часовой",
+    "icon": "./assets/images/ikonki_bossov/gibkiy_chasovoy.jpg",
+    "category": "Безлюдная Пристань",
+    "resistances": {
+      "melee": {
+        "magic": "30%",
+        "lightning": "15%",
+        "fire": "45%",
+        "dark": "30%",
+        "slash": "0%",
+        "strike": "0%",
+        "thrust": "0%",
+        "poison": "30%",
+        "bleed": "30%"
+      },
+      "ranged": {
+        "magic": "41%",
+        "lightning": "28%",
+        "fire": "53%",
+        "dark": "41%",
+        "slash": "15%",
+        "strike": "15%",
+        "thrust": "15%",
+        "poison": "30%",
+        "bleed": "30%"
+      }
+    }
+  },
+  {
+    "id": "ruin_sentinels",
+    "name": "Стражи Руин",
+    "icon": "./assets/images/ikonki_bossov/strazhi_ruin.jpg",
+    "category": "Забытая Крепость",
+    "resistances": {
+      "melee": {
+        "magic": "30%",
+        "lightning": "15%",
+        "fire": "30%",
+        "dark": "30%",
+        "slash": "7%",
+        "strike": "-35%",
+        "thrust": "7%",
+        "poison": "30%",
+        "bleed": "Иммунитет"
+      },
+      "ranged": {
+        "magic": "41%",
+        "lightning": "28%",
+        "fire": "41%",
+        "dark": "41%",
+        "slash": "16%",
+        "strike": "-22%",
+        "thrust": "16%",
+        "poison": "30%",
+        "bleed": "Иммунитет"
+      }
+    }
+  },
+  {
+    "id": "belfry_gargoyles",
+    "name": "Горгульи с башни",
+    "icon": "./assets/images/ikonki_bossov/gorguli_s_bashni.jpg",
+    "category": "Колокольня Луны",
+    "resistances": {
+      "melee": {
+        "magic": "15%",
+        "lightning": "30%",
+        "fire": "30%",
+        "dark": "30%",
+        "slash": "7%",
+        "strike": "-35%",
+        "thrust": "7%",
+        "poison": "50%",
+        "bleed": "Иммунитет"
+      },
+      "ranged": {
+        "magic": "28%",
+        "lightning": "41%",
+        "fire": "41%",
+        "dark": "41%",
+        "slash": "16%",
+        "strike": "-22%",
+        "thrust": "16%",
+        "poison": "50%",
+        "bleed": "Иммунитет"
+      }
+    }
+  },
+  {
+    "id": "chariot",
+    "name": "Колесница палача",
+    "icon": "./assets/images/ikonki_bossov/kolesnica_palacha.jpg",
+    "category": "Чистилище Нежити",
+    "resistances": {
+      "melee": {
+        "magic": "30%",
+        "lightning": "15%",
+        "fire": "15%",
+        "dark": "50%",
+        "slash": "0%",
+        "strike": "15%",
+        "thrust": "0%",
+        "poison": "30%",
+        "bleed": "15%"
+      },
+      "ranged": {
+        "magic": "41%",
+        "lightning": "28%",
+        "fire": "28%",
+        "dark": "58%",
+        "slash": "15%",
+        "strike": "28%",
+        "thrust": "15%",
+        "poison": "30%",
+        "bleed": "15%"
+      }
+    }
+  },
+  {
+    "id": "royal_rat_authority",
+    "name": "Командир крысиной гвардии",
+    "icon": "./assets/images/ikonki_bossov/komandir_krysinoi_gvardii.jpg",
+    "category": "Двери Фарроса",
+    "resistances": {
+      "melee": {
+        "magic": "30%",
+        "lightning": "30%",
+        "fire": "10%",
+        "dark": "30%",
+        "slash": "0%",
+        "strike": "0%",
+        "thrust": "0%",
+        "poison": "70%",
+        "bleed": "30%"
+      },
+      "ranged": {
+        "magic": "41%",
+        "lightning": "41%",
+        "fire": "24%",
+        "dark": "41%",
+        "slash": "10%",
+        "strike": "10%",
+        "thrust": "10%",
+        "poison": "70%",
+        "bleed": "30%"
+      }
+    }
+  },
+  {
+    "id": "royal_rat_vanguard",
+    "name": "Боец крысиной гвардии",
+    "icon": "./assets/images/ikonki_bossov/boec_krysinoi_gvardii.jpg",
+    "category": "Могила Святых",
+    "resistances": {
+      "melee": {
+        "magic": "30%",
+        "lightning": "30%",
+        "fire": "10%",
+        "dark": "30%",
+        "slash": "0%",
+        "strike": "0%",
+        "thrust": "0%",
+        "poison": "70%",
+        "bleed": "30%"
+      },
+      "ranged": {
+        "magic": "30%",
+        "lightning": "30%",
+        "fire": "10%",
+        "dark": "30%",
+        "slash": "0%",
+        "strike": "0%",
+        "thrust": "0%",
+        "poison": "70%",
+        "bleed": "30%"
+      }
+    }
+  },
+  {
+    "id": "smelter_demon",
+    "name": "Демон из Плавильни",
+    "icon": "./assets/images/ikonki_bossov/demon_iz_plavilni.jpg",
+    "category": "Железная Цитадель",
+    "resistances": {
+      "melee": {
+        "magic": "30%",
+        "lightning": "30%",
+        "fire": "70%",
+        "dark": "30%",
+        "slash": "7%",
+        "strike": "-10%",
+        "thrust": "7%",
+        "poison": "30%",
+        "bleed": "Иммунитет"
+      },
+      "ranged": {
+        "magic": "41%",
+        "lightning": "41%",
+        "fire": "75%",
+        "dark": "41%",
+        "slash": "21%",
+        "strike": "7%",
+        "thrust": "21%",
+        "poison": "30%",
+        "bleed": "Иммунитет"
+      }
+    }
+  },
+  {
+    "id": "ancient_dragon",
+    "name": "Древний Дракон",
+    "icon": "./assets/images/ikonki_bossov/drevniy_drakon.jpg",
+    "category": "Храм Дракона",
+    "resistances": {
+      "melee": {
+        "magic": "30%",
+        "lightning": "30%",
+        "fire": "85%",
+        "dark": "30%",
+        "slash": "0%",
+        "strike": "0%",
+        "thrust": "0%",
+        "poison": "70%",
+        "bleed": "50%"
+      },
+      "ranged": {
+        "magic": "41%",
+        "lightning": "41%",
+        "fire": "87%",
+        "dark": "41%",
+        "slash": "15%",
+        "strike": "15%",
+        "thrust": "15%",
+        "poison": "70%",
+        "bleed": "50%"
+      }
+    }
+  },
+  {
+    "id": "darklurker",
+    "name": "Прячущийся во тьме",
+    "icon": "./assets/images/ikonki_bossov/pryachuschiy­sya_vo_tme.jpg",
+    "category": "Темная Бездна Былого",
+    "resistances": {
+      "melee": {
+        "magic": "30%",
+        "lightning": "15%",
+        "fire": "30%",
+        "dark": "70%",
+        "slash": "0%",
+        "strike": "0%",
+        "thrust": "0%",
+        "poison": "Иммунитет",
+        "bleed": "Иммунитет"
+      },
+      "ranged": {
+        "magic": "41%",
+        "lightning": "28%",
+        "fire": "41%",
+        "dark": "75%",
+        "slash": "0%",
+        "strike": "0%",
+        "thrust": "0%",
+        "poison": "Иммунитет",
+        "bleed": "Иммунитет"
+      }
+    }
+  },
+  {
+    "id": "vendrick",
+    "name": "Вендрик",
+    "icon": "./assets/images/ikonki_bossov/vendrik.jpg",
+    "category": "Склеп Нежити",
+    "resistances": {
+      "melee": {
+        "magic": "30%",
+        "lightning": "30%",
+        "fire": "30%",
+        "dark": "50%",
+        "slash": "0%",
+        "strike": "0%",
+        "thrust": "0%",
+        "poison": "Иммунитет",
+        "bleed": "30%"
+      },
+      "ranged": {
+        "magic": "41%",
+        "lightning": "41%",
+        "fire": "41%",
+        "dark": "58%",
+        "slash": "15%",
+        "strike": "15%",
+        "thrust": "15%",
+        "poison": "Иммунитет",
+        "bleed": "30%"
+      }
+    }
+  },
+  {
     "id": "aldia",
-    "name": "Алдия, Ученый Первородного Греха (Aldia)",
+    "name": "Алдия ученый Первородного Греха",
     "icon": "./assets/images/ikonki_bossov/aldiya_uchenyy_pervorodnogo_greha.jpg",
     "category": "Трон Желания",
     "resistances": {
@@ -1232,66 +1232,6 @@ export const DS2_BOSSES = [
         "thrust": "26%",
         "poison": "79%",
         "bleed": "Иммунитет"
-      }
-    }
-  },
-  {
-    "id": "elana",
-    "name": "Элена, Скверная Королева (Elana)",
-    "icon": "./assets/images/ikonki_bossov/skvernaya_koroleva_elana.jpg",
-    "category": "DLC: Шульва",
-    "resistances": {
-      "melee": {
-        "magic": "16%",
-        "lightning": "30%",
-        "fire": "30%",
-        "dark": "51%",
-        "slash": "0%",
-        "strike": "0%",
-        "thrust": "0%",
-        "poison": "Иммунитет",
-        "bleed": "Иммунитет"
-      },
-      "ranged": {
-        "magic": "60%",
-        "lightning": "70%",
-        "fire": "61%",
-        "dark": "72%",
-        "slash": "20%",
-        "strike": "20%",
-        "thrust": "20%",
-        "poison": "Иммунитет",
-        "bleed": "Иммунитет"
-      }
-    }
-  },
-  {
-    "id": "sinh",
-    "name": "Син, Дремлющий Дракон (Sinh)",
-    "icon": "./assets/images/ikonki_bossov/sin_dremlyuschiy_drakon.jpg",
-    "category": "DLC: Шульва",
-    "resistances": {
-      "melee": {
-        "magic": "30%",
-        "lightning": "16%",
-        "fire": "51%",
-        "dark": "30%",
-        "slash": "0%",
-        "strike": "0%",
-        "thrust": "0%",
-        "poison": "Иммунитет",
-        "bleed": "30%"
-      },
-      "ranged": {
-        "magic": "67%",
-        "lightning": "64%",
-        "fire": "73%",
-        "dark": "60%",
-        "slash": "20%",
-        "strike": "20%",
-        "thrust": "20%",
-        "poison": "Иммунитет",
-        "bleed": "30%"
       }
     }
   },
@@ -1326,8 +1266,68 @@ export const DS2_BOSSES = [
     }
   },
   {
+    "id": "elana",
+    "name": "Скверная королева Элана",
+    "icon": "./assets/images/ikonki_bossov/skvernaya_koroleva_elana.jpg",
+    "category": "DLC: Шульва",
+    "resistances": {
+      "melee": {
+        "magic": "16%",
+        "lightning": "30%",
+        "fire": "30%",
+        "dark": "51%",
+        "slash": "0%",
+        "strike": "0%",
+        "thrust": "0%",
+        "poison": "Иммунитет",
+        "bleed": "Иммунитет"
+      },
+      "ranged": {
+        "magic": "60%",
+        "lightning": "70%",
+        "fire": "61%",
+        "dark": "72%",
+        "slash": "20%",
+        "strike": "20%",
+        "thrust": "20%",
+        "poison": "Иммунитет",
+        "bleed": "Иммунитет"
+      }
+    }
+  },
+  {
+    "id": "sinh",
+    "name": "Син Дремлющий дракон",
+    "icon": "./assets/images/ikonki_bossov/sin_dremlyuschiy_drakon.jpg",
+    "category": "DLC: Шульва",
+    "resistances": {
+      "melee": {
+        "magic": "30%",
+        "lightning": "16%",
+        "fire": "51%",
+        "dark": "30%",
+        "slash": "0%",
+        "strike": "0%",
+        "thrust": "0%",
+        "poison": "Иммунитет",
+        "bleed": "30%"
+      },
+      "ranged": {
+        "magic": "67%",
+        "lightning": "64%",
+        "fire": "73%",
+        "dark": "60%",
+        "slash": "20%",
+        "strike": "20%",
+        "thrust": "20%",
+        "poison": "Иммунитет",
+        "bleed": "30%"
+      }
+    }
+  },
+  {
     "id": "fume_knight",
-    "name": "Дымный Рыцарь (Fume Knight)",
+    "name": "Дымный рыцарь",
     "icon": "./assets/images/ikonki_bossov/dymnyy_rycar.jpg",
     "category": "DLC: Мглистая Башня",
     "resistances": {
@@ -1357,7 +1357,7 @@ export const DS2_BOSSES = [
   },
   {
     "id": "sir_alonne",
-    "name": "Сэр Алонн (Sir Alonne)",
+    "name": "Сэр Алонн",
     "icon": "./assets/images/ikonki_bossov/ser_alonn.jpg",
     "category": "DLC: Память Старого Железного Короля",
     "resistances": {
@@ -1387,7 +1387,7 @@ export const DS2_BOSSES = [
   },
   {
     "id": "blue_smelter_demon",
-    "name": "Старый Демон из Плавильни (Синий)",
+    "name": "Старый Демон из Плавильни",
     "icon": "./assets/images/ikonki_bossov/staryy_demon_iz_plavilni.jpg",
     "category": "DLC: Железный Проход",
     "resistances": {
@@ -1417,7 +1417,7 @@ export const DS2_BOSSES = [
   },
   {
     "id": "aava",
-    "name": "Аава, Питомец Короля (Aava)",
+    "name": "Аава питомец короля",
     "icon": "./assets/images/ikonki_bossov/aava_pitomec_korolya.jpg",
     "category": "DLC: Элеум Лойс",
     "resistances": {
@@ -1446,38 +1446,8 @@ export const DS2_BOSSES = [
     }
   },
   {
-    "id": "burnt_ivory_king",
-    "name": "Сожженный Белый Король (Burnt Ivory King)",
-    "icon": "./assets/images/ikonki_bossov/sgorevshiy_korol_slonovoy_kosti.jpg",
-    "category": "DLC: Старый Хаос",
-    "resistances": {
-      "melee": {
-        "magic": "44%",
-        "lightning": "30%",
-        "fire": "44%",
-        "dark": "44%",
-        "slash": "0%",
-        "strike": "0%",
-        "thrust": "0%",
-        "poison": "79%",
-        "bleed": "51%"
-      },
-      "ranged": {
-        "magic": "73%",
-        "lightning": "70%",
-        "fire": "69%",
-        "dark": "68%",
-        "slash": "20%",
-        "strike": "20%",
-        "thrust": "20%",
-        "poison": "79%",
-        "bleed": "51%"
-      }
-    }
-  },
-  {
     "id": "lud_and_zallen",
-    "name": "Луд и Заллен, Питомцы Короля",
+    "name": "Луд питомец короля и Заллен питомец короля",
     "icon": "./assets/images/ikonki_bossov/lud_pitomec_korolya_i_zallen_pitomec_korolya.jpg",
     "category": "DLC: Ледяная Окраина",
     "resistances": {
@@ -1502,6 +1472,36 @@ export const DS2_BOSSES = [
         "thrust": "12%",
         "poison": "79%",
         "bleed": "30%"
+      }
+    }
+  },
+  {
+    "id": "burnt_ivory_king",
+    "name": "Сгоревший Король Слоновой Кости",
+    "icon": "./assets/images/ikonki_bossov/sgorevshiy_korol_slonovoy_kosti.jpg",
+    "category": "DLC: Старый Хаос",
+    "resistances": {
+      "melee": {
+        "magic": "44%",
+        "lightning": "30%",
+        "fire": "44%",
+        "dark": "44%",
+        "slash": "0%",
+        "strike": "0%",
+        "thrust": "0%",
+        "poison": "79%",
+        "bleed": "51%"
+      },
+      "ranged": {
+        "magic": "73%",
+        "lightning": "70%",
+        "fire": "69%",
+        "dark": "68%",
+        "slash": "20%",
+        "strike": "20%",
+        "thrust": "20%",
+        "poison": "79%",
+        "bleed": "51%"
       }
     }
   }
