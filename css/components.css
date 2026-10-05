@@ -552,7 +552,7 @@
 .merchant-status-indicators .status-row-sub,
 .boss-status-indicators .status-row-sub,
 .location-status-indicators .status-row-sub {
-  margin-top: 2px;
+  margin-top: 0;
 }
 
 .status-box {
