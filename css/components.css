@@ -1393,8 +1393,8 @@
    BOSS SELECTOR MODAL (Wireframe 2)
    -------------------------------------------------------------------------- */
 .boss-picker-window {
-  width: 95%;
-  max-width: 1060px;
+  width: 96%;
+  max-width: 1440px;
 }
 
 .boss-search-bar {
@@ -1416,11 +1416,11 @@
 
 .boss-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(460px, 1fr));
+  gap: 12px;
   padding: 16px 20px;
   overflow-y: auto;
-  max-height: 65vh;
+  max-height: 68vh;
 }
 
 .boss-select-card {
@@ -1430,10 +1430,11 @@
   background: #0c0f16;
   border: 1px solid #202736;
   border-radius: var(--radius-sm);
-  padding: 8px 10px;
+  padding: 8px 12px;
   cursor: pointer;
   transition: var(--transition);
   position: relative;
+  overflow: hidden;
 }
 
 .boss-select-card:hover {
@@ -1459,9 +1460,9 @@
 }
 
 .boss-icon-square {
-  width: 50px;
-  height: 50px;
-  min-width: 50px;
+  width: 52px;
+  height: 52px;
+  min-width: 52px;
   border-radius: 6px;
   background: #090c12;
   border: 1.5px solid var(--gold-border);
@@ -1501,50 +1502,116 @@
 
 .selected-badge {
   position: absolute;
-  top: 6px;
-  right: 8px;
-  font-size: 10px;
+  top: 5px;
+  right: 6px;
+  font-size: 9.5px;
   color: var(--gold-bright);
   font-weight: bold;
-  background: rgba(0, 0, 0, 0.65);
+  background: rgba(0, 0, 0, 0.7);
   border: 1px solid var(--gold-border);
-  padding: 1px 5px;
+  padding: 1px 4px;
   border-radius: 3px;
   text-shadow: 0 0 4px rgba(212, 175, 55, 0.5);
 }
 
-/* Boss Resistance List & Chips */
-.boss-resists-list {
+/* --------------------------------------------------------------------------
+   DUAL RESISTANCES TABLE (Melee line & Ranged line with framed groups)
+   -------------------------------------------------------------------------- */
+.boss-resists-table {
   display: flex;
-  flex-wrap: wrap;
-  gap: 3px 4px;
-  align-items: center;
+  flex-direction: column;
+  gap: 3.5px;
   margin-top: 4px;
 }
 
+.resists-line {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: nowrap;
+}
+
+.combat-mode-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  background: rgba(8, 11, 16, 0.9);
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  border-radius: 4px;
+  font-size: 11px;
+  user-select: none;
+  flex-shrink: 0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+.resists-line-melee .combat-mode-badge {
+  border-color: rgba(212, 175, 55, 0.5);
+}
+
+.resists-line-ranged .combat-mode-badge {
+  border-color: rgba(96, 165, 250, 0.5);
+}
+
+/* Framed group boxes */
+.resist-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2.5px;
+  padding: 1.5px 3.5px;
+  border-radius: 4px;
+  background: rgba(12, 16, 24, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.4);
+}
+
+/* Magic frame: subtle arcane / sapphire tint */
+.resist-group.frame-magic {
+  background: rgba(14, 20, 32, 0.85);
+  border-color: rgba(147, 197, 253, 0.28);
+  box-shadow: 0 0 6px rgba(56, 189, 248, 0.08);
+}
+
+/* Physical frame: subtle polished iron / steel tint */
+.resist-group.frame-phys {
+  background: rgba(20, 24, 34, 0.85);
+  border-color: rgba(203, 213, 225, 0.28);
+  box-shadow: 0 0 6px rgba(148, 163, 184, 0.08);
+}
+
+/* Status frame: subtle toxicity / crimson glow */
+.resist-group.frame-status {
+  background: rgba(26, 15, 20, 0.85);
+  border-color: rgba(244, 63, 94, 0.3);
+  box-shadow: 0 0 6px rgba(244, 63, 94, 0.08);
+}
+
+/* Chips inside groups */
 .resist-chip {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  background: rgba(16, 21, 31, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  gap: 2px;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.07);
   border-radius: 3px;
-  padding: 1px 4px 1px 3px;
+  padding: 1px 3.5px 1px 2.5px;
   font-family: 'Alegreya Sans', sans-serif;
-  font-size: 11px;
-  line-height: 1.1;
+  font-size: 10.5px;
+  line-height: 1;
   transition: all 0.15s ease;
   user-select: none;
 }
 
 .resist-chip:hover {
   border-color: rgba(212, 175, 55, 0.5);
-  background: rgba(26, 34, 48, 0.95);
+  background: rgba(255, 255, 255, 0.12);
 }
 
 .resist-chip-icon {
-  width: 14px;
-  height: 14px;
+  width: 13px;
+  height: 13px;
   object-fit: contain;
   display: block;
   flex-shrink: 0;
@@ -1553,13 +1620,13 @@
 .resist-chip-val {
   font-weight: 700;
   color: #cbd5e1;
-  font-size: 10.5px;
+  font-size: 10px;
 }
 
 /* Vulnerability (negative resistance: boss takes extra damage!) */
 .resist-chip.is-weak {
-  background: rgba(34, 197, 94, 0.14);
-  border-color: rgba(34, 197, 94, 0.4);
+  background: rgba(34, 197, 94, 0.16);
+  border-color: rgba(34, 197, 94, 0.45);
 }
 .resist-chip.is-weak .resist-chip-val {
   color: #4ade80;
@@ -1568,8 +1635,8 @@
 
 /* High resistance (>= 50%) */
 .resist-chip.is-high {
-  background: rgba(249, 115, 22, 0.12);
-  border-color: rgba(249, 115, 22, 0.35);
+  background: rgba(249, 115, 22, 0.14);
+  border-color: rgba(249, 115, 22, 0.4);
 }
 .resist-chip.is-high .resist-chip-val {
   color: #fb923c;
@@ -1577,12 +1644,12 @@
 
 /* Immunity (boss is completely immune!) */
 .resist-chip.is-immune {
-  background: rgba(239, 68, 68, 0.16);
-  border-color: rgba(239, 68, 68, 0.45);
+  background: rgba(239, 68, 68, 0.18);
+  border-color: rgba(239, 68, 68, 0.5);
 }
 .resist-chip.is-immune .resist-chip-val {
   color: #f87171;
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 800;
 }
 
