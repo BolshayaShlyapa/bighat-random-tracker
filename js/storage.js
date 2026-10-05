@@ -1,7 +1,7 @@
 /**
  * BigHat RANDOM TRACKER - LocalStorage & State Management
  */
-import { getInitialData, TAG_CATEGORIES, DS2_BOSSES } from './mock-data.js';
+import { getInitialData, TAG_CATEGORIES, DS2_BOSSES, DS2_BOSS_ARENAS_DATA } from './mock-data.js';
 
 const STORAGE_KEY = 'bighat_random_tracker_ds2_v4';
 
@@ -56,11 +56,37 @@ class StorageService {
               if (m.status.isImportant === undefined) m.status.isImportant = false;
             });
           }
+          // If stored bosses list has old mock data (fewer than 41 or missing latest arena IDs)
+          if (!Array.isArray(parsed.bosses) || parsed.bosses.length < 41 || !parsed.bosses.some(b => b.id === 'b_burnt_ivory_king')) {
+            const initialBosses = getInitialData().bosses;
+            const existingMap = new Map((Array.isArray(parsed.bosses) ? parsed.bosses : []).map(b => [b.id, b]));
+            parsed.bosses = initialBosses.map(ib => {
+              const prev = existingMap.get(ib.id);
+              if (prev && prev.slots && prev.slots.some(s => s.image)) {
+                return {
+                  ...ib,
+                  status: { ...ib.status, ...(prev.status || {}) },
+                  spawnedBoss: prev.spawnedBoss !== undefined ? prev.spawnedBoss : ib.spawnedBoss,
+                  slots: prev.slots,
+                  tags: Array.isArray(prev.tags) ? prev.tags : ib.tags
+                };
+              }
+              return ib;
+            });
+          }
           if (Array.isArray(parsed.bosses)) {
             parsed.bosses.forEach(b => {
               if (!b.status) b.status = {};
               if (b.status.asceticCount === undefined) b.status.asceticCount = 0;
               if (b.status.isImportant === undefined) b.status.isImportant = false;
+              const arenaDef = DS2_BOSS_ARENAS_DATA.find(a => `b_${a.id}` === b.id);
+              if (arenaDef) {
+                if (!b.originalBossName) b.originalBossName = arenaDef.originalBossName;
+                if (!b.avatar || b.avatar.includes('arena_')) {
+                  const bossDef = DS2_BOSSES.find(bd => bd.id === arenaDef.id);
+                  if (bossDef) b.avatar = bossDef.icon;
+                }
+              }
               if (b.spawnedBoss && b.spawnedBoss.id && b.spawnedBoss.id !== 'unknown') {
                 const liveBoss = DS2_BOSSES.find(db => db.id === b.spawnedBoss.id);
                 if (liveBoss) {

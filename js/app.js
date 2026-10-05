@@ -3,7 +3,7 @@
  * Dark Souls 2: Scholar of the First Sin Randomizer
  */
 import { storage } from './storage.js';
-import { TAG_CATEGORIES, DS2_BOSSES, renderResistancesHtml, renderLocationBadgesHtml } from './mock-data.js';
+import { TAG_CATEGORIES, DS2_BOSSES, renderResistancesHtml, renderLocationBadgesHtml, stemRussianWord } from './mock-data.js';
 import { pasteHandler } from './paste-handler.js';
 import { tagPicker } from './tag-picker.js';
 import { bossPicker } from './boss-picker.js';
@@ -311,20 +311,78 @@ class App {
     if (!container) return;
 
     const list = storage.data[this.currentTab] || [];
-    const query = this.searchQuery;
+    const rawQuery = (this.searchQuery || '').trim().toLowerCase();
 
     // Filter items
     const filtered = list.filter(card => {
-      if (!query) return true;
-      const matchName = card.name.toLowerCase().includes(query);
-      const matchLoc = card.location && card.location.toLowerCase().includes(query);
-      const matchCovenant = card.covenant && card.covenant.toLowerCase().includes(query);
-      const matchBoss = card.spawnedBoss && card.spawnedBoss.name.toLowerCase().includes(query);
-      const matchTags = (card.tags || []).some(tId => {
-        const tag = this.findTagDefinition(tId);
-        return (tag && tag.name.toLowerCase().includes(query)) || tId.toLowerCase().includes(query);
-      });
-      return matchName || matchLoc || matchCovenant || matchBoss || matchTags;
+      if (!rawQuery) return true;
+
+      const isArenaSearch = /^(?:арена|arena)\b/i.test(rawQuery);
+      const subQuery = isArenaSearch ? rawQuery.replace(/^(?:арена|arena)\s*/i, '').trim() : rawQuery;
+
+      const arenaText = `${card.name || ''} ${card.originalBossName || ''} ${card.location || ''} ${card.covenant || ''}`.toLowerCase();
+      const bossText = card.spawnedBoss ? `${card.spawnedBoss.name || ''} ${card.spawnedBoss.category || ''}`.toLowerCase() : '';
+
+      if (isArenaSearch) {
+        // If the user literally typed just "арена", match all arenas in bosses tab
+        if (!subQuery) {
+          if (this.currentTab === 'bosses') return true;
+          return arenaText.includes('арена');
+        }
+
+        // Substring match on arena name, original boss name, location
+        if (arenaText.includes(subQuery)) return true;
+
+        // Word-level match (handles nominative vs genitive, e.g. "арена последний гигант" -> matches "Арена Последнего Гиганта")
+        const words = subQuery.split(/\s+/).filter(Boolean);
+        const allWordsMatch = words.length > 0 && words.every(word => {
+          if (arenaText.includes(word)) return true;
+          const s = stemRussianWord(word);
+          if (s.length >= 3 && arenaText.includes(s)) return true;
+          return false;
+        });
+        if (allWordsMatch) return true;
+
+        // Tag matching for subQuery
+        const matchTags = (card.tags || []).some(tId => {
+          const tag = this.findTagDefinition(tId);
+          return (tag && tag.name.toLowerCase().includes(subQuery)) || tId.toLowerCase().includes(subQuery);
+        });
+        if (matchTags) return true;
+
+        // IMPORTANT: spawnedBoss is explicitly NOT matched when isArenaSearch is true,
+        // avoiding confusion between the arena and a boss who spawned there!
+        return false;
+      } else {
+        // Normal search (e.g. "Последний гигант"):
+        // Matches BOTH the arena of Last Giant (via originalBossName or name)
+        // AND any card where Last Giant has spawned (via spawnedBoss.name)!
+        if (arenaText.includes(rawQuery)) return true;
+        if (bossText && bossText.includes(rawQuery)) return true;
+
+        const words = rawQuery.split(/\s+/).filter(Boolean);
+        const arenaWordsMatch = words.length > 0 && words.every(word => {
+          if (arenaText.includes(word)) return true;
+          const s = stemRussianWord(word);
+          if (s.length >= 3 && arenaText.includes(s)) return true;
+          return false;
+        });
+        if (arenaWordsMatch) return true;
+
+        const bossWordsMatch = Boolean(bossText) && words.length > 0 && words.every(word => {
+          if (bossText.includes(word)) return true;
+          const s = stemRussianWord(word);
+          if (s.length >= 3 && bossText.includes(s)) return true;
+          return false;
+        });
+        if (bossWordsMatch) return true;
+
+        const matchTags = (card.tags || []).some(tId => {
+          const tag = this.findTagDefinition(tId);
+          return (tag && tag.name.toLowerCase().includes(rawQuery)) || tId.toLowerCase().includes(rawQuery);
+        });
+        return matchTags;
+      }
     });
 
     // Sort merchants, bosses, and locations: important items to the very top

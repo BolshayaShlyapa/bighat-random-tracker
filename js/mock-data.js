@@ -1729,6 +1729,267 @@ export const DS2_MERCHANTS_DATA = [
   }
 ];
 
+/**
+ * Removes Russian grammatical endings for fuzzy search matching across grammatical cases.
+ */
+export function stemRussianWord(word) {
+  if (!word) return '';
+  if (word.length > 3) {
+    word = word.replace(/(ого|его|ому|ему|ыми|ими|ей|ой|ий|ый|ое|ее|ая|яя|ом|ем|ам|ям|ах|ях|ов|ев|ие|ые|ам|ям|а|я|у|ю|е|о|ы|и)$/, '');
+  }
+  return word.replace(/ь$/, '');
+}
+
+// Dark Souls 2 Boss Arenas Database (41 Arenas with locations and bosspit metadata)
+export const DS2_BOSS_ARENAS_DATA = [
+  {
+    id: "last_giant",
+    name: "Арена Последнего Гиганта",
+    originalBossName: "Последний гигант",
+    location: "Лес Павших Гигантов"
+  },
+  {
+    id: "dragonrider",
+    name: "Арена Драконьего Всадника",
+    originalBossName: "Драконий всадник",
+    location: "Башня Хейда"
+  },
+  {
+    id: "lost_sinner",
+    name: "Арена Забытой Грешницы",
+    originalBossName: "Забытая Грешница",
+    location: "Забытая Крепость"
+  },
+  {
+    id: "scorpioness_najka",
+    name: "Арена Скорпиона Нажки",
+    originalBossName: "Скорпион Нажка",
+    location: "Темнолесье"
+  },
+  {
+    id: "prowling_magus",
+    name: "Арена Странствующего Мага и Прихожан",
+    originalBossName: "Странствующий маг и прихожане",
+    location: "Бухта Брайт-Стоун Тселдора"
+  },
+  {
+    id: "freja",
+    name: "Арена Фреи Возлюбленной Герцога",
+    originalBossName: "Фрея Возлюбленная Герцога",
+    location: "Бухта Брайт-Стоун Тселдора"
+  },
+  {
+    id: "skeleton_lords",
+    name: "Арена Повелителей Скелетов",
+    originalBossName: "Повелители скелетов",
+    location: "Роща Охотника"
+  },
+  {
+    id: "covetous_demon",
+    name: "Арена Алчного Демона",
+    originalBossName: "Алчный Демон",
+    location: "Земляной пик"
+  },
+  {
+    id: "mytha",
+    name: "Арена Миты Губительной Королевы",
+    originalBossName: "Мита Губительная Королева",
+    location: "Земляной пик"
+  },
+  {
+    id: "old_iron_king",
+    name: "Арена Старого Железного Короля",
+    originalBossName: "Старый Железный Король",
+    location: "Железная Цитадель"
+  },
+  {
+    id: "rotten",
+    name: "Арена Гниющего",
+    originalBossName: "Гниющий",
+    location: "Черная Расселина"
+  },
+  {
+    id: "twin_dragonriders",
+    name: "Арена Двух Драконьих Всадников",
+    originalBossName: "Два Драконьих всадника",
+    location: "Замок Дранглик"
+  },
+  {
+    id: "looking_glass_knight",
+    name: "Арена Зеркального Рыцаря",
+    originalBossName: "Зеркальный рыцарь",
+    location: "Замок Дранглик"
+  },
+  {
+    id: "demon_of_song",
+    name: "Арена Демона Песни",
+    originalBossName: "Демон песни",
+    location: "Храм Аманы"
+  },
+  {
+    id: "velstadt",
+    name: "Арена Вельстадта Королевского Защитника",
+    originalBossName: "Вельстадт королевский защитник",
+    location: "Склеп Нежити"
+  },
+  {
+    id: "guardian_dragon",
+    name: "Арена Дракона Стража",
+    originalBossName: "Дракон Страж",
+    location: "Храм Дракона"
+  },
+  {
+    id: "giant_lord",
+    name: "Арена Повелителя Гигантов",
+    originalBossName: "Повелитель гигантов",
+    location: "Память Джейта"
+  },
+  {
+    id: "throne_duo",
+    name: "Арена Защитника и Смотрителя Трона",
+    originalBossName: "Защитник трона и Смотритель трона",
+    location: "Трон Желания"
+  },
+  {
+    id: "nashandra",
+    name: "Арена Нашандры",
+    originalBossName: "Нашандра",
+    location: "Трон Желания"
+  },
+  {
+    id: "pursuer",
+    name: "Арена Преследователя",
+    originalBossName: "Преследователь",
+    location: "Лес павших Гигантов"
+  },
+  {
+    id: "old_dragonslayer",
+    name: "Арена Древнего Драконоборца",
+    originalBossName: "Древний Драконоборец",
+    location: "Башня Хейда"
+  },
+  {
+    id: "flexile_sentry",
+    name: "Арена Гибкого Часового",
+    originalBossName: "Гибкий часовой",
+    location: "Безлюдная Пристань"
+  },
+  {
+    id: "ruin_sentinels",
+    name: "Арена Стражей Руин",
+    originalBossName: "Стражи Руин",
+    location: "Забытая Крепость"
+  },
+  {
+    id: "belfry_gargoyles",
+    name: "Арена Горгулий с Башни",
+    originalBossName: "Горгульи с башни",
+    location: "Забытая Крепость"
+  },
+  {
+    id: "chariot",
+    name: "Арена Колесницы Палача",
+    originalBossName: "Колесница палача",
+    location: "Колизей Крови"
+  },
+  {
+    id: "royal_rat_authority",
+    name: "Арена Командира Крысиной Гвардии",
+    originalBossName: "Командир крысиной гвардии",
+    location: "Двери Фарроса"
+  },
+  {
+    id: "royal_rat_vanguard",
+    name: "Арена Бойца Крысиной Гвардии",
+    originalBossName: "Боец крысиной гвардии",
+    location: "Могила Святых"
+  },
+  {
+    id: "smelter_demon",
+    name: "Арена Демона из Плавильни",
+    originalBossName: "Демон из Плавильни",
+    location: "Железная Крепость"
+  },
+  {
+    id: "ancient_dragon",
+    name: "Арена Древнего Дракона",
+    originalBossName: "Древний Дракон",
+    location: "Храм Дракона"
+  },
+  {
+    id: "darklurker",
+    name: "Арена Прячущегося во Тьме",
+    originalBossName: "Прячущийся во тьме",
+    location: "Бездна Былого"
+  },
+  {
+    id: "vendrik",
+    name: "Арена Вендрика",
+    originalBossName: "Вендрик",
+    location: "Склеп Нежити"
+  },
+  {
+    id: "aldia",
+    name: "Арена Алдии Ученого Первородного Греха",
+    originalBossName: "Алдия ученый Первородного Греха",
+    location: "Трон Желания"
+  },
+  {
+    id: "gank_squad",
+    name: "Арена Варга, Цераха и Разорительницы Гробниц",
+    originalBossName: "Варг, Церах и Разорительница Гробниц",
+    location: "Пещера Мертвых"
+  },
+  {
+    id: "elana",
+    name: "Арена Скверной Королевы Эланы",
+    originalBossName: "Скверная королева Элана",
+    location: "Убежище Дракона"
+  },
+  {
+    id: "sinh",
+    name: "Арена Сина Дремлющего Дракона",
+    originalBossName: "Син Дремлющий дракон",
+    location: "Убежище Дракона"
+  },
+  {
+    id: "fume_knight",
+    name: "Арена Дымного Рыцаря",
+    originalBossName: "Дымный рыцарь",
+    location: "Мглистая Башня"
+  },
+  {
+    id: "sir_alonne",
+    name: "Арена Сэра Алонна",
+    originalBossName: "Сэр Алонн",
+    location: "Память Старого Железного Короля"
+  },
+  {
+    id: "blue_smelter_demon",
+    name: "Арена Старого Демона из Плавильни",
+    originalBossName: "Старый Демон из Плавильни",
+    location: "Железный Проход"
+  },
+  {
+    id: "aava",
+    name: "Арена Аавы Питомца Короля",
+    originalBossName: "Аава питомец короля",
+    location: "Ледяная Элеум Лойс"
+  },
+  {
+    id: "lud_and_zallen",
+    name: "Арена Луда и Заллена Питомцев Короля",
+    originalBossName: "Луд питомец короля и Заллен питомец короля",
+    location: "Холодные Окраины"
+  },
+  {
+    id: "burnt_ivory_king",
+    name: "Арена Сгоревшего Короля Слоновой Кости",
+    originalBossName: "Сгоревший Король Слоновой Кости",
+    location: "Предвечный Хаос"
+  }
+];
+
 // Initial Data Generator
 export function getInitialData() {
   const merchants = DS2_MERCHANTS_DATA.map(m => ({
@@ -1746,34 +2007,26 @@ export function getInitialData() {
     tags: []
   }));
 
+  const bosses = DS2_BOSS_ARENAS_DATA.map(arena => {
+    const bossDef = DS2_BOSSES.find(b => b.id === arena.id) || {};
+    return {
+      id: `b_${arena.id}`,
+      name: arena.name,
+      originalBossName: arena.originalBossName,
+      location: arena.location,
+      avatar: bossDef.icon || './assets/images/bighat_logo.jpg',
+      status: { asceticCount: 0, isImportant: false },
+      spawnedBoss: null,
+      slots: [
+        { id: "s1", label: "Слот 1", image: null }
+      ],
+      tags: []
+    };
+  });
+
   return {
     merchants,
-    bosses: [
-      {
-        id: "b_last_giant",
-        name: "Арена Последнего Гиганта",
-        location: "Лес Павших Гигантов (Подвал)",
-        avatar: "./assets/images/arena_last_giant.jpg",
-        status: { asceticCount: 1, isImportant: false },
-        spawnedBoss: DS2_BOSSES.find(b => b.id === "fume_knight") || null,
-        slots: [
-          { id: "s1", label: "Слот 1", image: null }
-        ],
-        tags: []
-      },
-      {
-        id: "b_dragonrider",
-        name: "Арена Всадника на Драконе",
-        location: "Башня Хейда (Круглая арена у моря)",
-        avatar: "./assets/images/arena_dragonrider.jpg",
-        status: { asceticCount: 0, isImportant: false },
-        spawnedBoss: DS2_BOSSES.find(b => b.id === "pursuer") || null,
-        slots: [
-          { id: "s1", label: "Слот 1", image: null }
-        ],
-        tags: []
-      }
-    ],
+    bosses,
     locations: [
       {
         id: "l_majula",
