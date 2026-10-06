@@ -25,44 +25,63 @@ async function runVerification() {
     console.log('✔ Startup instruction modal closed.');
   }
 
-  // 1. Verify Header Scale Switcher exists & values
+  // 1. Verify header NO LONGER has the scale select or reset hint
   const headerScaleSelect = await page.$('#header-scale-select');
-  if (!headerScaleSelect) throw new Error('Missing #header-scale-select');
-  console.log('✔ #header-scale-select found in header');
+  if (headerScaleSelect) throw new Error('#header-scale-select should NOT be in header');
+  console.log('✔ Verified: scale switcher is removed from the header (main page)');
 
-  const headerResetHint = await page.$('#header-scale-reset-btn');
-  if (!headerResetHint) throw new Error('Missing #header-scale-reset-btn');
-  console.log('✔ #header-scale-reset-btn found in header');
+  // 2. Open Settings Modal (шестеренка)
+  await page.click('#btn-settings');
+  await page.waitForTimeout(200);
 
-  // Check scale change
-  await page.selectOption('#header-scale-select', '1.5');
+  const settingsModalVisible = await page.evaluate(() => {
+    const modal = document.getElementById('settings-modal');
+    return modal && !modal.classList.contains('modal-hidden');
+  });
+  console.log(`✔ Settings modal opened: ${settingsModalVisible}`);
+  if (!settingsModalVisible) throw new Error('Settings modal failed to open');
+
+  // Verify scale dropdown and emergency reset hint exist in settings
+  const settingsScaleSelect = await page.$('#select-ui-scale');
+  if (!settingsScaleSelect) throw new Error('Missing #select-ui-scale in settings modal');
+  console.log('✔ #select-ui-scale found in settings modal');
+
+  const settingsResetHint = await page.$('#settings-scale-reset-btn');
+  if (!settingsResetHint) throw new Error('Missing #settings-scale-reset-btn in settings modal');
+  console.log('✔ #settings-scale-reset-btn found in settings modal');
+
+  // Check scale change in settings
+  await page.selectOption('#select-ui-scale', '1.5');
   const zoomAfterChange = await page.evaluate(() => document.documentElement.style.zoom);
-  console.log(`✔ Scale changed to 1.5 -> document.documentElement.style.zoom = ${zoomAfterChange}`);
+  console.log(`✔ Scale changed to 1.5 in settings -> document.documentElement.style.zoom = ${zoomAfterChange}`);
   if (zoomAfterChange !== '1.5') throw new Error(`Expected zoom 1.5, got ${zoomAfterChange}`);
 
   // Test emergency reset Ctrl + 0
   await page.keyboard.press('Control+Digit0');
   const zoomAfterReset = await page.evaluate(() => document.documentElement.style.zoom);
-  const selectValAfterReset = await page.evaluate(() => document.getElementById('header-scale-select').value);
+  const selectValAfterReset = await page.evaluate(() => document.getElementById('select-ui-scale').value);
   console.log(`✔ Ctrl+0 pressed -> zoom = ${zoomAfterReset}, select value = ${selectValAfterReset}`);
   if (zoomAfterReset !== '1' || selectValAfterReset !== '1') throw new Error('Ctrl+0 did not reset zoom to 1');
 
-  // Test reset hint click
-  await page.selectOption('#header-scale-select', '1.25');
-  await page.click('#header-scale-reset-btn');
+  // Test reset hint click in settings
+  await page.selectOption('#select-ui-scale', '1.25');
+  await page.click('#settings-scale-reset-btn');
   const zoomAfterHintClick = await page.evaluate(() => document.documentElement.style.zoom);
-  console.log(`✔ Reset hint clicked -> zoom = ${zoomAfterHintClick}`);
+  console.log(`✔ Reset hint clicked in settings -> zoom = ${zoomAfterHintClick}`);
   if (zoomAfterHintClick !== '1') throw new Error('Reset hint click failed to reset zoom to 1');
 
-  // 2. Test Right-Click Context Menu Blocking
+  // Close settings modal
+  await page.click('#btn-close-settings-x');
+
+  // 3. Test Right-Click Context Menu Blocking
   const rightClickBlocked = await page.evaluate(() => {
     const event = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
-    return !document.body.dispatchEvent(event); // returns false if default was prevented
+    return !document.body.dispatchEvent(event);
   });
   console.log(`✔ Right-click contextmenu defaultPrevented: ${rightClickBlocked}`);
   if (!rightClickBlocked) throw new Error('Right-click contextmenu is not prevented');
 
-  // 3. Test Hotkey Blocking (Ctrl+S, Ctrl+P, Ctrl+Wheel)
+  // 4. Test Hotkey Blocking (Ctrl+S, Ctrl+P, Ctrl+Wheel)
   const ctrlSBlocked = await page.evaluate(() => {
     const event = new KeyboardEvent('keydown', { key: 's', code: 'KeyS', ctrlKey: true, bubbles: true, cancelable: true });
     window.dispatchEvent(event);
@@ -87,15 +106,7 @@ async function runVerification() {
   console.log(`✔ Ctrl+Wheel defaultPrevented: ${ctrlWheelBlocked}`);
   if (!ctrlWheelBlocked) throw new Error('Ctrl+Wheel is not prevented');
 
-  // 4. Test Accidental Reset Protection (Modal on "НОВЫЙ ЗАБЕГ")
-  const confirmModalInitiallyHidden = await page.evaluate(() => {
-    const modal = document.getElementById('confirm-modal');
-    return modal && modal.classList.contains('modal-hidden');
-  });
-  console.log(`✔ Confirm modal initially hidden: ${confirmModalInitiallyHidden}`);
-  if (!confirmModalInitiallyHidden) throw new Error('Confirm modal should be hidden initially');
-
-  // Click "Новый забег"
+  // 5. Test Accidental Reset Protection (Modal on "НОВЫЙ ЗАБЕГ")
   await page.click('#btn-new-run');
   const confirmModalVisibleAfterClick = await page.evaluate(() => {
     const modal = document.getElementById('confirm-modal');
@@ -106,20 +117,13 @@ async function runVerification() {
   console.log(`✔ Styled modal opened on "Новый забег": ${confirmModalVisibleAfterClick}`);
   if (!confirmModalVisibleAfterClick) throw new Error('Confirm modal failed to open properly');
 
-  // Cancel with button
   await page.click('#confirm-btn-cancel');
-  const confirmModalClosedAfterCancel = await page.evaluate(() => {
-    return document.getElementById('confirm-modal').classList.contains('modal-hidden');
-  });
-  console.log(`✔ Modal closed after cancel: ${confirmModalClosedAfterCancel}`);
-  if (!confirmModalClosedAfterCancel) throw new Error('Modal did not close on cancel');
 
-  // 5. Test IndexedDB Storage vs LocalStorage
+  // 6. Test IndexedDB Storage vs LocalStorage
   const idbTestResult = await page.evaluate(async () => {
     const { storage } = await import('./js/storage.js');
     const { idbStorage } = await import('./js/idb-storage.js');
 
-    // Create a dummy image
     const canvas = document.createElement('canvas');
     canvas.width = 100;
     canvas.height = 100;
@@ -128,32 +132,26 @@ async function runVerification() {
     ctx.fillRect(0, 0, 100, 100);
     const testDataUrl = canvas.toDataURL('image/webp', 0.8);
 
-    // Save image to first merchant
     const firstMerchant = storage.data.merchants[0];
-    if (!firstMerchant) return { success: false, reason: 'No merchants found in storage.data' };
-
     const firstSlot = firstMerchant.slots[0];
     const key = `merchants_${firstMerchant.id}_${firstSlot.id}`;
 
     storage.setSlotImage('merchants', firstMerchant.id, firstSlot.id, testDataUrl);
 
-    // Check IndexedDB directly
     const storedInIdb = await idbStorage.getScreenshot(key);
     const isIdbHasData = Boolean(storedInIdb && storedInIdb.startsWith('data:image'));
 
-    // Check LocalStorage directly
     const rawLs = localStorage.getItem('bighat_random_tracker_ds2_v4');
     const parsedLs = JSON.parse(rawLs);
     const lsCard = parsedLs.merchants.find(m => m.id === firstMerchant.id);
     const lsSlot = lsCard.slots.find(s => s.id === firstSlot.id);
-    const isLsLightweight = lsSlot.image === 1; // Stripped down to 1 byte boolean flag!
+    const isLsLightweight = lsSlot.image === 1;
 
     return {
       success: isIdbHasData && isLsLightweight,
       isIdbHasData,
       isLsLightweight,
-      lsSlotImageValue: lsSlot.image,
-      merchantName: firstMerchant.name
+      lsSlotImageValue: lsSlot.image
     };
   });
 

@@ -50,20 +50,12 @@ class App {
     if (document.body) document.body.style.zoom = '1';
     localStorage.removeItem('bighat_ui_scale');
 
-    const headerScaleSelect = document.getElementById('header-scale-select');
     const settingsScaleSelect = document.getElementById('select-ui-scale');
-    if (headerScaleSelect) {
-      headerScaleSelect.value = '1';
-      headerScaleSelect.addEventListener('change', (e) => {
-        this.applyUiScale(e.target.value);
-        pasteHandler.showToast(`✨ Масштаб: ${Math.round(parseFloat(e.target.value) * 100)}%`, 'info');
-      });
-    }
     if (settingsScaleSelect) {
       settingsScaleSelect.value = '1';
     }
 
-    const resetHintBtn = document.getElementById('header-scale-reset-btn');
+    const resetHintBtn = document.getElementById('settings-scale-reset-btn');
     if (resetHintBtn) {
       resetHintBtn.addEventListener('click', () => {
         this.resetUiScale();
@@ -75,11 +67,7 @@ class App {
     const numScale = parseFloat(scaleVal) || 1;
     document.documentElement.style.zoom = String(numScale);
 
-    const headerScaleSelect = document.getElementById('header-scale-select');
     const settingsScaleSelect = document.getElementById('select-ui-scale');
-    if (headerScaleSelect && headerScaleSelect.value !== String(numScale)) {
-      headerScaleSelect.value = String(numScale);
-    }
     if (settingsScaleSelect && settingsScaleSelect.value !== String(numScale)) {
       settingsScaleSelect.value = String(numScale);
     }

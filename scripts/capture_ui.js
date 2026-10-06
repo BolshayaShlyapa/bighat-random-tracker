@@ -8,13 +8,16 @@ async function capture() {
   if (closeBtn) await closeBtn.click();
   await page.waitForTimeout(300);
 
-  // Click "Новый забег" to open modal
-  await page.click('#btn-new-run');
-  await page.waitForTimeout(400);
+  // 1. Screenshot clean header
+  await page.screenshot({ path: 'clean_header.png' });
 
-  await page.screenshot({ path: 'confirm_modal_check.png' });
+  // 2. Open Settings modal and screenshot
+  await page.click('#btn-settings');
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: 'settings_modal_scale.png' });
+
   await browser.close();
-  console.log('SCREENSHOT_CONFIRM_MODAL_OK');
+  console.log('CAPTURES_DONE');
 }
 
 capture();
