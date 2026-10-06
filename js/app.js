@@ -603,8 +603,9 @@ class App {
       const name = tag ? tag.name : (tagId.startsWith('custom:') ? tagId.slice(7) : tagId.replace(/^custom_/, '').replace(/_/g, ' '));
       const icon = tag && tag.icon ? tag.icon : './assets/images/ikonki_tegov/poleznoe.png';
       const isImg = icon && (icon.includes('/') || icon.endsWith('.png') || icon.endsWith('.jpg') || icon.endsWith('.svg'));
+      const tooltip = tag && tag.hint ? `${name} — ${tag.hint}` : name;
       return `
-        <span class="tag-pill" data-tag-id="${tagId}">
+        <span class="tag-pill" data-tag-id="${tagId}" title="${tooltip}">
           <span class="tag-pill-icon">
             ${isImg ? `<img src="${icon}" alt="${name}" class="tag-pill-icon-img" />` : icon}
           </span>

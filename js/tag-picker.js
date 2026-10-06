@@ -144,7 +144,7 @@ class TagPicker {
   positionDropdown(triggerElement) {
     if (!triggerElement) return;
     const rect = triggerElement.getBoundingClientRect();
-    const dropdownWidth = 290;
+    const dropdownWidth = 330;
     const dropdownHeight = 320;
 
     // Calculate left: align with trigger button, ensure it fits in screen
@@ -254,7 +254,6 @@ class TagPicker {
       } else {
         const tag = item.tag;
         const isSelected = activeTags.has(tag.id);
-        const hasVariantHint = tag.hint && tag.hint.toLowerCase() !== tag.name.toLowerCase();
 
         const row = document.createElement('div');
         row.className = `tag-quick-item ${isSelected ? 'is-active-on-card' : ''} ${this.focusedIndex === idx ? 'is-focused' : ''}`;
@@ -263,7 +262,7 @@ class TagPicker {
           <img src="${tag.icon}" alt="${tag.name}" class="tag-quick-item-img" />
           <div class="tag-quick-item-info">
             <span class="tag-quick-item-name">${tag.name}</span>
-            ${hasVariantHint ? `<span class="tag-quick-item-hint">${tag.hint}</span>` : ''}
+            ${tag.hint ? `<span class="tag-quick-item-hint">${this.escapeHtml(tag.hint)}</span>` : ''}
           </div>
           <span class="tag-quick-item-status">${isSelected ? '✓' : '+'}</span>
         `;

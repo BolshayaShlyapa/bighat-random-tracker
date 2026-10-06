@@ -1,4 +1,5 @@
 const { chromium } = require('playwright');
+const assert = require('assert');
 
 (async () => {
   const browser = await chromium.launch({ headless: true });
@@ -22,40 +23,57 @@ const { chromium } = require('playwright');
   await addTagBtn.click();
   await page.waitForTimeout(200);
 
-  // Take screenshot with dropdown open showing presets
-  await page.screenshot({ path: 'dropdown_open_all.png' });
+  // Take screenshot with dropdown open showing presets with new descriptions
+  await page.screenshot({ path: 'dropdown_new_descriptions.png' });
 
-  // Filter with 'ор'
-  await page.type('#tag-quick-input', 'ор');
-  await page.waitForTimeout(200);
-  await page.screenshot({ path: 'dropdown_open_filtered.png' });
+  // Check preset count
+  const presetItems = await page.$$('#tag-quick-list .tag-quick-item');
+  console.log('Preset items in dropdown:', presetItems.length);
+  assert.strictEqual(presetItems.length, 27, 'Should display all 27 preset tags');
 
-  // Clear and type 'Кольцо'
-  await page.fill('#tag-quick-input', '');
-  await page.type('#tag-quick-input', 'Кольцо');
-  await page.waitForTimeout(100);
+  // Verify first item texts
+  const firstItemName = await page.$eval('#tag-quick-list .tag-quick-item:first-child .tag-quick-item-name', el => el.textContent.trim());
+  const firstItemHint = await page.$eval('#tag-quick-list .tag-quick-item:first-child .tag-quick-item-hint', el => el.textContent.trim());
+  console.log('First item:', firstItemName, '| Hint:', firstItemHint);
+  assert.strictEqual(firstItemName, 'Кольцо');
+  assert.strictEqual(firstItemHint, 'Бафф или эффекты');
 
-  const filteredItems = await page.$$('#tag-quick-list .tag-quick-item');
-  console.log('Filtered items for Кольцо:', filteredItems.length);
+  // Verify second item (Kolco_na_uron)
+  const secondItemName = await page.$eval('#tag-quick-list .tag-quick-item:nth-child(2) .tag-quick-item-name', el => el.textContent.trim());
+  const secondItemHint = await page.$eval('#tag-quick-list .tag-quick-item:nth-child(2) .tag-quick-item-hint', el => el.textContent.trim());
+  console.log('Second item:', secondItemName, '| Hint:', secondItemHint);
+  assert.strictEqual(secondItemName, 'Кольцо');
+  assert.strictEqual(secondItemHint, 'Дополнительный Урон');
 
-  // Click first Кольцо
-  await filteredItems[0].click();
+  // Click second item (Кольцо: Дополнительный Урон)
+  await presetItems[1].click();
   await page.waitForTimeout(300);
 
-  // Open dropdown again and add custom tag with Enter
+  // Check tag pill on card
+  const pillName = await page.$eval('.tracker-card .tag-pill .tag-pill-label', el => el.textContent.trim());
+  const pillTitle = await page.$eval('.tracker-card .tag-pill', el => el.getAttribute('title'));
+  console.log('Card pill name:', pillName, '| Title tooltip:', pillTitle);
+  assert.strictEqual(pillName, 'Кольцо');
+  assert.strictEqual(pillTitle, 'Кольцо — Дополнительный Урон');
+
+  // Open dropdown again and check filtering by hint (e.g. 'пиромантии')
   const addTagBtnAgain = await page.$('.btn-add-tag');
   await addTagBtnAgain.click();
   await page.waitForTimeout(200);
-  await page.type('#tag-quick-input', 'Флакон Слезы');
-  await page.keyboard.press('Enter');
-  await page.waitForTimeout(300);
 
-  // Take screenshot of card with tags
-  await page.screenshot({ path: 'test_tags_result.png' });
-  console.log('Verification screenshots saved successfully.');
+  await page.type('#tag-quick-input', 'пиромантии');
+  await page.waitForTimeout(100);
+
+  const filteredItemName = await page.$eval('#tag-quick-list .tag-quick-item .tag-quick-item-name', el => el.textContent.trim());
+  const filteredItemHint = await page.$eval('#tag-quick-list .tag-quick-item .tag-quick-item-hint', el => el.textContent.trim());
+  console.log('Filtered by description "пиромантии":', filteredItemName, '| Hint:', filteredItemHint);
+  assert.strictEqual(filteredItemName, 'Огненное семя');
+  assert.strictEqual(filteredItemHint, 'Для перчатки пиромантии');
+
+  await page.screenshot({ path: 'dropdown_filtered_hint.png' });
 
   await browser.close();
-  console.log('ALL VERIFICATION STEPS COMPLETED!');
+  console.log('ALL TESTS PASSED WITH 100% SUCCESS!');
 })().catch(err => {
   console.error('Test error:', err);
   process.exit(1);

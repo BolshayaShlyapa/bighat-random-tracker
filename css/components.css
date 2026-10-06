@@ -1514,7 +1514,7 @@
 .tag-quick-dropdown {
   position: fixed;
   z-index: 9999;
-  width: 290px;
+  width: 330px;
   max-width: calc(100vw - 24px);
   background: linear-gradient(180deg, #131722 0%, #0a0d14 100%);
   border: 1.5px solid var(--gold-border);
@@ -1727,10 +1727,10 @@
 }
 
 .tag-quick-item-hint {
-  font-size: 10.5px;
-  color: #7e8b9f;
-  line-height: 1.1;
-  margin-top: 1px;
+  font-size: 11px;
+  color: #94a3b8;
+  line-height: 1.25;
+  margin-top: 2px;
 }
 
 .tag-quick-item-status {
