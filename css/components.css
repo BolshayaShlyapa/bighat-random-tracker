@@ -1083,17 +1083,21 @@
   border-radius: 20px;
 }
 
-/* Filled Slot - Natural size & dynamic height, crystal clear with 100% width */
+/* Filled Slot - Scaled down 1.5x by pixels for compact overview, 100% aspect ratio preserved */
 .screenshot-slot.has-image {
   min-height: auto;
+  width: fit-content;
+  max-width: 100%;
   border-radius: 8px;
   background: #06080c;
   border: 1.5px solid #232a38;
-  cursor: default;
+  cursor: pointer;
+  transition: var(--transition);
 }
 
 .screenshot-slot.has-image:hover {
   border-color: var(--gold-border);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6), 0 0 12px rgba(212, 175, 55, 0.25);
 }
 
 /* Ready for paste state (Target of Ctrl+V) */
@@ -1184,24 +1188,60 @@
   transform: scale(1.1);
 }
 
-/* Filled Slot - 100% width, natural height, zero cropping */
+/* Filled Slot - 1.5x pixel downscaling, natural proportions, click to zoom */
 .slot-thumbnail-container {
   position: relative;
-  width: 100%;
+  width: fit-content;
+  max-width: 100%;
   height: auto;
   display: block;
   overflow: hidden;
   border-radius: 6px;
   background: #080a0f;
+  cursor: zoom-in;
 }
 
 .slot-thumbnail {
-  width: 100%;
-  height: auto;
   display: block;
+  height: auto;
+  max-width: 100%;
   object-fit: contain;
-  filter: none; /* 100% crystal clear natural colors, no dimming or blurring */
-  transition: transform 0.2s ease;
+  filter: none;
+  cursor: zoom-in;
+  transition: filter 0.15s ease, opacity 0.15s ease;
+}
+
+.slot-thumbnail-container:hover .slot-thumbnail {
+  filter: brightness(1.06);
+}
+
+/* Hover overlay hint to view full size */
+.slot-zoom-overlay-hint {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  background: rgba(8, 11, 16, 0.9);
+  border: 1px solid var(--gold-border);
+  border-radius: 4px;
+  padding: 3px 8px;
+  font-family: 'Alegreya Sans SC', sans-serif;
+  font-size: 11px;
+  color: var(--gold-light);
+  letter-spacing: 0.5px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
+  z-index: 2;
+}
+
+.slot-thumbnail-container:hover .slot-zoom-overlay-hint {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 

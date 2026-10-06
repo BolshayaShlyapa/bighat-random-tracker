@@ -739,8 +739,12 @@ class App {
       return `
         <div class="screenshot-slot ${hasImage ? 'has-image' : 'is-empty'}" data-slot-id="${slot.id}" data-card-id="${card.id}" data-tab="${tab}">
           ${hasImage ? `
-            <div class="slot-thumbnail-container">
-              <img src="${slot.image}" alt="Скриншот" class="slot-thumbnail" loading="lazy" />
+            <div class="slot-thumbnail-container" title="Нажмите для просмотра в полном размере (1:1)">
+              <img src="${slot.image}" alt="Скриншот" class="slot-thumbnail" loading="lazy" onload="if(this.naturalWidth) this.style.width = Math.round(this.naturalWidth / 1.5) + 'px';" />
+              <div class="slot-zoom-overlay-hint">
+                <span class="zoom-hint-icon">🔍</span>
+                <span class="zoom-hint-text">Полный размер</span>
+              </div>
               <button type="button" class="btn-delete-screen-corner" title="Удалить скриншот">
                 <svg class="clear-boss-cross-svg" viewBox="0 0 10 10" width="10" height="10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none">
                   <line x1="1.5" y1="1.5" x2="8.5" y2="8.5"></line>
@@ -874,15 +878,42 @@ class App {
       // Attach Drag & Drop
       pasteHandler.attachDragAndDrop(slotEl, tab, cardId, slotId);
 
-      // Clicking slot selects it for paste
+      // Scale slot images down by 1.5x in pixels while preserving exact aspect ratio
+      const thumbImg = slotEl.querySelector('.slot-thumbnail');
+      if (thumbImg) {
+        const applyScale = () => {
+          if (thumbImg.naturalWidth) {
+            thumbImg.style.width = Math.round(thumbImg.naturalWidth / 1.5) + 'px';
+            thumbImg.style.maxWidth = '100%';
+            thumbImg.style.height = 'auto';
+          }
+        };
+        if (thumbImg.complete && thumbImg.naturalWidth) {
+          applyScale();
+        } else {
+          thumbImg.addEventListener('load', applyScale, { once: true });
+        }
+      }
+
+      // Clicking slot: if has image -> opens full size lightbox, if empty -> selects for paste
       slotEl.addEventListener('click', (e) => {
         // If clicking action buttons inside, ignore
         if (e.target.closest('button')) return;
 
-        pasteHandler.setActiveTarget(tab, cardId, slotId, slotEl);
+        if (slotObj && slotObj.image) {
+          lightbox.open({
+            tab,
+            cardId,
+            slotId,
+            imageSrc: slotObj.image,
+            title: `${card.name} — ${slotObj.label || 'Скриншот'}`
+          });
+        } else {
+          pasteHandler.setActiveTarget(tab, cardId, slotId, slotEl);
+        }
       });
 
-      // Double-click on slot also opens lightbox
+      // Double-click on slot also opens lightbox if image exists
       slotEl.addEventListener('dblclick', (e) => {
         if (e.target.closest('button')) return;
         if (slotObj && slotObj.image) {
@@ -891,7 +922,7 @@ class App {
             cardId,
             slotId,
             imageSrc: slotObj.image,
-            title: `${card.name} — ${slotObj.label}`
+            title: `${card.name} — ${slotObj.label || 'Скриншот'}`
           });
         }
       });
