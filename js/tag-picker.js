@@ -103,6 +103,46 @@ class TagPicker {
         this.close();
       }
     });
+
+    this.bindScrollLock();
+  }
+
+  bindScrollLock() {
+    this.handleWheel = (e) => {
+      if (!this.isOpen()) return;
+
+      // If wheeling inside the dropdown or its list:
+      if (this.dropdownEl && this.dropdownEl.contains(e.target)) {
+        if (this.listEl) {
+          this.listEl.scrollTop += e.deltaY;
+        }
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
+
+      // Wheeling anywhere outside the dropdown while it's open:
+      // Completely block background page from scrolling!
+      e.preventDefault();
+      e.stopPropagation();
+    };
+
+    this.handleTouchMove = (e) => {
+      if (!this.isOpen()) return;
+      if (this.dropdownEl && this.dropdownEl.contains(e.target)) return;
+      e.preventDefault();
+      e.stopPropagation();
+    };
+
+    this.handleScroll = () => {
+      if (this.isOpen() && typeof this.lockedScrollY === 'number') {
+        window.scrollTo(window.scrollX, this.lockedScrollY);
+      }
+    };
+
+    window.addEventListener('wheel', this.handleWheel, { passive: false, capture: true });
+    window.addEventListener('touchmove', this.handleTouchMove, { passive: false, capture: true });
+    window.addEventListener('scroll', this.handleScroll, { passive: false, capture: true });
   }
 
   isOpen() {
@@ -117,14 +157,14 @@ class TagPicker {
     }
 
     this.currentContext = { tab, cardId, triggerElement };
+    this.lockedScrollY = window.scrollY;
     this.inputEl.value = '';
     this.clearBtnEl.style.display = 'none';
     this.focusedIndex = -1;
 
     this.renderList('');
-    this.positionDropdown(triggerElement);
-
     this.dropdownEl.classList.remove('tag-dropdown-hidden');
+    this.positionDropdown(triggerElement);
 
     // Immediate autofocus without requiring another click
     this.inputEl.focus();
@@ -139,32 +179,53 @@ class TagPicker {
     this.currentContext = null;
     this.focusedIndex = -1;
     this.currentItems = [];
+    this.lockedScrollY = null;
   }
 
   positionDropdown(triggerElement) {
     if (!triggerElement) return;
+
+    // Read current UI zoom scale (e.g. 1.0, 1.25, 1.5, 2.0)
+    const zoom = parseFloat(document.documentElement.style.zoom) || parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
     const rect = triggerElement.getBoundingClientRect();
+
+    // Convert client coordinates from screen pixels to unzoomed CSS coordinates
+    const btnLeft = rect.left / zoom;
+    const btnTop = rect.top / zoom;
+    const btnBottom = rect.bottom / zoom;
+
+    const viewportW = window.innerWidth / zoom;
+    const viewportH = window.innerHeight / zoom;
+
     const dropdownWidth = 330;
-    const dropdownHeight = 320;
+    const actualHeight = this.dropdownEl.offsetHeight || 300;
 
     // Calculate left: align with trigger button, ensure it fits in screen
-    let left = rect.left;
-    if (left + dropdownWidth > window.innerWidth - 12) {
-      left = window.innerWidth - dropdownWidth - 12;
+    let left = btnLeft;
+    if (left + dropdownWidth > viewportW - 12) {
+      left = viewportW - dropdownWidth - 12;
     }
     if (left < 12) left = 12;
 
     // Calculate top: prefer below, flip above if not enough space
-    const spaceBelow = window.innerHeight - rect.bottom;
-    const spaceAbove = rect.top;
+    const spaceBelow = viewportH - btnBottom;
+    const spaceAbove = btnTop;
     let top;
 
-    if (spaceBelow >= 260 || spaceBelow >= spaceAbove) {
-      top = rect.bottom + 6;
+    // Prefer opening below unless button is very close to bottom edge and more space exists above
+    const shouldOpenBelow = spaceBelow >= 200 || spaceBelow >= spaceAbove;
+
+    if (shouldOpenBelow) {
       this.dropdownEl.classList.remove('open-upwards');
+      const maxListH = Math.max(120, Math.min(260, Math.floor(spaceBelow - 70)));
+      this.listEl.style.maxHeight = `${maxListH}px`;
+      top = btnBottom + 6;
     } else {
-      top = Math.max(12, rect.top - dropdownHeight - 6);
       this.dropdownEl.classList.add('open-upwards');
+      const maxListH = Math.max(120, Math.min(260, Math.floor(spaceAbove - 70)));
+      this.listEl.style.maxHeight = `${maxListH}px`;
+      const actualHeight = this.dropdownEl.offsetHeight || 260;
+      top = Math.max(12, btnTop - actualHeight - 6);
     }
 
     this.dropdownEl.style.left = `${Math.round(left)}px`;
