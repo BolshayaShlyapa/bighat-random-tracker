@@ -1244,6 +1244,40 @@
   transform: translateY(0);
 }
 
+/* Slot Loading Skeleton (Smooth transition while IndexedDB restores screenshots) */
+.screenshot-slot.is-loading {
+  width: fit-content;
+  max-width: 100%;
+}
+
+.slot-loading-container {
+  min-height: 60px;
+  min-width: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #090c12;
+  border: 1px dashed rgba(212, 175, 55, 0.35);
+  border-radius: 6px;
+  padding: 12px 18px;
+  box-sizing: border-box;
+}
+
+.slot-loading-spinner-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--gold-light);
+  font-family: 'Alegreya Sans SC', sans-serif;
+  font-size: 12.5px;
+  letter-spacing: 0.5px;
+  animation: emberPulse 1.8s infinite;
+}
+
+.slot-loading-sparkle {
+  font-size: 14px;
+}
+
 
 
 .btn-add-slot-row {
@@ -1391,6 +1425,8 @@
 .bighat-modal {
   position: fixed;
   inset: 0;
+  width: 100%;
+  height: 100%;
   z-index: 1000;
   display: flex;
   align-items: center;
@@ -1504,7 +1540,7 @@
 
 .confirm-modal-window {
   width: 440px;
-  max-width: 92vw;
+  max-width: calc(100% - 32px);
   background: linear-gradient(180deg, #131722 0%, #0a0d14 100%);
   border: 1.5px solid var(--gold-border);
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.92), 0 0 25px rgba(212, 175, 55, 0.15);
@@ -1577,7 +1613,7 @@
   position: fixed;
   z-index: 9999;
   width: 330px;
-  max-width: calc(100vw - 24px);
+  max-width: calc(100% - 24px);
   background: linear-gradient(180deg, #131722 0%, #0a0d14 100%);
   border: 1.5px solid var(--gold-border);
   border-radius: var(--radius-sm);
@@ -1844,7 +1880,7 @@
   gap: 16px;
   padding: 18px 20px;
   overflow-y: auto;
-  max-height: 60vh;
+  max-height: min(600px, calc(100% - 130px));
 }
 
 .tag-category-column {
@@ -2274,8 +2310,11 @@
 .lightbox-container {
   position: relative;
   z-index: 2;
-  width: 95vw;
-  height: 92vh;
+  width: calc(100% - 48px);
+  max-width: 1600px;
+  height: calc(100% - 48px);
+  max-height: calc(100% - 48px);
+  margin: auto;
   display: flex;
   flex-direction: column;
   background: #080a0e;

@@ -23,16 +23,17 @@ class App {
     this.bindHeaderEvents();
     this.bindMiniBanner();
     this.bindModals();
-    this.renderAll();
-
-    // Load and sync IndexedDB screenshots into memory
-    await storage.initIdbSync();
-
     // Subscribe to storage changes to re-render automatically
     storage.subscribe(() => {
       this.renderCurrentTab();
       this.updateStats();
     });
+
+    // Load and sync IndexedDB screenshots into memory before rendering
+    await storage.initIdbSync();
+
+    // Render all tabs with fully loaded screenshot data
+    this.renderAll();
 
     // Keyboard shortcut '/' to focus search
     window.addEventListener('keydown', (e) => {
@@ -735,10 +736,18 @@ class App {
 
     // Right Column: Screenshot Slots
     const slotsHtml = (card.slots || []).map((slot, index) => {
-      const hasImage = !!slot.image;
+      const hasValidImage = typeof slot.image === 'string' && (
+        slot.image.startsWith('data:image') ||
+        slot.image.startsWith('http') ||
+        slot.image.startsWith('./') ||
+        slot.image.startsWith('/') ||
+        slot.image.startsWith('blob:')
+      );
+      const isPendingImage = !hasValidImage && (slot.image === 1 || slot.image === true);
+
       return `
-        <div class="screenshot-slot ${hasImage ? 'has-image' : 'is-empty'}" data-slot-id="${slot.id}" data-card-id="${card.id}" data-tab="${tab}">
-          ${hasImage ? `
+        <div class="screenshot-slot ${hasValidImage ? 'has-image' : (isPendingImage ? 'is-loading' : 'is-empty')}" data-slot-id="${slot.id}" data-card-id="${card.id}" data-tab="${tab}">
+          ${hasValidImage ? `
             <div class="slot-thumbnail-container" title="Нажмите для просмотра в полном размере (1:1)">
               <img src="${slot.image}" alt="Скриншот" class="slot-thumbnail" loading="lazy" onload="if(this.naturalWidth) this.style.width = Math.round(this.naturalWidth / 1.5) + 'px';" />
               <div class="slot-zoom-overlay-hint">
@@ -751,6 +760,13 @@ class App {
                   <line x1="8.5" y1="1.5" x2="1.5" y2="8.5"></line>
                 </svg>
               </button>
+            </div>
+          ` : isPendingImage ? `
+            <div class="slot-loading-container" title="Загрузка скриншота...">
+              <div class="slot-loading-spinner-wrap">
+                <span class="slot-loading-sparkle">⏳</span>
+                <span class="slot-loading-text">Загрузка скриншота...</span>
+              </div>
             </div>
           ` : `
             <div class="slot-empty-prompt">
@@ -900,7 +916,15 @@ class App {
         // If clicking action buttons inside, ignore
         if (e.target.closest('button')) return;
 
-        if (slotObj && slotObj.image) {
+        const hasValidImg = slotObj && typeof slotObj.image === 'string' && (
+          slotObj.image.startsWith('data:image') ||
+          slotObj.image.startsWith('http') ||
+          slotObj.image.startsWith('./') ||
+          slotObj.image.startsWith('/') ||
+          slotObj.image.startsWith('blob:')
+        );
+
+        if (hasValidImg) {
           lightbox.open({
             tab,
             cardId,
@@ -908,7 +932,7 @@ class App {
             imageSrc: slotObj.image,
             title: `${card.name} — ${slotObj.label || 'Скриншот'}`
           });
-        } else {
+        } else if (!slotObj || (slotObj.image !== 1 && slotObj.image !== true)) {
           pasteHandler.setActiveTarget(tab, cardId, slotId, slotEl);
         }
       });
@@ -916,7 +940,14 @@ class App {
       // Double-click on slot also opens lightbox if image exists
       slotEl.addEventListener('dblclick', (e) => {
         if (e.target.closest('button')) return;
-        if (slotObj && slotObj.image) {
+        const hasValidImg = slotObj && typeof slotObj.image === 'string' && (
+          slotObj.image.startsWith('data:image') ||
+          slotObj.image.startsWith('http') ||
+          slotObj.image.startsWith('./') ||
+          slotObj.image.startsWith('/') ||
+          slotObj.image.startsWith('blob:')
+        );
+        if (hasValidImg) {
           lightbox.open({
             tab,
             cardId,
