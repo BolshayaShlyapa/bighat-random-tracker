@@ -21,7 +21,7 @@ class BossPicker {
       <div class="modal-window boss-picker-window">
         <div class="modal-header">
           <div class="modal-title-group">
-            <span class="modal-rune">&#128081;</span>
+            <span class="modal-rune">❓</span>
             <h3 class="modal-title">ВЫБЕРИТЕ ЗАСПАВНИВШЕГОСЯ БОССА</h3>
           </div>
           <button class="modal-close-btn" title="Закрыть">&times;</button>
