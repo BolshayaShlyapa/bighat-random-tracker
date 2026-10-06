@@ -16,7 +16,7 @@
 
   <!-- Stylesheets -->
   <link rel="stylesheet" href="./css/dark-souls-theme.css?v=2">
-  <link rel="stylesheet" href="./css/components.css?v=46">
+  <link rel="stylesheet" href="./css/components.css?v=47">
 
   <!-- Restore persisted UI scale immediately to prevent layout jumps -->
   <script>
@@ -166,7 +166,145 @@
         </div>
 
         <div class="instruction-modal-body" id="instruction-modal-body">
-          <!-- Пустая область для будущей инструкции -->
+          <div class="instruction-intro-header">
+            <span class="instruction-intro-badge">РУКОВОДСТВО ПОЛЬЗОВАТЕЛЯ</span>
+            <h2 class="instruction-intro-title">Как быстро заполнять трекер во время игры</h2>
+            <p class="instruction-intro-subtitle">Следуйте этим 4 простым шагам для удобного сохранения предметов торговцев, наград боссов и лута локаций:</p>
+          </div>
+
+          <div class="instruction-steps-list">
+
+            <!-- ШАГ 1 -->
+            <div class="instruction-step-card">
+              <div class="instruction-step-header">
+                <div class="instruction-step-number">1</div>
+                <div class="instruction-step-title-wrap">
+                  <h4 class="instruction-step-title">Оконный режим игры</h4>
+                  <p class="instruction-step-text">
+                    Переведите игру в оконный режим, через настройки графики.
+                  </p>
+                </div>
+              </div>
+              <div class="instruction-step-body">
+                <div class="instruction-img-container">
+                  <img src="./assets/images/Info_1/instrukciya_1.png" alt="Включение оконного режима в настройках графики игры" class="instruction-step-img" loading="eager">
+                </div>
+                <div class="instruction-step-note">
+                  <span class="note-icon">💡</span> Оконный режим (или окно без рамок) позволяет мгновенно делать снимок экрана поверх игры без зависаний и лишнего сворачивания (Alt+Tab).
+                </div>
+              </div>
+            </div>
+
+            <!-- ШАГ 2 -->
+            <div class="instruction-step-card">
+              <div class="instruction-step-header">
+                <div class="instruction-step-number">2</div>
+                <div class="instruction-step-title-wrap">
+                  <h4 class="instruction-step-title">Захват области магазина</h4>
+                  <p class="instruction-step-text">
+                    Сделайте скриншот комбинацией <span class="kbd-badge">Win + Shift + S</span>, либо же <span class="kbd-badge">prt sc</span> и выделите активную область магазина с предметами.
+                  </p>
+                </div>
+              </div>
+              <div class="instruction-step-body">
+                <div class="instruction-img-container">
+                  <img src="./assets/images/Info_1/instrukciya_2.png" alt="Выделение активной области магазина с предметами" class="instruction-step-img" loading="eager">
+                </div>
+                <div class="instruction-step-note">
+                  <span class="note-icon">🎯</span> Выделяйте именно сетку товаров — скриншот аккуратно масштабируется и будет четко читаться в карточке торговца.
+                </div>
+              </div>
+            </div>
+
+            <!-- ШАГ 3 -->
+            <div class="instruction-step-card">
+              <div class="instruction-step-header">
+                <div class="instruction-step-number">3</div>
+                <div class="instruction-step-title-wrap">
+                  <h4 class="instruction-step-title">Вставка скриншота в трекер</h4>
+                  <p class="instruction-step-text">
+                    Активируйте слот для скриншотов и вставьте комбинацией <span class="kbd-badge">Ctrl + V</span>.
+                  </p>
+                </div>
+              </div>
+              <div class="instruction-step-body">
+                <div class="instruction-demo-slot-container">
+                  <div class="instruction-demo-slot-caption">Наглядный пример выбранного слота (ожидает вставку изображения):</div>
+                  <div class="screenshot-slot is-empty slot-active-target instruction-demo-slot" aria-hidden="true" title="Пример активного слота (не кликабелен)">
+                    <div class="slot-empty-prompt">
+                      <span class="slot-empty-icon">&#128247;</span>
+                      <div class="slot-empty-texts">
+                        <span class="slot-empty-title">Слот для скриншота</span>
+                        <span class="slot-paste-hint">Слот активен: нажмите <span class="kbd-badge">Ctrl + V</span> для вставки</span>
+                      </div>
+                      <div class="instruction-slot-badge">
+                        <span class="instruction-slot-dot"></span>
+                        ОЖИДАЕТ ВСТАВКИ
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="instruction-step-note">
+                  <span class="note-icon">🔥</span> Достаточно один раз кликнуть по пустому слоту нужной карточки (он загорится тлеющим свечением) и нажать <span class="kbd-badge">Ctrl + V</span>. Также поддерживается перетаскивание картинок (Drag & Drop).
+                </div>
+              </div>
+            </div>
+
+            <!-- ШАГ 4 -->
+            <div class="instruction-step-card">
+              <div class="instruction-step-header">
+                <div class="instruction-step-number">4</div>
+                <div class="instruction-step-title-wrap">
+                  <h4 class="instruction-step-title">Добавление тегов для быстрого поиска</h4>
+                  <p class="instruction-step-text">
+                    Добавьте теги для удобного поиска.
+                  </p>
+                </div>
+              </div>
+              <div class="instruction-step-body">
+                <div class="instruction-demo-tags-container">
+                  <div class="instruction-demo-tags-caption">Примеры категорий предметов для быстрого присвоения карточкам:</div>
+                  <div class="instruction-demo-tags-list">
+                    <div class="tag-pill demo-tag-pill">
+                      <span class="tag-pill-icon"><img src="./assets/images/ikonki_tegov/Kolco.png" class="tag-pill-icon-img" alt=""></span>
+                      <span class="tag-pill-label">Кольцо</span>
+                    </div>
+                    <div class="tag-pill demo-tag-pill">
+                      <span class="tag-pill-icon"><img src="./assets/images/ikonki_tegov/oruzhie.png" class="tag-pill-icon-img" alt=""></span>
+                      <span class="tag-pill-label">Оружие</span>
+                    </div>
+                    <div class="tag-pill demo-tag-pill">
+                      <span class="tag-pill-icon"><img src="./assets/images/ikonki_tegov/Spell_na_uron.png" class="tag-pill-icon-img" alt=""></span>
+                      <span class="tag-pill-label">Спелл</span>
+                    </div>
+                    <div class="tag-pill demo-tag-pill">
+                      <span class="tag-pill-icon"><img src="./assets/images/ikonki_tegov/obizhni_titanit.png" class="tag-pill-icon-img" alt=""></span>
+                      <span class="tag-pill-label">Титанит</span>
+                    </div>
+                    <div class="tag-pill demo-tag-pill">
+                      <span class="tag-pill-icon"><img src="./assets/images/ikonki_tegov/dusha.png" class="tag-pill-icon-img" alt=""></span>
+                      <span class="tag-pill-label">Душа</span>
+                    </div>
+                    <div class="btn-add-tag demo-add-tag" title="Пример кнопки добавления тега">
+                      <span class="btn-add-tag-icon">+</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="instruction-step-note">
+                  <span class="note-icon">⚡</span> Нажмите <span class="tag-demo-plus">+</span> под скриншотами в карточке и выберите нужный тег из списка либо введите свой. В дальнейшем нужный торговец или локация мгновенно фильтруется через поиск в шапке!
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Нижняя карточка с горячими клавишами и советами -->
+          <div class="instruction-tips-card">
+            <div class="instruction-tips-icon">🔍</div>
+            <div class="instruction-tips-text">
+              <strong>Полезно знать:</strong> Нажмите на любой сохраненный скриншот в карточке, чтобы открыть его в полноэкранном режиме с зумом колесиком мыши. Чтобы снова открыть эту инструкцию в любой момент — нажмите кнопку <strong style="color:var(--gold-bright);">❓</strong> в шапке приложения.
+            </div>
+          </div>
         </div>
 
         <div class="modal-footer">
