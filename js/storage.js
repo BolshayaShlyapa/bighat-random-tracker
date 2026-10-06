@@ -1,7 +1,7 @@
 /**
  * BigHat RANDOM TRACKER - LocalStorage & State Management
  */
-import { getInitialData, TAG_CATEGORIES, DS2_BOSSES, DS2_BOSS_ARENAS_DATA } from './mock-data.js';
+import { getInitialData, TAG_CATEGORIES, DS2_BOSSES, DS2_BOSS_ARENAS_DATA, DS2_LOCATIONS_DATA } from './mock-data.js';
 
 const STORAGE_KEY = 'bighat_random_tracker_ds2_v4';
 
@@ -95,11 +95,39 @@ class StorageService {
               }
             });
           }
+          // If stored locations list has old mock data (fewer than 43 or missing latest location IDs)
+          if (!Array.isArray(parsed.locations) || parsed.locations.length < 43 || !parsed.locations.some(l => l.id === 'loc_kholodnye_okrainy')) {
+            const initialLocations = getInitialData().locations;
+            const existingMap = new Map((Array.isArray(parsed.locations) ? parsed.locations : []).map(l => [l.id, l]));
+            parsed.locations = initialLocations.map(il => {
+              const prev = existingMap.get(il.id);
+              if (prev) {
+                return {
+                  ...il,
+                  status: { ...il.status, ...(prev.status || {}) },
+                  slots: prev.slots && prev.slots.length ? prev.slots : il.slots,
+                  tags: Array.isArray(prev.tags) ? prev.tags : il.tags
+                };
+              }
+              return il;
+            });
+          }
           if (Array.isArray(parsed.locations)) {
+            const initialMap = new Map(getInitialData().locations.map(il => [il.id, il]));
             parsed.locations.forEach(l => {
               if (!l.status) l.status = {};
               if (l.status.explored === undefined) l.status.explored = Boolean(l.status.cleared);
               if (l.status.isImportant === undefined) l.status.isImportant = false;
+              const def = initialMap.get(l.id);
+              if (def) {
+                if (!l.avatar || l.avatar.includes('location_majula') || l.avatar.includes('location_forest')) {
+                  l.avatar = def.avatar;
+                }
+                if (def.dlc) {
+                  l.dlc = def.dlc;
+                }
+                l.name = def.name;
+              }
             });
           }
           this.saveData(parsed);

@@ -17,6 +17,8 @@ class App {
   }
 
   init() {
+    this.initUiScale();
+    this.preventBrowserZoom();
     this.bindHeaderEvents();
     this.bindMiniBanner();
     this.bindModals();
@@ -36,6 +38,62 @@ class App {
         if (searchInput) searchInput.focus();
       }
     });
+  }
+
+  // UI Scale & Zoom Control (Always opens in 100% size)
+  initUiScale() {
+    // Always open in 100% standard size as requested
+    document.documentElement.style.zoom = '1';
+    if (document.body) document.body.style.zoom = '1';
+    localStorage.removeItem('bighat_ui_scale');
+
+    const scaleSelect = document.getElementById('select-ui-scale');
+    if (scaleSelect) {
+      scaleSelect.value = '1';
+    }
+  }
+
+  applyUiScale(scaleVal) {
+    const numScale = parseFloat(scaleVal) || 1;
+    document.documentElement.style.zoom = String(numScale);
+  }
+
+  preventBrowserZoom() {
+    // 1. Block accidental mouse wheel zoom (Ctrl + Wheel or laptop pinch-to-zoom)
+    window.addEventListener('wheel', (e) => {
+      if (e.ctrlKey || e.metaKey) {
+        e.preventDefault();
+      }
+    }, { capture: true, passive: false });
+
+    // 2. Keyboard shortcuts handling
+    window.addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.metaKey) {
+        // Ctrl + 0 resets zoom to 100%
+        if (e.key === '0' || e.code === 'Digit0' || e.code === 'Numpad0') {
+          this.applyUiScale('1');
+          const scaleSelect = document.getElementById('select-ui-scale');
+          if (scaleSelect) scaleSelect.value = '1';
+          return;
+        }
+
+        // Block accidental zoom in / out keys (Ctrl + Plus, Ctrl + Minus)
+        const isZoomKey = 
+          e.key === '+' || e.key === '=' || e.key === 'Add' ||
+          e.key === '-' || e.key === '_' || e.key === 'Subtract' ||
+          code === 'Equal' || code === 'Minus' ||
+          code === 'NumpadAdd' || code === 'NumpadSubtract';
+        if (isZoomKey) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }
+    }, { capture: true });
+
+    // 3. Block multi-touch gestures if supported
+    window.addEventListener('gesturestart', (e) => e.preventDefault());
+    window.addEventListener('gesturechange', (e) => e.preventDefault());
+    window.addEventListener('gestureend', (e) => e.preventDefault());
   }
 
   // Header & Navigation events
@@ -184,6 +242,17 @@ class App {
         }
       });
     }
+
+    // Settings Button (Opens settings modal)
+    const settingsBtn = document.getElementById('btn-settings');
+    if (settingsBtn) {
+      settingsBtn.addEventListener('click', () => {
+        const settingsModal = document.getElementById('settings-modal');
+        if (settingsModal) {
+          settingsModal.classList.remove('modal-hidden');
+        }
+      });
+    }
   }
 
   // Mini-instruction banner under header
@@ -235,6 +304,34 @@ class App {
           closeInstructionModal();
         }
       });
+    }
+
+    // Settings Modal
+    const settingsModal = document.getElementById('settings-modal');
+    if (settingsModal) {
+      const closeSettingsModal = () => {
+        settingsModal.classList.add('modal-hidden');
+      };
+
+      settingsModal.querySelector('.modal-backdrop')?.addEventListener('click', closeSettingsModal);
+      settingsModal.querySelector('#btn-close-settings-x')?.addEventListener('click', closeSettingsModal);
+      settingsModal.querySelector('.btn-close-settings')?.addEventListener('click', closeSettingsModal);
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !settingsModal.classList.contains('modal-hidden')) {
+          closeSettingsModal();
+        }
+      });
+
+      // UI Scale Dropdown
+      const scaleSelect = document.getElementById('select-ui-scale');
+      if (scaleSelect) {
+        scaleSelect.addEventListener('change', (e) => {
+          const val = e.target.value;
+          this.applyUiScale(val);
+          pasteHandler.showToast(`✨ Масштаб интерфейса: ${Math.round(parseFloat(val) * 100)}%`, 'info');
+        });
+      }
     }
 
     // Add Card Modal
@@ -320,7 +417,7 @@ class App {
       const isArenaSearch = /^(?:арена|arena)\b/i.test(rawQuery);
       const subQuery = isArenaSearch ? rawQuery.replace(/^(?:арена|arena)\s*/i, '').trim() : rawQuery;
 
-      const arenaText = `${card.name || ''} ${card.originalBossName || ''} ${card.location || ''} ${card.covenant || ''}`.toLowerCase();
+      const arenaText = `${card.name || ''} ${card.originalBossName || ''} ${card.location || ''} ${card.covenant || ''} ${card.dlc || ''}`.toLowerCase();
       const bossText = card.spawnedBoss ? `${card.spawnedBoss.name || ''} ${card.spawnedBoss.category || ''}`.toLowerCase() : '';
 
       if (isArenaSearch) {
@@ -614,6 +711,11 @@ class App {
           ${card.covenant ? `
             <div class="card-covenant-badge" title="Лидер ковенанта: «${card.covenant}»">
               <span class="covenant-prefix">Ковенант:</span> <span class="covenant-name">«${card.covenant}»</span>
+            </div>
+          ` : ''}
+          ${card.dlc ? `
+            <div class="card-covenant-badge card-dlc-badge" title="DLC: ${card.dlc}">
+              <span class="covenant-prefix">DLC:</span> <span class="covenant-name">${card.dlc}</span>
             </div>
           ` : ''}
           ${card.location ? `

@@ -16,7 +16,16 @@
 
   <!-- Stylesheets -->
   <link rel="stylesheet" href="./css/dark-souls-theme.css?v=2">
-  <link rel="stylesheet" href="./css/components.css?v=34">
+  <link rel="stylesheet" href="./css/components.css?v=38">
+
+  <!-- Always open in standard 100% scale and clear any corrupted zoom states -->
+  <script>
+    try {
+      localStorage.removeItem('bighat_ui_scale');
+      document.documentElement.style.zoom = '1';
+      if (document.body) document.body.style.zoom = '1';
+    } catch (_) {}
+  </script>
 </head>
 <body class="instruction-open">
 
@@ -74,9 +83,17 @@
                 💾 Сохранить забег
               </button>
             </div>
-            <button type="button" class="bighat-btn btn-secondary btn-help" id="btn-help" title="Справка и инструкция">
-              ❓
-            </button>
+            <div class="header-tools-group">
+              <button type="button" class="bighat-btn btn-secondary btn-help" id="btn-help" title="Справка и инструкция">
+                ❓
+              </button>
+              <button type="button" class="bighat-btn btn-secondary btn-settings" id="btn-settings" title="Настройки приложения">
+                <svg class="gear-icon-svg" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="3.2"></circle>
+                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                </svg>
+              </button>
+            </div>
           </div>
 
         </div>
@@ -160,11 +177,52 @@
       </div>
     </div>
 
+    <!-- SETTINGS MODAL -->
+    <div id="settings-modal" class="bighat-modal modal-hidden">
+      <div class="modal-backdrop settings-backdrop"></div>
+      <div class="modal-window settings-modal-window">
+        <div class="modal-header">
+          <div class="modal-title-group">
+            <span class="modal-rune">&#9881;</span>
+            <h3 class="modal-title">НАСТРОЙКИ</h3>
+          </div>
+          <button type="button" class="modal-close-btn" id="btn-close-settings-x" title="Закрыть">&times;</button>
+        </div>
+
+        <div class="settings-modal-body">
+          <div class="settings-section">
+            <div class="settings-item">
+              <div class="settings-item-info">
+                <label for="select-ui-scale" class="settings-label">Масштаб интерфейса</label>
+                <p class="settings-desc">Размер всех элементов приложения (зум заблокирован от случайных нажатий)</p>
+              </div>
+              <div class="settings-item-control">
+                <select id="select-ui-scale" class="settings-select">
+                  <option value="1" selected>100% (По умолчанию)</option>
+                  <option value="1.1">110%</option>
+                  <option value="1.2">120%</option>
+                  <option value="1.25">125%</option>
+                  <option value="1.35">135%</option>
+                  <option value="1.5">150%</option>
+                  <option value="1.75">175%</option>
+                  <option value="2">200%</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="bighat-btn btn-gold btn-close-settings">Закрыть</button>
+        </div>
+      </div>
+    </div>
+
     <!-- TOAST NOTIFICATIONS CONTAINER -->
     <div id="toast-container"></div>
   </div>
 
   <!-- Main Application Script (ES Module) -->
-  <script type="module" src="./js/app.js?v=13"></script>
+  <script type="module" src="./js/app.js?v=16"></script>
 </body>
 </html>

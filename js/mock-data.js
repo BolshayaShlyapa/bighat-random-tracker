@@ -1990,6 +1990,56 @@ export const DS2_BOSS_ARENAS_DATA = [
   }
 ];
 
+// Dark Souls 2 Locations Database (43 Locations)
+export const DS2_LOCATIONS_DATA = [
+  { id: "loc_mezhdumire", name: "Междумирье", avatar: "./assets/images/ikonki_lokaciy/Mezhdumire.jpg" },
+  { id: "loc_madzhula", name: "Маджула", avatar: "./assets/images/ikonki_lokaciy/Madzhula.jpg" },
+  { id: "loc_les_pavshikh_gigantov", name: "Лес Павших Гигантов", avatar: "./assets/images/ikonki_lokaciy/Les_Pavshikh_Gigantov.jpg" },
+  { id: "loc_ognennaia_bashnia_kheida", name: "Огненная Башня Хейда", avatar: "./assets/images/ikonki_lokaciy/Ognennaia_Bashnia_Kheida.jpg" },
+  { id: "loc_sobor_lazurnogo_puti", name: "Собор Лазурного Пути", avatar: "./assets/images/ikonki_lokaciy/Sobor_Lazurnogo_Puti.jpg" },
+  { id: "loc_bezliudnaia_pristan", name: "Безлюдная Пристань", avatar: "./assets/images/ikonki_lokaciy/Bezliudnaia_Pristan.jpg" },
+  { id: "loc_zabytaia_krepost", name: "Забытая Крепость", avatar: "./assets/images/ikonki_lokaciy/Zabytaia_Krepost.jpg" },
+  { id: "loc_bashnia_luny", name: "Башня Луны", avatar: "./assets/images/ikonki_lokaciy/Bashnia_Luny.jpg" },
+  { id: "loc_kholm_greshnikov", name: "Холм Грешников", avatar: "./assets/images/ikonki_lokaciy/Kholm_Greshnikov.jpg" },
+  { id: "loc_temnolese", name: "Темнолесье", avatar: "./assets/images/ikonki_lokaciy/Temnolese.jpg" },
+  { id: "loc_istinnoe_temnolese", name: "Истинное Темнолесье", avatar: "./assets/images/ikonki_lokaciy/Istinnoe_Temnolese.jpg" },
+  { id: "loc_mogila_sviatykh", name: "Могила Святых", avatar: "./assets/images/ikonki_lokaciy/Mogila_Sviatykh.jpg" },
+  { id: "loc_pomoika", name: "Помойка", avatar: "./assets/images/ikonki_lokaciy/Pomoika.jpg" },
+  { id: "loc_chernaia_rasselina", name: "Черная Расселина", avatar: "./assets/images/ikonki_lokaciy/Chernaia_Rasselina.jpg" },
+  { id: "loc_roshcha_ohotnika", name: "Роща Охотника", avatar: "./assets/images/ikonki_lokaciy/Roshcha_Ohotnika.jpg" },
+  { id: "loc_chistilishche_nezhiti", name: "Чистилище Нежити", avatar: "./assets/images/ikonki_lokaciy/Chistilishche_Nezhiti.jpg" },
+  { id: "loc_dolina_zhatvy", name: "Долина Жатвы", avatar: "./assets/images/ikonki_lokaciy/Dolina_Zhatvy.jpg" },
+  { id: "loc_zemlianoi_pik", name: "Земляной Пик", avatar: "./assets/images/ikonki_lokaciy/Zemlianoi_Pik.jpg" },
+  { id: "loc_zheleznaia_tsitadel", name: "Железная Цитадель", avatar: "./assets/images/ikonki_lokaciy/Zheleznaia_Tsitadel.jpg" },
+  { id: "loc_bashnia_solntsa", name: "Башня Солнца", avatar: "./assets/images/ikonki_lokaciy/Bashnia_Solntsa.jpg" },
+  { id: "loc_dveri_farrosa", name: "Двери Фарроса", avatar: "./assets/images/ikonki_lokaciy/Dveri_Farrosa.jpg" },
+  { id: "loc_bukhta_braitstoun_tselldora", name: "Бухта Брайтстоун-Тселдора", avatar: "./assets/images/ikonki_lokaciy/Bukhta_Braitstoun_Tselldora.jpg" },
+  { id: "loc_lichnye_palaty_lorda", name: "Личные Палаты Лорда", avatar: "./assets/images/ikonki_lokaciy/Lichnye_Palaty_Lorda.jpg" },
+  { id: "loc_khram_zimy", name: "Храм Зимы", avatar: "./assets/images/ikonki_lokaciy/Khram_Zimy.jpg" },
+  { id: "loc_zamok_dranglik", name: "Замок Дранглик", avatar: "./assets/images/ikonki_lokaciy/Zamok_Dranglik.jpg" },
+  { id: "loc_korolevskii_prokhod", name: "Королевский проход", avatar: "./assets/images/ikonki_lokaciy/Korolevskii_prokhod.jpg" },
+  { id: "loc_khram_amany", name: "Храм Аманы", avatar: "./assets/images/ikonki_lokaciy/Khram_Amany.jpg" },
+  { id: "loc_sklep_nezhiti", name: "Склеп Нежити", avatar: "./assets/images/ikonki_lokaciy/Sklep_Nezhiti.jpg" },
+  { id: "loc_tsitadel_aldii", name: "Цитадель Алдии", avatar: "./assets/images/ikonki_lokaciy/Tsitadel_Aldii.jpg" },
+  { id: "loc_gnezdo_drakona", name: "Гнездо Дракона", avatar: "./assets/images/ikonki_lokaciy/Gnezdo_Drakona.jpg" },
+  { id: "loc_khram_drakona", name: "Храм Дракона", avatar: "./assets/images/ikonki_lokaciy/Khram_Drakona.jpg" },
+  { id: "loc_pamiat_vammara", name: "Память Ваммара", avatar: "./assets/images/ikonki_lokaciy/Pamiat_Vammara.jpg" },
+  { id: "loc_pamiat_orro", name: "Память Орро", avatar: "./assets/images/ikonki_lokaciy/Pamiat_Orro.jpg" },
+  { id: "loc_pamiat_dzheita", name: "Память Джейта", avatar: "./assets/images/ikonki_lokaciy/Pamiat_Dzheita.jpg" },
+  // Crown of the Sunken King
+  { id: "loc_shulva_sviashchennyi_gorod", name: "Шульва, Священный город", avatar: "./assets/images/ikonki_lokaciy/Shulva_Sviashchennyi_gorod.jpg", dlc: "Crown of the Sunken King" },
+  { id: "loc_sviatilishche_drakona", name: "Святилище дракона", avatar: "./assets/images/ikonki_lokaciy/Sviatilishche_drakona.jpg", dlc: "Crown of the Sunken King" },
+  { id: "loc_peshchera_mertvykh", name: "Пещера мертвых", avatar: "./assets/images/ikonki_lokaciy/Peshchera_mertvykh.jpg", dlc: "Crown of the Sunken King" },
+  // Crown of the Old Iron King
+  { id: "loc_mglistaia_bashnia", name: "Мглистая Башня", avatar: "./assets/images/ikonki_lokaciy/Mglistaia_Bashnia.jpg", dlc: "Crown of the Old Iron King" },
+  { id: "loc_pamiat_starogo_zheleznogo_korolia", name: "Память старого железного короля", avatar: "./assets/images/ikonki_lokaciy/Pamiat_starogo_zheleznogo_korolia.jpg", dlc: "Crown of the Old Iron King" },
+  { id: "loc_zheleznyi_prokhod", name: "Железный проход", avatar: "./assets/images/ikonki_lokaciy/Zheleznyi_prokhod.jpg", dlc: "Crown of the Old Iron King" },
+  // Crown of the Ivory King
+  { id: "loc_ledianaia_eleum_lois", name: "Ледяная Элеум Лойс", avatar: "./assets/images/ikonki_lokaciy/Ledianaia_Eleum_Lois.jpg", dlc: "Crown of the Ivory King" },
+  { id: "loc_bolshoi_sobor", name: "Большой собор", avatar: "./assets/images/ikonki_lokaciy/Bolshoi_sobor.jpg", dlc: "Crown of the Ivory King" },
+  { id: "loc_kholodnye_okrainy", name: "Холодные окраины", avatar: "./assets/images/ikonki_lokaciy/Kholodnye_okrainy.jpg", dlc: "Crown of the Ivory King" }
+];
+
 // Initial Data Generator
 export function getInitialData() {
   const merchants = DS2_MERCHANTS_DATA.map(m => ({
@@ -2024,36 +2074,23 @@ export function getInitialData() {
     };
   });
 
+  const locations = DS2_LOCATIONS_DATA.map(loc => ({
+    id: loc.id,
+    name: loc.name,
+    avatar: loc.avatar,
+    dlc: loc.dlc || null,
+    status: { explored: false, isImportant: false },
+    slots: [
+      { id: "s1", label: "Слот 1", image: null },
+      { id: "s2", label: "Слот 2", image: null },
+      { id: "s3", label: "Слот 3", image: null }
+    ],
+    tags: []
+  }));
+
   return {
     merchants,
     bosses,
-    locations: [
-      {
-        id: "l_majula",
-        name: "Маджула (Majula)",
-        location: "Главный хаб Дранглика",
-        avatar: "./assets/images/location_majula.jpg",
-        status: { explored: true, isImportant: false },
-        slots: [
-          { id: "s1", label: "Слот 1", image: null },
-          { id: "s2", label: "Слот 2", image: null },
-          { id: "s3", label: "Слот 3", image: null }
-        ],
-        tags: []
-      },
-      {
-        id: "l_forest",
-        name: "Лес Павших Гигантов",
-        location: "Вторая костёрная зона (Башня кардинала)",
-        avatar: "./assets/images/location_forest.jpg",
-        status: { explored: false, isImportant: false },
-        slots: [
-          { id: "s1", label: "Слот 1", image: null },
-          { id: "s2", label: "Слот 2", image: null },
-          { id: "s3", label: "Слот 3", image: null }
-        ],
-        tags: []
-      }
-    ]
+    locations
   };
 }
