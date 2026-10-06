@@ -2552,9 +2552,17 @@
 }
 
 .instruction-demo-slot {
+  animation: emberPulse 1.8s infinite !important;
+  border-color: var(--ember-bright) !important;
   pointer-events: none !important;
   cursor: default !important;
   user-select: none !important;
+}
+
+.instruction-demo-slot .kbd-badge {
+  border-color: rgba(249, 115, 22, 0.7) !important;
+  box-shadow: 0 0 6px rgba(249, 115, 22, 0.4) !important;
+  color: #ffedd5 !important;
 }
 
 .instruction-slot-badge {

@@ -12,8 +12,8 @@ class PasteHandler {
 
   // Set currently selected card and slot for paste
   setActiveTarget(tab, cardId, slotId, element) {
-    // Remove active styling from previously selected slots
-    document.querySelectorAll('.slot-active-target').forEach(el => {
+    // Remove active styling from previously selected slots (ignoring demo slot in help modal)
+    document.querySelectorAll('.slot-active-target:not(.instruction-demo-slot)').forEach(el => {
       el.classList.remove('slot-active-target');
       const hint = el.querySelector('.slot-paste-hint');
       if (hint) hint.innerHTML = 'Нажмите для выбора этого слота, а затем <span class="kbd-badge">Ctrl + V</span>';
@@ -30,7 +30,7 @@ class PasteHandler {
 
   clearActiveTarget() {
     this.activeTarget = null;
-    document.querySelectorAll('.slot-active-target').forEach(el => {
+    document.querySelectorAll('.slot-active-target:not(.instruction-demo-slot)').forEach(el => {
       el.classList.remove('slot-active-target');
       const hint = el.querySelector('.slot-paste-hint');
       if (hint) hint.innerHTML = 'Нажмите для выбора этого слота, а затем <span class="kbd-badge">Ctrl + V</span>';
