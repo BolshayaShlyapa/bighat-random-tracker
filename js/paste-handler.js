@@ -210,10 +210,15 @@ class PasteHandler {
           canvas.width = width;
           canvas.height = height;
           const ctx = canvas.getContext('2d');
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
           ctx.drawImage(img, 0, 0, width, height);
 
-          // 0.85 jpeg provides high fidelity and small byte size
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+          // WebP provides optimal fidelity with minimal byte size for Dark Souls 2 screenshots
+          let dataUrl = canvas.toDataURL('image/webp', 0.82);
+          if (!dataUrl || !dataUrl.startsWith('data:image/webp')) {
+            dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+          }
           resolve(dataUrl);
         };
         img.onerror = reject;

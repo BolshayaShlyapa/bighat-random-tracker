@@ -2,8 +2,29 @@
  * BigHat RANDOM TRACKER - LocalStorage & State Management
  */
 import { getInitialData, TAG_CATEGORIES, DS2_BOSSES, DS2_BOSS_ARENAS_DATA, DS2_LOCATIONS_DATA } from './mock-data.js';
+import { idbStorage } from './idb-storage.js';
 
 const STORAGE_KEY = 'bighat_random_tracker_ds2_v4';
+
+function stripImagesForLocalStorage(data) {
+  if (!data) return data;
+  const stripCard = (card) => {
+    if (!card || !Array.isArray(card.slots)) return card;
+    return {
+      ...card,
+      slots: card.slots.map(s => ({
+        ...s,
+        image: s.image ? 1 : null
+      }))
+    };
+  };
+
+  return {
+    merchants: Array.isArray(data.merchants) ? data.merchants.map(stripCard) : [],
+    bosses: Array.isArray(data.bosses) ? data.bosses.map(stripCard) : [],
+    locations: Array.isArray(data.locations) ? data.locations.map(stripCard) : []
+  };
+}
 
 class StorageService {
   constructor() {
@@ -20,6 +41,10 @@ class StorageService {
 
   notify() {
     this.saveData(this.data);
+    this.listeners.forEach(fn => fn(this.data));
+  }
+
+  notifyListenersOnly() {
     this.listeners.forEach(fn => fn(this.data));
   }
 
@@ -144,21 +169,55 @@ class StorageService {
 
   saveData(data) {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      const lightweight = stripImagesForLocalStorage(data);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(lightweight));
     } catch (e) {
-      console.error('Failed to save to localStorage (storage quota might be exceeded):', e);
-      if (e.name === 'QuotaExceededError') {
-        alert('Предупреждение: Память браузера (LocalStorage) заполнена. Рекомендуется удалить старые скриншоты или сделать экспорт данных.');
+      console.error('Failed to save to localStorage:', e);
+    }
+  }
+
+  async initIdbSync() {
+    try {
+      const map = await idbStorage.getAllScreenshotsMap();
+      let migratedCount = 0;
+      ['merchants', 'bosses', 'locations'].forEach(tab => {
+        if (Array.isArray(this.data[tab])) {
+          this.data[tab].forEach(card => {
+            if (Array.isArray(card.slots)) {
+              card.slots.forEach(slot => {
+                const key = `${tab}_${card.id}_${slot.id}`;
+                if (map.has(key)) {
+                  slot.image = map.get(key);
+                } else if (slot.image && typeof slot.image === 'string' && slot.image.startsWith('data:image')) {
+                  // Migrate legacy base64 from localStorage to IndexedDB
+                  idbStorage.setScreenshot(key, slot.image);
+                  migratedCount++;
+                } else {
+                  slot.image = null;
+                }
+              });
+            }
+          });
+        }
+      });
+
+      if (migratedCount > 0) {
+        this.saveData(this.data);
       }
+      this.notifyListenersOnly();
+    } catch (err) {
+      console.error('Failed to sync IndexedDB screenshots:', err);
     }
   }
 
   resetToDemo() {
+    idbStorage.clearAll();
     this.data = getInitialData();
     this.notify();
   }
 
   resetRun() {
+    idbStorage.clearAll();
     ['merchants', 'bosses', 'locations'].forEach(tab => {
       if (Array.isArray(this.data[tab])) {
         this.data[tab].forEach(card => {
@@ -207,10 +266,24 @@ class StorageService {
     downloadAnchor.remove();
   }
 
-  importJson(jsonString) {
+  async importJson(jsonString) {
     try {
       const parsed = JSON.parse(jsonString);
       if (parsed.merchants && parsed.bosses && parsed.locations) {
+        await idbStorage.clearAll();
+        ['merchants', 'bosses', 'locations'].forEach(tab => {
+          if (Array.isArray(parsed[tab])) {
+            parsed[tab].forEach(card => {
+              if (Array.isArray(card.slots)) {
+                card.slots.forEach(slot => {
+                  if (slot.image && typeof slot.image === 'string' && slot.image.startsWith('data:image')) {
+                    idbStorage.setScreenshot(`${tab}_${card.id}_${slot.id}`, slot.image);
+                  }
+                });
+              }
+            });
+          }
+        });
         this.data = parsed;
         this.notify();
         return true;
@@ -218,7 +291,6 @@ class StorageService {
       throw new Error('Некорректная структура файла');
     } catch (err) {
       console.error('Import error:', err);
-      alert('Ошибка при импорте файла: неверный формат BigHat Tracker JSON');
       return false;
     }
   }
@@ -236,6 +308,7 @@ class StorageService {
     const slot = card.slots.find(s => s.id === slotId);
     if (slot) {
       slot.image = imageDataUrl;
+      idbStorage.setScreenshot(`${tab}_${cardId}_${slotId}`, imageDataUrl);
       this.notify();
       return true;
     }
@@ -249,6 +322,7 @@ class StorageService {
     const slot = card.slots.find(s => s.id === slotId);
     if (slot) {
       slot.image = null;
+      idbStorage.deleteScreenshot(`${tab}_${cardId}_${slotId}`);
       this.notify();
       return true;
     }
@@ -275,6 +349,7 @@ class StorageService {
     const card = this.getCard(tab, cardId);
     if (!card || card.slots.length <= 1) return false;
     card.slots = card.slots.filter(s => s.id !== slotId);
+    idbStorage.deleteScreenshot(`${tab}_${cardId}_${slotId}`);
     this.notify();
     return true;
   }
@@ -359,6 +434,10 @@ class StorageService {
   // Delete card
   deleteCard(tab, cardId) {
     if (!this.data[tab]) return false;
+    const card = this.getCard(tab, cardId);
+    if (card && Array.isArray(card.slots)) {
+      card.slots.forEach(s => idbStorage.deleteScreenshot(`${tab}_${cardId}_${s.id}`));
+    }
     this.data[tab] = this.data[tab].filter(c => c.id !== cardId);
     this.notify();
     return true;

@@ -8,6 +8,7 @@ import { pasteHandler } from './paste-handler.js';
 import { tagPicker } from './tag-picker.js';
 import { bossPicker } from './boss-picker.js';
 import { lightbox } from './lightbox.js';
+import { confirmDialog } from './confirm-dialog.js';
 
 class App {
   constructor() {
@@ -16,13 +17,16 @@ class App {
     this.init();
   }
 
-  init() {
+  async init() {
     this.initUiScale();
-    this.preventBrowserZoom();
+    this.bindProtectionAndShortcuts();
     this.bindHeaderEvents();
     this.bindMiniBanner();
     this.bindModals();
     this.renderAll();
+
+    // Load and sync IndexedDB screenshots into memory
+    await storage.initIdbSync();
 
     // Subscribe to storage changes to re-render automatically
     storage.subscribe(() => {
@@ -42,55 +46,107 @@ class App {
 
   // UI Scale & Zoom Control (Always opens in 100% size)
   initUiScale() {
-    // Always open in 100% standard size as requested
     document.documentElement.style.zoom = '1';
     if (document.body) document.body.style.zoom = '1';
     localStorage.removeItem('bighat_ui_scale');
 
-    const scaleSelect = document.getElementById('select-ui-scale');
-    if (scaleSelect) {
-      scaleSelect.value = '1';
+    const headerScaleSelect = document.getElementById('header-scale-select');
+    const settingsScaleSelect = document.getElementById('select-ui-scale');
+    if (headerScaleSelect) {
+      headerScaleSelect.value = '1';
+      headerScaleSelect.addEventListener('change', (e) => {
+        this.applyUiScale(e.target.value);
+        pasteHandler.showToast(`✨ Масштаб: ${Math.round(parseFloat(e.target.value) * 100)}%`, 'info');
+      });
+    }
+    if (settingsScaleSelect) {
+      settingsScaleSelect.value = '1';
+    }
+
+    const resetHintBtn = document.getElementById('header-scale-reset-btn');
+    if (resetHintBtn) {
+      resetHintBtn.addEventListener('click', () => {
+        this.resetUiScale();
+      });
     }
   }
 
   applyUiScale(scaleVal) {
     const numScale = parseFloat(scaleVal) || 1;
     document.documentElement.style.zoom = String(numScale);
+
+    const headerScaleSelect = document.getElementById('header-scale-select');
+    const settingsScaleSelect = document.getElementById('select-ui-scale');
+    if (headerScaleSelect && headerScaleSelect.value !== String(numScale)) {
+      headerScaleSelect.value = String(numScale);
+    }
+    if (settingsScaleSelect && settingsScaleSelect.value !== String(numScale)) {
+      settingsScaleSelect.value = String(numScale);
+    }
   }
 
-  preventBrowserZoom() {
-    // 1. Block accidental mouse wheel zoom (Ctrl + Wheel or laptop pinch-to-zoom)
+  resetUiScale() {
+    this.applyUiScale('1');
+    pasteHandler.showToast('🔎 Масштаб сброшен на 100% (Ctrl + 0)', 'info');
+  }
+
+  bindProtectionAndShortcuts() {
+    // 1. Отключить стандартное браузерное меню по правому клику мыши
+    window.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+    }, { capture: true });
+
+    // 2. Блокировать зум через Ctrl + колесо мыши или тачпад
     window.addEventListener('wheel', (e) => {
       if (e.ctrlKey || e.metaKey) {
         e.preventDefault();
       }
     }, { capture: true, passive: false });
 
-    // 2. Keyboard shortcuts handling
+    // 3. Перехват горячих клавиш: Ctrl + S, Ctrl + P, Ctrl + 0, Ctrl + Plus/Minus
     window.addEventListener('keydown', (e) => {
-      if (e.ctrlKey || e.metaKey) {
-        // Ctrl + 0 resets zoom to 100%
-        if (e.key === '0' || e.code === 'Digit0' || e.code === 'Numpad0') {
-          this.applyUiScale('1');
-          const scaleSelect = document.getElementById('select-ui-scale');
-          if (scaleSelect) scaleSelect.value = '1';
-          return;
-        }
+      const isCtrlOrMeta = e.ctrlKey || e.metaKey;
+      if (!isCtrlOrMeta) return;
 
-        // Block accidental zoom in / out keys (Ctrl + Plus, Ctrl + Minus)
-        const isZoomKey = 
-          e.key === '+' || e.key === '=' || e.key === 'Add' ||
-          e.key === '-' || e.key === '_' || e.key === 'Subtract' ||
-          code === 'Equal' || code === 'Minus' ||
-          code === 'NumpadAdd' || code === 'NumpadSubtract';
-        if (isZoomKey) {
-          e.preventDefault();
-          e.stopPropagation();
-        }
+      const code = e.code || '';
+      const key = e.key ? e.key.toLowerCase() : '';
+
+      // Аварийный сброс масштаба: Ctrl + 0
+      if (key === '0' || code === 'Digit0' || code === 'Numpad0') {
+        e.preventDefault();
+        e.stopPropagation();
+        this.resetUiScale();
+        return;
+      }
+
+      // Перехват Ctrl + S (сохранение веб-страницы)
+      if (key === 's' || code === 'KeyS') {
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
+
+      // Перехват Ctrl + P (печать страницы)
+      if (key === 'p' || code === 'KeyP') {
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
+
+      // Блокировка масштабирования клавишами (Ctrl + +, Ctrl + -, Ctrl + =)
+      const isZoomKey = 
+        key === '+' || key === '=' || key === 'add' ||
+        key === '-' || key === '_' || key === 'subtract' ||
+        code === 'Equal' || code === 'Minus' ||
+        code === 'NumpadAdd' || code === 'NumpadSubtract';
+      if (isZoomKey) {
+        e.preventDefault();
+        e.stopPropagation();
+        return;
       }
     }, { capture: true });
 
-    // 3. Block multi-touch gestures if supported
+    // 4. Блокировка multi-touch жестов масштабирования
     window.addEventListener('gesturestart', (e) => e.preventDefault());
     window.addEventListener('gesturechange', (e) => e.preventDefault());
     window.addEventListener('gestureend', (e) => e.preventDefault());
@@ -140,11 +196,20 @@ class App {
     // Reset Demo
     const resetBtn = document.getElementById('btn-reset-demo');
     if (resetBtn) {
-      resetBtn.addEventListener('click', () => {
-        if (confirm('Восстановить исходные демо-данные? Все добавленные вручную скриншоты будут сброшены.')) {
-          storage.resetToDemo();
-          pasteHandler.showToast('✨ Демо-данные успешно восстановлены!', 'success');
-        }
+      resetBtn.addEventListener('click', async () => {
+        const ok = await confirmDialog.confirm({
+          title: 'ВОССТАНОВЛЕНИЕ ДЕМО',
+          message: 'Восстановить исходные демо-данные?',
+          details: 'Все добавленные вручную скриншоты и изменения будут сброшены.',
+          confirmText: 'Восстановить',
+          cancelText: 'Отмена',
+          icon: '✨',
+          isDanger: true
+        });
+        if (!ok) return;
+
+        storage.resetToDemo();
+        pasteHandler.showToast('✨ Демо-данные успешно восстановлены!', 'success');
       });
     }
 
@@ -166,8 +231,8 @@ class App {
         const file = e.target.files && e.target.files[0];
         if (file) {
           const reader = new FileReader();
-          reader.onload = (evt) => {
-            const success = storage.importJson(evt.target.result);
+          reader.onload = async (evt) => {
+            const success = await storage.importJson(evt.target.result);
             if (success) {
               pasteHandler.showToast('📦 Данные рандомайзера успешно импортированы!', 'success');
             }
@@ -194,10 +259,17 @@ class App {
     // New Run Button (resets all tags, statuses, screenshots, and slots across all tabs)
     const newRunBtn = document.getElementById('btn-new-run');
     if (newRunBtn) {
-      newRunBtn.addEventListener('click', () => {
-        if (!confirm('Начать новый забег?\n\nВсе скриншоты, дополнительные слоты, теги и статусы на всех вкладках будут сброшены к стартовым.')) {
-          return;
-        }
+      newRunBtn.addEventListener('click', async () => {
+        const ok = await confirmDialog.confirm({
+          title: 'НОВЫЙ ЗАБЕГ',
+          message: 'Вы уверены, что хотите начать новый забег?',
+          details: 'Все скриншоты, дополнительные слоты, теги и статусы на всех вкладках будут сброшены к стартовым значениям.',
+          confirmText: '💀 Начать заново',
+          cancelText: 'Отмена',
+          icon: '💀',
+          isDanger: true
+        });
+        if (!ok) return;
 
         storage.resetRun();
 
@@ -826,9 +898,18 @@ class App {
       // Delete screenshot button (corner cross)
       const deleteBtn = slotEl.querySelector('.btn-delete-screen-corner');
       if (deleteBtn) {
-        deleteBtn.addEventListener('click', (e) => {
+        deleteBtn.addEventListener('click', async (e) => {
           e.stopPropagation();
-          if (confirm('Удалить этот скриншот?')) {
+          const ok = await confirmDialog.confirm({
+            title: 'УДАЛЕНИЕ СКРИНШОТА',
+            message: 'Удалить этот скриншот?',
+            details: `Скриншот будет удалён из слота «${slotObj ? slotObj.label : 'Слот'}».`,
+            confirmText: 'Удалить',
+            cancelText: 'Отмена',
+            icon: '🗑',
+            isDanger: true
+          });
+          if (ok) {
             storage.removeSlotImage(tab, cardId, slotId);
             pasteHandler.showToast('🗑 Скриншот удалён', 'info');
           }

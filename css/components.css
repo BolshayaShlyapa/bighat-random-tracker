@@ -395,6 +395,75 @@
   gap: 8px;
 }
 
+/* Header Scale Switcher Column & Emergency Reset Hint */
+.header-scale-group {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.header-scale-select {
+  height: 22px;
+  width: 82px;
+  background: #090c12;
+  border: 1px solid rgba(212, 175, 55, 0.4);
+  border-radius: var(--radius-sm);
+  color: var(--gold-light);
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 0 4px;
+  outline: none;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: var(--transition);
+}
+
+.header-scale-select:hover,
+.header-scale-select:focus {
+  border-color: var(--gold-bright);
+  box-shadow: 0 0 8px rgba(212, 175, 55, 0.25);
+  background: #0e131d;
+  color: #fff;
+}
+
+.header-scale-select option {
+  background: #0e131d;
+  color: #f1f5f9;
+}
+
+.header-scale-hint {
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: 10px;
+  font-family: var(--font-sans);
+  color: #64748b;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+  letter-spacing: 0.3px;
+  transition: color 0.2s ease;
+}
+
+.header-scale-hint:hover {
+  color: #94a3b8;
+}
+
+.scale-hint-kbd {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 2px;
+  padding: 1px 3px;
+  font-size: 9.5px;
+  color: #78889b;
+  font-family: monospace;
+}
+
 /* Quick guide / paste indicator banner */
 .paste-instruction-banner {
   position: relative;
@@ -1353,6 +1422,82 @@
   border-top: 1px solid var(--border-subtle);
   border-bottom-left-radius: calc(var(--radius-md) - 2px);
   border-bottom-right-radius: calc(var(--radius-md) - 2px);
+}
+
+/* --------------------------------------------------------------------------
+   CONFIRMATION MODAL (Dark Souls In-App Styled Confirmation)
+   -------------------------------------------------------------------------- */
+.confirm-backdrop {
+  background: rgba(4, 5, 8, 0.92);
+  backdrop-filter: blur(10px);
+}
+
+.confirm-modal-window {
+  width: 440px;
+  max-width: 92vw;
+  background: linear-gradient(180deg, #131722 0%, #0a0d14 100%);
+  border: 1.5px solid var(--gold-border);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.92), 0 0 25px rgba(212, 175, 55, 0.15);
+}
+
+.confirm-modal-window.confirm-danger-border {
+  border-color: rgba(239, 68, 68, 0.65);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.95), 0 0 35px rgba(239, 68, 68, 0.25);
+}
+
+.confirm-modal-body {
+  padding: 22px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.confirm-modal-message {
+  font-family: var(--font-cinzel), serif;
+  font-size: 16.5px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: 0.03em;
+  line-height: 1.35;
+  margin: 0;
+}
+
+.confirm-modal-details {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  color: #94a3b8;
+  line-height: 1.5;
+  margin: 0;
+  padding: 10px 14px;
+  background: rgba(0, 0, 0, 0.4);
+  border-left: 3px solid #ef4444;
+  border-radius: var(--radius-sm);
+}
+
+.confirm-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 14px 20px;
+  background: #090c12;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.btn-danger {
+  background: linear-gradient(180deg, #991b1b 0%, #450a0a 100%);
+  border: 1px solid #ef4444;
+  color: #fff;
+  box-shadow: 0 0 10px rgba(239, 68, 68, 0.35);
+  transition: var(--transition);
+}
+
+.btn-danger:hover {
+  background: linear-gradient(180deg, #b91c1c 0%, #5a0c0c 100%);
+  border-color: #f87171;
+  color: #fff;
+  box-shadow: 0 0 18px rgba(239, 68, 68, 0.6);
+  transform: translateY(-1px);
 }
 
 /* --------------------------------------------------------------------------

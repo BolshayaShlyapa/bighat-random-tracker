@@ -3,6 +3,7 @@
  * Allows inspecting small DS2 shop icons with smooth zoom, pan, and download
  */
 import { storage } from './storage.js';
+import { confirmDialog } from './confirm-dialog.js';
 
 class ImageLightbox {
   constructor() {
@@ -158,9 +159,17 @@ class ImageLightbox {
     a.remove();
   }
 
-  deleteImage() {
+  async deleteImage() {
     if (!this.currentContext) return;
-    if (confirm('Вы уверены, что хотите удалить этот скриншот?')) {
+    const ok = await confirmDialog.confirm({
+      title: 'УДАЛЕНИЕ СКРИНШОТА',
+      message: 'Вы уверены, что хотите удалить этот скриншот?',
+      confirmText: 'Удалить',
+      cancelText: 'Отмена',
+      icon: '🗑',
+      isDanger: true
+    });
+    if (ok) {
       const { tab, cardId, slotId } = this.currentContext;
       storage.removeSlotImage(tab, cardId, slotId);
       this.close();
