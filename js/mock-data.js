@@ -247,14 +247,14 @@ export function renderResistancesHtml(resistances) {
     <div class="boss-resists-table">
       <!-- Line 1: Melee (Ближний бой) -->
       <div class="resists-line resists-line-melee">
-        <span class="combat-mode-badge" title="Ближний бой">⚔️</span>
+        <span class="combat-mode-badge badge-melee" title="Ближний бой"><span class="mode-emoji mode-emoji-melee">⚔️</span></span>
         ${renderGroup("magic", meleeData, "Ближний бой")}
         ${renderGroup("phys", meleeData, "Ближний бой")}
         ${renderGroup("status", meleeData, "Статус-эффекты")}
       </div>
       <!-- Line 2: Ranged (Дальний бой) -->
       <div class="resists-line resists-line-ranged">
-        <span class="combat-mode-badge" title="Дальний бой">🏹</span>
+        <span class="combat-mode-badge badge-ranged" title="Дальний бой"><span class="mode-emoji mode-emoji-ranged">🏹</span></span>
         ${renderGroup("magic", rangedData, "Дальний бой")}
         ${renderGroup("phys", rangedData, "Дальний бой")}
         ${renderGroup("status", rangedData, "Статус-эффекты")}
