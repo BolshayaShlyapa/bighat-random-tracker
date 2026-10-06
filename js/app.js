@@ -487,11 +487,14 @@ class App {
       const s = card.status || {};
       const isDefeated = (card.slots || []).some(slot => Boolean(slot.image));
 
+      const asceticCount = typeof s.asceticCount === 'number' ? s.asceticCount : 0;
+      const isAsceticActive = asceticCount > 0;
+
       statusDotsHtml = `
         <div class="status-indicators boss-status-indicators">
           <div class="status-row">
-            <label class="status-box status-ascetic" title="Уголь Вражды (+1 при нажатии, до +8, далее сброс)" data-status-key="asceticCount">
-              <span class="status-square">&#128293;</span> Уголь +${s.asceticCount || 0}
+            <label class="status-box status-ascetic ${isAsceticActive ? 'active' : ''}" title="Уголь Вражды (+1 при нажатии, до +8, далее сброс)" data-status-key="asceticCount">
+              <span class="status-square">${isAsceticActive ? '■' : '□'}</span> ${isAsceticActive ? `Уголь +${asceticCount}` : 'Уголь'}
             </label>
             <label class="status-box status-box-important ${s.isImportant ? 'active' : ''}" title="Важный дроп (нажмите, чтобы поднять босспит в самый верх)" data-status-key="isImportant">
               <span class="status-square">${s.isImportant ? '■' : '□'}</span> Важный дроп
