@@ -2100,11 +2100,11 @@
 }
 
 .combat-mode-badge .mode-emoji-melee {
-  transform: translate(0px, 1.5px);
+  transform: translate(0px, -1px);
 }
 
 .combat-mode-badge .mode-emoji-ranged {
-  transform: translate(-0.5px, 1.5px);
+  transform: translate(1px, -1px);
 }
 
 .resists-line-melee .combat-mode-badge {
