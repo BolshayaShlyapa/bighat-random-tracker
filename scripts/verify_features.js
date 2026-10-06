@@ -73,6 +73,32 @@ async function runVerification() {
   // Close settings modal
   await page.click('#btn-close-settings-x');
 
+  // Test scale persistence across reloads / reopen
+  await page.click('#btn-settings');
+  await page.selectOption('#select-ui-scale', '1.5');
+  await page.click('#btn-close-settings-x');
+
+  // Reload the page to simulate closing and reopening the app
+  await page.reload({ waitUntil: 'networkidle' });
+
+  // Close startup instruction modal if visible
+  const helpCloseBtn2 = await page.$('.btn-close-help');
+  if (helpCloseBtn2 && await helpCloseBtn2.isVisible()) {
+    await helpCloseBtn2.click();
+  }
+
+  const zoomAfterReload = await page.evaluate(() => document.documentElement.style.zoom);
+  const selectValAfterReload = await page.evaluate(() => document.getElementById('select-ui-scale').value);
+  console.log(`✔ Scale persistence across reopen: zoom = ${zoomAfterReload}, select = ${selectValAfterReload}`);
+  if (zoomAfterReload !== '1.5' || selectValAfterReload !== '1.5') {
+    throw new Error(`Scale persistence failed! Expected 1.5, got zoom: ${zoomAfterReload}, select: ${selectValAfterReload}`);
+  }
+
+  // Reset back to 100% using Ctrl+0
+  await page.keyboard.press('Control+Digit0');
+  const zoomAfterResetBack = await page.evaluate(() => document.documentElement.style.zoom);
+  console.log(`✔ Ctrl+0 reset back to 1: ${zoomAfterResetBack}`);
+
   // 3. Test Right-Click Context Menu Blocking
   const rightClickBlocked = await page.evaluate(() => {
     const event = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });

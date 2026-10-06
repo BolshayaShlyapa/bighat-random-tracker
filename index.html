@@ -16,14 +16,15 @@
 
   <!-- Stylesheets -->
   <link rel="stylesheet" href="./css/dark-souls-theme.css?v=2">
-  <link rel="stylesheet" href="./css/components.css?v=42">
+  <link rel="stylesheet" href="./css/components.css?v=43">
 
-  <!-- Always open in standard 100% scale and clear any corrupted zoom states -->
+  <!-- Restore persisted UI scale immediately to prevent layout jumps -->
   <script>
     try {
-      localStorage.removeItem('bighat_ui_scale');
-      document.documentElement.style.zoom = '1';
-      if (document.body) document.body.style.zoom = '1';
+      const savedScale = localStorage.getItem('bighat_ui_scale');
+      if (savedScale && parseFloat(savedScale) >= 0.5 && parseFloat(savedScale) <= 3) {
+        document.documentElement.style.zoom = savedScale;
+      }
     } catch (_) {}
   </script>
 </head>

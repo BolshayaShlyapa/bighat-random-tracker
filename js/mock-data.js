@@ -70,111 +70,101 @@ function createDs2MockScreenshot({ title, subtitle, items = [], souls = "42,850"
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
 
-// Predefined Tags System with Categories and Icons
+// Predefined 27 Tags System with authentic icon images matching DS2 SotFS
+export const PRESET_TAGS = [
+  { id: "Kolco", name: "Кольцо", icon: "./assets/images/ikonki_tegov/kolco.png", hint: "Кольцо" },
+  { id: "Kolco_na_uron", name: "Кольцо", icon: "./assets/images/ikonki_tegov/kolco_na_uron.png", hint: "Кольцо (на урон)" },
+  { id: "Spell_na_uron", name: "Спелл", icon: "./assets/images/ikonki_tegov/spell_na_uron.png", hint: "Спелл (урон)" },
+  { id: "Spell_na_baff", name: "Спелл", icon: "./assets/images/ikonki_tegov/spell_na_baff.png", hint: "Спелл (бафф)" },
+  { id: "bronyua", name: "Броня", icon: "./assets/images/ikonki_tegov/bronyua.png", hint: "Броня" },
+  { id: "oruzhie", name: "Оружие", icon: "./assets/images/ikonki_tegov/oruzhie.png", hint: "Оружие (ближний бой)" },
+  { id: "oruzhie_dalnego", name: "Оружие", icon: "./assets/images/ikonki_tegov/oruzhie_dalnego.png", hint: "Оружие (дальний бой)" },
+  { id: "katalizator", name: "Катализатор", icon: "./assets/images/ikonki_tegov/katalizator.png", hint: "Катализатор" },
+  { id: "shiti", name: "Щит", icon: "./assets/images/ikonki_tegov/shiti.png", hint: "Щит" },
+  { id: "dusha", name: "Душа", icon: "./assets/images/ikonki_tegov/dusha.png", hint: "Душа" },
+  { id: "obizhni_titanit", name: "Титанит", icon: "./assets/images/ikonki_tegov/obizhni_titanit.png", hint: "Титанит" },
+  { id: "merzaushi_titanit", name: "Мерцающий", icon: "./assets/images/ikonki_tegov/merzaushi_titanit.png", hint: "Мерцающий титанит" },
+  { id: "kost_drakona", name: "Кость Дракона", icon: "./assets/images/ikonki_tegov/kost_drakona.png", hint: "Кость Дракона" },
+  { id: "Ognennoe_seme4ko", name: "Огненное семя", icon: "./assets/images/ikonki_tegov/Ognennoe_seme4ko.png", hint: "Огненное семя" },
+  { id: "lifegeme", name: "Расходник", icon: "./assets/images/ikonki_tegov/lifegeme.png", hint: "Расходник (самоцвет)" },
+  { id: "ugoldvrashdi", name: "Уголь Вражды", icon: "./assets/images/ikonki_tegov/ugoldvrashdi.png", hint: "Уголь Вражды" },
+  { id: "kamen_zakalki", name: "Закалка", icon: "./assets/images/ikonki_tegov/kamen_zakalki.png", hint: "Камень закалки" },
+  { id: "vetkabilogo", name: "Ароматная Ветвь", icon: "./assets/images/ikonki_tegov/vetkabilogo.png", hint: "Ароматная Ветвь" },
+  { id: "boepripazi", name: "Боеприпасы", icon: "./assets/images/ikonki_tegov/boepripazi.png", hint: "Боеприпасы" },
+  { id: "obmen", name: "Обмен", icon: "./assets/images/ikonki_tegov/obmen.png", hint: "Обмен" },
+  { id: "kluchevoui", name: "Ключевое", icon: "./assets/images/ikonki_tegov/kluchevoui.png", hint: "Ключевой предмет" },
+  { id: "ozkolok_estusa", name: "Осколок Эстуса", icon: "./assets/images/ikonki_tegov/ozkolok_estusa.png", hint: "Осколок Эстуса" },
+  { id: "gor_oskolok", name: "Горящий Осколок", icon: "./assets/images/ikonki_tegov/gor_oskolok.png", hint: "Горящий Осколок" },
+  { id: "bronyua_legkauya", name: "Броня", icon: "./assets/images/ikonki_tegov/bronyua_legkauya.png", hint: "Броня (легкая)" },
+  { id: "rashodnilk_nehil", name: "Расходник", icon: "./assets/images/ikonki_tegov/rashodnilk_nehil.png", hint: "Расходник (не хил)" },
+  { id: "silny_vrag", name: "Сильный Враг", icon: "./assets/images/ikonki_tegov/silny_vrag.png", hint: "Сильный Враг" },
+  { id: "poleznoe", name: "Полезное", icon: "./assets/images/ikonki_tegov/poleznoe.png", hint: "Полезное" }
+];
+
+export const LEGACY_TAG_MAP = {
+  sword: "oruzhie",
+  greatsword: "oruzhie",
+  ultragreatsword: "oruzhie",
+  rapier: "oruzhie",
+  axe_hammer: "oruzhie",
+  halberd_spear: "oruzhie",
+  bow: "oruzhie_dalnego",
+  staff: "katalizator",
+  chime: "katalizator",
+  shield: "shiti",
+  greatshield: "shiti",
+  boss_weapon: "oruzhie",
+  armor_set: "bronyua",
+  heavy_armor: "bronyua",
+  havel: "bronyua",
+  light_armor: "bronyua_legkauya",
+  jester: "poleznoe",
+  mimic_helm: "poleznoe",
+  sorcery: "Spell_na_uron",
+  soul_spear: "Spell_na_uron",
+  miracle: "Spell_na_baff",
+  lightning_spear: "Spell_na_uron",
+  pyromancy: "Spell_na_uron",
+  warmth: "Spell_na_baff",
+  hex: "Spell_na_uron",
+  dark_orb: "Spell_na_uron",
+  ring_blades: "Kolco_na_uron",
+  ring_serpent_silver: "Kolco",
+  ring_serpent_gold: "Kolco",
+  ring_chloranthy: "Kolco",
+  ring_binding: "Kolco",
+  ring_dragon: "Kolco",
+  ring_steel: "Kolco",
+  titanite_shard: "obizhni_titanit",
+  titanite_large: "obizhni_titanit",
+  titanite_chunk: "obizhni_titanit",
+  titanite_slab: "obizhni_titanit",
+  twinkling: "merzaushi_titanit",
+  petrified_bone: "kost_drakona",
+  faintstone: "kamen_zakalki",
+  firedrake: "kamen_zakalki",
+  boltstone: "kamen_zakalki",
+  darkstone: "kamen_zakalki",
+  branch: "vetkabilogo",
+  forgotten_key: "kluchevoui",
+  king_ring: "Kolco",
+  soldier_key: "kluchevoui",
+  blacksmith_key: "kluchevoui",
+  pharro_lockstone: "poleznoe",
+  ascetic: "ugoldvrashdi",
+  human_effigy: "lifegeme",
+  estus_shard: "ozkolok_estusa",
+  sublime_bone: "gor_oskolok",
+  soul_vessel: "poleznoe",
+  homeward_bone: "lifegeme"
+};
+
 export const TAG_CATEGORIES = [
   {
-    id: "weapons",
-    name: "Оружие и Щиты",
-    icon: "⚔️",
-    tags: [
-      { id: "sword", name: "Прямой меч", icon: "🗡️", color: "#60a5fa" },
-      { id: "greatsword", name: "Двуручный меч", icon: "⚔️", color: "#3b82f6" },
-      { id: "ultragreatsword", name: "Ультра-меч", icon: "🗡️", color: "#2563eb" },
-      { id: "rapier", name: "Рапира / Колющее", icon: "🤺", color: "#93c5fd" },
-      { id: "axe_hammer", name: "Топор / Молот", icon: "🪓", color: "#f97316" },
-      { id: "halberd_spear", name: "Копьё / Алебарда", icon: "🔱", color: "#fb923c" },
-      { id: "bow", name: "Лук / Арбалет", icon: "🏹", color: "#34d399" },
-      { id: "staff", name: "Посох чар", icon: "🪄", color: "#a78bfa" },
-      { id: "chime", name: "Священный колокол", icon: "🔔", color: "#fbbf24" },
-      { id: "shield", name: "Щит / Баклер", icon: "🛡️", color: "#94a3b8" },
-      { id: "greatshield", name: "Большой щит", icon: "🛡️", color: "#cbd5e1" },
-      { id: "boss_weapon", name: "Оружие босса", icon: "👑", color: "#e06c27" }
-    ]
-  },
-  {
-    id: "armor",
-    name: "Броня и Экипировка",
-    icon: "🥋",
-    tags: [
-      { id: "armor_set", name: "Полный сет брони", icon: "🦺", color: "#a3e635" },
-      { id: "heavy_armor", name: "Тяжелая броня", icon: "🛡️", color: "#65a30d" },
-      { id: "havel", name: "Броня Хавела", icon: "🪨", color: "#84cc16" },
-      { id: "jester", name: "Шлем шута", icon: "🎭", color: "#ec4899" },
-      { id: "mimic_helm", name: "Символ алчности", icon: "📦", color: "#d946ef" },
-      { id: "light_armor", name: "Легкая мантия", icon: "🥋", color: "#a855f7" }
-    ]
-  },
-  {
-    id: "spells",
-    name: "Заклинания",
-    icon: "✨",
-    tags: [
-      { id: "sorcery", name: "Волшебство", icon: "🔷", color: "#38bdf8" },
-      { id: "soul_spear", name: "Копье души", icon: "⚡", color: "#0ea5e9" },
-      { id: "miracle", name: "Чудеса", icon: "🟡", color: "#facc15" },
-      { id: "lightning_spear", name: "Копье молнии", icon: "⚡", color: "#eab308" },
-      { id: "pyromancy", name: "Пиромантия", icon: "🔥", color: "#f97316" },
-      { id: "warmth", name: "Тепло (Warmth)", icon: "☀️", color: "#ea580c" },
-      { id: "hex", name: "Порча (Hex)", icon: "🟣", color: "#c084fc" },
-      { id: "dark_orb", name: "Темная сфера", icon: "🌑", color: "#9333ea" }
-    ]
-  },
-  {
-    id: "rings",
-    name: "Кольца",
-    icon: "💍",
-    tags: [
-      { id: "ring_blades", name: "Кольцо клинков", icon: "🗡️", color: "#ef4444" },
-      { id: "ring_serpent_silver", name: "Серебряный змей (+Души)", icon: "🐍", color: "#94a3b8" },
-      { id: "ring_serpent_gold", name: "Золотой змей (+Дроп)", icon: "🐍", color: "#eab308" },
-      { id: "ring_chloranthy", name: "Хлоранти (+Стамина)", icon: "🌿", color: "#22c55e" },
-      { id: "ring_binding", name: "Кольцо связывания (HP)", icon: "💍", color: "#06b6d4" },
-      { id: "ring_dragon", name: "Кольцо дракона", icon: "🐉", color: "#f59e0b" },
-      { id: "ring_steel", name: "Кольцо защиты", icon: "🛡️", color: "#64748b" }
-    ]
-  },
-  {
-    id: "upgrades",
-    name: "Титанит и Угли",
-    icon: "💎",
-    tags: [
-      { id: "titanite_shard", name: "Осколок титанита", icon: "🔹", color: "#38bdf8" },
-      { id: "titanite_large", name: "Большой титанит", icon: "🔷", color: "#0284c7" },
-      { id: "titanite_chunk", name: "Обломок титанита", icon: "💎", color: "#0369a1" },
-      { id: "titanite_slab", name: "Кусок титанита (Slab)", icon: "👑", color: "#d4af37" },
-      { id: "twinkling", name: "Мерцающий титанит", icon: "✨", color: "#e0e7ff" },
-      { id: "petrified_bone", name: "Кость дракона", icon: "🦴", color: "#fef08a" },
-      { id: "faintstone", name: "Камень магии", icon: "🔮", color: "#60a5fa" },
-      { id: "firedrake", name: "Огненный камень", icon: "🔥", color: "#f97316" },
-      { id: "boltstone", name: "Громовой камень", icon: "⚡", color: "#facc15" },
-      { id: "darkstone", name: "Камень тьмы", icon: "🌑", color: "#a855f7" }
-    ]
-  },
-  {
-    id: "key_items",
-    name: "Ключевые предметы",
-    icon: "🗝️",
-    tags: [
-      { id: "branch", name: "Ветвь былого (Branch)", icon: "🌿", color: "#86efac" },
-      { id: "forgotten_key", name: "Забытый ключ", icon: "🗝️", color: "#f59e0b" },
-      { id: "king_ring", name: "Королевское кольцо", icon: "👑", color: "#eab308" },
-      { id: "soldier_key", name: "Ключ солдата", icon: "🔑", color: "#cbd5e1" },
-      { id: "blacksmith_key", name: "Ключ от кузницы", icon: "🔨", color: "#fb923c" },
-      { id: "pharro_lockstone", name: "Камень Фарроса", icon: "🗿", color: "#38bdf8" }
-    ]
-  },
-  {
-    id: "consumables",
-    name: "Расходники & Аскетики",
-    icon: "🧪",
-    tags: [
-      { id: "ascetic", name: "Уголь вражды (Ascetic)", icon: "🔥", color: "#dc2626" },
-      { id: "human_effigy", name: "Фигурка человечности", icon: "👤", color: "#60a5fa" },
-      { id: "estus_shard", name: "Осколок фляги", icon: "🧪", color: "#22c55e" },
-      { id: "sublime_bone", name: "Священная слеза", icon: "🦴", color: "#facc15" },
-      { id: "soul_vessel", name: "Сосуд души (Respec)", icon: "🏺", color: "#c084fc" },
-      { id: "homeward_bone", name: "Косточка возвращения", icon: "🦴", color: "#e2e8f0" }
-    ]
+    id: "presets",
+    name: "Все теги",
+    icon: "./assets/images/ikonki_tegov/poleznoe.png",
+    tags: PRESET_TAGS
   }
 ];
 

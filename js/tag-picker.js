@@ -1,194 +1,378 @@
 /**
- * BigHat RANDOM TRACKER - Tag Picker Component
- * Interactive category-based popup menu matching wireframe 1 & 3
+ * BigHat RANDOM TRACKER - Tag Quick Dropdown Component
+ * High-speed inline tag dropdown with instant input autofocus and live search
  */
-import { TAG_CATEGORIES } from './mock-data.js';
+import { PRESET_TAGS } from './mock-data.js';
 import { storage } from './storage.js';
 
 class TagPicker {
   constructor() {
     this.currentContext = null; // { tab, cardId, triggerElement }
-    this.modalEl = null;
-    this.initModal();
+    this.dropdownEl = null;
+    this.inputEl = null;
+    this.clearBtnEl = null;
+    this.listEl = null;
+    this.focusedIndex = -1;
+    this.currentItems = []; // Array of { type: 'custom'|'preset', tag?, text }
+
+    this.initDropdown();
   }
 
-  initModal() {
-    // Create Tag Picker Modal DOM element
+  initDropdown() {
+    const existing = document.getElementById('tag-quick-dropdown');
+    if (existing) existing.remove();
+
     const el = document.createElement('div');
-    el.id = 'tag-picker-modal';
-    el.className = 'bighat-modal tag-modal-hidden';
+    el.id = 'tag-quick-dropdown';
+    el.className = 'tag-quick-dropdown tag-dropdown-hidden';
     el.innerHTML = `
-      <div class="modal-backdrop"></div>
-      <div class="modal-window tag-picker-window">
-        <div class="modal-header">
-          <div class="modal-title-group">
-            <span class="modal-rune">&#10022;</span>
-            <h3 class="modal-title">ДОБАВИТЬ ТЕГИ К КАРТОЧКЕ</h3>
-          </div>
-          <button class="modal-close-btn" title="Закрыть">&times;</button>
+      <div class="tag-quick-header">
+        <div class="tag-quick-input-wrapper">
+          <input 
+            type="text" 
+            id="tag-quick-input" 
+            class="tag-quick-input" 
+            placeholder="Свой тег или поиск..." 
+            autocomplete="off" 
+            spellcheck="false"
+          />
+          <button type="button" id="tag-quick-clear-btn" class="tag-quick-clear-btn" style="display:none" title="Очистить">&times;</button>
         </div>
-
-        <div class="tag-search-bar">
-          <span class="search-icon">&#128269;</span>
-          <input type="text" id="tag-filter-input" placeholder="Поиск тега (меч, титанит, кольцо, уголь...)" autocomplete="off">
-          <button id="tag-filter-clear" class="btn-clear" style="display:none">&times;</button>
-        </div>
-
-        <div class="tag-categories-grid" id="tag-categories-container">
-          <!-- Dynamically populated category columns -->
-        </div>
-
-        <div class="modal-footer custom-tag-footer">
-          <div class="custom-tag-group">
-            <span class="custom-tag-label">+ Свой тег:</span>
-            <input type="text" id="custom-tag-input" placeholder="Введите название..." maxlength="25">
-            <button id="add-custom-tag-btn" class="bighat-btn btn-sm btn-gold">Добавить</button>
-          </div>
-          <button class="bighat-btn btn-sm btn-secondary modal-done-btn">Готово</button>
-        </div>
+      </div>
+      <div class="tag-quick-list" id="tag-quick-list">
+        <!-- Rendered dynamically -->
       </div>
     `;
 
     document.body.appendChild(el);
-    this.modalEl = el;
+    this.dropdownEl = el;
+    this.inputEl = el.querySelector('#tag-quick-input');
+    this.clearBtnEl = el.querySelector('#tag-quick-clear-btn');
+    this.listEl = el.querySelector('#tag-quick-list');
 
-    // Event listeners
-    el.querySelector('.modal-backdrop').addEventListener('click', () => this.close());
-    el.querySelector('.modal-close-btn').addEventListener('click', () => this.close());
-    el.querySelector('.modal-done-btn').addEventListener('click', () => this.close());
-
-    const filterInput = el.querySelector('#tag-filter-input');
-    const clearBtn = el.querySelector('#tag-filter-clear');
-    filterInput.addEventListener('input', (e) => {
-      const q = e.target.value.toLowerCase().trim();
-      clearBtn.style.display = q ? 'block' : 'none';
-      this.filterTags(q);
+    // Live filter on typing
+    this.inputEl.addEventListener('input', () => {
+      const q = this.inputEl.value;
+      this.clearBtnEl.style.display = q.trim() ? 'block' : 'none';
+      this.focusedIndex = -1;
+      this.renderList(q);
     });
 
-    clearBtn.addEventListener('click', () => {
-      filterInput.value = '';
-      clearBtn.style.display = 'none';
-      this.filterTags('');
-      filterInput.focus();
+    // Clear button
+    this.clearBtnEl.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.inputEl.value = '';
+      this.clearBtnEl.style.display = 'none';
+      this.focusedIndex = -1;
+      this.renderList('');
+      this.inputEl.focus();
     });
 
-    // Custom tag button
-    const customInput = el.querySelector('#custom-tag-input');
-    const customBtn = el.querySelector('#add-custom-tag-btn');
-    const handleAddCustom = () => {
-      const val = customInput.value.trim();
-      if (!val || !this.currentContext) return;
-      const tagId = `custom_${val.toLowerCase().replace(/\s+/g, '_')}`;
-      storage.addTag(this.currentContext.tab, this.currentContext.cardId, tagId);
-      customInput.value = '';
-      this.renderCategories();
-    };
+    // Keyboard navigation (Enter, ArrowDown, ArrowUp, Escape)
+    this.inputEl.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        this.moveFocus(1);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        this.moveFocus(-1);
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        this.commitSelection();
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        this.close();
+      }
+    });
 
-    customBtn.addEventListener('click', handleAddCustom);
-    customInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') handleAddCustom();
+    // Close on click outside
+    document.addEventListener('pointerdown', (e) => {
+      if (!this.isOpen()) return;
+      if (this.dropdownEl.contains(e.target)) return;
+      if (this.currentContext && this.currentContext.triggerElement && this.currentContext.triggerElement.contains(e.target)) return;
+      this.close();
+    });
+
+    // Close on window resize or escape
+    window.addEventListener('resize', () => {
+      if (this.isOpen()) this.close();
     });
 
     window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !this.modalEl.classList.contains('tag-modal-hidden')) {
+      if (e.key === 'Escape' && this.isOpen()) {
         this.close();
       }
     });
   }
 
+  isOpen() {
+    return this.dropdownEl && !this.dropdownEl.classList.contains('tag-dropdown-hidden');
+  }
+
   open(tab, cardId, triggerElement) {
+    // If clicking same button that's already open, toggle it closed
+    if (this.isOpen() && this.currentContext && this.currentContext.cardId === cardId && this.currentContext.triggerElement === triggerElement) {
+      this.close();
+      return;
+    }
+
     this.currentContext = { tab, cardId, triggerElement };
-    const card = storage.getCard(tab, cardId);
-    if (!card) return;
+    this.inputEl.value = '';
+    this.clearBtnEl.style.display = 'none';
+    this.focusedIndex = -1;
 
-    this.modalEl.querySelector('.modal-title').textContent = `ТЕГИ: ${card.name.toUpperCase()}`;
-    const filterInput = this.modalEl.querySelector('#tag-filter-input');
-    filterInput.value = '';
-    this.modalEl.querySelector('#tag-filter-clear').style.display = 'none';
+    this.renderList('');
+    this.positionDropdown(triggerElement);
 
-    this.renderCategories();
-    this.modalEl.classList.remove('tag-modal-hidden');
-    filterInput.focus();
+    this.dropdownEl.classList.remove('tag-dropdown-hidden');
+
+    // Immediate autofocus without requiring another click
+    this.inputEl.focus();
+    requestAnimationFrame(() => {
+      if (this.inputEl) this.inputEl.focus();
+    });
   }
 
   close() {
-    this.modalEl.classList.add('tag-modal-hidden');
+    if (!this.dropdownEl) return;
+    this.dropdownEl.classList.add('tag-dropdown-hidden');
     this.currentContext = null;
+    this.focusedIndex = -1;
+    this.currentItems = [];
   }
 
-  renderCategories() {
+  positionDropdown(triggerElement) {
+    if (!triggerElement) return;
+    const rect = triggerElement.getBoundingClientRect();
+    const dropdownWidth = 290;
+    const dropdownHeight = 320;
+
+    // Calculate left: align with trigger button, ensure it fits in screen
+    let left = rect.left;
+    if (left + dropdownWidth > window.innerWidth - 12) {
+      left = window.innerWidth - dropdownWidth - 12;
+    }
+    if (left < 12) left = 12;
+
+    // Calculate top: prefer below, flip above if not enough space
+    const spaceBelow = window.innerHeight - rect.bottom;
+    const spaceAbove = rect.top;
+    let top;
+
+    if (spaceBelow >= 260 || spaceBelow >= spaceAbove) {
+      top = rect.bottom + 6;
+      this.dropdownEl.classList.remove('open-upwards');
+    } else {
+      top = Math.max(12, rect.top - dropdownHeight - 6);
+      this.dropdownEl.classList.add('open-upwards');
+    }
+
+    this.dropdownEl.style.left = `${Math.round(left)}px`;
+    this.dropdownEl.style.top = `${Math.round(top)}px`;
+  }
+
+  renderList(query) {
     if (!this.currentContext) return;
     const { tab, cardId } = this.currentContext;
     const card = storage.getCard(tab, cardId);
     const activeTags = new Set(card ? card.tags || [] : []);
 
-    const container = this.modalEl.querySelector('#tag-categories-container');
-    container.innerHTML = '';
+    const q = (query || '').trim().toLowerCase();
+    this.listEl.innerHTML = '';
+    this.currentItems = [];
 
-    TAG_CATEGORIES.forEach(cat => {
-      const col = document.createElement('div');
-      col.className = 'tag-category-column';
-      col.dataset.category = cat.id;
+    // 1. If user typed text, offer custom tag option at top
+    if (q) {
+      this.currentItems.push({
+        type: 'custom',
+        text: query.trim()
+      });
+    }
 
-      col.innerHTML = `
-        <div class="category-header">
-          <span class="cat-icon">${cat.icon}</span>
-          <span class="cat-name">${cat.name}</span>
-        </div>
-        <div class="category-tags-list">
-          ${cat.tags.map(tag => {
-            const isSelected = activeTags.has(tag.id);
-            return `
-              <button type="button" class="tag-chip-select ${isSelected ? 'is-selected' : ''}" data-tag-id="${tag.id}">
-                <span class="tag-chip-icon">${tag.icon}</span>
-                <span class="tag-chip-name">${tag.name}</span>
-                <span class="tag-chip-status">${isSelected ? '✓' : '+'}</span>
-              </button>
-            `;
-          }).join('')}
-        </div>
-      `;
-
-      // Attach click events to tags
-      col.querySelectorAll('.tag-chip-select').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const tagId = btn.dataset.tagId;
-          if (activeTags.has(tagId)) {
-            storage.removeTag(tab, cardId, tagId);
-            activeTags.delete(tagId);
-            btn.classList.remove('is-selected');
-            btn.querySelector('.tag-chip-status').textContent = '+';
-          } else {
-            storage.addTag(tab, cardId, tagId);
-            activeTags.add(tagId);
-            btn.classList.add('is-selected');
-            btn.querySelector('.tag-chip-status').textContent = '✓';
-          }
-        });
+    // 2. Filter proposed preset tags
+    let matchingPresets = PRESET_TAGS.slice();
+    if (q) {
+      matchingPresets = PRESET_TAGS.filter(tag => {
+        const nameMatch = tag.name.toLowerCase().includes(q);
+        const hintMatch = tag.hint && tag.hint.toLowerCase().includes(q);
+        return nameMatch || hintMatch;
       });
 
-      container.appendChild(col);
+      // Sort matching presets: items starting with query first, then containing
+      matchingPresets.sort((a, b) => {
+        const aStarts = a.name.toLowerCase().startsWith(q);
+        const bStarts = b.name.toLowerCase().startsWith(q);
+        if (aStarts && !bStarts) return -1;
+        if (!aStarts && bStarts) return 1;
+        return 0;
+      });
+    }
+
+    matchingPresets.forEach(tag => {
+      this.currentItems.push({
+        type: 'preset',
+        tag: tag
+      });
     });
+
+    if (this.currentItems.length === 0) {
+      this.listEl.innerHTML = `
+        <div class="tag-quick-empty">Нет подходящих тегов</div>
+      `;
+      return;
+    }
+
+    // Default focus:
+    // If user typed something and there is an exact preset name match, default focus to that matching preset.
+    // Otherwise, default focus to custom tag action at index 0.
+    if (q) {
+      const exactPresetIdx = this.currentItems.findIndex(it => it.type === 'preset' && it.tag.name.toLowerCase() === q);
+      this.focusedIndex = exactPresetIdx !== -1 ? exactPresetIdx : 0;
+    } else {
+      this.focusedIndex = -1;
+    }
+
+    // Build DOM
+    this.currentItems.forEach((item, idx) => {
+      if (item.type === 'custom') {
+        const row = document.createElement('div');
+        row.className = `tag-quick-custom-action ${this.focusedIndex === idx ? 'is-focused' : ''}`;
+        row.dataset.itemIndex = idx;
+        row.innerHTML = `
+          <span class="tag-quick-custom-icon">➕</span>
+          <span class="tag-quick-custom-label">Создать тег: <strong>«${this.escapeHtml(item.text)}»</strong></span>
+          <span class="tag-quick-enter-hint">Enter</span>
+        `;
+        row.addEventListener('click', (e) => {
+          e.stopPropagation();
+          this.saveCustomTag(item.text);
+        });
+        row.addEventListener('mouseenter', () => {
+          this.setFocusedIndex(idx);
+        });
+        this.listEl.appendChild(row);
+      } else {
+        const tag = item.tag;
+        const isSelected = activeTags.has(tag.id);
+        const hasVariantHint = tag.hint && tag.hint.toLowerCase() !== tag.name.toLowerCase();
+
+        const row = document.createElement('div');
+        row.className = `tag-quick-item ${isSelected ? 'is-active-on-card' : ''} ${this.focusedIndex === idx ? 'is-focused' : ''}`;
+        row.dataset.itemIndex = idx;
+        row.innerHTML = `
+          <img src="${tag.icon}" alt="${tag.name}" class="tag-quick-item-img" />
+          <div class="tag-quick-item-info">
+            <span class="tag-quick-item-name">${tag.name}</span>
+            ${hasVariantHint ? `<span class="tag-quick-item-hint">${tag.hint}</span>` : ''}
+          </div>
+          <span class="tag-quick-item-status">${isSelected ? '✓' : '+'}</span>
+        `;
+        row.addEventListener('click', (e) => {
+          e.stopPropagation();
+          this.togglePresetTag(tag.id, isSelected);
+        });
+        row.addEventListener('mouseenter', () => {
+          this.setFocusedIndex(idx);
+        });
+        this.listEl.appendChild(row);
+      }
+    });
+
+    this.scrollFocusedIntoView();
   }
 
-  filterTags(query) {
-    const container = this.modalEl.querySelector('#tag-categories-container');
-    const cols = container.querySelectorAll('.tag-category-column');
+  setFocusedIndex(index) {
+    this.focusedIndex = index;
+    const children = this.listEl.children;
+    for (let i = 0; i < children.length; i++) {
+      if (i === index) {
+        children[i].classList.add('is-focused');
+      } else {
+        children[i].classList.remove('is-focused');
+      }
+    }
+  }
 
-    cols.forEach(col => {
-      let anyMatchInCol = false;
-      const buttons = col.querySelectorAll('.tag-chip-select');
-      buttons.forEach(btn => {
-        const text = btn.textContent.toLowerCase();
-        if (!query || text.includes(query)) {
-          btn.style.display = 'flex';
-          anyMatchInCol = true;
-        } else {
-          btn.style.display = 'none';
-        }
-      });
-      col.style.display = anyMatchInCol ? 'flex' : 'none';
-    });
+  moveFocus(delta) {
+    if (this.currentItems.length === 0) return;
+    let next = this.focusedIndex + delta;
+    if (next < 0) next = this.currentItems.length - 1;
+    if (next >= this.currentItems.length) next = 0;
+    this.setFocusedIndex(next);
+    this.scrollFocusedIntoView();
+  }
+
+  scrollFocusedIntoView() {
+    if (this.focusedIndex < 0) return;
+    const itemEl = this.listEl.children[this.focusedIndex];
+    if (itemEl) {
+      itemEl.scrollIntoView({ block: 'nearest' });
+    }
+  }
+
+  commitSelection() {
+    if (this.currentItems.length === 0) return;
+
+    // If an item is focused
+    if (this.focusedIndex >= 0 && this.focusedIndex < this.currentItems.length) {
+      const item = this.currentItems[this.focusedIndex];
+      if (item.type === 'custom') {
+        this.saveCustomTag(item.text);
+      } else {
+        const { tab, cardId } = this.currentContext || {};
+        const card = storage.getCard(tab, cardId);
+        const isSelected = card && (card.tags || []).includes(item.tag.id);
+        this.togglePresetTag(item.tag.id, isSelected);
+      }
+      return;
+    }
+
+    // If nothing was explicitly focused but input has text
+    const text = this.inputEl.value.trim();
+    if (text) {
+      // Check if exact match with a preset tag name
+      const exactPreset = PRESET_TAGS.find(t => t.name.toLowerCase() === text.toLowerCase());
+      if (exactPreset) {
+        const { tab, cardId } = this.currentContext || {};
+        const card = storage.getCard(tab, cardId);
+        const isSelected = card && (card.tags || []).includes(exactPreset.id);
+        this.togglePresetTag(exactPreset.id, isSelected);
+      } else {
+        this.saveCustomTag(text);
+      }
+    }
+  }
+
+  saveCustomTag(text) {
+    const val = (text || '').trim();
+    if (!val || !this.currentContext) return;
+    const { tab, cardId } = this.currentContext;
+
+    // Use custom: prefix to preserve case and formatting
+    const tagId = `custom:${val}`;
+    storage.addTag(tab, cardId, tagId);
+    this.close();
+  }
+
+  togglePresetTag(tagId, currentlySelected) {
+    if (!this.currentContext) return;
+    const { tab, cardId } = this.currentContext;
+
+    if (currentlySelected) {
+      storage.removeTag(tab, cardId, tagId);
+    } else {
+      storage.addTag(tab, cardId, tagId);
+    }
+    this.close();
+  }
+
+  escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
   }
 }
 

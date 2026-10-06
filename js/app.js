@@ -3,7 +3,7 @@
  * Dark Souls 2: Scholar of the First Sin Randomizer
  */
 import { storage } from './storage.js';
-import { TAG_CATEGORIES, DS2_BOSSES, renderResistancesHtml, renderLocationBadgesHtml, stemRussianWord } from './mock-data.js';
+import { TAG_CATEGORIES, PRESET_TAGS, LEGACY_TAG_MAP, DS2_BOSSES, renderResistancesHtml, renderLocationBadgesHtml, stemRussianWord } from './mock-data.js';
 import { pasteHandler } from './paste-handler.js';
 import { tagPicker } from './tag-picker.js';
 import { bossPicker } from './boss-picker.js';
@@ -44,15 +44,18 @@ class App {
     });
   }
 
-  // UI Scale & Zoom Control (Always opens in 100% size)
+  // UI Scale & Zoom Control (Persists user preference across sessions)
   initUiScale() {
-    document.documentElement.style.zoom = '1';
-    if (document.body) document.body.style.zoom = '1';
-    localStorage.removeItem('bighat_ui_scale');
+    let savedScale = '1';
+    try {
+      savedScale = localStorage.getItem('bighat_ui_scale') || '1';
+    } catch (_) {}
+
+    this.applyUiScale(savedScale, false);
 
     const settingsScaleSelect = document.getElementById('select-ui-scale');
     if (settingsScaleSelect) {
-      settingsScaleSelect.value = '1';
+      settingsScaleSelect.value = savedScale;
     }
 
     const resetHintBtn = document.getElementById('settings-scale-reset-btn');
@@ -63,9 +66,15 @@ class App {
     }
   }
 
-  applyUiScale(scaleVal) {
+  applyUiScale(scaleVal, persist = true) {
     const numScale = parseFloat(scaleVal) || 1;
     document.documentElement.style.zoom = String(numScale);
+
+    if (persist) {
+      try {
+        localStorage.setItem('bighat_ui_scale', String(numScale));
+      } catch (_) {}
+    }
 
     const settingsScaleSelect = document.getElementById('select-ui-scale');
     if (settingsScaleSelect && settingsScaleSelect.value !== String(numScale)) {
@@ -74,7 +83,7 @@ class App {
   }
 
   resetUiScale() {
-    this.applyUiScale('1');
+    this.applyUiScale('1', true);
     pasteHandler.showToast('🔎 Масштаб сброшен на 100% (Ctrl + 0)', 'info');
   }
 
@@ -591,11 +600,14 @@ class App {
     // Helper: Find Tag object
     const tagElements = (card.tags || []).map(tagId => {
       const tag = this.findTagDefinition(tagId);
-      const name = tag ? tag.name : tagId.replace(/^custom_/, '');
-      const icon = tag ? tag.icon : '🏷️';
+      const name = tag ? tag.name : (tagId.startsWith('custom:') ? tagId.slice(7) : tagId.replace(/^custom_/, '').replace(/_/g, ' '));
+      const icon = tag && tag.icon ? tag.icon : './assets/images/ikonki_tegov/poleznoe.png';
+      const isImg = icon && (icon.includes('/') || icon.endsWith('.png') || icon.endsWith('.jpg') || icon.endsWith('.svg'));
       return `
         <span class="tag-pill" data-tag-id="${tagId}">
-          <span class="tag-pill-icon">${icon}</span>
+          <span class="tag-pill-icon">
+            ${isImg ? `<img src="${icon}" alt="${name}" class="tag-pill-icon-img" />` : icon}
+          </span>
           <span class="tag-pill-label">${name}</span>
           <button type="button" class="tag-remove-btn" title="Удалить тег" data-tag-id="${tagId}">&times;</button>
         </span>
@@ -955,11 +967,30 @@ class App {
   }
 
   findTagDefinition(tagId) {
-    for (const cat of TAG_CATEGORIES) {
-      const found = cat.tags.find(t => t.id === tagId);
+    if (!tagId) return null;
+    const preset = PRESET_TAGS.find(t => t.id === tagId);
+    if (preset) return preset;
+
+    // Check legacy mappings
+    const legacyKey = LEGACY_TAG_MAP[tagId];
+    if (legacyKey) {
+      const found = PRESET_TAGS.find(t => t.id === legacyKey);
       if (found) return found;
     }
-    return null;
+
+    // Custom tag
+    let name = tagId;
+    if (tagId.startsWith('custom:')) {
+      name = tagId.slice(7);
+    } else if (tagId.startsWith('custom_')) {
+      name = tagId.slice(7).replace(/_/g, ' ');
+    }
+    return {
+      id: tagId,
+      name: name,
+      icon: './assets/images/ikonki_tegov/poleznoe.png',
+      isCustom: true
+    };
   }
 }
 
