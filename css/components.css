@@ -1410,10 +1410,11 @@
 }
 
 .assembly-mode-tag {
-  font-family: 'Cinzel', serif;
-  font-size: 12.5px;
+  font-family: 'Alegreya Sans SC', sans-serif;
+  font-size: 13.5px;
   font-weight: 700;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
   color: var(--gold-light);
 }
 
@@ -1632,9 +1633,9 @@
 }
 
 .assembly-paste-zone-title {
-  font-family: 'Cinzel', serif;
-  font-size: 12.5px;
-  font-weight: 600;
+  font-family: 'Alegreya Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
   color: #dfd7c5;
 }
 
@@ -1643,13 +1644,19 @@
 }
 
 .assembly-paste-zone-sub {
-  font-family: 'Alegreya Sans SC', sans-serif;
-  font-size: 12px;
+  font-family: 'Alegreya Sans', sans-serif;
+  font-size: 13px;
   color: #8c867c;
 }
 
 .assembly-paste-zone.assembly-active-target .assembly-paste-zone-sub {
   color: #f7e2a9;
+}
+
+.assembly-paste-zone.assembly-active-target .kbd-badge {
+  border-color: rgba(249, 115, 22, 0.7);
+  box-shadow: 0 0 6px rgba(249, 115, 22, 0.4);
+  color: #ffedd5;
 }
 
 .assembly-paste-zone-actions {
@@ -1916,8 +1923,8 @@
 }
 
 .confirm-modal-message {
-  font-family: var(--font-cinzel), serif;
-  font-size: 16.5px;
+  font-family: var(--font-serif);
+  font-size: 17px;
   font-weight: 700;
   color: #fff;
   letter-spacing: 0.03em;
@@ -3507,11 +3514,12 @@ body.instruction-open .main-content {
 }
 
 .load-run-section-title {
-  font-family: 'Cinzel', serif;
+  font-family: 'Alegreya Sans SC', sans-serif;
   font-size: 13px;
   font-weight: 700;
   color: var(--gold-light);
-  letter-spacing: 0.5px;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
 }
 
 .btn-refresh-saves {
