@@ -82,11 +82,36 @@ class App {
     if (settingsScaleSelect && settingsScaleSelect.value !== String(numScale)) {
       settingsScaleSelect.value = String(numScale);
     }
+
+    // Keep all screenshot sizes invariant to UI scale changes (size at 100% is default constant)
+    this.updateAllScreenshotScales(numScale);
+  }
+
+  updateAllScreenshotScales(numScale) {
+    const scale = numScale || parseFloat(document.documentElement.style.zoom) || 1;
+
+    // Regular slot thumbnails (base 1.5x downscale at 100% UI scale)
+    document.querySelectorAll('.slot-thumbnail').forEach(img => {
+      if (img.naturalWidth) {
+        img.style.width = Math.round((img.naturalWidth / 1.5) / scale) + 'px';
+        img.style.maxWidth = '100%';
+        img.style.height = 'auto';
+      }
+    });
+
+    // Assembly block thumbnails (base 2.0x downscale at 100% UI scale)
+    document.querySelectorAll('.assembly-block-thumb').forEach(img => {
+      if (img.naturalWidth) {
+        img.style.width = Math.round((img.naturalWidth / 2) / scale) + 'px';
+        img.style.maxWidth = '100%';
+        img.style.height = 'auto';
+      }
+    });
   }
 
   resetUiScale() {
     this.applyUiScale('1', true);
-    pasteHandler.showToast('🔎 Масштаб сброшен на 100% (Ctrl + 0)', 'info');
+    pasteHandler.showToast('Масштаб сброшен на 100% (Ctrl + 0)', 'info');
   }
 
   bindProtectionAndShortcuts() {
@@ -590,6 +615,7 @@ class App {
     });
 
     container.appendChild(cardsWrapper);
+    this.updateAllScreenshotScales();
   }
 
   // Create Card Component (Wireframe 1, 2, 3)
@@ -750,9 +776,9 @@ class App {
         <div class="screenshot-slot ${hasValidImage ? 'has-image' : (isPendingImage ? 'is-loading' : 'is-empty')}" data-slot-id="${slot.id}" data-card-id="${card.id}" data-tab="${tab}">
           ${hasValidImage ? `
             <div class="slot-thumbnail-container" title="Нажмите для просмотра в полном размере (1:1)">
-              <img src="${slot.image}" alt="Скриншот" class="slot-thumbnail" loading="lazy" onload="if(this.naturalWidth) this.style.width = Math.round(this.naturalWidth / 1.5) + 'px';" />
+              <img src="${slot.image}" alt="Скриншот" class="slot-thumbnail" loading="lazy" onload="if(this.naturalWidth) { const s = parseFloat(document.documentElement.style.zoom) || 1; this.style.width = Math.round((this.naturalWidth / 1.5) / s) + 'px'; }" />
               <div class="slot-zoom-overlay-hint">
-                <span class="zoom-hint-icon">🔍</span>
+                <svg class="zoom-hint-icon-svg" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"></circle><line x1="10.5" y1="10.5" x2="14" y2="14"></line></svg>
                 <span class="zoom-hint-text">Полный размер</span>
               </div>
               <button type="button" class="btn-delete-screen-corner" title="Удалить скриншот">
@@ -765,13 +791,17 @@ class App {
           ` : isPendingImage ? `
             <div class="slot-loading-container" title="Загрузка скриншота...">
               <div class="slot-loading-spinner-wrap">
-                <span class="slot-loading-sparkle">⏳</span>
                 <span class="slot-loading-text">Загрузка скриншота...</span>
               </div>
             </div>
           ` : `
             <div class="slot-empty-prompt">
-              <div class="slot-empty-icon">&#128248;</div>
+              <div class="slot-empty-icon">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                  <circle cx="12" cy="13" r="4"></circle>
+                </svg>
+              </div>
               <div class="slot-empty-texts">
                 <span class="slot-empty-title">Слот для скриншота</span>
                 <span class="slot-paste-hint">Нажмите для выбора этого слота, а затем <span class="kbd-badge">Ctrl + V</span></span>
@@ -803,33 +833,29 @@ class App {
 
       return `
         <div class="assembly-block-item" data-block-id="${block.id}" data-index="${index}">
-          <!-- Left: Level Number Badge (marked green on left) -->
-          <div class="assembly-level-badge" title="Уровень ${index + 1}">${index + 1}</div>
-
-          <!-- Middle: Screenshot content (scaled down by 2x in pixels) -->
+          <!-- Screenshot content (scaled down by 2x in pixels, invariant to UI zoom) -->
           <div class="assembly-block-content">
             ${hasValidImg ? `
               <div class="assembly-thumb-container" title="Нажмите для просмотра всей сборки в Lightbox">
-                <img src="${block.image}" alt="Вкладка ${index + 1}" class="assembly-block-thumb" loading="lazy" onload="if(this.naturalWidth) this.style.width = Math.round(this.naturalWidth / 2) + 'px';" />
+                <img src="${block.image}" alt="Скриншот" class="assembly-block-thumb" loading="lazy" onload="if(this.naturalWidth) { const s = parseFloat(document.documentElement.style.zoom) || 1; this.style.width = Math.round((this.naturalWidth / 2) / s) + 'px'; }" />
                 <div class="assembly-thumb-zoom-hint">
-                  <span class="assembly-hint-icon">🔍</span>
+                  <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"></circle><line x1="10.5" y1="10.5" x2="14" y2="14"></line></svg>
                 </div>
               </div>
             ` : isPending ? `
               <div class="assembly-thumb-loading">
-                <span class="slot-loading-sparkle">⏳</span>
-                <span class="slot-loading-text">Загрузка блока...</span>
+                <span class="slot-loading-text">Загрузка скриншота...</span>
               </div>
             ` : `
               <div class="assembly-thumb-empty">Изображение отсутствует</div>
             `}
           </div>
 
-          <!-- Right: Close / Delete button & Order tools (marked green on right) -->
+          <!-- Right: Close / Delete button & Order tools -->
           <div class="assembly-block-right-actions">
-            ${index > 0 ? `<button type="button" class="btn-block-action btn-block-up" title="Поднять уровень выше" data-block-id="${block.id}">▲</button>` : ''}
-            ${index < assemblyBlocks.length - 1 ? `<button type="button" class="btn-block-action btn-block-down" title="Опустить уровень ниже" data-block-id="${block.id}">▼</button>` : ''}
-            <button type="button" class="btn-block-action btn-block-delete" title="Удалить этот блок" data-block-id="${block.id}">&times;</button>
+            ${index > 0 ? `<button type="button" class="btn-block-action btn-block-up" title="Переместить выше" data-block-id="${block.id}">▲</button>` : ''}
+            ${index < assemblyBlocks.length - 1 ? `<button type="button" class="btn-block-action btn-block-down" title="Переместить ниже" data-block-id="${block.id}">▼</button>` : ''}
+            <button type="button" class="btn-block-action btn-block-delete" title="Удалить этот скриншот" data-block-id="${block.id}">&times;</button>
           </div>
         </div>
       `;
@@ -877,19 +903,18 @@ class App {
             <!-- Assembly Header Toolbar -->
             <div class="assembly-toolbar">
               <div class="assembly-toolbar-left">
-                <span class="assembly-mode-tag">🧩 Режим сборки скриншота</span>
-                <span class="assembly-blocks-count">${assemblyBlocks.length > 0 ? `(${assemblyBlocks.length} ${assemblyBlocks.length === 1 ? 'вкладка' : (assemblyBlocks.length < 5 ? 'вкладки' : 'вкладок')})` : '(0 вкладок)'}</span>
+                <span class="assembly-mode-tag">Режим сборки скриншота</span>
               </div>
               <div class="assembly-toolbar-actions">
                 ${assemblyBlocks.length > 0 ? `
                   <button type="button" class="bighat-btn btn-xs btn-outline-gold btn-assembly-preview" title="Открыть весь собранный скриншот магазина в Lightbox">
-                    🔍 Просмотр сборки
+                    Просмотр сборки
                   </button>
                   <button type="button" class="bighat-btn btn-xs btn-outline-gold btn-assembly-download" title="Скачать объединенный скриншот (.png)">
-                    💾 Скачать PNG
+                    Скачать PNG
                   </button>
                   <button type="button" class="bighat-btn btn-xs btn-outline-danger btn-assembly-clear" title="Удалить все скриншоты в сборке">
-                    🗑 Очистить
+                    Очистить
                   </button>
                 ` : ''}
               </div>
@@ -903,12 +928,9 @@ class App {
             <!-- Next-Level Paste Target Drop Zone -->
             <div class="assembly-paste-zone ${assemblyBlocks.length === 0 ? 'is-empty-zone' : ''}" data-card-id="${card.id}" data-tab="${tab}">
               <div class="assembly-paste-zone-inner">
-                <div class="assembly-paste-zone-icon">&#128248;</div>
                 <div class="assembly-paste-zone-info">
                   <span class="assembly-paste-zone-title">
-                    ${assemblyBlocks.length === 0
-                      ? 'Скопируйте первую вкладку торговца (<span class="kbd-badge">Win + Shift + S</span>) и нажмите <span class="kbd-badge">Ctrl + V</span>'
-                      : `Скопируйте следующую вкладку (<span class="kbd-badge">Win + Shift + S</span>) и нажмите <span class="kbd-badge">Ctrl + V</span> — она встанет на уровень ${assemblyBlocks.length + 1} ниже`}
+                    Скопируйте вкладку магазина (<span class="kbd-badge">Win + Shift + S</span>) и нажмите <span class="kbd-badge">Ctrl + V</span> — скриншот добавится ниже
                   </span>
                   <span class="assembly-paste-zone-sub">
                     Нажмите сюда для активации или перетащите файл
@@ -937,7 +959,7 @@ class App {
             </button>
           ` : ''}
           <button type="button" class="btn-toggle-assembly-mode ${isAssembly ? 'is-active' : ''}" data-card-id="${card.id}" data-tab="${tab}" title="${isAssembly ? 'Вернуться к отдельным слотам' : 'Перейти в режим сборки всех вкладок на едином скриншоте'}">
-            ${isAssembly ? '📋 В обычные слоты' : `В режим сборки скриншота${assemblyBlocks.length > 0 ? ` (${assemblyBlocks.length})` : ''}`}
+            ${isAssembly ? 'В обычные слоты' : 'В режим сборки скриншота'}
           </button>
         </div>
 
@@ -1000,12 +1022,13 @@ class App {
       // Attach Drag & Drop
       pasteHandler.attachDragAndDrop(slotEl, tab, cardId, slotId);
 
-      // Scale slot images down by 1.5x in pixels while preserving exact aspect ratio
+      // Scale slot images down by 1.5x in pixels while preserving exact aspect ratio and compensating for UI scale
       const thumbImg = slotEl.querySelector('.slot-thumbnail');
       if (thumbImg) {
         const applyScale = () => {
           if (thumbImg.naturalWidth) {
-            thumbImg.style.width = Math.round(thumbImg.naturalWidth / 1.5) + 'px';
+            const s = parseFloat(document.documentElement.style.zoom) || 1;
+            thumbImg.style.width = Math.round((thumbImg.naturalWidth / 1.5) / s) + 'px';
             thumbImg.style.maxWidth = '100%';
             thumbImg.style.height = 'auto';
           }
@@ -1080,7 +1103,7 @@ class App {
           });
           if (ok) {
             storage.removeSlotImage(tab, cardId, slotId);
-            pasteHandler.showToast('🗑 Скриншот удалён', 'info');
+            pasteHandler.showToast('Скриншот удалён', 'info');
           }
         });
       }
@@ -1101,7 +1124,7 @@ class App {
         deleteEmptyBtn.addEventListener('click', (e) => {
           e.stopPropagation();
           storage.deleteSlot(tab, cardId, slotId);
-          pasteHandler.showToast('🗑 Слот удалён', 'info');
+          pasteHandler.showToast('Слот удалён', 'info');
         });
       }
     });
@@ -1112,7 +1135,7 @@ class App {
       addSlotBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         storage.addSlot(tab, card.id);
-        pasteHandler.showToast('➕ Слот добавлен', 'info');
+        pasteHandler.showToast('Слот добавлен', 'info');
       });
     }
 
@@ -1123,7 +1146,7 @@ class App {
         e.stopPropagation();
         const nextState = storage.toggleAssemblyMode(tab, card.id);
         if (nextState) {
-          pasteHandler.showToast('🧩 Включен режим сборки скриншота', 'info');
+          pasteHandler.showToast('Включен режим сборки скриншота', 'info');
           // Automatically focus assembly target so user can paste immediately
           setTimeout(() => {
             const container = document.querySelector(`.assembly-canvas-container[data-card-id="${card.id}"]`);
@@ -1133,7 +1156,7 @@ class App {
             }
           }, 40);
         } else {
-          pasteHandler.showToast('📋 Переключено в обычные слоты', 'info');
+          pasteHandler.showToast('Переключено в обычные слоты', 'info');
           pasteHandler.clearActiveTarget();
         }
       });
@@ -1175,10 +1198,10 @@ class App {
               cardId: card.id,
               slotId: 'assembly',
               imageSrc: stitched,
-              title: `${card.name} — Полный магазин (${(card.assemblyBlocks || []).length} вкладок)`
+              title: `${card.name} — Полный магазин`
             });
           } else {
-            pasteHandler.showToast('⚠️ Сборка пуста — добавьте хотя бы один скриншот', 'warning');
+            pasteHandler.showToast('Сборка пуста — добавьте хотя бы один скриншот', 'warning');
           }
         });
       }
@@ -1191,7 +1214,7 @@ class App {
           const stitched = await stitchAssemblyBlocks(card.assemblyBlocks);
           if (stitched) {
             downloadStitchedAssembly(card.name, stitched);
-            pasteHandler.showToast('💾 Скриншот магазина сохранён', 'success');
+            pasteHandler.showToast('Скриншот магазина сохранён', 'success');
           }
         });
       }
@@ -1207,12 +1230,12 @@ class App {
             details: 'Все добавленные уровни и вкладки будут удалены.',
             confirmText: 'Очистить',
             cancelText: 'Отмена',
-            icon: '🗑',
+            icon: '⚔️',
             isDanger: true
           });
           if (ok) {
             storage.clearAssembly(tab, card.id);
-            pasteHandler.showToast('🗑 Сборка очищена', 'info');
+            pasteHandler.showToast('Сборка очищена', 'info');
           }
         });
       }
@@ -1221,12 +1244,13 @@ class App {
       cardEl.querySelectorAll('.assembly-block-item').forEach(blockEl => {
         const blockId = blockEl.dataset.blockId;
 
-        // Thumbnail scaling down by 2x in pixels while preserving exact aspect ratio
+        // Thumbnail scaling down by 2x in pixels while preserving exact aspect ratio and compensating for UI zoom
         const thumbImg = blockEl.querySelector('.assembly-block-thumb');
         if (thumbImg) {
           const applyScale = () => {
             if (thumbImg.naturalWidth) {
-              thumbImg.style.width = Math.round(thumbImg.naturalWidth / 2) + 'px';
+              const s = parseFloat(document.documentElement.style.zoom) || 1;
+              thumbImg.style.width = Math.round((thumbImg.naturalWidth / 2) / s) + 'px';
               thumbImg.style.maxWidth = '100%';
               thumbImg.style.height = 'auto';
             }
@@ -1250,7 +1274,7 @@ class App {
                 cardId: card.id,
                 slotId: 'assembly',
                 imageSrc: stitched,
-                title: `${card.name} — Полный магазин (${(card.assemblyBlocks || []).length} вкладок)`
+                title: `${card.name} — Полный магазин`
               });
             }
           });
@@ -1262,7 +1286,7 @@ class App {
           delBtn.addEventListener('click', (e) => {
             e.stopPropagation();
             storage.deleteAssemblyBlock(tab, card.id, blockId);
-            pasteHandler.showToast('🗑 Блок удалён из сборки', 'info');
+            pasteHandler.showToast('Скриншот удалён из сборки', 'info');
           });
         }
 

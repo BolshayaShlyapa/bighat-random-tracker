@@ -20,7 +20,7 @@ class PasteHandler {
     if (element) {
       element.classList.add('slot-active-target');
       const hint = element.querySelector('.slot-paste-hint');
-      if (hint) hint.innerHTML = '⚡ Слот выбран: нажмите <span class="kbd-badge">Ctrl + V</span> для вставки (или <span class="kbd-badge">Esc</span> для отмены)';
+      if (hint) hint.innerHTML = 'Слот выбран: нажмите <span class="kbd-badge">Ctrl + V</span> для вставки (или <span class="kbd-badge">Esc</span> для отмены)';
     }
   }
 
@@ -34,7 +34,7 @@ class PasteHandler {
       element.classList.add('assembly-active-target');
       const hint = element.querySelector('.assembly-paste-zone-sub');
       if (hint) {
-        hint.innerHTML = '⚡ Режим сборки активен: нажмите <span class="kbd-badge">Ctrl + V</span> для вставки следующей вкладки ниже (или <span class="kbd-badge">Esc</span> для отмены)';
+        hint.innerHTML = 'Режим сборки активен: нажмите <span class="kbd-badge">Ctrl + V</span> для добавления скриншота ниже (или <span class="kbd-badge">Esc</span> для отмены)';
       }
     }
   }
@@ -92,9 +92,7 @@ class PasteHandler {
         if (target.isAssembly) {
           // Sequential shop tab assembly: automatically places on level below!
           storage.addAssemblyBlock(target.tab, target.cardId, optimizedDataUrl);
-          const updatedCard = storage.getCard(target.tab, target.cardId);
-          const count = updatedCard && updatedCard.assemblyBlocks ? updatedCard.assemblyBlocks.length : 1;
-          this.showToast(`🔥 Вкладка ${count} добавлена в сборку: ${targetName}`, 'success');
+          this.showToast(`Скриншот добавлен в сборку: ${targetName}`, 'success');
           this.playSoulAudio();
 
           // Retain active target so user can immediately paste subsequent tabs below!
@@ -110,7 +108,7 @@ class PasteHandler {
 
         storage.setSlotImage(target.tab, target.cardId, target.slotId, optimizedDataUrl);
         this.clearActiveTarget();
-        this.showToast(`🔥 Скриншот сохранён в: ${targetName}`, 'success');
+        this.showToast(`Скриншот сохранён в: ${targetName}`, 'success');
         this.playSoulAudio();
       } catch (err) {
         console.error('Failed to process image:', err);
@@ -193,7 +191,7 @@ class PasteHandler {
           const optimized = await this.optimizeImage(files[0]);
           storage.setSlotImage(tab, cardId, slotId, optimized);
           const card = storage.getCard(tab, cardId);
-          this.showToast(`🔥 Скриншот добавлен: ${card ? card.name : ''}`, 'success');
+          this.showToast(`Скриншот добавлен: ${card ? card.name : ''}`, 'success');
           this.playSoulAudio();
         } catch (err) {
           console.error(err);
@@ -238,7 +236,7 @@ class PasteHandler {
         }
         if (addedCount > 0) {
           const card = storage.getCard(tab, cardId);
-          this.showToast(`🔥 Добавлено в сборку: ${addedCount} вкладок (${card ? card.name : ''})`, 'success');
+          this.showToast(`Добавлено в сборку: ${addedCount} скриншотов (${card ? card.name : ''})`, 'success');
           this.playSoulAudio();
         }
       }
@@ -266,7 +264,7 @@ class PasteHandler {
         }
         if (addedCount > 0) {
           const card = storage.getCard(tab, cardId);
-          this.showToast(`🔥 Добавлено в сборку: ${addedCount} вкладок (${card ? card.name : ''})`, 'success');
+          this.showToast(`Добавлено в сборку: ${addedCount} скриншотов (${card ? card.name : ''})`, 'success');
           this.playSoulAudio();
         }
       }
@@ -285,7 +283,7 @@ class PasteHandler {
         try {
           const optimized = await this.optimizeImage(file);
           storage.setSlotImage(tab, cardId, slotId, optimized);
-          this.showToast('🔥 Скриншот загружен', 'success');
+          this.showToast('Скриншот загружен', 'success');
           this.playSoulAudio();
         } catch (err) {
           this.showToast('Ошибка загрузки файла', 'error');
@@ -351,7 +349,6 @@ class PasteHandler {
     const toast = document.createElement('div');
     toast.className = `tracker-toast toast-${type}`;
     toast.innerHTML = `
-      <span class="toast-icon">${type === 'success' ? '🔥' : type === 'warning' ? '⚠️' : '⚔️'}</span>
       <span class="toast-msg">${message}</span>
     `;
 

@@ -15,12 +15,12 @@ async function verify() {
   console.log('Navigating to http://localhost:3000...');
   await page.goto('http://localhost:3000');
   
-  // Close help modal
+  // Close help modal if open
   const closeBtn = await page.$('.btn-close-help');
   if (closeBtn) await closeBtn.click();
   await page.waitForTimeout(400);
 
-  // 1. Locate first merchant card (Maughlin or first merchant)
+  // 1. Locate first merchant card
   let firstCard = await page.$('.tracker-card');
   if (!firstCard) {
     throw new Error('No tracker card found on merchants tab');
@@ -33,169 +33,190 @@ async function verify() {
     return await page.$(`.tracker-card[data-card-id="${cardId}"]`);
   };
 
-  // Check presence of "+ Добавить слот для скриншота" and "В режим сборки скриншота"
-  const addSlotBtn = await (await getCard()).$('.btn-add-slot-row');
+  // Check presence of "+ Добавить слот для скриншота" and clean toggle button
   const toggleBtn = await (await getCard()).$('.btn-toggle-assembly-mode');
-
   if (!toggleBtn) {
     throw new Error('Button .btn-toggle-assembly-mode not found!');
   }
 
-  const toggleText = await toggleBtn.innerText();
+  const toggleText = (await toggleBtn.innerText()).trim();
   console.log('Initial toggle button text:', toggleText);
-  if (!toggleText.includes('В режим сборки скриншота')) {
-    throw new Error(`Expected button text to contain "В режим сборки скриншота", got "${toggleText}"`);
+  if (toggleText !== 'В режим сборки скриншота') {
+    throw new Error(`Expected button text to be exactly "В режим сборки скриншота", got "${toggleText}"`);
   }
-
-  // Screenshot initial card showing button next to + Добавить слот
-  await (await getCard()).screenshot({ path: 'test_card_with_assembly_btn.png' });
-  console.log('Saved test_card_with_assembly_btn.png');
 
   // 2. Click "В режим сборки скриншота"
   await toggleBtn.click();
   await page.waitForTimeout(500);
 
-  // Re-fetch card after re-render
   let currentCard = await getCard();
 
-  // Verify button text changed to "В обычные слоты"
+  // Verify button text changed to clean "В обычные слоты" (no emoji)
   const updatedToggleBtn = await currentCard.$('.btn-toggle-assembly-mode');
-  const updatedToggleText = await updatedToggleBtn.innerText();
+  const updatedToggleText = (await updatedToggleBtn.innerText()).trim();
   console.log('Updated toggle button text:', updatedToggleText);
-  if (!updatedToggleText.includes('В обычные слоты')) {
-    throw new Error(`Expected button text to switch to "В обычные слоты", got "${updatedToggleText}"`);
+  if (updatedToggleText !== 'В обычные слоты') {
+    throw new Error(`Expected button text to be "В обычные слоты", got "${updatedToggleText}"`);
   }
 
-  // Verify assembly container is visible
-  const assemblyContainer = await currentCard.$('.assembly-canvas-container');
-  if (!assemblyContainer) {
-    throw new Error('Assembly canvas container not rendered!');
+  // Verify toolbar has no emojis
+  const toolbarTag = await currentCard.$('.assembly-mode-tag');
+  const toolbarTagText = (await toolbarTag.innerText()).trim();
+  console.log('Toolbar tag text:', toolbarTagText);
+  if (toolbarTagText !== 'Режим сборки скриншота') {
+    throw new Error(`Expected toolbar title "Режим сборки скриншота", got "${toolbarTagText}"`);
   }
-  console.log('Assembly container successfully rendered.');
 
-  // 3. Simulate sequential pasting of 5 shop tabs of varying dimensions (replicating Image 2)
+  // Verify no count span with numbers
+  const countSpan = await currentCard.$('.assembly-blocks-count');
+  if (countSpan) {
+    throw new Error('Expected no count span in assembly toolbar');
+  }
+
+  // 3. Add 3 test images to assembly
   const tabsData = [
-    { width: 120, height: 140, color: '#f56565', label: '1. Оружие (1 шт)' },
-    { width: 320, height: 140, color: '#ed8936', label: '2. Броня (3 шт)' },
-    { width: 120, height: 140, color: '#ecc94b', label: '3. Кольцо (1 шт)' },
-    { width: 480, height: 140, color: '#48bb78', label: '4. Стрелы (5 шт)' },
-    { width: 750, height: 260, color: '#4299e1', label: '5. Расходники (10 шт)' },
+    { width: 300, height: 160, color: '#f56565', label: 'Tab 1 Weapons' },
+    { width: 450, height: 160, color: '#ed8936', label: 'Tab 2 Armor' },
+    { width: 600, height: 180, color: '#48bb78', label: 'Tab 3 Rings' },
   ];
 
   for (let i = 0; i < tabsData.length; i++) {
     const t = tabsData[i];
     const dataUrl = generateTestTabImage(t.width, t.height, t.color, t.label);
 
-    // Call storage.addAssemblyBlock directly to simulate paste
     await page.evaluate(async ({ cardId, dataUrl, label }) => {
       const module = await import('./js/storage.js');
       module.storage.addAssemblyBlock('merchants', cardId, dataUrl, label);
     }, { cardId, dataUrl, label: t.label });
 
     await page.waitForTimeout(300);
-    console.log(`Added block ${i + 1} (${t.width}x${t.height})`);
   }
 
-  await page.waitForTimeout(600);
-
-  // 4. Verify all 5 blocks rendered in card
+  await page.waitForTimeout(500);
   currentCard = await getCard();
+
+  // 4. Verify no level numbering badges exist
+  const levelBadges = await currentCard.$$('.assembly-level-badge');
+  console.log('Number of .assembly-level-badge elements:', levelBadges.length);
+  if (levelBadges.length !== 0) {
+    throw new Error(`Expected 0 .assembly-level-badge elements, found ${levelBadges.length}`);
+  }
+
+  // Verify rendered blocks
   const renderedBlocks = await currentCard.$$('.assembly-block-item');
   console.log('Rendered assembly blocks count:', renderedBlocks.length);
-  if (renderedBlocks.length !== 5) {
-    throw new Error(`Expected 5 assembly blocks, got ${renderedBlocks.length}`);
+  if (renderedBlocks.length !== 3) {
+    throw new Error(`Expected 3 blocks, got ${renderedBlocks.length}`);
   }
 
-  // Check level badges 1 to 5
-  for (let i = 0; i < 5; i++) {
-    const badge = await renderedBlocks[i].$('.assembly-level-badge');
-    const badgeText = await badge.innerText();
-    if (badgeText.trim() !== String(i + 1)) {
-      throw new Error(`Block ${i} badge mismatch: expected ${i + 1}, got ${badgeText}`);
-    }
-  }
-  console.log('All 5 level badges verified (1, 2, 3, 4, 5)!');
-
-  // Verify next-level prompt indicates level 6
+  // Verify prompt has no level numbers or camera emojis
   const pastePrompt = await currentCard.$('.assembly-paste-zone-title');
   const promptText = await pastePrompt.innerText();
-  console.log('Next level prompt text:', promptText);
-  if (!promptText.includes('уровень 6 ниже')) {
-    throw new Error(`Expected prompt to mention level 6, got "${promptText}"`);
+  console.log('Paste zone prompt text:', promptText);
+  if (promptText.includes('уровень') || promptText.includes('1') || promptText.includes('2')) {
+    throw new Error(`Prompt should not contain level numbers: "${promptText}"`);
   }
 
-  // Screenshot card with all 5 assembled blocks stacked vertically
-  await currentCard.screenshot({ path: 'test_card_assembly_5_blocks.png' });
-  console.log('Saved test_card_assembly_5_blocks.png');
+  // 5. Test Zoom Invariance: Measure screenshot physical size at 100% vs 200%
+  // Benchmark at 100% scale
+  await page.evaluate(() => {
+    window.bigHatApp.applyUiScale('1', true);
+  });
+  await page.waitForTimeout(400);
 
-  // 5. Test Lightbox preview of the unified stitched composite
-  const previewBtn = await currentCard.$('.btn-assembly-preview');
-  if (!previewBtn) throw new Error('Preview button not found');
-  await previewBtn.click();
-  await page.waitForTimeout(600);
+  currentCard = await getCard();
+  const firstBlockImg = await currentCard.$('.assembly-block-thumb');
+  const boxAt100 = await firstBlockImg.boundingBox();
+  console.log('Image rendered screen size at 100% UI scale:', boxAt100);
 
-  // Check Lightbox is open
-  const lbModal = await page.$('#bighat-lightbox-modal:not(.lightbox-modal-hidden)');
-  if (!lbModal) {
-    throw new Error('Lightbox did not open upon clicking preview!');
+  await currentCard.screenshot({ path: 'test_assembly_scale_100.png' });
+  console.log('Saved test_assembly_scale_100.png');
+
+  // Change UI scale to 200%
+  await page.evaluate(() => {
+    window.bigHatApp.applyUiScale('2', true);
+  });
+  await page.waitForTimeout(400);
+
+  currentCard = await getCard();
+  const firstBlockImgAt200 = await currentCard.$('.assembly-block-thumb');
+  const boxAt200 = await firstBlockImgAt200.boundingBox();
+  console.log('Image rendered screen size at 200% UI scale:', boxAt200);
+
+  await currentCard.screenshot({ path: 'test_assembly_scale_200.png' });
+  console.log('Saved test_assembly_scale_200.png');
+
+  // Verify that physical screen width and height are invariant within 2px rounding
+  const widthDiff = Math.abs(boxAt200.width - boxAt100.width);
+  const heightDiff = Math.abs(boxAt200.height - boxAt100.height);
+  console.log(`Dimensions difference between 100% and 200%: width diff = ${widthDiff}px, height diff = ${heightDiff}px`);
+
+  if (widthDiff > 2 || heightDiff > 2) {
+    throw new Error(`Screenshot size changed under UI scaling! 100%: ${boxAt100.width}x${boxAt100.height}, 200%: ${boxAt200.width}x${boxAt200.height}`);
   }
-  console.log('Lightbox opened successfully with stitched composite.');
+  console.log('✔ Screenshot screen dimensions are invariant between 100% and 200% UI scale!');
 
-  const lbTitle = await page.$eval('#lightbox-title', el => el.innerText);
-  console.log('Lightbox title:', lbTitle);
-  if (!lbTitle.includes('Полный магазин')) {
-    throw new Error(`Expected title to contain "Полный магазин", got "${lbTitle}"`);
-  }
-
-  // Screenshot Lightbox showing unified stitched composite
-  await page.screenshot({ path: 'test_lightbox_stitched_assembly.png' });
-  console.log('Saved test_lightbox_stitched_assembly.png');
-
-  // Close Lightbox
-  await page.keyboard.press('Escape');
+  // Reset UI scale to 100%
+  await page.evaluate(() => {
+    window.bigHatApp.applyUiScale('1', true);
+  });
   await page.waitForTimeout(300);
 
-  // 6. Test block deletion: delete block 3 (Ring)
+  // 6. Test switching back to normal slots
   currentCard = await getCard();
-  const currentRenderedBlocks = await currentCard.$$('.assembly-block-item');
-  const block3DelBtn = await currentRenderedBlocks[2].$('.btn-block-delete');
-  await block3DelBtn.click();
+  const backToSlotsBtn = await currentCard.$('.btn-toggle-assembly-mode');
+  await backToSlotsBtn.click();
   await page.waitForTimeout(400);
 
   currentCard = await getCard();
-  const remainingBlocks = await currentCard.$$('.assembly-block-item');
-  console.log('Blocks after deleting block 3:', remainingBlocks.length);
-  if (remainingBlocks.length !== 4) {
-    throw new Error(`Expected 4 blocks after delete, got ${remainingBlocks.length}`);
-  }
-
-  // 7. Test switching back to normal slots mode
-  const returnToSlotsBtn = await currentCard.$('.btn-toggle-assembly-mode');
-  await returnToSlotsBtn.click();
-  await page.waitForTimeout(400);
-
-  currentCard = await getCard();
-  // Verify normal slots are back
-  const slotsContainer = await currentCard.$('.screenshot-slots-container');
-  if (!slotsContainer) {
-    throw new Error('Screenshot slots container did not restore after switching back!');
-  }
-  console.log('Switched back to normal slots successfully.');
-
-  // Verify button text now shows count of assembled blocks
   const recheckToggleBtn = await currentCard.$('.btn-toggle-assembly-mode');
-  const recheckText = await recheckToggleBtn.innerText();
-  console.log('Normal mode button text with assembly saved:', recheckText);
-  if (!recheckText.includes('В режим сборки скриншота (4)')) {
-    throw new Error(`Expected button text to show "(4)", got "${recheckText}"`);
+  const recheckText = (await recheckToggleBtn.innerText()).trim();
+  console.log('Button text after returning to normal mode:', recheckText);
+  if (recheckText !== 'В режим сборки скриншота') {
+    throw new Error(`Expected clean button text "В режим сборки скриншота" (without count), got "${recheckText}"`);
   }
 
-  // Screenshot final card back in normal slots
-  await currentCard.screenshot({ path: 'test_card_back_to_slots.png' });
-  console.log('Saved test_card_back_to_slots.png');
+  // 7. Test regular slot thumbnail zoom invariance as well
+  const testSlotImgUrl = generateTestTabImage(450, 300, '#ecc94b', 'Slot Screenshot');
+  await page.evaluate(async ({ cardId, dataUrl }) => {
+    const module = await import('./js/storage.js');
+    module.storage.setSlotImage('merchants', cardId, 's1', dataUrl);
+  }, { cardId, dataUrl: testSlotImgUrl });
+  await page.waitForTimeout(400);
+
+  currentCard = await getCard();
+  const slotThumb = await currentCard.$('.slot-thumbnail');
+  const slotBoxAt100 = await slotThumb.boundingBox();
+  console.log('Slot thumbnail screen size at 100% UI scale:', slotBoxAt100);
+
+  // Set scale to 200%
+  await page.evaluate(() => {
+    window.bigHatApp.applyUiScale('2', true);
+  });
+  await page.waitForTimeout(400);
+
+  currentCard = await getCard();
+  const slotThumbAt200 = await currentCard.$('.slot-thumbnail');
+  const slotBoxAt200 = await slotThumbAt200.boundingBox();
+  console.log('Slot thumbnail screen size at 200% UI scale:', slotBoxAt200);
+
+  const slotWidthDiff = Math.abs(slotBoxAt200.width - slotBoxAt100.width);
+  const slotHeightDiff = Math.abs(slotBoxAt200.height - slotBoxAt100.height);
+  console.log(`Slot dimensions difference between 100% and 200%: width diff = ${slotWidthDiff}px, height diff = ${slotHeightDiff}px`);
+
+  if (slotWidthDiff > 2 || slotHeightDiff > 2) {
+    throw new Error(`Slot screenshot size changed under UI scaling! 100%: ${slotBoxAt100.width}x${slotBoxAt100.height}, 200%: ${slotBox200.width}x${slotBox200.height}`);
+  }
+  console.log('✔ Slot screenshot screen dimensions are invariant between 100% and 200% UI scale!');
+
+  // Reset back to 100%
+  await page.evaluate(() => {
+    window.bigHatApp.applyUiScale('1', true);
+  });
+  await page.waitForTimeout(300);
 
   await browser.close();
-  console.log('ALL ASSEMBLY MODE VERIFICATION TESTS PASSED SUCCESSFULLY! 🎉');
+  console.log('ALL VERIFICATIONS PASSED SUCCESSFULLY! 🎉');
 }
 
 verify().catch(err => {

@@ -1413,7 +1413,7 @@
   flex-direction: row;
   align-items: center;
   justify-content: flex-start;
-  gap: 8px;
+  gap: 10px;
   background: rgba(12, 16, 25, 0.92);
   border: 1px solid rgba(212, 175, 55, 0.16);
   border-radius: 6px;
@@ -1425,26 +1425,6 @@
 .assembly-block-item:hover {
   border-color: rgba(212, 175, 55, 0.35);
   background: rgba(15, 20, 32, 0.96);
-}
-
-/* Red/Crimson Level Badge on the Left (Marked green on user screenshot) */
-.assembly-level-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  min-width: 24px;
-  background: linear-gradient(135deg, #7c1a1a, #4a0d0d);
-  border: 1px solid #c53030;
-  border-radius: 4px;
-  color: #ffd6d6;
-  font-family: 'Cinzel', serif;
-  font-size: 13px;
-  font-weight: 700;
-  box-shadow: 0 0 6px rgba(197, 48, 48, 0.4);
-  flex-shrink: 0;
-  user-select: none;
 }
 
 /* Middle Content: Left-aligned screenshot (Scaled 2x) */
