@@ -1350,12 +1350,12 @@
 .assembly-canvas-container {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 6px;
   background: #080b12;
   border: 1px solid rgba(212, 175, 55, 0.16);
   border-radius: 8px;
-  padding: 12px;
-  margin-bottom: 8px;
+  padding: 8px 10px;
+  margin-bottom: 6px;
   transition: var(--transition);
 }
 
@@ -1365,7 +1365,7 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 8px;
-  padding-bottom: 10px;
+  padding-bottom: 6px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
 
@@ -1399,7 +1399,7 @@
 .assembly-blocks-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 5px;
   width: 100%;
 }
 
@@ -1407,94 +1407,52 @@
   display: none;
 }
 
+/* Compact Horizontal Level Row (Zero vertical header overhead) */
 .assembly-block-item {
   display: flex;
-  flex-direction: column;
-  background: rgba(14, 19, 30, 0.9);
-  border: 1px solid rgba(212, 175, 55, 0.15);
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  background: rgba(12, 16, 25, 0.92);
+  border: 1px solid rgba(212, 175, 55, 0.16);
   border-radius: 6px;
-  padding: 8px 10px;
-  transition: border-color 0.2s ease;
+  padding: 4px 8px;
+  transition: border-color 0.2s ease, background 0.2s ease;
+  min-height: 38px;
 }
 
 .assembly-block-item:hover {
   border-color: rgba(212, 175, 55, 0.35);
+  background: rgba(15, 20, 32, 0.96);
 }
 
-.assembly-block-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 8px;
-}
-
-.assembly-block-badge-group {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-/* Red/Crimson badge resembling user's Image 2 numbers */
+/* Red/Crimson Level Badge on the Left (Marked green on user screenshot) */
 .assembly-level-badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 22px;
-  height: 22px;
-  padding: 0 6px;
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
   background: linear-gradient(135deg, #7c1a1a, #4a0d0d);
   border: 1px solid #c53030;
   border-radius: 4px;
   color: #ffd6d6;
   font-family: 'Cinzel', serif;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   box-shadow: 0 0 6px rgba(197, 48, 48, 0.4);
+  flex-shrink: 0;
+  user-select: none;
 }
 
-.assembly-level-title {
-  font-family: 'Alegreya Sans SC', sans-serif;
-  font-size: 13px;
-  font-weight: 500;
-  color: #d1c7b7;
-  letter-spacing: 0.5px;
-}
-
-.assembly-block-actions {
+/* Middle Content: Left-aligned screenshot (Scaled 2x) */
+.assembly-block-content {
   display: flex;
   align-items: center;
-  gap: 4px;
-}
-
-.btn-block-action {
-  background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 4px;
-  color: #8e887e;
-  font-size: 11px;
-  padding: 2px 6px;
-  cursor: pointer;
-  transition: all 0.15s ease;
-  line-height: 1;
-}
-
-.btn-block-action:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: #fff;
-  border-color: rgba(255, 255, 255, 0.3);
-}
-
-.btn-block-action.btn-block-delete:hover {
-  background: rgba(220, 38, 38, 0.2);
-  color: #ef4444;
-  border-color: #ef4444;
-}
-
-.assembly-block-body {
-  display: flex;
   justify-content: flex-start;
-  align-items: flex-start;
-  width: 100%;
+  flex: 1;
   overflow-x: auto;
 }
 
@@ -1506,6 +1464,7 @@
   border-radius: 4px;
   overflow: hidden;
   cursor: pointer;
+  line-height: 0;
   transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
@@ -1528,16 +1487,11 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(0, 0, 0, 0.65);
+  background: rgba(0, 0, 0, 0.55);
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
   color: var(--gold-light);
-  font-family: 'Alegreya Sans SC', sans-serif;
-  font-size: 13px;
-  font-weight: 500;
-  letter-spacing: 0.5px;
   opacity: 0;
   transition: opacity 0.2s ease;
 }
@@ -1550,18 +1504,67 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 14px;
+  padding: 8px;
   color: var(--gold-light);
   font-family: 'Alegreya Sans SC', sans-serif;
-  font-size: 13px;
+  font-size: 12px;
   animation: emberPulse 1.8s infinite;
+}
+
+.assembly-thumb-empty {
+  font-family: 'Alegreya Sans SC', sans-serif;
+  font-size: 12px;
+  color: #718096;
+}
+
+/* Right Actions (Marked green on user screenshot): Close/Delete button on the right */
+.assembly-block-right-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.btn-block-action {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  color: #8e887e;
+  font-size: 11px;
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  line-height: 1;
+}
+
+.btn-block-action:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.btn-block-action.btn-block-delete {
+  font-size: 16px;
+  color: #a39b8f;
+}
+
+.btn-block-action.btn-block-delete:hover {
+  background: rgba(220, 38, 38, 0.25);
+  color: #ef4444;
+  border-color: #ef4444;
 }
 
 /* Assembly Paste Zone (Drop Target for Next Level) */
 .assembly-paste-zone {
   display: flex;
   flex-direction: column;
-  padding: 10px 14px;
+  padding: 6px 12px;
   background: rgba(16, 22, 34, 0.6);
   border: 1px dashed rgba(212, 175, 55, 0.25);
   border-radius: 6px;

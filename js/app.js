@@ -803,24 +803,16 @@ class App {
 
       return `
         <div class="assembly-block-item" data-block-id="${block.id}" data-index="${index}">
-          <div class="assembly-block-header">
-            <div class="assembly-block-badge-group">
-              <span class="assembly-level-badge" title="Уровень ${index + 1}">${index + 1}</span>
-              <span class="assembly-level-title">${block.label || `Вкладка ${index + 1}`}</span>
-            </div>
-            <div class="assembly-block-actions">
-              ${index > 0 ? `<button type="button" class="btn-block-action btn-block-up" title="Поднять уровень выше" data-block-id="${block.id}">▲</button>` : ''}
-              ${index < assemblyBlocks.length - 1 ? `<button type="button" class="btn-block-action btn-block-down" title="Опустить уровень ниже" data-block-id="${block.id}">▼</button>` : ''}
-              <button type="button" class="btn-block-action btn-block-delete" title="Удалить этот блок" data-block-id="${block.id}">&times;</button>
-            </div>
-          </div>
-          <div class="assembly-block-body">
+          <!-- Left: Level Number Badge (marked green on left) -->
+          <div class="assembly-level-badge" title="Уровень ${index + 1}">${index + 1}</div>
+
+          <!-- Middle: Screenshot content (scaled down by 2x in pixels) -->
+          <div class="assembly-block-content">
             ${hasValidImg ? `
               <div class="assembly-thumb-container" title="Нажмите для просмотра всей сборки в Lightbox">
-                <img src="${block.image}" alt="Вкладка ${index + 1}" class="assembly-block-thumb" loading="lazy" onload="if(this.naturalWidth) this.style.width = Math.round(this.naturalWidth / 1.5) + 'px';" />
+                <img src="${block.image}" alt="Вкладка ${index + 1}" class="assembly-block-thumb" loading="lazy" onload="if(this.naturalWidth) this.style.width = Math.round(this.naturalWidth / 2) + 'px';" />
                 <div class="assembly-thumb-zoom-hint">
                   <span class="assembly-hint-icon">🔍</span>
-                  <span class="assembly-hint-text">Просмотр сборки</span>
                 </div>
               </div>
             ` : isPending ? `
@@ -831,6 +823,13 @@ class App {
             ` : `
               <div class="assembly-thumb-empty">Изображение отсутствует</div>
             `}
+          </div>
+
+          <!-- Right: Close / Delete button & Order tools (marked green on right) -->
+          <div class="assembly-block-right-actions">
+            ${index > 0 ? `<button type="button" class="btn-block-action btn-block-up" title="Поднять уровень выше" data-block-id="${block.id}">▲</button>` : ''}
+            ${index < assemblyBlocks.length - 1 ? `<button type="button" class="btn-block-action btn-block-down" title="Опустить уровень ниже" data-block-id="${block.id}">▼</button>` : ''}
+            <button type="button" class="btn-block-action btn-block-delete" title="Удалить этот блок" data-block-id="${block.id}">&times;</button>
           </div>
         </div>
       `;
@@ -1222,12 +1221,12 @@ class App {
       cardEl.querySelectorAll('.assembly-block-item').forEach(blockEl => {
         const blockId = blockEl.dataset.blockId;
 
-        // Thumbnail scaling down by 1.5x in pixels while preserving exact aspect ratio
+        // Thumbnail scaling down by 2x in pixels while preserving exact aspect ratio
         const thumbImg = blockEl.querySelector('.assembly-block-thumb');
         if (thumbImg) {
           const applyScale = () => {
             if (thumbImg.naturalWidth) {
-              thumbImg.style.width = Math.round(thumbImg.naturalWidth / 1.5) + 'px';
+              thumbImg.style.width = Math.round(thumbImg.naturalWidth / 2) + 'px';
               thumbImg.style.maxWidth = '100%';
               thumbImg.style.height = 'auto';
             }
