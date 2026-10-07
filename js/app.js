@@ -127,16 +127,32 @@ class App {
       }
     }, { capture: true, passive: false });
 
-    // 3. Перехват горячих клавиш: Ctrl + S, Ctrl + P, Ctrl + 0, Ctrl + Plus/Minus
+    // 3. Перехват горячих клавиш: F7, F1, F9, Ctrl + S, Ctrl + P, Ctrl + 0, Ctrl + Plus/Minus
     window.addEventListener('keydown', (e) => {
+      const code = e.code || '';
+      const key = e.key || '';
+
+      // Блокировка системных функциональных клавиш браузера / WebView2:
+      // F7 (Caret Browsing / курсорный режим WebView2)
+      // F1 (Справка браузера / Edge Help)
+      // F9 (Immersive Reader / режим чтения Edge)
+      if (
+        key === 'F7' || code === 'F7' ||
+        key === 'F1' || code === 'F1' ||
+        key === 'F9' || code === 'F9'
+      ) {
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
+
       const isCtrlOrMeta = e.ctrlKey || e.metaKey;
       if (!isCtrlOrMeta) return;
 
-      const code = e.code || '';
-      const key = e.key ? e.key.toLowerCase() : '';
+      const lowerKey = key.toLowerCase();
 
       // Аварийный сброс масштаба: Ctrl + 0
-      if (key === '0' || code === 'Digit0' || code === 'Numpad0') {
+      if (lowerKey === '0' || code === 'Digit0' || code === 'Numpad0') {
         e.preventDefault();
         e.stopPropagation();
         this.resetUiScale();
@@ -144,7 +160,7 @@ class App {
       }
 
       // Перехват Ctrl + S (сохранение забега)
-      if (key === 's' || code === 'KeyS') {
+      if (lowerKey === 's' || code === 'KeyS') {
         e.preventDefault();
         e.stopPropagation();
         const saveBtn = document.getElementById('btn-save-run');
@@ -153,7 +169,7 @@ class App {
       }
 
       // Перехват Ctrl + P (печать страницы)
-      if (key === 'p' || code === 'KeyP') {
+      if (lowerKey === 'p' || code === 'KeyP') {
         e.preventDefault();
         e.stopPropagation();
         return;
