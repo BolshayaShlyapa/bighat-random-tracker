@@ -4,7 +4,9 @@
   "version": "1.0.0",
   "identifier": "com.bighat.randomtracker",
   "build": {
-    "frontendDist": "../"
+    "beforeDevCommand": "node scripts/build-dist.js",
+    "beforeBuildCommand": "node scripts/build-dist.js",
+    "frontendDist": "../dist"
   },
   "app": {
     "windows": [

@@ -12,6 +12,12 @@ pub fn run() {
             }
         }))
         .setup(|app| {
+            // Explicitly set window & taskbar icon from bundled default icon
+            if let Some(icon) = app.default_window_icon() {
+                if let Some(window) = app.get_webview_window("main") {
+                    let _ = window.set_icon(icon.clone());
+                }
+            }
             if cfg!(debug_assertions) {
                 app.handle().plugin(
                     tauri_plugin_log::Builder::default()
