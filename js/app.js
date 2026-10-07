@@ -818,7 +818,7 @@ class App {
       `;
     }).join('');
 
-    const isAssembly = Boolean(card.isAssemblyMode);
+    const isAssembly = tab === 'merchants' && Boolean(card.isAssemblyMode);
     const assemblyBlocks = Array.isArray(card.assemblyBlocks) ? card.assemblyBlocks : [];
 
     const assemblyBlocksHtml = assemblyBlocks.map((block, index) => {
@@ -958,9 +958,11 @@ class App {
               + Добавить слот для скриншота
             </button>
           ` : ''}
-          <button type="button" class="btn-toggle-assembly-mode ${isAssembly ? 'is-active' : ''}" data-card-id="${card.id}" data-tab="${tab}" title="${isAssembly ? 'Вернуться к отдельным слотам' : 'Перейти в режим сборки всех вкладок на едином скриншоте'}">
-            ${isAssembly ? 'В обычные слоты' : 'В режим сборки скриншота'}
-          </button>
+          ${tab === 'merchants' ? `
+            <button type="button" class="btn-toggle-assembly-mode ${isAssembly ? 'is-active' : ''}" data-card-id="${card.id}" data-tab="${tab}" title="${isAssembly ? 'Вернуться к отдельным слотам' : 'Перейти в режим сборки всех вкладок на едином скриншоте'}">
+              ${isAssembly ? 'В обычные слоты' : 'В режим сборки скриншота'}
+            </button>
+          ` : ''}
         </div>
 
         <!-- Tags Bar (Wireframe 1 & 3) -->
@@ -1162,8 +1164,8 @@ class App {
       });
     }
 
-    // Assembly Mode Interactions (when card is in assembly mode)
-    if (card.isAssemblyMode) {
+    // Assembly Mode Interactions (only on merchants tab when in assembly mode)
+    if (tab === 'merchants' && card.isAssemblyMode) {
       const container = cardEl.querySelector('.assembly-canvas-container');
       const pasteZone = cardEl.querySelector('.assembly-paste-zone');
 

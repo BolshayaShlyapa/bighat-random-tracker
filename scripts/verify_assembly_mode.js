@@ -215,6 +215,43 @@ async function verify() {
   });
   await page.waitForTimeout(300);
 
+  // 8. Verify that assembly mode button is NOT present in bosses or locations tabs
+  console.log('Testing bosses tab...');
+  const bossesTabBtn = await page.$('.tab-button[data-tab="bosses"]');
+  if (bossesTabBtn) await bossesTabBtn.click();
+  await page.waitForTimeout(400);
+
+  const bossAssemblyButtons = await page.$$('.card-bosses .btn-toggle-assembly-mode');
+  console.log('Bosses tab assembly buttons count:', bossAssemblyButtons.length);
+  if (bossAssemblyButtons.length > 0) {
+    throw new Error(`Expected 0 assembly buttons on bosses tab, found ${bossAssemblyButtons.length}`);
+  }
+  console.log('✔ Assembly mode button is absent on bosses tab');
+
+  console.log('Testing locations tab...');
+  const locationsTabBtn = await page.$('.tab-button[data-tab="locations"]');
+  if (locationsTabBtn) await locationsTabBtn.click();
+  await page.waitForTimeout(400);
+
+  const locationAssemblyButtons = await page.$$('.card-locations .btn-toggle-assembly-mode');
+  console.log('Locations tab assembly buttons count:', locationAssemblyButtons.length);
+  if (locationAssemblyButtons.length > 0) {
+    throw new Error(`Expected 0 assembly buttons on locations tab, found ${locationAssemblyButtons.length}`);
+  }
+  console.log('✔ Assembly mode button is absent on locations tab');
+
+  // Return to merchants tab
+  const merchantsTabBtn = await page.$('.tab-button[data-tab="merchants"]');
+  if (merchantsTabBtn) await merchantsTabBtn.click();
+  await page.waitForTimeout(400);
+
+  const merchantAssemblyButtons = await page.$$('.card-merchants .btn-toggle-assembly-mode');
+  console.log('Merchants tab assembly buttons count:', merchantAssemblyButtons.length);
+  if (merchantAssemblyButtons.length === 0) {
+    throw new Error('Expected assembly buttons to be present on merchants tab!');
+  }
+  console.log('✔ Assembly mode button is present only on merchants tab');
+
   await browser.close();
   console.log('ALL VERIFICATIONS PASSED SUCCESSFULLY! 🎉');
 }

@@ -485,6 +485,7 @@ class StorageService {
 
   // Toggle assembly mode for a card
   toggleAssemblyMode(tab, cardId, forcedState) {
+    if (tab !== 'merchants') return false;
     const card = this.getCard(tab, cardId);
     if (!card) return false;
     card.isAssemblyMode = forcedState !== undefined ? Boolean(forcedState) : !card.isAssemblyMode;
@@ -497,6 +498,7 @@ class StorageService {
 
   // Add a new screenshot block to the card assembly (places on level below)
   addAssemblyBlock(tab, cardId, imageDataUrl, customLabel) {
+    if (tab !== 'merchants') return null;
     const card = this.getCard(tab, cardId);
     if (!card) return null;
     if (!Array.isArray(card.assemblyBlocks)) {
