@@ -16,7 +16,7 @@
 
   <!-- Stylesheets -->
   <link rel="stylesheet" href="./css/dark-souls-theme.css?v=2">
-  <link rel="stylesheet" href="./css/components.css?v=64">
+  <link rel="stylesheet" href="./css/components.css?v=65">
 
   <!-- Restore persisted UI scale immediately to prevent layout jumps -->
   <script>
@@ -80,9 +80,14 @@
               <button type="button" class="bighat-btn btn-new-run" id="btn-new-run" title="Начать новый забег (сбросить все теги, статусы и скриншоты)">
                 💀 Новый забег
               </button>
-              <button type="button" class="bighat-btn btn-save-run" id="btn-save-run" title="Сохранить забег">
-                💾 Сохранить забег
-              </button>
+              <div class="run-actions-subrow">
+                <button type="button" class="bighat-btn btn-save-run" id="btn-save-run" title="Сохранить текущий забег в файл">
+                  💾 Сохранить
+                </button>
+                <button type="button" class="bighat-btn btn-load-run" id="btn-load-run" title="Загрузить сохранённый забег">
+                  📂 Загрузить
+                </button>
+              </div>
             </div>
             <div class="header-tools-group">
               <button type="button" class="bighat-btn btn-secondary btn-help" id="btn-help" title="Справка и инструкция"><span class="btn-help-icon">❓</span></button>
@@ -364,6 +369,52 @@
       </div>
     </div>
 
+    <!-- LOAD RUN MODAL (Load saved runs from saves/ folder or disk) -->
+    <div id="load-run-modal" class="bighat-modal modal-hidden" role="dialog" aria-modal="true" aria-labelledby="load-run-modal-title">
+      <div class="modal-backdrop"></div>
+      <div class="modal-window load-run-modal-window">
+        <div class="modal-header">
+          <div class="modal-title-group">
+            <span class="modal-rune">📂</span>
+            <h3 class="modal-title" id="load-run-modal-title">ЗАГРУЗИТЬ ЗАБЕГ</h3>
+          </div>
+          <button type="button" class="modal-close-btn" id="btn-close-load-run" title="Закрыть">&times;</button>
+        </div>
+
+        <div class="load-run-modal-body">
+          <!-- Server Saves Section -->
+          <div class="load-run-section">
+            <div class="load-run-section-header">
+              <span class="load-run-section-title">Сохранённые забеги в папке приложения (saves/):</span>
+              <button type="button" class="bighat-btn btn-secondary btn-refresh-saves" id="btn-refresh-saves" title="Обновить список забегов">🔄 Обновить</button>
+            </div>
+            <div class="saved-runs-list" id="saved-runs-list">
+              <div class="saved-runs-loading">Поиск сохранённых забегов...</div>
+            </div>
+          </div>
+
+          <!-- Divider -->
+          <div class="load-run-divider">
+            <span>ИЛИ</span>
+          </div>
+
+          <!-- File Picker Section -->
+          <div class="load-run-section">
+            <div class="load-run-dropzone" id="load-run-dropzone" title="Нажмите для выбора файла сохранения или перетащите его сюда">
+              <span class="dropzone-icon">📥</span>
+              <div class="dropzone-text">Перетащите файл <strong>.json</strong> сюда или нажмите для выбора</div>
+              <input type="file" id="load-run-file-input" accept=".json,application/json" style="display: none;">
+              <button type="button" class="bighat-btn btn-gold btn-choose-file" id="btn-choose-file">Выбрать файл с диска</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer" style="padding: 12px 20px;">
+          <button type="button" class="bighat-btn btn-secondary btn-cancel-load-run" id="btn-cancel-load-run">Отмена</button>
+        </div>
+      </div>
+    </div>
+
     <!-- CONFIRMATION MODAL (Dark Souls In-App Styled Confirmation) -->
     <div id="confirm-modal" class="bighat-modal modal-hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
       <div class="modal-backdrop confirm-backdrop"></div>
@@ -393,6 +444,6 @@
   </div>
 
   <!-- Main Application Script (ES Module) -->
-  <script type="module" src="./js/app.js?v=24"></script>
+  <script type="module" src="./js/app.js?v=25"></script>
 </body>
 </html>

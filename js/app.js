@@ -143,10 +143,12 @@ class App {
         return;
       }
 
-      // Перехват Ctrl + S (сохранение веб-страницы)
+      // Перехват Ctrl + S (сохранение забега)
       if (key === 's' || code === 'KeyS') {
         e.preventDefault();
         e.stopPropagation();
+        const saveBtn = document.getElementById('btn-save-run');
+        if (saveBtn) saveBtn.click();
         return;
       }
 
@@ -319,12 +321,204 @@ class App {
       });
     }
 
-    // Save Run Button (placeholder - does nothing for now as requested)
+    // Save Run Button (prompts confirmation, then saves run to saves/ folder and provides JSON backup)
     const saveRunBtn = document.getElementById('btn-save-run');
     if (saveRunBtn) {
-      saveRunBtn.addEventListener('click', () => {
-        // Пока ничего не делает по требованию пользователя
+      saveRunBtn.addEventListener('click', async () => {
+        const ok = await confirmDialog.confirm({
+          title: 'СОХРАНЕНИЕ ЗАБЕГА',
+          message: 'Вы уверены, что хотите сохранить ваш забег?',
+          details: 'Все прописанные теги, скриншоты, статусы и сиды будут сохранены в папку saves/ внутри приложения.',
+          confirmText: 'Да, сохранить',
+          cancelText: 'Отмена',
+          icon: '💾',
+          isDanger: false
+        });
+        if (!ok) return;
+
+        pasteHandler.showToast('💾 Сохранение забега...', 'info');
+        try {
+          const res = await storage.saveRun();
+          if (res && res.success) {
+            if (res.serverSaved) {
+              pasteHandler.showToast(`✅ Забег успешно сохранён в ${res.relativePath}!`, 'success');
+            } else {
+              pasteHandler.showToast(`💾 Забег сохранён как ${res.filename}!`, 'success');
+            }
+          }
+        } catch (err) {
+          console.error('Ошибка при сохранении забега:', err);
+          pasteHandler.showToast('❌ Ошибка при сохранении забега: ' + (err.message || err), 'error');
+        }
       });
+    }
+
+    // Load Run Modal & File Picker Logic
+    const loadRunBtn = document.getElementById('btn-load-run');
+    const loadRunModal = document.getElementById('load-run-modal');
+    const loadRunCloseBtn = document.getElementById('btn-close-load-run');
+    const loadRunCancelBtn = document.getElementById('btn-cancel-load-run');
+    const loadRunRefreshBtn = document.getElementById('btn-refresh-saves');
+    const loadRunDropzone = document.getElementById('load-run-dropzone');
+    const loadRunFileInput = document.getElementById('load-run-file-input');
+    const loadRunChooseFileBtn = document.getElementById('btn-choose-file');
+    const savedRunsListEl = document.getElementById('saved-runs-list');
+
+    const refreshSavedRunsList = async () => {
+      if (!savedRunsListEl) return;
+      savedRunsListEl.innerHTML = '<div class="saved-runs-loading">Поиск сохранённых забегов...</div>';
+      try {
+        const runs = await storage.listSavedRuns();
+        if (!runs || !runs.length) {
+          savedRunsListEl.innerHTML = '<div class="saved-runs-empty">В папке saves/ пока нет сохранённых забегов. Нажмите «Сохранить», чтобы создать файл.</div>';
+          return;
+        }
+
+        savedRunsListEl.innerHTML = '';
+        runs.forEach(run => {
+          const item = document.createElement('div');
+          item.className = 'saved-run-item';
+
+          const sizeBytes = run.sizeBytes ?? run.size ?? 0;
+          const sizeStr = sizeBytes < 1024 
+            ? `${sizeBytes} Б` 
+            : sizeBytes > 1024 * 1024 
+              ? `${(sizeBytes / (1024 * 1024)).toFixed(1)} МБ` 
+              : `${(sizeBytes / 1024).toFixed(1)} КБ`;
+          const rawDate = run.mtime || run.modified || run.createdAt;
+          const dateStr = rawDate ? new Date(rawDate).toLocaleString('ru-RU') : '';
+
+          item.innerHTML = `
+            <div class="saved-run-info">
+              <div class="saved-run-name" title="${run.filename}">${run.filename}</div>
+              <div class="saved-run-meta">
+                ${dateStr ? `<span>📅 ${dateStr}</span>` : ''}
+                <span>📦 ${sizeStr}</span>
+              </div>
+            </div>
+            <button type="button" class="bighat-btn btn-gold btn-run-item-load" title="Загрузить этот забег">Загрузить</button>
+          `;
+
+          const loadItemBtn = item.querySelector('.btn-run-item-load');
+          loadItemBtn.addEventListener('click', async () => {
+            const ok = await confirmDialog.confirm({
+              title: 'ЗАГРУЗКА ЗАБЕГА',
+              message: 'Загрузить этот забег?',
+              details: `Файл: ${run.filename}\nТекущие несохранённые теги и скриншоты будут заменены данными из этого забега.`,
+              confirmText: 'Загрузить',
+              cancelText: 'Отмена',
+              icon: '📂',
+              isDanger: true
+            });
+            if (!ok) return;
+
+            pasteHandler.showToast('⏳ Загрузка сохранённого забега и скриншотов...', 'info');
+            const res = await storage.loadRunFromServer(run.filename);
+            if (res && res.success) {
+              if (loadRunModal) loadRunModal.classList.add('modal-hidden');
+              pasteHandler.clearActiveTarget();
+              this.renderCurrentTab();
+              pasteHandler.showToast(`✨ Забег успешно загружен: ${run.filename}!`, 'success');
+            } else {
+              pasteHandler.showToast(`❌ Ошибка загрузки: ${res?.error || 'не удалось прочитать файл'}`, 'error');
+            }
+          });
+
+          savedRunsListEl.appendChild(item);
+        });
+      } catch (e) {
+        console.error('Failed to load runs list:', e);
+        savedRunsListEl.innerHTML = '<div class="saved-runs-empty">Не удалось получить список забегов с сервера.</div>';
+      }
+    };
+
+    if (loadRunBtn && loadRunModal) {
+      loadRunBtn.addEventListener('click', () => {
+        loadRunModal.classList.remove('modal-hidden');
+        refreshSavedRunsList();
+      });
+
+      if (loadRunCloseBtn) {
+        loadRunCloseBtn.addEventListener('click', () => loadRunModal.classList.add('modal-hidden'));
+      }
+      if (loadRunCancelBtn) {
+        loadRunCancelBtn.addEventListener('click', () => loadRunModal.classList.add('modal-hidden'));
+      }
+      const backdrop = loadRunModal.querySelector('.modal-backdrop');
+      if (backdrop) {
+        backdrop.addEventListener('click', () => loadRunModal.classList.add('modal-hidden'));
+      }
+
+      if (loadRunRefreshBtn) {
+        loadRunRefreshBtn.addEventListener('click', () => refreshSavedRunsList());
+      }
+
+      const processJsonFile = (file) => {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async (evt) => {
+          const ok = await confirmDialog.confirm({
+            title: 'ЗАГРУЗКА ЗАБЕГА',
+            message: 'Загрузить забег из файла?',
+            details: `Файл: ${file.name}\nВсе текущие теги, статусы и скриншоты будут заменены данными из выбранного файла.`,
+            confirmText: 'Загрузить',
+            cancelText: 'Отмена',
+            icon: '📂',
+            isDanger: true
+          });
+          if (!ok) {
+            if (loadRunFileInput) loadRunFileInput.value = '';
+            return;
+          }
+
+          pasteHandler.showToast('⏳ Загрузка данных забега...', 'info');
+          const res = await storage.loadRun(evt.target.result);
+          if (res && res.success) {
+            if (loadRunModal) loadRunModal.classList.add('modal-hidden');
+            pasteHandler.clearActiveTarget();
+            this.renderCurrentTab();
+            pasteHandler.showToast(`✨ Забег успешно загружен из "${file.name}"!`, 'success');
+          } else {
+            pasteHandler.showToast(`❌ Ошибка чтения файла: ${res?.error || 'некорректный формат файла'}`, 'error');
+          }
+          if (loadRunFileInput) loadRunFileInput.value = '';
+        };
+        reader.readAsText(file);
+      };
+
+      if (loadRunChooseFileBtn && loadRunFileInput) {
+        loadRunChooseFileBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          loadRunFileInput.click();
+        });
+      }
+
+      if (loadRunDropzone && loadRunFileInput) {
+        loadRunDropzone.addEventListener('click', (e) => {
+          if (e.target !== loadRunChooseFileBtn) {
+            loadRunFileInput.click();
+          }
+        });
+
+        loadRunFileInput.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (file) processJsonFile(file);
+        });
+
+        loadRunDropzone.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          loadRunDropzone.classList.add('dragover');
+        });
+        loadRunDropzone.addEventListener('dragleave', () => {
+          loadRunDropzone.classList.remove('dragover');
+        });
+        loadRunDropzone.addEventListener('drop', (e) => {
+          e.preventDefault();
+          loadRunDropzone.classList.remove('dragover');
+          const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+          if (file) processJsonFile(file);
+        });
+      }
     }
 
     // Help Button (Opens large instruction modal)

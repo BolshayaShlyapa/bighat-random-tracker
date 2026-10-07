@@ -281,51 +281,215 @@ class StorageService {
     this.notify();
   }
 
-  exportJson() {
-    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(this.data, null, 2));
-    const downloadAnchor = document.createElement('a');
-    downloadAnchor.setAttribute("href", dataStr);
-    const date = new Date().toISOString().slice(0, 10);
-    downloadAnchor.setAttribute("download", `bighat_random_tracker_backup_${date}.json`);
-    document.body.appendChild(downloadAnchor);
-    downloadAnchor.click();
-    downloadAnchor.remove();
+  // Prepare complete JSON data payload containing all tags, statuses, seeds, and full base64 screenshots
+  async prepareFullRunExport() {
+    const map = await idbStorage.getAllScreenshotsMap();
+    const seedItems = document.getElementById('seed-items')?.value || localStorage.getItem('bighat_seed-items') || '';
+    const seedEnemies = document.getElementById('seed-enemies')?.value || localStorage.getItem('bighat_seed-enemies') || '';
+
+    const exportData = {
+      app: 'BigHat Random Tracker',
+      formatVersion: 4,
+      savedAt: new Date().toISOString(),
+      seeds: {
+        items: seedItems,
+        enemies: seedEnemies
+      },
+      merchants: [],
+      bosses: [],
+      locations: []
+    };
+
+    ['merchants', 'bosses', 'locations'].forEach(tab => {
+      if (Array.isArray(this.data[tab])) {
+        exportData[tab] = this.data[tab].map(card => {
+          const fullSlots = (card.slots || []).map(s => {
+            const key = `${tab}_${card.id}_${s.id}`;
+            let img = s.image;
+            if ((!img || img === 1 || img === true) && map.has(key)) {
+              img = map.get(key);
+            }
+            return {
+              ...s,
+              image: (typeof img === 'string' && (img.startsWith('data:image') || img.startsWith('blob:') || img.startsWith('http') || img.startsWith('./') || img.startsWith('/'))) ? img : null
+            };
+          });
+
+          const fullBlocks = (card.assemblyBlocks || []).map(b => {
+            const key = `${tab}_${card.id}_assembly_${b.id}`;
+            let img = b.image;
+            if ((!img || img === 1 || img === true) && map.has(key)) {
+              img = map.get(key);
+            }
+            return {
+              ...b,
+              image: (typeof img === 'string' && (img.startsWith('data:image') || img.startsWith('blob:') || img.startsWith('http') || img.startsWith('./') || img.startsWith('/'))) ? img : null
+            };
+          });
+
+          return {
+            ...card,
+            slots: fullSlots,
+            assemblyBlocks: fullBlocks
+          };
+        });
+      }
+    });
+
+    return exportData;
+  }
+
+  // Save full run into saves/ directory on server & download local file copy
+  async saveRun() {
+    const exportData = await this.prepareFullRunExport();
+    let serverSaved = false;
+    let savedInfo = null;
+
+    try {
+      const response = await fetch('/api/save-run', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(exportData)
+      });
+      if (response.ok) {
+        savedInfo = await response.json();
+        if (savedInfo.success) {
+          serverSaved = true;
+        }
+      }
+    } catch (err) {
+      console.warn('Could not save run directly to server saves/ folder:', err);
+    }
+
+    const now = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    const timeStamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}_${pad(now.getHours())}-${pad(now.getMinutes())}-${pad(now.getSeconds())}`;
+    const seedsStr = [exportData.seeds?.items ? `items_${exportData.seeds.items}` : '', exportData.seeds?.enemies ? `enemies_${exportData.seeds.enemies}` : ''].filter(Boolean).join('_');
+    const fallbackFilename = `bighat_run_${timeStamp}${seedsStr ? '_' + seedsStr : ''}.json`;
+
+    // Also download copy in browser
+    try {
+      const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = savedInfo?.filename || fallbackFilename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    } catch (e) {
+      console.warn('Fallback browser download error:', e);
+    }
+
+    return {
+      success: true,
+      serverSaved,
+      filename: savedInfo?.filename || fallbackFilename,
+      relativePath: savedInfo?.relativePath || `saves/${fallbackFilename}`,
+      fullPath: savedInfo?.fullPath || `saves/${fallbackFilename}`
+    };
+  }
+
+  // Restore run data completely: slots, assembly blocks, tags, statuses, and seeds
+  async loadRun(jsonInput) {
+    try {
+      let parsed = typeof jsonInput === 'string' ? JSON.parse(jsonInput) : jsonInput;
+      if (!parsed || typeof parsed !== 'object') {
+        throw new Error('Некорректный формат файла сохранения');
+      }
+
+      if (!parsed.merchants || !parsed.bosses || !parsed.locations) {
+        throw new Error('В файле сохранения отсутствуют необходимые разделы данных');
+      }
+
+      // 1. Clear current IndexedDB screenshots
+      await idbStorage.clearAll();
+
+      // 2. Restore screenshots from the saved file into IndexedDB
+      const setPromises = [];
+      ['merchants', 'bosses', 'locations'].forEach(tab => {
+        if (Array.isArray(parsed[tab])) {
+          parsed[tab].forEach(card => {
+            if (Array.isArray(card.slots)) {
+              card.slots.forEach(slot => {
+                if (slot.image && typeof slot.image === 'string' && (slot.image.startsWith('data:image') || slot.image.startsWith('blob:') || slot.image.startsWith('http') || slot.image.startsWith('.'))) {
+                  setPromises.push(idbStorage.setScreenshot(`${tab}_${card.id}_${slot.id}`, slot.image));
+                }
+              });
+            }
+            if (Array.isArray(card.assemblyBlocks)) {
+              card.assemblyBlocks.forEach(block => {
+                if (block.image && typeof block.image === 'string' && (block.image.startsWith('data:image') || block.image.startsWith('blob:') || block.image.startsWith('http') || block.image.startsWith('.'))) {
+                  setPromises.push(idbStorage.setScreenshot(`${tab}_${card.id}_assembly_${block.id}`, block.image));
+                }
+              });
+            }
+          });
+        }
+      });
+      await Promise.all(setPromises);
+
+      // 3. Restore seeds
+      if (parsed.seeds) {
+        if (parsed.seeds.items !== undefined) {
+          const itemInput = document.getElementById('seed-items');
+          if (itemInput) itemInput.value = parsed.seeds.items;
+          localStorage.setItem('bighat_seed-items', String(parsed.seeds.items));
+        }
+        if (parsed.seeds.enemies !== undefined) {
+          const enemyInput = document.getElementById('seed-enemies');
+          if (enemyInput) enemyInput.value = parsed.seeds.enemies;
+          localStorage.setItem('bighat_seed-enemies', String(parsed.seeds.enemies));
+        }
+      }
+
+      // 4. Update memory state and localStorage
+      this.data = parsed;
+      this.saveData(this.data);
+      this.notify();
+
+      return { success: true };
+    } catch (err) {
+      console.error('Failed to load run:', err);
+      return { success: false, error: err.message };
+    }
+  }
+
+  // List saved runs available in saves/ folder on the server
+  async listSavedRuns() {
+    try {
+      const res = await fetch('/api/list-runs');
+      if (res.ok) {
+        const data = await res.json();
+        return data.runs || [];
+      }
+    } catch (e) {
+      console.warn('Could not list saved runs from server:', e);
+    }
+    return [];
+  }
+
+  // Load specific run file from server saves/ folder
+  async loadRunFromServer(filename) {
+    try {
+      const res = await fetch(`/api/load-run?file=${encodeURIComponent(filename)}`);
+      if (!res.ok) throw new Error('Ошибка чтения файла с сервера');
+      const text = await res.text();
+      return await this.loadRun(text);
+    } catch (err) {
+      console.error('Failed to load run from server:', err);
+      return { success: false, error: err.message };
+    }
+  }
+
+  async exportJson() {
+    return await this.saveRun();
   }
 
   async importJson(jsonString) {
-    try {
-      const parsed = JSON.parse(jsonString);
-      if (parsed.merchants && parsed.bosses && parsed.locations) {
-        await idbStorage.clearAll();
-        ['merchants', 'bosses', 'locations'].forEach(tab => {
-          if (Array.isArray(parsed[tab])) {
-            parsed[tab].forEach(card => {
-              if (Array.isArray(card.slots)) {
-                card.slots.forEach(slot => {
-                  if (slot.image && typeof slot.image === 'string' && slot.image.startsWith('data:image')) {
-                    idbStorage.setScreenshot(`${tab}_${card.id}_${slot.id}`, slot.image);
-                  }
-                });
-              }
-              if (Array.isArray(card.assemblyBlocks)) {
-                card.assemblyBlocks.forEach(block => {
-                  if (block.image && typeof block.image === 'string' && block.image.startsWith('data:image')) {
-                    idbStorage.setScreenshot(`${tab}_${card.id}_assembly_${block.id}`, block.image);
-                  }
-                });
-              }
-            });
-          }
-        });
-        this.data = parsed;
-        this.notify();
-        return true;
-      }
-      throw new Error('Некорректная структура файла');
-    } catch (err) {
-      console.error('Import error:', err);
-      return false;
-    }
+    const res = await this.loadRun(jsonString);
+    return res.success;
   }
 
   // Find card in specific tab
