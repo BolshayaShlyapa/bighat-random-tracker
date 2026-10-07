@@ -878,7 +878,7 @@ class App {
       const name = tag ? tag.name : (tagId.startsWith('custom:') ? tagId.slice(7) : tagId.replace(/^custom_/, '').replace(/_/g, ' '));
       const icon = tag && tag.icon ? tag.icon : './assets/images/ikonki_tegov/poleznoe.png';
       const isImg = icon && (icon.includes('/') || icon.endsWith('.png') || icon.endsWith('.jpg') || icon.endsWith('.svg'));
-      const tooltip = tag && tag.hint ? `${name} — ${tag.hint}` : name;
+      const tooltip = tag && tag.hint ? `${name} - ${tag.hint}` : name;
       return `
         <span class="tag-pill" data-tag-id="${tagId}" title="${tooltip}">
           <span class="tag-pill-icon">
@@ -1177,7 +1177,7 @@ class App {
               <div class="assembly-paste-zone-inner">
                 <div class="assembly-paste-zone-info">
                   <span class="assembly-paste-zone-title">
-                    Скопируйте вкладку магазина (<span class="kbd-badge">Win + Shift + S</span>) и нажмите <span class="kbd-badge">Ctrl + V</span> — скриншот добавится ниже
+                    Скопируйте вкладку магазина (<span class="kbd-badge">Win + Shift + S</span>) и нажмите <span class="kbd-badge">Ctrl + V</span> - скриншот добавится ниже
                   </span>
                   <span class="assembly-paste-zone-sub">
                     Нажмите сюда для активации или перетащите файл
@@ -1308,7 +1308,7 @@ class App {
             cardId,
             slotId,
             imageSrc: slotObj.image,
-            title: `${card.name} — ${slotObj.label || 'Скриншот'}`
+            title: `${card.name} - ${slotObj.label || 'Скриншот'}`
           });
         } else if (!slotObj || (slotObj.image !== 1 && slotObj.image !== true)) {
           pasteHandler.setActiveTarget(tab, cardId, slotId, slotEl);
@@ -1432,10 +1432,10 @@ class App {
               cardId: card.id,
               slotId: 'assembly',
               imageSrc: stitched,
-              title: `${card.name} — Полный магазин`
+              title: `${card.name} - Полный магазин`
             });
           } else {
-            pasteHandler.showToast('Сборка пуста — добавьте хотя бы один скриншот', 'warning');
+            pasteHandler.showToast('Сборка пуста - добавьте хотя бы один скриншот', 'warning');
           }
         });
       }
@@ -1508,7 +1508,7 @@ class App {
                 cardId: card.id,
                 slotId: 'assembly',
                 imageSrc: stitched,
-                title: `${card.name} — Полный магазин`
+                title: `${card.name} - Полный магазин`
               });
             }
           });

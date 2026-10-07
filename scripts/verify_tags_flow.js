@@ -54,7 +54,7 @@ const assert = require('assert');
   const pillTitle = await page.$eval('.tracker-card .tag-pill', el => el.getAttribute('title'));
   console.log('Card pill name:', pillName, '| Title tooltip:', pillTitle);
   assert.strictEqual(pillName, 'Кольцо');
-  assert.strictEqual(pillTitle, 'Кольцо — Дополнительный Урон');
+  assert.strictEqual(pillTitle, 'Кольцо - Дополнительный Урон');
 
   // Open dropdown again and check filtering by hint (e.g. 'пиромантии')
   const addTagBtnAgain = await page.$('.btn-add-tag');
