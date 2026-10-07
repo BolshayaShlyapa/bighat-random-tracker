@@ -176,6 +176,59 @@ class App {
     window.addEventListener('gesturestart', (e) => e.preventDefault());
     window.addEventListener('gesturechange', (e) => e.preventDefault());
     window.addEventListener('gestureend', (e) => e.preventDefault());
+
+    // 5. Блокировка выделения текста и браузерных всплывающих меню (Edge Mini Menu, Smart Lookup, Copilot) при двойном/тройном клике ЛКМ
+    window.addEventListener('mousedown', (e) => {
+      // e.detail > 1 означает 2-й и последующие клики (двойной/тройной щелчок ЛКМ)
+      if (e.detail > 1 && e.button === 0) {
+        const target = e.target;
+        const tag = target?.tagName?.toLowerCase();
+        const isInput = tag === 'input' || tag === 'textarea' || target?.isContentEditable;
+        if (!isInput) {
+          e.preventDefault();
+        }
+      }
+    }, { capture: true });
+
+    // 6. Блокировка браузерного события dblclick вне полей ввода
+    window.addEventListener('dblclick', (e) => {
+      const target = e.target;
+      const tag = target?.tagName?.toLowerCase();
+      const isInput = tag === 'input' || tag === 'textarea' || target?.isContentEditable;
+      if (!isInput) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }, { capture: true });
+
+    // 7. Блокировка старта выделения текста (selectstart) вне полей ввода
+    document.addEventListener('selectstart', (e) => {
+      const target = e.target;
+      const tag = target?.tagName?.toLowerCase();
+      const isInput = tag === 'input' || tag === 'textarea' || target?.isContentEditable;
+      if (!isInput) {
+        e.preventDefault();
+      }
+    }, { capture: true });
+
+    // 8. Сброс любого случайного Range-выделения вне полей ввода
+    document.addEventListener('selectionchange', () => {
+      const activeEl = document.activeElement;
+      const isInput = activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA' || activeEl.isContentEditable);
+      if (!isInput) {
+        const sel = window.getSelection();
+        if (sel && sel.type === 'Range') {
+          sel.removeAllRanges();
+        }
+      }
+    });
+
+    // 9. Блокировка перетаскивания встроенных картинок браузером (ghost drag)
+    window.addEventListener('dragstart', (e) => {
+      if (e.target && e.target.tagName === 'IMG') {
+        e.preventDefault();
+      }
+    }, { capture: true });
   }
 
   // Header & Navigation events
@@ -1262,25 +1315,10 @@ class App {
         }
       });
 
-      // Double-click on slot also opens lightbox if image exists
+      // Double-click on slot: prevent browser default actions and selections
       slotEl.addEventListener('dblclick', (e) => {
-        if (e.target.closest('button')) return;
-        const hasValidImg = slotObj && typeof slotObj.image === 'string' && (
-          slotObj.image.startsWith('data:image') ||
-          slotObj.image.startsWith('http') ||
-          slotObj.image.startsWith('./') ||
-          slotObj.image.startsWith('/') ||
-          slotObj.image.startsWith('blob:')
-        );
-        if (hasValidImg) {
-          lightbox.open({
-            tab,
-            cardId,
-            slotId,
-            imageSrc: slotObj.image,
-            title: `${card.name} — ${slotObj.label || 'Скриншот'}`
-          });
-        }
+        e.preventDefault();
+        e.stopPropagation();
       });
 
       // Delete screenshot button (corner cross)
