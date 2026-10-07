@@ -9,13 +9,19 @@ const STORAGE_KEY = 'bighat_random_tracker_ds2_v4';
 function stripImagesForLocalStorage(data) {
   if (!data) return data;
   const stripCard = (card) => {
-    if (!card || !Array.isArray(card.slots)) return card;
+    if (!card) return card;
+    const strippedSlots = Array.isArray(card.slots) ? card.slots.map(s => ({
+      ...s,
+      image: s.image ? 1 : null
+    })) : [];
+    const strippedBlocks = Array.isArray(card.assemblyBlocks) ? card.assemblyBlocks.map(b => ({
+      ...b,
+      image: b.image ? 1 : null
+    })) : [];
     return {
       ...card,
-      slots: card.slots.map(s => ({
-        ...s,
-        image: s.image ? 1 : null
-      }))
+      slots: strippedSlots,
+      assemblyBlocks: strippedBlocks
     };
   };
 
@@ -197,6 +203,19 @@ class StorageService {
                 }
               });
             }
+            if (Array.isArray(card.assemblyBlocks)) {
+              card.assemblyBlocks.forEach(block => {
+                const key = `${tab}_${card.id}_assembly_${block.id}`;
+                if (map.has(key)) {
+                  block.image = map.get(key);
+                } else if (block.image && typeof block.image === 'string' && block.image.startsWith('data:image')) {
+                  idbStorage.setScreenshot(key, block.image);
+                  migratedCount++;
+                } else {
+                  block.image = null;
+                }
+              });
+            }
           });
         }
       });
@@ -237,7 +256,14 @@ class StorageService {
             ];
           }
 
-          // 3. Сброс всех статусов
+          // 3. Сброс сборки скриншотов
+          if (Array.isArray(card.assemblyBlocks)) {
+            card.assemblyBlocks.forEach(b => idbStorage.deleteScreenshot(`${tab}_${card.id}_assembly_${b.id}`));
+          }
+          card.assemblyBlocks = [];
+          card.isAssemblyMode = false;
+
+          // 4. Сброс всех статусов
           if (tab === 'merchants') {
             card.status = { hasGift: false, isImportant: false };
           } else if (tab === 'bosses') {
@@ -278,6 +304,13 @@ class StorageService {
                 card.slots.forEach(slot => {
                   if (slot.image && typeof slot.image === 'string' && slot.image.startsWith('data:image')) {
                     idbStorage.setScreenshot(`${tab}_${card.id}_${slot.id}`, slot.image);
+                  }
+                });
+              }
+              if (Array.isArray(card.assemblyBlocks)) {
+                card.assemblyBlocks.forEach(block => {
+                  if (block.image && typeof block.image === 'string' && block.image.startsWith('data:image')) {
+                    idbStorage.setScreenshot(`${tab}_${card.id}_assembly_${block.id}`, block.image);
                   }
                 });
               }
@@ -435,10 +468,84 @@ class StorageService {
   deleteCard(tab, cardId) {
     if (!this.data[tab]) return false;
     const card = this.getCard(tab, cardId);
-    if (card && Array.isArray(card.slots)) {
-      card.slots.forEach(s => idbStorage.deleteScreenshot(`${tab}_${cardId}_${s.id}`));
+    if (card) {
+      if (Array.isArray(card.slots)) {
+        card.slots.forEach(s => idbStorage.deleteScreenshot(`${tab}_${cardId}_${s.id}`));
+      }
+      if (Array.isArray(card.assemblyBlocks)) {
+        card.assemblyBlocks.forEach(b => idbStorage.deleteScreenshot(`${tab}_${cardId}_assembly_${b.id}`));
+      }
     }
     this.data[tab] = this.data[tab].filter(c => c.id !== cardId);
+    this.notify();
+    return true;
+  }
+
+  // --- SCREENSHOT ASSEMBLY MODE METHODS ---
+
+  // Toggle assembly mode for a card
+  toggleAssemblyMode(tab, cardId, forcedState) {
+    const card = this.getCard(tab, cardId);
+    if (!card) return false;
+    card.isAssemblyMode = forcedState !== undefined ? Boolean(forcedState) : !card.isAssemblyMode;
+    if (!Array.isArray(card.assemblyBlocks)) {
+      card.assemblyBlocks = [];
+    }
+    this.notify();
+    return card.isAssemblyMode;
+  }
+
+  // Add a new screenshot block to the card assembly (places on level below)
+  addAssemblyBlock(tab, cardId, imageDataUrl, customLabel) {
+    const card = this.getCard(tab, cardId);
+    if (!card) return null;
+    if (!Array.isArray(card.assemblyBlocks)) {
+      card.assemblyBlocks = [];
+    }
+    const blockId = `ab_${Date.now()}_${Math.random().toString(36).substr(2, 4)}`;
+    const newBlock = {
+      id: blockId,
+      image: imageDataUrl,
+      label: customLabel || `Вкладка ${card.assemblyBlocks.length + 1}`
+    };
+    card.assemblyBlocks.push(newBlock);
+    idbStorage.setScreenshot(`${tab}_${cardId}_assembly_${blockId}`, imageDataUrl);
+    this.notify();
+    return newBlock;
+  }
+
+  // Delete a specific block from the card assembly
+  deleteAssemblyBlock(tab, cardId, blockId) {
+    const card = this.getCard(tab, cardId);
+    if (!card || !Array.isArray(card.assemblyBlocks)) return false;
+    card.assemblyBlocks = card.assemblyBlocks.filter(b => b.id !== blockId);
+    idbStorage.deleteScreenshot(`${tab}_${cardId}_assembly_${blockId}`);
+    this.notify();
+    return true;
+  }
+
+  // Move block up (-1) or down (+1) in assembly sequence
+  moveAssemblyBlock(tab, cardId, blockId, delta) {
+    const card = this.getCard(tab, cardId);
+    if (!card || !Array.isArray(card.assemblyBlocks)) return false;
+    const index = card.assemblyBlocks.findIndex(b => b.id === blockId);
+    if (index === -1) return false;
+    const newIndex = index + delta;
+    if (newIndex < 0 || newIndex >= card.assemblyBlocks.length) return false;
+    const [moved] = card.assemblyBlocks.splice(index, 1);
+    card.assemblyBlocks.splice(newIndex, 0, moved);
+    this.notify();
+    return true;
+  }
+
+  // Clear all blocks in card assembly
+  clearAssembly(tab, cardId) {
+    const card = this.getCard(tab, cardId);
+    if (!card || !Array.isArray(card.assemblyBlocks)) return false;
+    card.assemblyBlocks.forEach(b => {
+      idbStorage.deleteScreenshot(`${tab}_${cardId}_assembly_${b.id}`);
+    });
+    card.assemblyBlocks = [];
     this.notify();
     return true;
   }

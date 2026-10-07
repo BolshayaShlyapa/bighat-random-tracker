@@ -12,19 +12,30 @@ class PasteHandler {
 
   // Set currently selected card and slot for paste
   setActiveTarget(tab, cardId, slotId, element) {
-    // Remove active styling from previously selected slots (ignoring demo slot in help modal)
-    document.querySelectorAll('.slot-active-target:not(.instruction-demo-slot)').forEach(el => {
-      el.classList.remove('slot-active-target');
-      const hint = el.querySelector('.slot-paste-hint');
-      if (hint) hint.innerHTML = 'Нажмите для выбора этого слота, а затем <span class="kbd-badge">Ctrl + V</span>';
-    });
+    // Remove active styling from previously selected slots and assembly targets
+    this.clearActiveTarget();
 
-    this.activeTarget = { tab, cardId, slotId };
+    this.activeTarget = { tab, cardId, slotId, isAssembly: false };
 
     if (element) {
       element.classList.add('slot-active-target');
       const hint = element.querySelector('.slot-paste-hint');
       if (hint) hint.innerHTML = '⚡ Слот выбран: нажмите <span class="kbd-badge">Ctrl + V</span> для вставки (или <span class="kbd-badge">Esc</span> для отмены)';
+    }
+  }
+
+  // Set currently selected assembly container for rapid sequential paste
+  setActiveAssemblyTarget(tab, cardId, element) {
+    this.clearActiveTarget();
+
+    this.activeTarget = { tab, cardId, isAssembly: true };
+
+    if (element) {
+      element.classList.add('assembly-active-target');
+      const hint = element.querySelector('.assembly-paste-zone-sub');
+      if (hint) {
+        hint.innerHTML = '⚡ Режим сборки активен: нажмите <span class="kbd-badge">Ctrl + V</span> для вставки следующей вкладки ниже (или <span class="kbd-badge">Esc</span> для отмены)';
+      }
     }
   }
 
@@ -35,12 +46,17 @@ class PasteHandler {
       const hint = el.querySelector('.slot-paste-hint');
       if (hint) hint.innerHTML = 'Нажмите для выбора этого слота, а затем <span class="kbd-badge">Ctrl + V</span>';
     });
+    document.querySelectorAll('.assembly-active-target').forEach(el => {
+      el.classList.remove('assembly-active-target');
+      const hint = el.querySelector('.assembly-paste-zone-sub');
+      if (hint) hint.innerHTML = 'Нажмите сюда для активации вставки или перетащите файл';
+    });
   }
 
   initGlobalListeners() {
     // Global Paste Event Listener
     window.addEventListener('paste', async (e) => {
-      // IF NO SLOT IS SELECTED, DO NOTHING!
+      // IF NO SLOT/ASSEMBLY IS SELECTED, DO NOTHING!
       if (!this.activeTarget) {
         return;
       }
@@ -64,7 +80,7 @@ class PasteHandler {
         return;
       }
 
-      // We have an image in clipboard and an active slot selected!
+      // We have an image in clipboard and an active target selected!
       e.preventDefault();
 
       const target = this.activeTarget;
@@ -72,6 +88,25 @@ class PasteHandler {
         const optimizedDataUrl = await this.optimizeImage(imageFile);
         const card = storage.getCard(target.tab, target.cardId);
         const targetName = card ? card.name : 'Карточка';
+
+        if (target.isAssembly) {
+          // Sequential shop tab assembly: automatically places on level below!
+          storage.addAssemblyBlock(target.tab, target.cardId, optimizedDataUrl);
+          const updatedCard = storage.getCard(target.tab, target.cardId);
+          const count = updatedCard && updatedCard.assemblyBlocks ? updatedCard.assemblyBlocks.length : 1;
+          this.showToast(`🔥 Вкладка ${count} добавлена в сборку: ${targetName}`, 'success');
+          this.playSoulAudio();
+
+          // Retain active target so user can immediately paste subsequent tabs below!
+          setTimeout(() => {
+            const container = document.querySelector(`.assembly-canvas-container[data-card-id="${target.cardId}"]`);
+            if (container) {
+              const pasteZone = container.querySelector('.assembly-paste-zone');
+              this.setActiveAssemblyTarget(target.tab, target.cardId, pasteZone || container);
+            }
+          }, 40);
+          return;
+        }
 
         storage.setSlotImage(target.tab, target.cardId, target.slotId, optimizedDataUrl);
         this.clearActiveTarget();
@@ -90,9 +125,13 @@ class PasteHandler {
       }
     });
 
-    // Clicking outside clears active slot selection
+    // Clicking outside clears active target selection
     document.addEventListener('click', (e) => {
-      if (this.activeTarget && !e.target.closest('.screenshot-slot') && !e.target.closest('.modal-window')) {
+      if (this.activeTarget && 
+          !e.target.closest('.screenshot-slot') && 
+          !e.target.closest('.assembly-canvas-container') && 
+          !e.target.closest('.btn-toggle-assembly-mode') &&
+          !e.target.closest('.modal-window')) {
         this.clearActiveTarget();
       }
     });
@@ -162,6 +201,77 @@ class PasteHandler {
         }
       }
     });
+  }
+
+  // Handle Drag & Drop on assembly canvas container or drop zone
+  attachAssemblyDragAndDrop(element, tab, cardId) {
+    if (!element) return;
+
+    element.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      element.classList.add('drag-over');
+    });
+
+    element.addEventListener('dragleave', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      element.classList.remove('drag-over');
+    });
+
+    element.addEventListener('drop', async (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      element.classList.remove('drag-over');
+
+      const files = Array.from(e.dataTransfer.files || []).filter(f => f.type.startsWith('image/'));
+      if (files.length > 0) {
+        let addedCount = 0;
+        for (const f of files) {
+          try {
+            const optimized = await this.optimizeImage(f);
+            storage.addAssemblyBlock(tab, cardId, optimized);
+            addedCount++;
+          } catch (err) {
+            console.error('Failed to add dropped file to assembly:', err);
+          }
+        }
+        if (addedCount > 0) {
+          const card = storage.getCard(tab, cardId);
+          this.showToast(`🔥 Добавлено в сборку: ${addedCount} вкладок (${card ? card.name : ''})`, 'success');
+          this.playSoulAudio();
+        }
+      }
+    });
+  }
+
+  // Open native file selector for assembly mode (allows multi-select)
+  selectFilesForAssembly(tab, cardId) {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    input.multiple = true;
+    input.onchange = async (e) => {
+      const files = Array.from(e.target.files || []).filter(f => f.type.startsWith('image/'));
+      if (files.length > 0) {
+        let addedCount = 0;
+        for (const file of files) {
+          try {
+            const optimized = await this.optimizeImage(file);
+            storage.addAssemblyBlock(tab, cardId, optimized);
+            addedCount++;
+          } catch (err) {
+            console.error('Failed to add chosen file to assembly:', err);
+          }
+        }
+        if (addedCount > 0) {
+          const card = storage.getCard(tab, cardId);
+          this.showToast(`🔥 Добавлено в сборку: ${addedCount} вкладок (${card ? card.name : ''})`, 'success');
+          this.playSoulAudio();
+        }
+      }
+    };
+    input.click();
   }
 
   // Open native file selector for a slot

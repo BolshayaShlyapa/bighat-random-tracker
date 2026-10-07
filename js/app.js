@@ -9,6 +9,7 @@ import { tagPicker } from './tag-picker.js';
 import { bossPicker } from './boss-picker.js';
 import { lightbox } from './lightbox.js';
 import { confirmDialog } from './confirm-dialog.js';
+import { stitchAssemblyBlocks, downloadStitchedAssembly } from './assembly-stitcher.js';
 
 class App {
   constructor() {
@@ -787,6 +788,54 @@ class App {
       `;
     }).join('');
 
+    const isAssembly = Boolean(card.isAssemblyMode);
+    const assemblyBlocks = Array.isArray(card.assemblyBlocks) ? card.assemblyBlocks : [];
+
+    const assemblyBlocksHtml = assemblyBlocks.map((block, index) => {
+      const hasValidImg = block.image && typeof block.image === 'string' && (
+        block.image.startsWith('data:image') ||
+        block.image.startsWith('http') ||
+        block.image.startsWith('./') ||
+        block.image.startsWith('/') ||
+        block.image.startsWith('blob:')
+      );
+      const isPending = !hasValidImg && (block.image === 1 || block.image === true);
+
+      return `
+        <div class="assembly-block-item" data-block-id="${block.id}" data-index="${index}">
+          <div class="assembly-block-header">
+            <div class="assembly-block-badge-group">
+              <span class="assembly-level-badge" title="Уровень ${index + 1}">${index + 1}</span>
+              <span class="assembly-level-title">${block.label || `Вкладка ${index + 1}`}</span>
+            </div>
+            <div class="assembly-block-actions">
+              ${index > 0 ? `<button type="button" class="btn-block-action btn-block-up" title="Поднять уровень выше" data-block-id="${block.id}">▲</button>` : ''}
+              ${index < assemblyBlocks.length - 1 ? `<button type="button" class="btn-block-action btn-block-down" title="Опустить уровень ниже" data-block-id="${block.id}">▼</button>` : ''}
+              <button type="button" class="btn-block-action btn-block-delete" title="Удалить этот блок" data-block-id="${block.id}">&times;</button>
+            </div>
+          </div>
+          <div class="assembly-block-body">
+            ${hasValidImg ? `
+              <div class="assembly-thumb-container" title="Нажмите для просмотра всей сборки в Lightbox">
+                <img src="${block.image}" alt="Вкладка ${index + 1}" class="assembly-block-thumb" loading="lazy" onload="if(this.naturalWidth) this.style.width = Math.round(this.naturalWidth / 1.5) + 'px';" />
+                <div class="assembly-thumb-zoom-hint">
+                  <span class="assembly-hint-icon">🔍</span>
+                  <span class="assembly-hint-text">Просмотр сборки</span>
+                </div>
+              </div>
+            ` : isPending ? `
+              <div class="assembly-thumb-loading">
+                <span class="slot-loading-sparkle">⏳</span>
+                <span class="slot-loading-text">Загрузка блока...</span>
+              </div>
+            ` : `
+              <div class="assembly-thumb-empty">Изображение отсутствует</div>
+            `}
+          </div>
+        </div>
+      `;
+    }).join('');
+
     cardEl.innerHTML = `
       <!-- LEFT COLUMN (Fixed ~220px) as per wireframe -->
       <div class="card-left-column">
@@ -819,21 +868,79 @@ class App {
         </div>
       </div>
 
-      <!-- RIGHT COLUMN (Screenshot slots + tags) as per wireframe -->
+      <!-- RIGHT COLUMN (Screenshot slots / Assembly + tags) -->
       <div class="card-right-column">
         ${bossSpawnRowHtml}
 
-        <!-- Screenshot Slots List -->
-        <div class="screenshot-slots-container">
-          ${slotsHtml}
-        </div>
+        ${isAssembly ? `
+          <!-- Assembly Canvas Container -->
+          <div class="assembly-canvas-container" data-card-id="${card.id}" data-tab="${tab}">
+            <!-- Assembly Header Toolbar -->
+            <div class="assembly-toolbar">
+              <div class="assembly-toolbar-left">
+                <span class="assembly-mode-tag">🧩 Режим сборки скриншота</span>
+                <span class="assembly-blocks-count">${assemblyBlocks.length > 0 ? `(${assemblyBlocks.length} ${assemblyBlocks.length === 1 ? 'вкладка' : (assemblyBlocks.length < 5 ? 'вкладки' : 'вкладок')})` : '(0 вкладок)'}</span>
+              </div>
+              <div class="assembly-toolbar-actions">
+                ${assemblyBlocks.length > 0 ? `
+                  <button type="button" class="bighat-btn btn-xs btn-outline-gold btn-assembly-preview" title="Открыть весь собранный скриншот магазина в Lightbox">
+                    🔍 Просмотр сборки
+                  </button>
+                  <button type="button" class="bighat-btn btn-xs btn-outline-gold btn-assembly-download" title="Скачать объединенный скриншот (.png)">
+                    💾 Скачать PNG
+                  </button>
+                  <button type="button" class="bighat-btn btn-xs btn-outline-danger btn-assembly-clear" title="Удалить все скриншоты в сборке">
+                    🗑 Очистить
+                  </button>
+                ` : ''}
+              </div>
+            </div>
 
-        <!-- Add Slot Button (up to 8 slots for merchants, allowing 6th slot) -->
-        ${card.slots && (tab === 'merchants' ? card.slots.length < 8 : card.slots.length < 6) ? `
-          <button type="button" class="btn-add-slot-row" data-card-id="${card.id}" data-tab="${tab}">
-            + Добавить слот для скриншота
+            <!-- Assembly Blocks List (Stacked vertically, each on a level below) -->
+            <div class="assembly-blocks-list ${assemblyBlocks.length === 0 ? 'is-empty' : ''}">
+              ${assemblyBlocksHtml}
+            </div>
+
+            <!-- Next-Level Paste Target Drop Zone -->
+            <div class="assembly-paste-zone ${assemblyBlocks.length === 0 ? 'is-empty-zone' : ''}" data-card-id="${card.id}" data-tab="${tab}">
+              <div class="assembly-paste-zone-inner">
+                <div class="assembly-paste-zone-icon">&#128248;</div>
+                <div class="assembly-paste-zone-info">
+                  <span class="assembly-paste-zone-title">
+                    ${assemblyBlocks.length === 0
+                      ? 'Скопируйте первую вкладку торговца (<span class="kbd-badge">Win + Shift + S</span>) и нажмите <span class="kbd-badge">Ctrl + V</span>'
+                      : `Скопируйте следующую вкладку (<span class="kbd-badge">Win + Shift + S</span>) и нажмите <span class="kbd-badge">Ctrl + V</span> — она встанет на уровень ${assemblyBlocks.length + 1} ниже`}
+                  </span>
+                  <span class="assembly-paste-zone-sub">
+                    Нажмите сюда для активации или перетащите файл
+                  </span>
+                </div>
+                <div class="assembly-paste-zone-actions">
+                  <button type="button" class="bighat-btn btn-xs btn-outline-gold btn-assembly-upload-file" title="Загрузить скриншот из файла">
+                    Загрузить файл
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        ` : `
+          <!-- Screenshot Slots List -->
+          <div class="screenshot-slots-container">
+            ${slotsHtml}
+          </div>
+        `}
+
+        <!-- Slot & Assembly Actions Row (Side-by-side buttons) -->
+        <div class="card-slot-actions-row">
+          ${!isAssembly && card.slots && (tab === 'merchants' ? card.slots.length < 8 : card.slots.length < 6) ? `
+            <button type="button" class="btn-add-slot-row" data-card-id="${card.id}" data-tab="${tab}">
+              + Добавить слот для скриншота
+            </button>
+          ` : ''}
+          <button type="button" class="btn-toggle-assembly-mode ${isAssembly ? 'is-active' : ''}" data-card-id="${card.id}" data-tab="${tab}" title="${isAssembly ? 'Вернуться к отдельным слотам' : 'Перейти в режим сборки всех вкладок на едином скриншоте'}">
+            ${isAssembly ? '📋 В обычные слоты' : `В режим сборки скриншота${assemblyBlocks.length > 0 ? ` (${assemblyBlocks.length})` : ''}`}
           </button>
-        ` : ''}
+        </div>
 
         <!-- Tags Bar (Wireframe 1 & 3) -->
         <div class="card-tags-footer">
@@ -1007,6 +1114,176 @@ class App {
         e.stopPropagation();
         storage.addSlot(tab, card.id);
         pasteHandler.showToast('➕ Слот добавлен', 'info');
+      });
+    }
+
+    // Toggle Assembly Mode Button ("В режим сборки скриншота" / "В обычные слоты")
+    const toggleAssemblyBtn = cardEl.querySelector('.btn-toggle-assembly-mode');
+    if (toggleAssemblyBtn) {
+      toggleAssemblyBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const nextState = storage.toggleAssemblyMode(tab, card.id);
+        if (nextState) {
+          pasteHandler.showToast('🧩 Включен режим сборки скриншота', 'info');
+          // Automatically focus assembly target so user can paste immediately
+          setTimeout(() => {
+            const container = document.querySelector(`.assembly-canvas-container[data-card-id="${card.id}"]`);
+            if (container) {
+              const pasteZone = container.querySelector('.assembly-paste-zone');
+              pasteHandler.setActiveAssemblyTarget(tab, card.id, pasteZone || container);
+            }
+          }, 40);
+        } else {
+          pasteHandler.showToast('📋 Переключено в обычные слоты', 'info');
+          pasteHandler.clearActiveTarget();
+        }
+      });
+    }
+
+    // Assembly Mode Interactions (when card is in assembly mode)
+    if (card.isAssemblyMode) {
+      const container = cardEl.querySelector('.assembly-canvas-container');
+      const pasteZone = cardEl.querySelector('.assembly-paste-zone');
+
+      if (pasteZone) {
+        pasteZone.addEventListener('click', (e) => {
+          if (e.target.closest('button')) return;
+          pasteHandler.setActiveAssemblyTarget(tab, card.id, pasteZone);
+        });
+
+        // Attach drag & drop onto paste zone
+        pasteHandler.attachAssemblyDragAndDrop(pasteZone, tab, card.id);
+
+        // Upload file button in paste zone
+        const uploadFileBtn = pasteZone.querySelector('.btn-assembly-upload-file');
+        if (uploadFileBtn) {
+          uploadFileBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            pasteHandler.selectFilesForAssembly(tab, card.id);
+          });
+        }
+      }
+
+      // Preview entire assembled composite in Lightbox
+      const previewBtn = cardEl.querySelector('.btn-assembly-preview');
+      if (previewBtn) {
+        previewBtn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          const stitched = await stitchAssemblyBlocks(card.assemblyBlocks);
+          if (stitched) {
+            lightbox.open({
+              tab,
+              cardId: card.id,
+              slotId: 'assembly',
+              imageSrc: stitched,
+              title: `${card.name} — Полный магазин (${(card.assemblyBlocks || []).length} вкладок)`
+            });
+          } else {
+            pasteHandler.showToast('⚠️ Сборка пуста — добавьте хотя бы один скриншот', 'warning');
+          }
+        });
+      }
+
+      // Download entire assembled composite as single PNG file
+      const downloadBtn = cardEl.querySelector('.btn-assembly-download');
+      if (downloadBtn) {
+        downloadBtn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          const stitched = await stitchAssemblyBlocks(card.assemblyBlocks);
+          if (stitched) {
+            downloadStitchedAssembly(card.name, stitched);
+            pasteHandler.showToast('💾 Скриншот магазина сохранён', 'success');
+          }
+        });
+      }
+
+      // Clear entire assembly
+      const clearBtn = cardEl.querySelector('.btn-assembly-clear');
+      if (clearBtn) {
+        clearBtn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          const ok = await confirmDialog.confirm({
+            title: 'ОЧИСТКА СБОРКИ',
+            message: 'Вы уверены, что хотите удалить все скриншоты в сборке магазина?',
+            details: 'Все добавленные уровни и вкладки будут удалены.',
+            confirmText: 'Очистить',
+            cancelText: 'Отмена',
+            icon: '🗑',
+            isDanger: true
+          });
+          if (ok) {
+            storage.clearAssembly(tab, card.id);
+            pasteHandler.showToast('🗑 Сборка очищена', 'info');
+          }
+        });
+      }
+
+      // Block-level interactions
+      cardEl.querySelectorAll('.assembly-block-item').forEach(blockEl => {
+        const blockId = blockEl.dataset.blockId;
+
+        // Thumbnail scaling down by 1.5x in pixels while preserving exact aspect ratio
+        const thumbImg = blockEl.querySelector('.assembly-block-thumb');
+        if (thumbImg) {
+          const applyScale = () => {
+            if (thumbImg.naturalWidth) {
+              thumbImg.style.width = Math.round(thumbImg.naturalWidth / 1.5) + 'px';
+              thumbImg.style.maxWidth = '100%';
+              thumbImg.style.height = 'auto';
+            }
+          };
+          if (thumbImg.complete && thumbImg.naturalWidth) {
+            applyScale();
+          } else {
+            thumbImg.addEventListener('load', applyScale, { once: true });
+          }
+        }
+
+        // Clicking thumbnail opens entire composite in Lightbox
+        const thumbWrap = blockEl.querySelector('.assembly-thumb-container');
+        if (thumbWrap) {
+          thumbWrap.addEventListener('click', async (e) => {
+            if (e.target.closest('button')) return;
+            const stitched = await stitchAssemblyBlocks(card.assemblyBlocks);
+            if (stitched) {
+              lightbox.open({
+                tab,
+                cardId: card.id,
+                slotId: 'assembly',
+                imageSrc: stitched,
+                title: `${card.name} — Полный магазин (${(card.assemblyBlocks || []).length} вкладок)`
+              });
+            }
+          });
+        }
+
+        // Delete single block
+        const delBtn = blockEl.querySelector('.btn-block-delete');
+        if (delBtn) {
+          delBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            storage.deleteAssemblyBlock(tab, card.id, blockId);
+            pasteHandler.showToast('🗑 Блок удалён из сборки', 'info');
+          });
+        }
+
+        // Move block up
+        const upBtn = blockEl.querySelector('.btn-block-up');
+        if (upBtn) {
+          upBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            storage.moveAssemblyBlock(tab, card.id, blockId, -1);
+          });
+        }
+
+        // Move block down
+        const downBtn = blockEl.querySelector('.btn-block-down');
+        if (downBtn) {
+          downBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            storage.moveAssemblyBlock(tab, card.id, blockId, 1);
+          });
+        }
       });
     }
 

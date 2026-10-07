@@ -1301,6 +1301,345 @@
   background: rgba(212, 175, 55, 0.05);
 }
 
+/* Card slot actions container (side-by-side buttons) */
+.card-slot-actions-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 6px;
+  margin-bottom: 8px;
+}
+
+.btn-toggle-assembly-mode {
+  align-self: flex-start;
+  background: rgba(212, 175, 55, 0.06);
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  border-radius: 20px;
+  color: #d8c29d;
+  font-family: 'Alegreya Sans SC', sans-serif;
+  font-weight: 500;
+  letter-spacing: 0.8px;
+  font-size: 13px;
+  padding: 5px 16px;
+  cursor: pointer;
+  transition: var(--transition);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  user-select: none;
+}
+
+.btn-toggle-assembly-mode:hover {
+  border-color: var(--gold-border);
+  color: var(--gold-light);
+  background: rgba(212, 175, 55, 0.12);
+  box-shadow: 0 0 10px rgba(212, 175, 55, 0.2);
+}
+
+.btn-toggle-assembly-mode.is-active {
+  background: rgba(212, 175, 55, 0.15);
+  border-color: var(--gold-border);
+  color: #fff2c4;
+  box-shadow: 0 0 12px rgba(212, 175, 55, 0.25);
+}
+
+/* --------------------------------------------------------------------------
+   SCREENSHOT ASSEMBLY MODE (Image Stitched Builder)
+   -------------------------------------------------------------------------- */
+.assembly-canvas-container {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: #080b12;
+  border: 1px solid rgba(212, 175, 55, 0.16);
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 8px;
+  transition: var(--transition);
+}
+
+.assembly-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.assembly-toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.assembly-mode-tag {
+  font-family: 'Cinzel', serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: var(--gold-light);
+}
+
+.assembly-blocks-count {
+  font-family: 'Alegreya Sans SC', sans-serif;
+  font-size: 12px;
+  color: #8a857b;
+}
+
+.assembly-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Blocks List (Image 2 - Left-aligned, vertically stacked levels) */
+.assembly-blocks-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+.assembly-blocks-list.is-empty {
+  display: none;
+}
+
+.assembly-block-item {
+  display: flex;
+  flex-direction: column;
+  background: rgba(14, 19, 30, 0.9);
+  border: 1px solid rgba(212, 175, 55, 0.15);
+  border-radius: 6px;
+  padding: 8px 10px;
+  transition: border-color 0.2s ease;
+}
+
+.assembly-block-item:hover {
+  border-color: rgba(212, 175, 55, 0.35);
+}
+
+.assembly-block-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.assembly-block-badge-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Red/Crimson badge resembling user's Image 2 numbers */
+.assembly-level-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  background: linear-gradient(135deg, #7c1a1a, #4a0d0d);
+  border: 1px solid #c53030;
+  border-radius: 4px;
+  color: #ffd6d6;
+  font-family: 'Cinzel', serif;
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: 0 0 6px rgba(197, 48, 48, 0.4);
+}
+
+.assembly-level-title {
+  font-family: 'Alegreya Sans SC', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  color: #d1c7b7;
+  letter-spacing: 0.5px;
+}
+
+.assembly-block-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.btn-block-action {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  color: #8e887e;
+  font-size: 11px;
+  padding: 2px 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  line-height: 1;
+}
+
+.btn-block-action:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.btn-block-action.btn-block-delete:hover {
+  background: rgba(220, 38, 38, 0.2);
+  color: #ef4444;
+  border-color: #ef4444;
+}
+
+.assembly-block-body {
+  display: flex;
+  justify-content: flex-start;
+  align-items: flex-start;
+  width: 100%;
+  overflow-x: auto;
+}
+
+.assembly-thumb-container {
+  position: relative;
+  display: inline-block;
+  background: #040609;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 4px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.assembly-thumb-container:hover {
+  border-color: var(--gold-border);
+  box-shadow: 0 0 14px rgba(212, 175, 55, 0.25);
+}
+
+.assembly-block-thumb {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: crisp-edges;
+}
+
+.assembly-thumb-zoom-hint {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--gold-light);
+  font-family: 'Alegreya Sans SC', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.assembly-thumb-container:hover .assembly-thumb-zoom-hint {
+  opacity: 1;
+}
+
+.assembly-thumb-loading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px;
+  color: var(--gold-light);
+  font-family: 'Alegreya Sans SC', sans-serif;
+  font-size: 13px;
+  animation: emberPulse 1.8s infinite;
+}
+
+/* Assembly Paste Zone (Drop Target for Next Level) */
+.assembly-paste-zone {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 14px;
+  background: rgba(16, 22, 34, 0.6);
+  border: 1px dashed rgba(212, 175, 55, 0.25);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  user-select: none;
+}
+
+.assembly-paste-zone:hover {
+  border-color: var(--gold-border);
+  background: rgba(212, 175, 55, 0.05);
+}
+
+.assembly-paste-zone.is-empty-zone {
+  padding: 16px;
+  background: rgba(16, 22, 34, 0.85);
+  border-width: 1.5px;
+}
+
+.assembly-paste-zone.assembly-active-target,
+.assembly-paste-zone.pulse-active {
+  border-color: var(--gold-border);
+  border-style: solid;
+  background: rgba(212, 175, 55, 0.08);
+  box-shadow: 0 0 16px rgba(212, 175, 55, 0.3);
+  animation: emberPulse 1.8s infinite;
+}
+
+.assembly-paste-zone.drag-over {
+  border-color: #68d391;
+  background: rgba(104, 211, 145, 0.1);
+  box-shadow: 0 0 16px rgba(104, 211, 145, 0.3);
+}
+
+.assembly-paste-zone-inner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.assembly-paste-zone-icon {
+  font-size: 20px;
+  opacity: 0.85;
+}
+
+.assembly-paste-zone-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+}
+
+.assembly-paste-zone-title {
+  font-family: 'Cinzel', serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #dfd7c5;
+}
+
+.assembly-paste-zone.assembly-active-target .assembly-paste-zone-title {
+  color: var(--gold-light);
+}
+
+.assembly-paste-zone-sub {
+  font-family: 'Alegreya Sans SC', sans-serif;
+  font-size: 12px;
+  color: #8c867c;
+}
+
+.assembly-paste-zone.assembly-active-target .assembly-paste-zone-sub {
+  color: #f7e2a9;
+}
+
+.assembly-paste-zone-actions {
+  display: flex;
+  align-items: center;
+}
+
 /* --------------------------------------------------------------------------
    TAGS FOOTER (Wireframes 1, 2, 3: "png, png, +")
    -------------------------------------------------------------------------- */

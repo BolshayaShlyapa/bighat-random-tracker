@@ -161,17 +161,22 @@ class ImageLightbox {
 
   async deleteImage() {
     if (!this.currentContext) return;
+    const isAssembly = this.currentContext.slotId === 'assembly';
     const ok = await confirmDialog.confirm({
-      title: 'УДАЛЕНИЕ СКРИНШОТА',
-      message: 'Вы уверены, что хотите удалить этот скриншот?',
-      confirmText: 'Удалить',
+      title: isAssembly ? 'ОЧИСТКА СБОРКИ' : 'УДАЛЕНИЕ СКРИНШОТА',
+      message: isAssembly ? 'Очистить всю сборку этого магазина?' : 'Вы уверены, что хотите удалить этот скриншот?',
+      confirmText: isAssembly ? 'Очистить' : 'Удалить',
       cancelText: 'Отмена',
       icon: '🗑',
       isDanger: true
     });
     if (ok) {
       const { tab, cardId, slotId } = this.currentContext;
-      storage.removeSlotImage(tab, cardId, slotId);
+      if (isAssembly) {
+        storage.clearAssembly(tab, cardId);
+      } else {
+        storage.removeSlotImage(tab, cardId, slotId);
+      }
       this.close();
     }
   }
