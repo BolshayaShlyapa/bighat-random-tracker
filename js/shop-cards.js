@@ -99,6 +99,9 @@ export async function drawCard(entry) {
     ctx.strokeText(value,x,y,width); ctx.fillStyle=color; ctx.fillText(value,x,y,width);
   }
   caption(String(entry.quantity ?? '?'),131,125,34,'right','#e3dfd4',120);
+  if (!entry.trade && entry.condition) {
+    caption('★',16,30,22,'left','#e5c158',24);
+  }
   if (entry.trade) {
     caption('Обмен',131,161,28,'right','#e5c158',125);
   } else {

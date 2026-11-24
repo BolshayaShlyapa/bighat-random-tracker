@@ -75,6 +75,21 @@ class IdbStorage {
     });
   }
 
+  async pruneRunArchives(maxCount = 10) {
+    const db = await this.dbPromise;
+    if (!db) return 0;
+    const keys = await this.runArchives();
+    if (keys.length <= maxCount) return 0;
+    const toDelete = keys.slice(maxCount);
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('randomizer', 'readwrite');
+      const store = tx.objectStore('randomizer');
+      for (const key of toDelete) store.delete(key);
+      tx.oncomplete = () => resolve(toDelete.length);
+      tx.onabort = () => reject(tx.error || new Error('Удаление архивов отменено'));
+    });
+  }
+
   async getScreenshot(key) {
     try {
       const db = await this.dbPromise;

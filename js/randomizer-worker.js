@@ -25,7 +25,7 @@ self.onmessage = async ({data}) => {
     const known = prior && prior[1]===hashes[1] && prior[2]===hashes[2];
     if (prior && !known) throw new Error('Для этого items-файла ранее зафиксированы другие хеши PARAM');
     const nearGeneration=f=>Math.abs(f.lastModified-time)<=5*60*1000;
-    const coherentTimes=[file,enemy,shop].every(nearGeneration) && (hashes[2]===control[2] || nearGeneration(item));
+    const coherentTimes=[file,enemy,shop].every(nearGeneration);
     const sheet = new TextDecoder().decode(buffers[0]);
     const shops = readParam(buffers[1], 'SHOP_LINEUP_PARAM');
     const items = readParam(buffers[2], 'ITEM_PARAM');

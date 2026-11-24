@@ -351,7 +351,8 @@
               <button id="rz-rescan" class="bighat-btn btn-xs">Проверить папки</button>
               <pre id="rz-stats"></pre><pre id="rz-report" hidden></pre>
               <label>Сохранённый прогресс <select id="rz-archives"></select></label>
-              <button id="rz-backup" class="bighat-btn btn-xs">Скачать забег JSON</button>
+              <div><button id="rz-restore-archive" class="bighat-btn btn-xs btn-gold" disabled>Восстановить забег</button>
+                <button id="rz-backup" class="bighat-btn btn-xs">Скачать забег JSON</button></div>
             </details>
             <button id="rz-manual" class="bighat-btn btn-xs">Начать ручной забег…</button>
           </section>
@@ -463,7 +464,8 @@
 
   <!-- Main Application Script (ES Module) -->
   <dialog id="rz-preview"><h3 id="rz-title"></h3><p id="rz-note"></p><div id="rz-grid"></div>
-    <form method="dialog"><button class="bighat-btn">Отмена</button>
+    <form method="dialog"><button type="button" class="bighat-btn" id="rz-restore-items" hidden>Показать все позиции</button>
+    <button class="bighat-btn">Отмена</button>
     <button type="button" class="bighat-btn btn-gold" id="rz-apply">Применить</button></form></dialog>
   <dialog id="rz-busy" aria-label="Импорт генерации" oncancel="event.preventDefault()">Проверка файлов и сохранение забега…</dialog>
   <script type="module" src="./js/app.js?v=28"></script>

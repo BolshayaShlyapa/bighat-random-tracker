@@ -101,7 +101,10 @@ async function archives() {
   const list=el('rz-archives');
   list.replaceChildren(...keys.map(key=>new Option(new Date(key.split('/')[1]).toLocaleString('ru-RU'),key)));
   if(await idbStorage.getRandomizer('backup')) list.add(new Option('Копия до обновления трекера','backup'));
-  el('rz-backup').disabled=!list.options.length;
+  const hasArchives = list.options.length > 0;
+  el('rz-backup').disabled = !hasArchives;
+  const restoreBtn = el('rz-restore-archive');
+  if (restoreBtn) restoreBtn.disabled = !hasArchives;
 }
 export function bindGenerationSettings() {
   for(const kind of ['sheets','params']) el('rz-'+kind).onclick=async()=>{
@@ -123,6 +126,26 @@ export function bindGenerationSettings() {
     const link=document.createElement('a');link.href=url;
     link.download='bighat-'+backup.savedAt.replace(/:/g,'-')+'.json';link.click();
     setTimeout(()=>URL.revokeObjectURL(url),1000);
+  };
+  const restoreBtn = el('rz-restore-archive');
+  if (restoreBtn) restoreBtn.onclick = async () => {
+    const key = el('rz-archives').value;
+    if (!key) return;
+    const backup = await idbStorage.getRandomizer(key);
+    if (!backup) return;
+    if (!await confirmDialog.confirm({
+      title: 'Восстановление забега',
+      message: 'Восстановить выбранный архивный забег?',
+      details: 'Текущий прогресс будет заменён данными из выбранной резервной копии.',
+      confirmText: 'Восстановить'
+    })) return;
+    const res = await storage.loadRun(backup);
+    if (res.success) {
+      el('rz-status').textContent = 'Архивный забег восстановлен';
+      el('settings-modal').classList.add('modal-hidden');
+    } else {
+      showGenerationError(res.error || 'Не удалось восстановить архив');
+    }
   };
   el('rz-manual').onclick=async()=>{
     if(!await confirmDialog.confirm({title:'Ручной забег',message:'Сохранить предыдущий прогресс и начать пустой ручной забег?',confirmText:'Начать'})) return;

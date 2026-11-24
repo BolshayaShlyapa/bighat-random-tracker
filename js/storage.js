@@ -191,11 +191,17 @@ class StorageService {
     const serialized=JSON.stringify(next);
     // Archive first. The current run has a single localStorage commit point.
     await idbStorage.cacheRandomizer([['run/'+backup.savedAt+'/'+crypto.randomUUID(),backup]]);
-    localStorage.setItem(STORAGE_KEY,serialized);
+    await idbStorage.pruneRunArchives(10);
+    if (next.randomizer?.locations) {
+      await idbStorage.cacheRandomizer([['active-randomizer-locations', next.randomizer.locations]]);
+    }
+    this.saveData(next);
     this.data=next;
     for(const [kind,seed] of Object.entries(next.seeds)) {
       const field=document.getElementById('seed-'+kind);
       if(field) field.value=seed;
+      if(seed) localStorage.setItem('bighat_seed-'+kind, seed);
+      else localStorage.removeItem('bighat_seed-'+kind);
     }
     await idbStorage.clearAll();
     this.notifyListenersOnly();
@@ -204,7 +210,20 @@ class StorageService {
   saveData(data) {
     try {
       const lightweight = stripImagesForLocalStorage(data);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(lightweight));
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(lightweight));
+      } catch (quotaErr) {
+        if (lightweight?.randomizer?.locations) {
+          idbStorage.cacheRandomizer([['active-randomizer-locations', lightweight.randomizer.locations]]).catch(() => {});
+          const slim = {
+            ...lightweight,
+            randomizer: { ...lightweight.randomizer, locationsOffloaded: true, locations: [] }
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(slim));
+        } else {
+          throw quotaErr;
+        }
+      }
     } catch (e) {
       console.error('Failed to save to localStorage:', e);
     }
@@ -212,6 +231,12 @@ class StorageService {
 
   async initIdbSync() {
     try {
+      if (this.data?.randomizer?.locationsOffloaded && (!this.data.randomizer.locations || !this.data.randomizer.locations.length)) {
+        const savedLocations = await idbStorage.getRandomizer('active-randomizer-locations');
+        if (Array.isArray(savedLocations)) {
+          this.data.randomizer.locations = savedLocations;
+        }
+      }
       const map = await idbStorage.getAllScreenshotsMap();
       let migratedCount = 0;
       ['merchants', 'bosses', 'locations'].forEach(tab => {
@@ -370,37 +395,49 @@ class StorageService {
     return exportData;
   }
 
-  // Save full run into saves/ directory on server & download local file copy
+  // Save full run into saves/ directory on server/Tauri & download local file copy
   async saveRun() {
     const exportData = await this.prepareFullRunExport();
     let serverSaved = false;
     let savedInfo = null;
-
-    try {
-      const response = await fetch('/api/save-run', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(exportData)
-      });
-      if (response.ok) {
-        savedInfo = await response.json();
-        if (savedInfo.success) {
-          serverSaved = true;
-        }
-      }
-    } catch (err) {
-      console.warn('Could not save run directly to server saves/ folder:', err);
-    }
 
     const now = new Date();
     const pad = (n) => String(n).padStart(2, '0');
     const timeStamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}_${pad(now.getHours())}-${pad(now.getMinutes())}-${pad(now.getSeconds())}`;
     const seedsStr = [exportData.seeds?.items ? `items_${exportData.seeds.items}` : '', exportData.seeds?.enemies ? `enemies_${exportData.seeds.enemies}` : ''].filter(Boolean).join('_');
     const fallbackFilename = `bighat_run_${timeStamp}${seedsStr ? '_' + seedsStr : ''}.json`;
+    const serialized = JSON.stringify(exportData, null, 2);
+
+    if (window.__TAURI__?.core?.invoke) {
+      try {
+        savedInfo = await window.__TAURI__.core.invoke('save_run_file', { filename: fallbackFilename, content: serialized });
+        if (savedInfo?.success) serverSaved = true;
+      } catch (err) {
+        console.warn('Could not save run via Tauri:', err);
+      }
+    }
+
+    if (!serverSaved) {
+      try {
+        const response = await fetch('/api/save-run', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(exportData)
+        });
+        if (response.ok) {
+          savedInfo = await response.json();
+          if (savedInfo.success) {
+            serverSaved = true;
+          }
+        }
+      } catch (err) {
+        console.warn('Could not save run directly to server saves/ folder:', err);
+      }
+    }
 
     // Also download copy in browser
     try {
-      const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json;charset=utf-8' });
+      const blob = new Blob([serialized], { type: 'application/json;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -478,7 +515,6 @@ class StorageService {
       // 4. Update memory state and localStorage
       parsed.generationHistory=this.data.generationHistory || [];
       this.data = parsed;
-      this.saveData(this.data);
       this.notify();
 
       return { success: true };
@@ -488,8 +524,16 @@ class StorageService {
     }
   }
 
-  // List saved runs available in saves/ folder on the server
+  // List saved runs available in saves/ folder on the server or Tauri
   async listSavedRuns() {
+    if (window.__TAURI__?.core?.invoke) {
+      try {
+        const runs = await window.__TAURI__.core.invoke('list_saved_runs');
+        if (Array.isArray(runs)) return runs;
+      } catch (e) {
+        console.warn('Could not list saved runs via Tauri:', e);
+      }
+    }
     try {
       const res = await fetch('/api/list-runs');
       if (res.ok) {
@@ -502,8 +546,16 @@ class StorageService {
     return [];
   }
 
-  // Load specific run file from server saves/ folder
+  // Load specific run file from server or Tauri saves/ folder
   async loadRunFromServer(filename) {
+    if (window.__TAURI__?.core?.invoke) {
+      try {
+        const text = await window.__TAURI__.core.invoke('read_saved_run', { filename });
+        if (typeof text === 'string') return await this.loadRun(text);
+      } catch (e) {
+        console.warn('Could not load run via Tauri:', e);
+      }
+    }
     try {
       const res = await fetch(`/api/load-run?file=${encodeURIComponent(filename)}`);
       if (!res.ok) throw new Error('Ошибка чтения файла с сервера');

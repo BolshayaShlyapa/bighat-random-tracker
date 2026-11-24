@@ -92,7 +92,15 @@ export function matchShops(sheet, shopRows, items, shopRef, itemRef, icons, prov
     const candidates = referenced.map(id => shopRows.get(id)).filter(Boolean);
     const matches = candidates.filter(row => names.get(row.equipId) === e.name &&
       (e.trade ? row.material > 0 : row.material <= 0 && row.quantity === (e.quantity === '∞' ? 255 : e.quantity)));
-    const chosen = matches.length === 1 ? matches[0] : null;
+    const unclaimed = matches.filter(row => !claims.has(row.rowId));
+    let chosen = null;
+    if (unclaimed.length === 1) {
+      chosen = unclaimed[0];
+    } else if (unclaimed.length > 1 && unclaimed.every(m => m.equipId === unclaimed[0].equipId && m.material === unclaimed[0].material)) {
+      chosen = unclaimed.find(m => m.rate > 0) || unclaimed[0];
+    } else if (matches.length === 1) {
+      chosen = matches[0];
+    }
 
     let item;
     if (chosen) {

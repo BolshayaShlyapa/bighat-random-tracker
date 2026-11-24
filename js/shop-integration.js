@@ -88,21 +88,37 @@ export async function previewShop(card) {
   const chosen=same ? [...existing.filter(b=>b.shopEntry && itemsByLine.has(b.shopEntry.line))
     .map(b=>itemsByLine.get(b.shopEntry.line)),...added] : entries;
   el('rz-title').textContent=card.name;
-  el('rz-note').textContent=same ? 'Обновление сохранит порядок и удалённые позиции.' :
+  const baseNote=same ? 'Обновление сохранит порядок и удалённые позиции.' :
     'Применение заменит ранее собранные автопозиции этого торговца. Ручные скриншоты сохранятся.';
-  if (!snapshot.trusted) el('rz-note').textContent+=' Согласованность файлов не подтверждена. Цены скрыты.';
-  const token=Symbol(); dialog.previewToken=token;
-  const tiles=await Promise.all(chosen.map(drawCard));
-  if (!dialog.open || token!==dialog.previewToken) return;
-  tiles.forEach((tile,i)=>{tile.title=itemDescription(chosen[i]);grid.append(tile);});
-  el('rz-note').textContent+=' Поиск '+lookup.toFixed(1)+' мс · Карточки '+Math.round(performance.now()-start)+' мс';
-  apply.disabled=false;
+  el('rz-note').textContent=baseNote+(snapshot.trusted ? '' : ' Согласованность файлов не подтверждена. Цены скрыты.');
+  const restoreBtn=el('rz-restore-items');
+  if (restoreBtn) restoreBtn.hidden=!(same && chosen.length < entries.length);
+  let selected=chosen;
+  const renderPreview=async list=>{
+    selected=list;
+    apply.disabled=true;
+    grid.replaceChildren();
+    const t0=performance.now();
+    const token=Symbol(); dialog.previewToken=token;
+    const tiles=await Promise.all(list.map(drawCard));
+    if (!dialog.open || token!==dialog.previewToken) return;
+    tiles.forEach((tile,i)=>{tile.title=itemDescription(list[i]);grid.append(tile);});
+    el('rz-note').textContent=baseNote+(snapshot.trusted ? '' : ' Согласованность файлов не подтверждена. Цены скрыты.')+
+      ' Поиск '+lookup.toFixed(1)+' мс · Карточки '+Math.round(performance.now()-t0)+' мс';
+    apply.disabled=false;
+  };
+  if (restoreBtn) restoreBtn.onclick=()=>{
+    restoreBtn.hidden=true;
+    void renderPreview(entries);
+  };
+  await renderPreview(chosen);
   apply.onclick=()=>{
     if (snapshot!==storage.data.randomizer || !storage.data.merchants.includes(card)) {dialog.close();return;}
     const makeBlock=e=>({id:'rz_'+e.line,shopEntry:e});
-    card.assemblyBlocks=same ? [...existing.filter(b=>!b.shopEntry || itemsByLine.has(b.shopEntry.line))
-      .map(b=>b.shopEntry ? {...b,shopEntry:itemsByLine.get(b.shopEntry.line)} : b),...added.map(makeBlock)] :
-      [...existing.filter(b=>!b.shopEntry),...chosen.map(makeBlock)];
+    const fullMode = !same || selected === entries;
+    card.assemblyBlocks=fullMode ? [...existing.filter(b=>!b.shopEntry),...selected.map(makeBlock)] :
+      [...existing.filter(b=>!b.shopEntry || itemsByLine.has(b.shopEntry.line))
+        .map(b=>b.shopEntry ? {...b,shopEntry:itemsByLine.get(b.shopEntry.line)} : b),...added.map(makeBlock)];
     card.shopLines=entries.map(e=>e.line);
     card.shopGeneration=generation; card.isAssemblyMode=true;
     dialog.close(); storage.notify();
