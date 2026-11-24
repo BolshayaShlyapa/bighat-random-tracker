@@ -130,6 +130,20 @@ try {
     // Steel-blue header bar inside new_ui3
     const shopHeaderBox = { x: 100, y: 12, w: 1400, h: 52 };
 
+    function buildCategoryFrame(srcCanvas) {
+      const frameC = document.createElement('canvas');
+      frameC.width = 60;
+      frameC.height = 60;
+      const fctx = frameC.getContext('2d');
+      fctx.drawImage(srcCanvas, 1577, 261, 30, 60, 0, 0, 30, 60);
+      fctx.save();
+      fctx.translate(60, 0);
+      fctx.scale(-1, 1);
+      fctx.drawImage(srcCanvas, 1577, 261, 30, 60, 0, 0, 30, 60);
+      fctx.restore();
+      return frameC.toDataURL('image/png').replace(/^data:image\/png;base64,/, '');
+    }
+
     const results = {
       boxes: { cellBox, hoverBox, pedBox, shopBgBox, shopBgLayerBox, shopHeaderBox },
       files: {
@@ -139,6 +153,7 @@ try {
         'shop_bg.png': cropToPng(u2.c, shopBgBox, 370, 208, 'brightness(0.76)'),
         'shop_bg_layer.png': cropToPng(u2.c, shopBgLayerBox, 293, 166, 'brightness(0.55)'),
         'shop_header.png': cropToPng(u3.c, shopHeaderBox, 700, 26),
+        'cat_frame.png': buildCategoryFrame(u3.c),
       }
     };
 
@@ -152,7 +167,7 @@ try {
   }, catFiles.length);
 
   console.log('Extracted bounding boxes:', JSON.stringify(outputs.boxes, null, 2));
-  for (const name of ['cell.png', 'cell_hover.png', 'pedestal.png', 'shop_bg.png', 'shop_bg_layer.png', 'shop_header.png']) {
+  for (const name of ['cell.png', 'cell_hover.png', 'pedestal.png', 'shop_bg.png', 'shop_bg_layer.png', 'shop_header.png', 'cat_frame.png']) {
     fs.writeFileSync(path.join(outDir, name), Buffer.from(outputs.files[name], 'base64'));
   }
   catFiles.forEach(([, destName], i) => {
