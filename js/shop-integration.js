@@ -1,4 +1,5 @@
 import {attachGenerationToCurrentRun, bindGenerationSettings, hasConfiguredGenerationFolders, showGenerationError} from './generation-import.js';
+import {getItemCategory, sortShopEntries} from './randomizer-data.js';
 import {drawCard} from './shop-cards.js';
 import {storage} from './storage.js';
 
@@ -56,7 +57,14 @@ export function initIntegration() {
   bindGenerationSettings();
 }
 
-function itemDescription(entry) {
+export function itemDescription(entry) {
+  if (entry.purchased) {
+    return [
+      entry.name,
+      'Выкуплено (количество: 0)',
+      'Двойной клик ЛКМ — вернуть в ассортимент'
+    ].join('\n');
+  }
   return [
     entry.name,
     entry.trade ? 'Обмен: ' + (entry.materialName || entry.condition || 'Боссова душа') : '',
@@ -86,8 +94,9 @@ export async function previewShop(card) {
     }
   }
   const start=performance.now();
-  const entries=snapshot.shops?.[merchants[card.id]];
-  if (!entries?.length) throw new Error('В этой генерации для торговца нет позиций.');
+  const rawEntries=snapshot.shops?.[merchants[card.id]];
+  if (!rawEntries?.length) throw new Error('В этой генерации для торговца нет позиций.');
+  const entries=sortShopEntries(rawEntries);
   const lookup=performance.now()-start;
   const dialog=el('rz-preview'), grid=el('rz-grid');
   dialog.showModal(); grid.replaceChildren();
@@ -99,7 +108,10 @@ export async function previewShop(card) {
   const added=entries.filter(e=>!previous.has(e.line));
   const itemsByLine=new Map(entries.map(e=>[e.line,e]));
   const chosen=same ? [...existing.filter(b=>b.shopEntry && itemsByLine.has(b.shopEntry.line))
-    .map(b=>itemsByLine.get(b.shopEntry.line)),...added] : entries;
+    .map(b=>{
+      const fresh=itemsByLine.get(b.shopEntry.line);
+      return b.shopEntry.purchased ? {...fresh, purchased: true} : fresh;
+    }),...added] : entries;
   el('rz-title').textContent=card.name;
   const baseNote=same ? 'Обновление сохранит порядок и удалённые позиции.' :
     'Применение заменит ранее собранные автопозиции этого торговца. Ручные скриншоты сохранятся.';
@@ -107,15 +119,49 @@ export async function previewShop(card) {
   const restoreBtn=el('rz-restore-items');
   if (restoreBtn) restoreBtn.hidden=!(same && chosen.length < entries.length);
   let selected=chosen;
+  const makeCatMarker=cat=>{
+    const marker=document.createElement('div');
+    marker.className='rz-cat-marker';
+    marker.title=cat.label;
+    const img=document.createElement('img');
+    img.src=cat.icon;
+    img.alt=cat.label;
+    marker.append(img);
+    return marker;
+  };
+  const makeCatRow=cat=>{
+    const row=document.createElement('div');
+    row.className='rz-cat-row';
+    row.dataset.category=cat.id;
+    const itemsGrid=document.createElement('div');
+    itemsGrid.className='rz-cat-items';
+    row.append(makeCatMarker(cat), itemsGrid);
+    return {row, itemsGrid};
+  };
   const renderPreview=async list=>{
     selected=list;
     apply.disabled=true;
     grid.replaceChildren();
     const t0=performance.now();
     const token=Symbol(); dialog.previewToken=token;
-    const tiles=await Promise.all(list.map(drawCard));
+    const tiles=await Promise.all(selected.map(drawCard));
     if (!dialog.open || token!==dialog.previewToken) return;
-    tiles.forEach((tile,i)=>{tile.title=itemDescription(list[i]);grid.append(tile);});
+    const groups=new Map();
+    tiles.forEach((tile,i)=>{
+      const entry=selected[i];
+      const cat=getItemCategory(entry);
+      if (!groups.has(cat.id)) groups.set(cat.id,{cat,items:[]});
+      tile.title=itemDescription(entry);
+      const wrap=document.createElement('div');
+      wrap.className='rz-preview-tile';
+      wrap.append(tile);
+      groups.get(cat.id).items.push(wrap);
+    });
+    for (const {cat,items} of [...groups.values()].sort((a,b)=>a.cat.order-b.cat.order)) {
+      const created=makeCatRow(cat);
+      created.itemsGrid.append(...items);
+      grid.append(created.row);
+    }
     el('rz-note').textContent=baseNote+(snapshot.trusted ? '' : ' Согласованность файлов не подтверждена. Цены скрыты.')+
       ' Поиск '+lookup.toFixed(1)+' мс · Карточки '+Math.round(performance.now()-t0)+' мс';
     apply.disabled=false;
@@ -131,7 +177,7 @@ export async function previewShop(card) {
     const fullMode = !same || selected === entries;
     card.assemblyBlocks=fullMode ? [...existing.filter(b=>!b.shopEntry),...selected.map(makeBlock)] :
       [...existing.filter(b=>!b.shopEntry || itemsByLine.has(b.shopEntry.line))
-        .map(b=>b.shopEntry ? {...b,shopEntry:itemsByLine.get(b.shopEntry.line)} : b),...added.map(makeBlock)];
+        .map(b=>b.shopEntry ? {...b,shopEntry: b.shopEntry.purchased ? {...itemsByLine.get(b.shopEntry.line), purchased: true} : itemsByLine.get(b.shopEntry.line)} : b),...added.map(makeBlock)];
     card.shopLines=entries.map(e=>e.line);
     card.shopGeneration=generation; card.isAssemblyMode=true;
     dialog.close(); storage.notify();
@@ -146,11 +192,42 @@ const lazyTiles=new IntersectionObserver(entries=>{
 });
 export function detachShopTiles() {lazyTiles.disconnect();}
 export function attachShopTiles(cardEl,card) {
-  for(const tile of cardEl.querySelectorAll('.rz-thumb')) {
-    const block=card.assemblyBlocks[Number(tile.closest('[data-index]').dataset.index)];
+  const list=cardEl.querySelector('.assembly-blocks-list');
+  if (!list) return;
+  const tileEls=Array.from(cardEl.querySelectorAll('.rz-thumb'));
+  if (!tileEls.length) return;
+  const firstItem=tileEls[0].closest('[data-index]');
+  const anchor=document.createComment('rz-cat-anchor');
+  if (firstItem && firstItem.parentNode===list) list.insertBefore(anchor, firstItem);
+  else list.append(anchor);
+  const groups=new Map();
+  for(const tile of tileEls) {
+    const itemEl=tile.closest('[data-index]');
+    const block=card.assemblyBlocks[Number(itemEl.dataset.index)];
+    const cat=getItemCategory(block.shopEntry);
+    if (!groups.has(cat.id)) groups.set(cat.id,{cat,items:[]});
+    groups.get(cat.id).items.push(itemEl);
     tile.shopEntry=block.shopEntry;
     tile.title=itemDescription(block.shopEntry);
     tile.setAttribute('aria-label',tile.title);
     lazyTiles.observe(tile);
   }
+  for (const {cat,items} of [...groups.values()].sort((a,b)=>a.cat.order-b.cat.order)) {
+    const row=document.createElement('div');
+    row.className='rz-cat-row';
+    row.dataset.category=cat.id;
+    const marker=document.createElement('div');
+    marker.className='rz-cat-marker';
+    marker.title=cat.label;
+    const img=document.createElement('img');
+    img.src=cat.icon;
+    img.alt=cat.label;
+    marker.append(img);
+    const itemsGrid=document.createElement('div');
+    itemsGrid.className='rz-cat-items';
+    itemsGrid.append(...items);
+    row.append(marker, itemsGrid);
+    list.insertBefore(row, anchor);
+  }
+  anchor.remove();
 }

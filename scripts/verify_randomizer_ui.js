@@ -84,7 +84,7 @@ try {
   await card.locator('.rz-build').click(); await page.locator('#rz-apply').click();
   assert.deepEqual((await state()).assemblyBlocks.map(b=>b.id),edited.assemblyBlocks.map(b=>b.id));
   const download=page.waitForEvent('download');
-  const columns=await card.locator('.assembly-blocks-list').evaluate(grid=>getComputedStyle(grid).gridTemplateColumns.split(' ').length);
+  const columns=await card.locator('.rz-cat-items').first().evaluate(grid=>getComputedStyle(grid).gridTemplateColumns.split(' ').length);
   await card.locator('.btn-assembly-download').click();
   const png=await fs.readFile(await (await download).path());
   assert.equal(png.toString('ascii',1,4),'PNG'); assert.equal(png.readUInt32BE(16),columns*144+20);

@@ -163,3 +163,52 @@ export function generations(files) {
     return {file:item.file, time:item.time, enemy:pair ? nearby[0].file : null};
   });
 }
+
+export const SHOP_CATEGORIES = [
+  { id: 'weapons', order: 0, label: 'Оружие и щиты', icon: './assets/randomizer/cat_weapons.png' },
+  { id: 'catalysts', order: 1, label: 'Катализаторы и пламя', icon: './assets/randomizer/cat_catalysts.png' },
+  { id: 'bows', order: 2, label: 'Луки и арбалеты', icon: './assets/randomizer/cat_bows.png' },
+  { id: 'armor', order: 3, label: 'Броня', icon: './assets/randomizer/cat_armor.png' },
+  { id: 'rings', order: 4, label: 'Кольца', icon: './assets/randomizer/cat_rings.png' },
+  { id: 'ammo', order: 5, label: 'Боеприпасы', icon: './assets/randomizer/cat_ammo.png' },
+  { id: 'consumables', order: 6, label: 'Расходники', icon: './assets/randomizer/cat_consumables.png' },
+  { id: 'spells', order: 7, label: 'Заклинания', icon: './assets/randomizer/cat_spells.png' },
+  { id: 'stones', order: 8, label: 'Камни заточки', icon: './assets/randomizer/cat_stones.png' },
+  { id: 'keys', order: 9, label: 'Ключи', icon: './assets/randomizer/cat_keys.png' }
+];
+
+const CATEGORY_MAP = Object.fromEntries(SHOP_CATEGORIES.map(c => [c.id, c]));
+const NON_KEY_ITEM_IDS = new Set([50880000, 50885000, 50960000, 51010000, 51020000]);
+
+export function getItemCategory(entry) {
+  const cat = entry?.category;
+  const id = entry?.itemId ?? entry?.equipId ?? 0;
+  if (cat === 1) return CATEGORY_MAP.weapons;
+  if (cat === 0) {
+    if ((id >= 3800000 && id < 4200000) || (id >= 5400000 && id < 5500000)) return CATEGORY_MAP.catalysts;
+    if (id >= 4200000 && id < 4800000) return CATEGORY_MAP.bows;
+    return CATEGORY_MAP.weapons;
+  }
+  if (cat >= 2 && cat <= 5) return CATEGORY_MAP.armor;
+  if (cat === 7) return CATEGORY_MAP.rings;
+  if (cat === 6) return CATEGORY_MAP.ammo;
+  if (cat === 9) return CATEGORY_MAP.spells;
+  if (cat === 8) {
+    if (id >= 60970000 && id <= 61169999) return CATEGORY_MAP.stones;
+    if (id >= 50000000 && id < 54000000 && !NON_KEY_ITEM_IDS.has(id)) return CATEGORY_MAP.keys;
+    return CATEGORY_MAP.consumables;
+  }
+  return CATEGORY_MAP.consumables;
+}
+
+export function sortShopEntries(entries) {
+  return [...entries].sort((a, b) => {
+    const ca = getItemCategory(a), cb = getItemCategory(b);
+    if (ca.order !== cb.order) return ca.order - cb.order;
+    const catA = a.category ?? 99, catB = b.category ?? 99;
+    if (catA !== catB) return catA - catB;
+    const idA = a.itemId ?? a.equipId ?? 0, idB = b.itemId ?? b.equipId ?? 0;
+    if (idA !== idB) return idA - idB;
+    return (a.line ?? 0) - (b.line ?? 0);
+  });
+}

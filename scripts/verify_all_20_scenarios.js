@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import fs from 'node:fs/promises';
 import { readFileSync, readdirSync } from 'node:fs';
+import os from 'node:os';
 import http from 'node:http';
 import { once } from 'node:events';
 import { connectTestSource, configureAndStart } from './generation-test-source.js';
@@ -151,14 +152,52 @@ try {
   await page.locator('.btn-close-settings').click();
   console.log('[PASS] Scenario 11: Shop icon scale slider updates live (72px -> 64px)');
 
-  // Scenario 7: Melentia
+  // Scenario 7: Melentia + category markers + double-click purchase toggle
   await melentiaCard.locator('.rz-build').click();
   await page.waitForSelector('#rz-grid canvas');
   const melentiaTiles = await page.locator('#rz-grid canvas').count();
-  assert.ok(melentiaTiles >= 20);
+  const rowCount = await page.locator('#rz-grid .rz-cat-row').count();
+  const markerCount = await page.locator('#rz-grid .rz-cat-marker').count();
+  assert.ok(melentiaTiles >= 20 && rowCount >= 5 && rowCount === markerCount, `Expected >=20 tiles and >=5 category rows, got ${melentiaTiles} / ${rowCount}`);
   await page.locator('#rz-apply').click();
   assert.ok(await melentiaCard.locator('.rz-tile').count() >= 20);
-  console.log(`[PASS] Scenario 7: Auto-build Melentia shop (${melentiaTiles} items)`);
+  assert.ok(await melentiaCard.locator('.rz-cat-row').count() >= 5);
+  assert.ok(await melentiaCard.locator('.rz-cat-marker').count() >= 5);
+
+  const firstThumb = melentiaCard.locator('.rz-thumb').first();
+  await firstThumb.scrollIntoViewIfNeeded();
+  await page.waitForSelector('.rz-thumb canvas');
+  await firstThumb.dblclick();
+  await page.waitForFunction(() => document.querySelector('.rz-thumb canvas')?.getAttribute('aria-label')?.includes('Выкуплено'));
+  const purchasedAria = await firstThumb.locator('canvas').getAttribute('aria-label');
+  assert.match(purchasedAria, /0 · Выкуплено/);
+  await page.reload();
+  await page.waitForSelector('.rz-thumb canvas');
+  await page.locator('.btn-close-help:visible').click({ timeout: 1000 }).catch(() => {});
+  const reloadedMelentia = page.locator(`.tracker-card[data-card-id="${melentiaId}"]`);
+  const reloadedAria = await reloadedMelentia.locator('.rz-thumb').first().locator('canvas').getAttribute('aria-label');
+  assert.match(reloadedAria, /0 · Выкуплено/);
+  // Verify strictly one row per category even if assemblyBlocks are stored unsorted
+  const uniqueCheck = await page.evaluate(async id => {
+    const { storage } = await import('/js/storage.js');
+    const card = storage.data.merchants.find(m => m.id === id);
+    const orig = card.assemblyBlocks.slice();
+    card.assemblyBlocks.reverse();
+    storage.notify();
+    await new Promise(r => setTimeout(r, 50));
+    const cats = Array.from(document.querySelectorAll(`.tracker-card[data-card-id="${id}"] .rz-cat-row`)).map(r => r.dataset.category);
+    card.assemblyBlocks = orig;
+    storage.notify();
+    await new Promise(r => setTimeout(r, 50));
+    return { cats, unique: new Set(cats).size === cats.length };
+  }, melentiaId);
+  assert.ok(uniqueCheck.unique, `Expected strictly 1 row per category even when unsorted, got: ${uniqueCheck.cats.join(', ')}`);
+  await reloadedMelentia.locator('.rz-thumb canvas').first().waitFor();
+  await reloadedMelentia.locator('.assembly-blocks-list').screenshot({ path: path.join(os.tmpdir(), 'melentia_purchased_check.png') });
+  // Toggle back to unpurchased so remaining tests see standard state
+  await reloadedMelentia.locator('.rz-thumb').first().dblclick();
+  await page.waitForFunction(() => !document.querySelector('.rz-thumb canvas')?.getAttribute('aria-label')?.includes('Выкуплено'));
+  console.log(`[PASS] Scenario 7: Auto-build Melentia shop (${melentiaTiles} items, ${markerCount} category markers, double-click purchase persisted)`);
 
   // Scenario 8: Maughlin
   const maughlinCard = page.locator('.tracker-card[data-card-id="m_torgovets_brony_maglin"]');
@@ -172,7 +211,7 @@ try {
 
   // Scenario 12: Responsiveness
   await page.setViewportSize({ width: 960, height: 600 });
-  const smallMetrics = await maughlinCard.locator('.assembly-blocks-list').evaluate(grid => ({
+  const smallMetrics = await maughlinCard.locator('.rz-cat-items').first().evaluate(grid => ({
     columns: getComputedStyle(grid).gridTemplateColumns.split(' ').length,
     scrollWidth: grid.scrollWidth,
     clientWidth: grid.clientWidth

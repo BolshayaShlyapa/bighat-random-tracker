@@ -4,7 +4,8 @@
  */
 import {startGeneration, showGenerationError} from './generation-import.js';
 import { storage } from './storage.js';
-import {initIntegration, supportsShop, previewShop, attachShopTiles, detachShopTiles} from './shop-integration.js';
+import {initIntegration, supportsShop, previewShop, attachShopTiles, detachShopTiles, itemDescription} from './shop-integration.js';
+import {drawCard} from './shop-cards.js';
 import { TAG_CATEGORIES, PRESET_TAGS, LEGACY_TAG_MAP, DS2_BOSSES, renderResistancesHtml, renderLocationBadgesHtml, stemRussianWord } from './mock-data.js';
 import { pasteHandler } from './paste-handler.js';
 import { tagPicker } from './tag-picker.js';
@@ -209,12 +210,13 @@ class App {
       }
     }, { capture: true });
 
-    // 6. Блокировка браузерного события dblclick вне полей ввода
+    // 6. Блокировка браузерного события dblclick вне полей ввода и тайлов магазина
     window.addEventListener('dblclick', (e) => {
       const target = e.target;
       const tag = target?.tagName?.toLowerCase();
       const isInput = tag === 'input' || tag === 'textarea' || target?.isContentEditable;
-      if (!isInput) {
+      const isShopTile = Boolean(target?.closest?.('.rz-thumb'));
+      if (!isInput && !isShopTile) {
         e.preventDefault();
         e.stopPropagation();
       }
@@ -1419,7 +1421,7 @@ class App {
     // Assembly Mode Interactions (only on merchants tab when in assembly mode)
     if (tab === 'merchants' && card.isAssemblyMode) {
       const stitchShop = () => {
-        const grid = cardEl.querySelector('.assembly-blocks-list');
+        const grid = cardEl.querySelector('.rz-cat-items') || cardEl.querySelector('.assembly-blocks-list');
         const columns = grid && getComputedStyle(grid).gridTemplateColumns.split(' ').length;
         return stitchAssemblyBlocks(card.assemblyBlocks, {columns: columns || 10});
       };
@@ -1521,11 +1523,11 @@ class App {
           }
         }
 
-        // Clicking thumbnail opens entire composite in Lightbox
+        // Clicking thumbnail opens entire composite in Lightbox (double-click on rz-thumb toggles purchased)
         const thumbWrap = blockEl.querySelector('.assembly-thumb-container');
         if (thumbWrap) {
-          thumbWrap.addEventListener('click', async (e) => {
-            if (e.target.closest('button') && !thumbWrap.classList.contains('rz-thumb')) return;
+          let clickTimer = null;
+          const openCompositeLightbox = async () => {
             const stitched = await stitchShop();
             if (stitched) {
               lightbox.open({
@@ -1536,7 +1538,32 @@ class App {
                 title: `${card.name} - Полный магазин`
               });
             }
+          };
+          thumbWrap.addEventListener('click', (e) => {
+            if (e.target.closest('button') && !thumbWrap.classList.contains('rz-thumb')) return;
+            if (thumbWrap.classList.contains('rz-thumb')) {
+              clearTimeout(clickTimer);
+              clickTimer = setTimeout(() => { void openCompositeLightbox(); }, 240);
+            } else {
+              void openCompositeLightbox();
+            }
           });
+          if (thumbWrap.classList.contains('rz-thumb')) {
+            thumbWrap.addEventListener('dblclick', async (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              clearTimeout(clickTimer);
+              const block = card.assemblyBlocks?.[Number(blockEl.dataset.index)];
+              if (!block?.shopEntry) return;
+              block.shopEntry.purchased = !block.shopEntry.purchased;
+              storage.saveData(storage.data);
+              const desc = itemDescription(block.shopEntry);
+              thumbWrap.title = desc;
+              thumbWrap.setAttribute('aria-label', desc);
+              const updatedCanvas = await drawCard(block.shopEntry);
+              thumbWrap.replaceChildren(updatedCanvas);
+            });
+          }
         }
 
         // Delete single block

@@ -18,22 +18,24 @@ function getAdaptedCell(cell) {
   const tileC = document.createElement('canvas');
   tileC.width = targetW; tileC.height = targetH;
   const tctx = tileC.getContext('2d');
-  
+  tctx.imageSmoothingEnabled = true;
+  tctx.imageSmoothingQuality = 'high';
+
   const scale = targetH / cell.height;
-  const nativeW = targetW / scale;
+  const nativeW = Math.min(cell.width, Math.round(targetW / scale));
   const half = Math.floor(nativeW / 2);
-  const overlap = 20;
+  const overlap = Math.min(20, Math.floor((cell.width - half) / 2));
   const sliceW = half + overlap;
-  
+
   const leftC = document.createElement('canvas');
   leftC.width = sliceW; leftC.height = cell.height;
   leftC.getContext('2d').drawImage(cell, 0, 0, sliceW, cell.height, 0, 0, sliceW, cell.height);
-  
+
   const rightC = document.createElement('canvas');
   rightC.width = sliceW; rightC.height = cell.height;
   const rctx = rightC.getContext('2d');
   rctx.drawImage(cell, cell.width - sliceW, 0, sliceW, cell.height, 0, 0, sliceW, cell.height);
-  
+
   const maskC = document.createElement('canvas');
   maskC.width = sliceW; maskC.height = cell.height;
   const mctx = maskC.getContext('2d');
@@ -44,16 +46,16 @@ function getAdaptedCell(cell) {
   mctx.fillRect(0, 0, overlap * 2, cell.height);
   mctx.fillStyle = 'rgba(0,0,0,1)';
   mctx.fillRect(overlap * 2, 0, sliceW - overlap * 2, cell.height);
-  
+
   rctx.globalCompositeOperation = 'destination-in';
   rctx.drawImage(maskC, 0, 0);
-  
+
   const combined = document.createElement('canvas');
   combined.width = nativeW; combined.height = cell.height;
   const cctx = combined.getContext('2d');
   cctx.drawImage(leftC, 0, 0);
   cctx.drawImage(rightC, nativeW - sliceW, 0);
-  
+
   tctx.drawImage(combined, 0, 0, nativeW, cell.height, 0, 0, targetW, targetH);
   adaptedCellTile = tileC;
   return adaptedCellTile;
@@ -85,7 +87,9 @@ export async function drawCard(entry) {
   canvas.width=tileWidth; canvas.height=tileHeight;
   const ctx=canvas.getContext('2d');
   ctx.fillStyle='#151412'; ctx.fillRect(0,0,tileWidth,tileHeight);
+  const purchased = Boolean(entry.purchased);
   ctx.drawImage(getAdaptedCell(cell),6,1);
+  if (purchased) ctx.filter = 'grayscale(1) brightness(0.55)';
   ctx.drawImage(pedestal,21,87,102,46);
   if (icon) {
     const scale=Math.min(104/icon.w,111/icon.h);
@@ -94,22 +98,34 @@ export async function drawCard(entry) {
   } else {
     ctx.font='40px Georgia'; ctx.fillStyle='#a9a192'; ctx.textAlign='center'; ctx.fillText('◇',72,87);
   }
+  ctx.filter = 'none';
   function caption(value,x,y,font,align,color,width) {
     ctx.font=font+'px Georgia'; ctx.textAlign=align; ctx.lineWidth=3; ctx.strokeStyle='#15120e';
     ctx.strokeText(value,x,y,width); ctx.fillStyle=color; ctx.fillText(value,x,y,width);
   }
-  caption(String(entry.quantity ?? '?'),131,125,34,'right','#e3dfd4',120);
-  if (!entry.trade && entry.condition) {
-    caption('★',16,30,22,'left','#e5c158',24);
-  }
-  if (entry.trade) {
-    caption('Обмен',131,161,28,'right','#e5c158',125);
+  if (purchased) {
+    caption('0',131,125,34,'right','#a8a399',120);
   } else {
-    caption(String(entry.price ?? 'Unknown'),131,161,34,'right','#e3dfd4',125);
+    caption(String(entry.quantity ?? '?'),131,125,34,'right','#e3dfd4',120);
+  }
+  if (!entry.trade && entry.condition) {
+    caption('★',16,30,22,'left',purchased ? '#7a6c45' : '#e5c158',24);
+  }
+  if (!purchased) {
+    if (entry.trade) {
+      caption('Обмен',131,161,28,'right','#e5c158',125);
+    } else {
+      caption(String(entry.price ?? 'Unknown'),131,161,34,'right','#e3dfd4',125);
+    }
   }
   canvas.setAttribute('role','img');
   const tradeDesc = entry.trade ? 'Обмен: ' + (entry.materialName || entry.condition || 'Боссова душа') : '';
-  canvas.setAttribute('aria-label',[entry.name,entry.quantity ?? '?',tradeDesc || (entry.price ?? 'Unknown'),!entry.trade ? entry.condition : ''].filter(Boolean).join(' · '));
+  canvas.setAttribute('aria-label',[
+    entry.name,
+    purchased ? '0' : (entry.quantity ?? '?'),
+    purchased ? 'Выкуплено' : (tradeDesc || (entry.price ?? 'Unknown')),
+    !entry.trade ? entry.condition : ''
+  ].filter(Boolean).join(' · '));
   return canvas;
 }
 

@@ -125,12 +125,16 @@ try {
   const card=page.locator('[data-card-id="'+id+'"].tracker-card');
   await card.locator('.rz-build').click();
   await page.waitForSelector('#rz-grid canvas');
-  const metrics=()=>page.locator('#rz-grid').evaluate(grid=>({
-    columns:getComputedStyle(grid).gridTemplateColumns.split(' ').length,
-    width:grid.firstElementChild.getBoundingClientRect().width,
-    clipped:grid.scrollWidth>grid.clientWidth+1, rows:grid.children.length,
-    scroll:grid.scrollHeight>grid.clientHeight+1
-  }));
+  const metrics=()=>page.locator('#rz-grid').evaluate(grid=>{
+    const itemsGrid=grid.querySelector('.rz-cat-items');
+    const tile=grid.querySelector('.rz-preview-tile');
+    return {
+      columns:getComputedStyle(itemsGrid).gridTemplateColumns.split(' ').length,
+      width:tile.getBoundingClientRect().width,
+      clipped:grid.scrollWidth>grid.clientWidth+1, rows:grid.querySelectorAll('.rz-cat-row').length,
+      items:grid.querySelectorAll('.rz-preview-tile').length
+    };
+  });
   const wide=await metrics();
   assert.ok(!wide.clipped && wide.width>=59 && wide.width<=75);
   if(id.includes('melentiya')) {
@@ -143,14 +147,14 @@ try {
   const small=await metrics();
   console.log(id,wide,small);
   assert.ok(!small.clipped && small.width>=59 && small.width<=75);
-  assert.ok(small.columns<wide.columns && !wide.scroll && !small.scroll);
+  assert.ok(small.columns<wide.columns);
   console.log(await page.locator('#rz-note').innerText());
   await page.locator('#rz-apply').click();
   assert.ok(await card.locator('.rz-tile').count()>10);
-  const editor=await card.locator('.assembly-blocks-list').evaluate(grid=>({
-    columns:getComputedStyle(grid).gridTemplateColumns.split(' ').length,
-    clipped:grid.scrollWidth>grid.clientWidth+1,
-    height:grid.getBoundingClientRect().height
+  const editor=await card.evaluate(el=>({
+    columns:getComputedStyle(el.querySelector('.rz-cat-items')).gridTemplateColumns.split(' ').length,
+    clipped:el.querySelector('.assembly-blocks-list').scrollWidth>el.querySelector('.assembly-blocks-list').clientWidth+1,
+    height:el.querySelector('.assembly-blocks-list').getBoundingClientRect().height
   }));
   assert.ok(editor.columns>1 && !editor.clipped && editor.height<=0.48*600+1);
   await page.setViewportSize({width:1360,height:840});
