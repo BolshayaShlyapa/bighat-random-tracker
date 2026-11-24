@@ -207,6 +207,21 @@ class StorageService {
     this.notifyListenersOnly();
   }
 
+  async attachRandomizer(snapshot) {
+    this.data.randomizer = snapshot;
+    this.data.seeds = { items: snapshot?.itemSeed || '', enemies: snapshot?.enemySeed || '' };
+    for (const [kind, seed] of Object.entries(this.data.seeds)) {
+      const field = document.getElementById('seed-' + kind);
+      if (field) field.value = seed;
+      if (seed) localStorage.setItem('bighat_seed-' + kind, seed);
+      else localStorage.removeItem('bighat_seed-' + kind);
+    }
+    if (snapshot?.locations) {
+      await idbStorage.cacheRandomizer([['active-randomizer-locations', snapshot.locations]]);
+    }
+    this.notify();
+  }
+
   saveData(data) {
     try {
       const lightweight = stripImagesForLocalStorage(data);

@@ -66,7 +66,11 @@ function readImport(data) {
   });
 }
 
-export async function startGeneration() {
+export function hasConfiguredGenerationFolders() {
+  return Boolean(window.__TAURI__?.core && pathFor('sheets') && pathFor('params'));
+}
+
+async function loadGenerationSnapshot() {
   const before=await discover();
   const files=await Promise.all(before.sources.map(s=>read(s)));
   const history=[...(storage.data.generationHistory || []),storage.data.randomizer].filter(Boolean);
@@ -77,8 +81,6 @@ export async function startGeneration() {
   } catch(err) {throw new Error(before.sources.map(s=>s.name).join(' + ')+' — '+err.message);}
   const after=await discover();
   if(JSON.stringify(before)!==JSON.stringify(after)) throw new Error('Файлы изменились во время чтения. Дождитесь завершения генерации.');
-  if(history.some(h=>h.itemSeed===snapshot.itemSeed && h.enemySeed===snapshot.enemySeed))
-    throw new Error('Эта генерация уже импортирована. Нового забега нет.');
   snapshot.shops=Object.groupBy(snapshot.entries,e=>e.merchant);
   const entries=snapshot.entries;
   snapshot.report='Магазинных позиций: '+entries.length+' · Цен: '+entries.filter(e=>e.price!=null).length+
@@ -86,6 +88,20 @@ export async function startGeneration() {
     '\nАрен: '+snapshot.bosses.length+' · Находок по локациям: '+snapshot.locations.length+
     '\nПроверка: '+snapshot.validation.method+' · '+snapshot.importMs+' мс';
   delete snapshot.entries;
+  return {snapshot, history};
+}
+
+export async function attachGenerationToCurrentRun() {
+  const {snapshot}=await loadGenerationSnapshot();
+  await storage.attachRandomizer(snapshot);
+  el('rz-status').textContent='Генерация загружена в текущий забег';
+  return snapshot;
+}
+
+export async function startGeneration() {
+  const {snapshot, history}=await loadGenerationSnapshot();
+  if(history.some(h=>h.itemSeed===snapshot.itemSeed && h.enemySeed===snapshot.enemySeed))
+    throw new Error('Эта генерация уже импортирована. Нового забега нет.');
   await storage.startRun(snapshot);
 }
 
@@ -119,6 +135,15 @@ export function bindGenerationSettings() {
   };
   el('rz-rescan').onclick=refreshPaths;
   el('btn-settings').addEventListener('click',()=>{void refreshPaths();void archives();});
+  const importCurrentBtn=el('rz-import-current');
+  if (importCurrentBtn) importCurrentBtn.onclick=async()=>{
+    const busy=el('rz-busy');
+    busy.showModal();
+    try {
+      await attachGenerationToCurrentRun();
+      el('settings-modal').classList.add('modal-hidden');
+    } catch(err) {showGenerationError(err);} finally {busy.close();}
+  };
   el('rz-backup').onclick=async()=>{
     const backup=await idbStorage.getRandomizer(el('rz-archives').value);
     if(!backup) return;

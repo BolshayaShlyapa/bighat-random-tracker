@@ -106,8 +106,35 @@ try {
   await melentiaCard.locator('.rz-build').click();
   await page.waitForSelector('#settings-modal:not(.modal-hidden)');
   assert.match(await page.locator('#rz-status').innerText(), /Нужен забег|Выберите папку/i);
-  await page.locator('.btn-close-settings').click();
   console.log('[PASS] Scenarios 17 & 18: Works cleanly without active generation import');
+
+  // Test autofill directly after picking folders (WITHOUT clicking "New Run")
+  await page.locator('#rz-sheets').click();
+  await page.locator('#rz-params').click();
+  await page.waitForFunction(() => document.querySelector('#rz-latest').textContent.includes('410883171662446'));
+  await page.locator('.btn-close-settings').click();
+  await melentiaCard.locator('.rz-build').click();
+  await page.waitForSelector('#rz-grid canvas');
+  assert.ok(await page.locator('#rz-grid canvas').count() >= 20);
+  await page.locator('#rz-preview button:has-text("Отмена")').click();
+  const preservedAfterAutofill = await page.evaluate(async id => {
+    const { storage } = await import('/js/storage.js');
+    const c = storage.data.merchants.find(m => m.id === id);
+    const seed = document.getElementById('seed-items')?.value;
+    storage.resetToDemo();
+    localStorage.removeItem('bighat_generation_sheets');
+    localStorage.removeItem('bighat_generation_params');
+    localStorage.removeItem('bighat_seed-items');
+    localStorage.removeItem('bighat_seed-enemies');
+    if (document.getElementById('seed-items')) document.getElementById('seed-items').value = '';
+    if (document.getElementById('seed-enemies')) document.getElementById('seed-enemies').value = '';
+    return { isImportant: c.status.isImportant, tags: c.tags, note: c.customNote, seed };
+  }, melentiaId);
+  assert.equal(preservedAfterAutofill.isImportant, true);
+  assert.ok(preservedAfterAutofill.tags.includes('favorite'));
+  assert.equal(preservedAfterAutofill.note, 'Do not lose this note');
+  assert.equal(preservedAfterAutofill.seed, '461494255511659');
+  console.log('[PASS] Autofill with configured folders imports generation into current run without resetting progress');
 
   await configureAndStart(page);
   console.log('[PASS] Generation imported via native source flow');

@@ -1,4 +1,4 @@
-import {bindGenerationSettings, showGenerationError} from './generation-import.js';
+import {attachGenerationToCurrentRun, bindGenerationSettings, hasConfiguredGenerationFolders, showGenerationError} from './generation-import.js';
 import {drawCard} from './shop-cards.js';
 import {storage} from './storage.js';
 
@@ -67,10 +67,23 @@ function itemDescription(entry) {
 }
 
 export async function previewShop(card) {
-  const snapshot=storage.data.randomizer;
+  let snapshot=storage.data.randomizer;
   if (!snapshot) {
-    showGenerationError('Для автозаполнения нужен забег с данными рандомайзера. Проверьте папки Cheatsheets и Param, затем нажмите «Новый забег».');
-    return;
+    if (hasConfiguredGenerationFolders()) {
+      const busy=el('rz-busy');
+      busy?.showModal();
+      try {
+        snapshot=await attachGenerationToCurrentRun();
+      } catch (err) {
+        showGenerationError(err);
+        return;
+      } finally {
+        busy?.close();
+      }
+    } else {
+      showGenerationError('Для автозаполнения нужен забег с данными рандомайзера. Проверьте папки Cheatsheets и Param, затем нажмите «Импортировать в текущий забег» или «Новый забег».');
+      return;
+    }
   }
   const start=performance.now();
   const entries=snapshot.shops?.[merchants[card.id]];
