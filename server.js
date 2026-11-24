@@ -2,6 +2,8 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { iconCatalog } from './scripts/icon-catalog.js';
+let developmentIconIndex;
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -41,6 +43,11 @@ function handleRequest(req, res) {
   }
 
   const urlPath = decodeURI(req.url.split('?')[0]);
+  if(urlPath==='/assets/randomizer/icon-index.json') {
+    developmentIconIndex ??= JSON.stringify(iconCatalog(path.join(__dirname,'Icons_ds2')).index);
+    res.writeHead(200,{'Content-Type':'application/json'}).end(developmentIconIndex);
+    return;
+  }
 
   // --- API: Save Run to saves/ folder ---
   if (urlPath === '/api/save-run' && req.method === 'POST') {

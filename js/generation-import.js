@@ -1,0 +1,139 @@
+import {generations} from './randomizer-data.js';
+import {storage} from './storage.js';
+import {idbStorage} from './idb-storage.js';
+import {confirmDialog} from './confirm-dialog.js';
+
+const el=id=>document.getElementById(id);
+const paramNames=['ShopLineupParam.param','ItemParam.param'];
+const pathFor=kind=>localStorage.getItem('bighat_generation_'+kind);
+const directoryLabel={sheets:'Cheatsheets',params:'Параметры игры'};
+function invoke(command,args) {
+  if (!window.__TAURI__?.core) throw new Error('Выбор папок доступен в настольной версии трекера');
+  return window.__TAURI__.core.invoke(command,args);
+}
+async function inspect(kind) {
+  const root=pathFor(kind);
+  const status=el('rz-'+kind+'-path');
+  try {
+    if(!root) throw new Error('Выберите папку '+directoryLabel[kind]);
+    const files=await invoke('list_generation_files',{root,kind});
+    const missing=kind==='params' ? paramNames.filter(n=>!files.some(f=>f.name===n)) :
+      ['items','enemies'].filter(prefix=>!files.some(f=>f.name.startsWith(prefix))).map(prefix=>prefix+'*.txt');
+    if(missing.length) throw new Error('Отсутствуют '+missing.join(', '));
+    status.textContent=root+' · Файлы доступны';
+    return files;
+  } catch(err) {
+    const message=(root ? root+' — ' : '')+String(err.message || err);
+    status.textContent=message;
+    throw new Error(message);
+  }
+}
+async function discover() {
+  const results=await Promise.allSettled([inspect('sheets'),inspect('params')]);
+  const failed=results.find(r=>r.status==='rejected');
+  if(failed) throw failed.reason;
+  const [sheets,params]=results.map(r=>r.value);
+  const runs=generations(sheets), latest=runs[0];
+  const lastEnemy=sheets.filter(s=>s.name.startsWith('enemies')).sort((a,b)=>b.name.localeCompare(a.name))[0];
+  if(!latest?.enemy || latest.enemy.name!==lastEnemy?.name) throw new Error('Нет однозначной последней пары items и enemies');
+  const sources=[latest.file,...paramNames.map(name=>params.find(f=>f.name===name)),latest.enemy]
+    .map((f,i)=>({...f,root:f.root ?? pathFor(i===1 || i===2?'params':'sheets')}));
+  return {time:latest.time,sources};
+}
+async function read(source,headerOnly=false) {
+  const bytes=await invoke('read_generation_file',{root:source.root,name:source.name,headerOnly});
+  return new File([bytes],source.name,{lastModified:source.modified});
+}
+let revision=0;
+async function refreshPaths() {
+  const current=++revision;
+  try {
+    const {time,sources}=await discover();
+    const seeds=await Promise.all([sources[0],sources[3]].map(async source=>{
+      const header=await (await read(source,true)).text();
+      return header.match(/^#SEED[ \t]+(\d+)\s*$/m)?.[1] || 'не найден';
+    }));
+    if(current===revision) el('rz-latest').textContent=new Date(time).toLocaleString('ru-RU')+
+      ' · Item seed '+seeds[0]+' · Enemy seed '+seeds[1];
+  } catch(err) {if(current===revision) el('rz-latest').textContent=err.message;}
+}
+function readImport(data) {
+  return new Promise((resolve,reject)=>{
+    const worker=new Worker(new URL('./randomizer-worker.js',import.meta.url),{type:'module'});
+    worker.onerror=e=>{worker.terminate();reject(new Error(e.message));};
+    worker.onmessage=({data})=>{worker.terminate();data.error ? reject(new Error(data.error)) : resolve(data.result);};
+    worker.postMessage(data);
+  });
+}
+
+export async function startGeneration() {
+  const before=await discover();
+  const files=await Promise.all(before.sources.map(s=>read(s)));
+  const history=[...(storage.data.generationHistory || []),storage.data.randomizer].filter(Boolean);
+  let snapshot;
+  try {
+    snapshot=await readImport({file:files[0],shop:files[1],item:files[2],enemy:files[3],time:before.time,
+      history:history.map(h=>h.hashes).filter(Array.isArray)});
+  } catch(err) {throw new Error(before.sources.map(s=>s.name).join(' + ')+' — '+err.message);}
+  const after=await discover();
+  if(JSON.stringify(before)!==JSON.stringify(after)) throw new Error('Файлы изменились во время чтения. Дождитесь завершения генерации.');
+  if(history.some(h=>h.itemSeed===snapshot.itemSeed && h.enemySeed===snapshot.enemySeed))
+    throw new Error('Эта генерация уже импортирована. Нового забега нет.');
+  snapshot.shops=Object.groupBy(snapshot.entries,e=>e.merchant);
+  const entries=snapshot.entries;
+  snapshot.report='Магазинных позиций: '+entries.length+' · Цен: '+entries.filter(e=>e.price!=null).length+
+    ' · С иконкой: '+entries.filter(e=>e.iconFile).length+' · Неоднозначных: '+entries.filter(e=>e.issue).length+
+    '\nАрен: '+snapshot.bosses.length+' · Находок по локациям: '+snapshot.locations.length+
+    '\nПроверка: '+snapshot.validation.method+' · '+snapshot.importMs+' мс';
+  delete snapshot.entries;
+  await storage.startRun(snapshot);
+}
+
+export function showGenerationError(error) {
+  el('settings-modal').classList.remove('modal-hidden');
+  el('rz-status').textContent=String(error.message || error);
+  void refreshPaths();
+  void archives();
+}
+
+async function archives() {
+  const keys=await idbStorage.runArchives();
+  const list=el('rz-archives');
+  list.replaceChildren(...keys.map(key=>new Option(new Date(key.split('/')[1]).toLocaleString('ru-RU'),key)));
+  if(await idbStorage.getRandomizer('backup')) list.add(new Option('Копия до обновления трекера','backup'));
+  el('rz-backup').disabled=!list.options.length;
+}
+export function bindGenerationSettings() {
+  for(const kind of ['sheets','params']) el('rz-'+kind).onclick=async()=>{
+    try {
+      const root=await invoke('choose_generation_directory');
+      if(root) {
+        localStorage.setItem('bighat_generation_'+kind,root);
+        el('rz-status').textContent='';
+        await refreshPaths();
+      }
+    } catch(err) {showGenerationError(err);}
+  };
+  el('rz-rescan').onclick=refreshPaths;
+  el('btn-settings').addEventListener('click',()=>{void refreshPaths();void archives();});
+  el('rz-backup').onclick=async()=>{
+    const backup=await idbStorage.getRandomizer(el('rz-archives').value);
+    if(!backup) return;
+    const url=URL.createObjectURL(new Blob([JSON.stringify(backup)],{type:'application/json'}));
+    const link=document.createElement('a');link.href=url;
+    link.download='bighat-'+backup.savedAt.replace(/:/g,'-')+'.json';link.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  };
+  el('rz-manual').onclick=async()=>{
+    if(!await confirmDialog.confirm({title:'Ручной забег',message:'Сохранить предыдущий прогресс и начать пустой ручной забег?',confirmText:'Начать'})) return;
+    const busy=el('rz-busy');
+    busy.showModal();
+    try {
+      await storage.startRun(null);
+      el('rz-status').textContent='Начат ручной забег';
+      el('settings-modal').classList.add('modal-hidden');
+    } catch(err) {showGenerationError(err);} finally {busy.close();}
+  };
+  void refreshPaths();
+  void archives();
+}

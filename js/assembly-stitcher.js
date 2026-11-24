@@ -9,6 +9,8 @@
  * @param {string} src 
  * @returns {Promise<HTMLImageElement>}
  */
+import {shopRows} from './shop-cards.js';
+
 function loadImage(src) {
   return new Promise((resolve, reject) => {
     const img = new Image();
@@ -40,6 +42,7 @@ export async function stitchAssemblyBlocks(blocks, options = {}) {
   } = options;
 
   // Filter valid image blocks
+  if (blocks.some(b => b?.shopEntry)) blocks = await shopRows(blocks, options.columns);
   const validBlocks = blocks.filter(b => b && b.image && typeof b.image === 'string' && (
     b.image.startsWith('data:image') ||
     b.image.startsWith('http') ||

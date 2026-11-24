@@ -337,6 +337,24 @@
         </div>
 
         <div class="settings-modal-body">
+          <section class="rz-settings">
+            <h3>Randomizer Integration</h3>
+            <div>Cheatsheets <button id="rz-sheets" class="bighat-btn btn-xs">Выбрать папку…</button></div>
+            <output id="rz-sheets-path"></output>
+            <div>Параметры игры <button id="rz-params" class="bighat-btn btn-xs">Выбрать папку…</button></div>
+            <output id="rz-params-path"></output>
+            <strong>Последняя обнаруженная генерация</strong>
+            <output id="rz-latest"></output><output id="rz-status" aria-live="polite"></output>
+            <label>Показ ассортимента <select id="rz-mode" class="settings-select"><option value="discovery">Discovery Mode</option><option value="spoiler">Spoiler Mode</option></select></label>
+            <div class="rz-scale-row"><label for="rz-scale">Масштаб витрины магазина</label><input id="rz-scale" type="range" min="48" max="100" step="2" value="64"><span id="rz-scale-value" class="rz-scale-val">64px</span></div>
+            <details><summary>Диагностика и резервные копии</summary>
+              <button id="rz-rescan" class="bighat-btn btn-xs">Проверить папки</button>
+              <pre id="rz-stats"></pre><pre id="rz-report" hidden></pre>
+              <label>Сохранённый прогресс <select id="rz-archives"></select></label>
+              <button id="rz-backup" class="bighat-btn btn-xs">Скачать забег JSON</button>
+            </details>
+            <button id="rz-manual" class="bighat-btn btn-xs">Начать ручной забег…</button>
+          </section>
           <div class="settings-section">
             <div class="settings-scale-card">
               <div class="settings-scale-row">
@@ -444,6 +462,10 @@
   </div>
 
   <!-- Main Application Script (ES Module) -->
-  <script type="module" src="./js/app.js?v=26"></script>
+  <dialog id="rz-preview"><h3 id="rz-title"></h3><p id="rz-note"></p><div id="rz-grid"></div>
+    <form method="dialog"><button class="bighat-btn">Отмена</button>
+    <button type="button" class="bighat-btn btn-gold" id="rz-apply">Применить</button></form></dialog>
+  <dialog id="rz-busy" aria-label="Импорт генерации" oncancel="event.preventDefault()">Проверка файлов и сохранение забега…</dialog>
+  <script type="module" src="./js/app.js?v=28"></script>
 </body>
 </html>

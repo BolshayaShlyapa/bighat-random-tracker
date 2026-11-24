@@ -1,0 +1,6 @@
+10305010 [Chest] Treasure
+10305020 [Chest] Treasure
+10306000 [Corpse] Treasure
+10306010 [Corpse] Treasure
+10306020 [Corpse] Treasure
+10306030 [Corpse] Treasure

@@ -2,7 +2,9 @@
  * BigHat RANDOM TRACKER - Main Application Controller
  * Dark Souls 2: Scholar of the First Sin Randomizer
  */
+import {startGeneration, showGenerationError} from './generation-import.js';
 import { storage } from './storage.js';
+import {initIntegration, supportsShop, previewShop, attachShopTiles, detachShopTiles} from './shop-integration.js';
 import { TAG_CATEGORIES, PRESET_TAGS, LEGACY_TAG_MAP, DS2_BOSSES, renderResistancesHtml, renderLocationBadgesHtml, stemRussianWord } from './mock-data.js';
 import { pasteHandler } from './paste-handler.js';
 import { tagPicker } from './tag-picker.js';
@@ -24,6 +26,7 @@ class App {
     this.bindHeaderEvents();
     this.bindMiniBanner();
     this.bindModals();
+    initIntegration();
     // Subscribe to storage changes to re-render automatically
     storage.subscribe(() => {
       this.renderCurrentTab();
@@ -341,12 +344,14 @@ class App {
     ['seed-items', 'seed-enemies'].forEach(id => {
       const input = document.getElementById(id);
       if (input) {
-        const saved = localStorage.getItem(`bighat_${id}`);
+        const saved = storage.data.seeds?.[id.slice(5)] ?? localStorage.getItem(`bighat_${id}`);
         if (saved) input.value = saved;
 
         input.addEventListener('input', (e) => {
           e.target.value = e.target.value.replace(/\D/g, '').slice(0, 15);
           localStorage.setItem(`bighat_${id}`, e.target.value);
+          storage.data.seeds={...storage.data.seeds,[id.slice(5)]:e.target.value};
+          storage.saveData(storage.data);
         });
       }
     });
@@ -355,27 +360,19 @@ class App {
     const newRunBtn = document.getElementById('btn-new-run');
     if (newRunBtn) {
       newRunBtn.addEventListener('click', async () => {
-        const ok = await confirmDialog.confirm({
-          title: 'НОВЫЙ ЗАБЕГ',
-          message: 'Вы уверены, что хотите начать новый забег?',
-          details: 'Все скриншоты, дополнительные слоты, теги и статусы на всех вкладках будут сброшены к стартовым значениям.',
-          confirmText: '💀 Начать заново',
-          cancelText: 'Отмена',
-          icon: '💀',
-          isDanger: true
-        });
-        if (!ok) return;
-
-        storage.resetRun();
-
-        // Очистить сиды забега
-        ['seed-items', 'seed-enemies'].forEach(id => {
-          const input = document.getElementById(id);
-          if (input) input.value = '';
-          localStorage.removeItem(`bighat_${id}`);
-        });
-
-        // Сбросить активную цель вставки и поиск
+        const busy=document.getElementById('rz-busy');
+        if(newRunBtn.disabled) return;
+        newRunBtn.disabled=true;
+        busy.showModal();
+        try {
+          await startGeneration();
+        } catch(error) {
+          showGenerationError(error);
+          return;
+        } finally {
+          busy.close();
+          newRunBtn.disabled=false;
+        }
         pasteHandler.clearActiveTarget();
         const searchInput = document.getElementById('search-input');
         const searchClear = document.getElementById('search-clear');
@@ -386,7 +383,7 @@ class App {
           this.renderCurrentTab();
         }
 
-        pasteHandler.showToast('💀 Начат новый забег! Скриншоты, слоты, теги и статусы сброшены к стартовым.', 'warning');
+        pasteHandler.showToast('Генерация импортирована. Новый забег готов.', 'success');
       });
     }
 
@@ -867,6 +864,7 @@ class App {
       return;
     }
 
+    detachShopTiles();
     container.innerHTML = '';
     const cardsWrapper = document.createElement('div');
     cardsWrapper.id = `${this.currentTab}-container`;
@@ -1095,10 +1093,10 @@ class App {
       const isPending = !hasValidImg && (block.image === 1 || block.image === true);
 
       return `
-        <div class="assembly-block-item" data-block-id="${block.id}" data-index="${index}">
+        <div class="assembly-block-item ${block.shopEntry ? 'rz-tile' : ''}" data-block-id="${block.id}" data-index="${index}">
           <!-- Screenshot content (scaled down by 2x in pixels, invariant to UI zoom) -->
           <div class="assembly-block-content">
-            ${hasValidImg ? `
+            ${block.shopEntry ? '<button type="button" class="assembly-thumb-container rz-thumb" aria-label="Просмотр магазина"></button>' : hasValidImg ? `
               <div class="assembly-thumb-container" title="Нажмите для просмотра всей сборки в Lightbox">
                 <img src="${block.image}" alt="Скриншот" class="assembly-block-thumb" loading="lazy" onload="if(this.naturalWidth) { const s = parseFloat(document.documentElement.style.zoom) || 1; this.style.width = Math.round((this.naturalWidth / 2) / s) + 'px'; }" />
                 <div class="assembly-thumb-zoom-hint">
@@ -1216,6 +1214,7 @@ class App {
 
         <!-- Slot & Assembly Actions Row (Side-by-side buttons) -->
         <div class="card-slot-actions-row">
+          ${tab === 'merchants' && supportsShop(card) ? '<button type="button" class="bighat-btn btn-outline-gold rz-build">Автоматически заполнить ассортимент</button>' : ''}
           ${!isAssembly && card.slots && (tab === 'merchants' ? card.slots.length < 8 : card.slots.length < 6) ? `
             <button type="button" class="btn-add-slot-row" data-card-id="${card.id}" data-tab="${tab}">
               + Добавить слот для скриншота
@@ -1391,6 +1390,11 @@ class App {
 
     // Toggle Assembly Mode Button ("В режим сборки скриншота" / "В обычные слоты")
     const toggleAssemblyBtn = cardEl.querySelector('.btn-toggle-assembly-mode');
+    attachShopTiles(cardEl,card);
+    cardEl.querySelector('.rz-build')?.addEventListener('click', e=>{
+      e.stopPropagation();
+      previewShop(card).catch(err=>pasteHandler.showToast(err.message,'error'));
+    });
     if (toggleAssemblyBtn) {
       toggleAssemblyBtn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -1414,6 +1418,11 @@ class App {
 
     // Assembly Mode Interactions (only on merchants tab when in assembly mode)
     if (tab === 'merchants' && card.isAssemblyMode) {
+      const stitchShop = () => {
+        const grid = cardEl.querySelector('.assembly-blocks-list');
+        const columns = grid && getComputedStyle(grid).gridTemplateColumns.split(' ').length;
+        return stitchAssemblyBlocks(card.assemblyBlocks, {columns: columns || 10});
+      };
       const container = cardEl.querySelector('.assembly-canvas-container');
       const pasteZone = cardEl.querySelector('.assembly-paste-zone');
 
@@ -1441,7 +1450,7 @@ class App {
       if (previewBtn) {
         previewBtn.addEventListener('click', async (e) => {
           e.stopPropagation();
-          const stitched = await stitchAssemblyBlocks(card.assemblyBlocks);
+          const stitched = await stitchShop();
           if (stitched) {
             lightbox.open({
               tab,
@@ -1461,7 +1470,7 @@ class App {
       if (downloadBtn) {
         downloadBtn.addEventListener('click', async (e) => {
           e.stopPropagation();
-          const stitched = await stitchAssemblyBlocks(card.assemblyBlocks);
+          const stitched = await stitchShop();
           if (stitched) {
             downloadStitchedAssembly(card.name, stitched);
             pasteHandler.showToast('Скриншот магазина сохранён', 'success');
@@ -1516,8 +1525,8 @@ class App {
         const thumbWrap = blockEl.querySelector('.assembly-thumb-container');
         if (thumbWrap) {
           thumbWrap.addEventListener('click', async (e) => {
-            if (e.target.closest('button')) return;
-            const stitched = await stitchAssemblyBlocks(card.assemblyBlocks);
+            if (e.target.closest('button') && !thumbWrap.classList.contains('rz-thumb')) return;
+            const stitched = await stitchShop();
             if (stitched) {
               lightbox.open({
                 tab,

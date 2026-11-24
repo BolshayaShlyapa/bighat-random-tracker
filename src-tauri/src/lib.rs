@@ -1,8 +1,12 @@
 use tauri::Manager;
+mod generation;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .invoke_handler(tauri::generate_handler![
+            generation::choose_generation_directory, generation::list_generation_files, generation::read_generation_file
+        ])
         .plugin(tauri_plugin_single_instance::init(|app, _argv, _cwd| {
             // When another instance is launched, bring the existing window to the front
             if let Some(window) = app.get_webview_window("main") {

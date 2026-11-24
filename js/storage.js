@@ -26,6 +26,9 @@ function stripImagesForLocalStorage(data) {
   };
 
   return {
+    randomizer: data.randomizer,
+    seeds: data.seeds,
+    generationHistory: data.generationHistory,
     merchants: Array.isArray(data.merchants) ? data.merchants.map(stripCard) : [],
     bosses: Array.isArray(data.bosses) ? data.bosses.map(stripCard) : [],
     locations: Array.isArray(data.locations) ? data.locations.map(stripCard) : []
@@ -173,6 +176,31 @@ class StorageService {
     return initial;
   }
 
+  async startRun(snapshot) {
+    const backup=await this.prepareFullRunExport(true);
+    const next=this.freshRun();
+    const history=[...(this.data.generationHistory || [])];
+    for (const source of [this.data.randomizer,snapshot]) {
+      if(source && !history.some(h=>h.itemSeed===source.itemSeed && h.enemySeed===source.enemySeed)) {
+        history.push({itemSeed:source.itemSeed,enemySeed:source.enemySeed,hashes:source.hashes});
+      }
+    }
+    next.generationHistory=history;
+    next.randomizer=snapshot;
+    next.seeds={items:snapshot?.itemSeed || '',enemies:snapshot?.enemySeed || ''};
+    const serialized=JSON.stringify(next);
+    // Archive first. The current run has a single localStorage commit point.
+    await idbStorage.cacheRandomizer([['run/'+backup.savedAt+'/'+crypto.randomUUID(),backup]]);
+    localStorage.setItem(STORAGE_KEY,serialized);
+    this.data=next;
+    for(const [kind,seed] of Object.entries(next.seeds)) {
+      const field=document.getElementById('seed-'+kind);
+      if(field) field.value=seed;
+    }
+    await idbStorage.clearAll();
+    this.notifyListenersOnly();
+  }
+
   saveData(data) {
     try {
       const lightweight = stripImagesForLocalStorage(data);
@@ -192,13 +220,13 @@ class StorageService {
             if (Array.isArray(card.slots)) {
               card.slots.forEach(slot => {
                 const key = `${tab}_${card.id}_${slot.id}`;
-                if (map.has(key)) {
+                if (slot.image && map.has(key)) {
                   slot.image = map.get(key);
                 } else if (slot.image && typeof slot.image === 'string' && slot.image.startsWith('data:image')) {
                   // Migrate legacy base64 from localStorage to IndexedDB
                   idbStorage.setScreenshot(key, slot.image);
                   migratedCount++;
-                } else {
+                } else if (slot.image!==1 && slot.image!==true) {
                   slot.image = null;
                 }
               });
@@ -206,12 +234,12 @@ class StorageService {
             if (Array.isArray(card.assemblyBlocks)) {
               card.assemblyBlocks.forEach(block => {
                 const key = `${tab}_${card.id}_assembly_${block.id}`;
-                if (map.has(key)) {
+                if (block.image && map.has(key)) {
                   block.image = map.get(key);
                 } else if (block.image && typeof block.image === 'string' && block.image.startsWith('data:image')) {
                   idbStorage.setScreenshot(key, block.image);
                   migratedCount++;
-                } else {
+                } else if (block.image!==1 && block.image!==true) {
                   block.image = null;
                 }
               });
@@ -235,11 +263,12 @@ class StorageService {
     this.notify();
   }
 
-  resetRun() {
-    idbStorage.clearAll();
+  freshRun() {
+    const next=stripImagesForLocalStorage(this.data);
+    delete next.randomizer;
     ['merchants', 'bosses', 'locations'].forEach(tab => {
-      if (Array.isArray(this.data[tab])) {
-        this.data[tab].forEach(card => {
+      if (Array.isArray(next[tab])) {
+        next[tab].forEach(card => {
           // 1. Сброс всех тегов
           card.tags = [];
 
@@ -257,10 +286,9 @@ class StorageService {
           }
 
           // 3. Сброс сборки скриншотов
-          if (Array.isArray(card.assemblyBlocks)) {
-            card.assemblyBlocks.forEach(b => idbStorage.deleteScreenshot(`${tab}_${card.id}_assembly_${b.id}`));
-          }
           card.assemblyBlocks = [];
+          delete card.shopGeneration;
+          delete card.shopLines;
           card.isAssemblyMode = false;
 
           // 4. Сброс всех статусов
@@ -278,18 +306,19 @@ class StorageService {
       }
     });
 
-    this.notify();
+    return next;
   }
 
   // Prepare complete JSON data payload containing all tags, statuses, seeds, and full base64 screenshots
-  async prepareFullRunExport() {
+  async prepareFullRunExport(requireComplete=false) {
     const map = await idbStorage.getAllScreenshotsMap();
-    const seedItems = document.getElementById('seed-items')?.value || localStorage.getItem('bighat_seed-items') || '';
-    const seedEnemies = document.getElementById('seed-enemies')?.value || localStorage.getItem('bighat_seed-enemies') || '';
+    const seedItems = document.getElementById('seed-items')?.value ?? this.data.seeds?.items ?? localStorage.getItem('bighat_seed-items') ?? '';
+    const seedEnemies = document.getElementById('seed-enemies')?.value ?? this.data.seeds?.enemies ?? localStorage.getItem('bighat_seed-enemies') ?? '';
 
     const exportData = {
       app: 'BigHat Random Tracker',
       formatVersion: 4,
+      randomizer: this.data.randomizer,
       savedAt: new Date().toISOString(),
       seeds: {
         items: seedItems,
@@ -306,9 +335,10 @@ class StorageService {
           const fullSlots = (card.slots || []).map(s => {
             const key = `${tab}_${card.id}_${s.id}`;
             let img = s.image;
-            if ((!img || img === 1 || img === true) && map.has(key)) {
+            if ((img === 1 || img === true) && map.has(key)) {
               img = map.get(key);
             }
+            if(requireComplete && (img===1 || img===true)) throw new Error('Не удалось сохранить скриншот '+key);
             return {
               ...s,
               image: (typeof img === 'string' && (img.startsWith('data:image') || img.startsWith('blob:') || img.startsWith('http') || img.startsWith('./') || img.startsWith('/'))) ? img : null
@@ -318,9 +348,10 @@ class StorageService {
           const fullBlocks = (card.assemblyBlocks || []).map(b => {
             const key = `${tab}_${card.id}_assembly_${b.id}`;
             let img = b.image;
-            if ((!img || img === 1 || img === true) && map.has(key)) {
+            if ((img === 1 || img === true) && map.has(key)) {
               img = map.get(key);
             }
+            if(requireComplete && (img===1 || img===true)) throw new Error('Не удалось сохранить блок сборки '+key);
             return {
               ...b,
               image: (typeof img === 'string' && (img.startsWith('data:image') || img.startsWith('blob:') || img.startsWith('http') || img.startsWith('./') || img.startsWith('/'))) ? img : null
@@ -445,6 +476,7 @@ class StorageService {
       }
 
       // 4. Update memory state and localStorage
+      parsed.generationHistory=this.data.generationHistory || [];
       this.data = parsed;
       this.saveData(this.data);
       this.notify();

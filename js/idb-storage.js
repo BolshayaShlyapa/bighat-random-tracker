@@ -5,7 +5,7 @@
  */
 
 const DB_NAME = 'bighat_screenshots_db';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 const STORE_NAME = 'screenshots';
 
 class IdbStorage {
@@ -25,6 +25,7 @@ class IdbStorage {
 
       request.onupgradeneeded = (e) => {
         const db = e.target.result;
+        if (!db.objectStoreNames.contains('randomizer')) db.createObjectStore('randomizer');
         if (!db.objectStoreNames.contains(STORE_NAME)) {
           db.createObjectStore(STORE_NAME, { keyPath: 'key' });
         }
@@ -38,6 +39,39 @@ class IdbStorage {
         console.error('IndexedDB open error:', e.target.error);
         resolve(null);
       };
+    });
+  }
+
+  async cacheRandomizer(pairs) {
+    const db = await this.dbPromise;
+    if (!db) throw new Error('Хранилище IndexedDB недоступно');
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('randomizer', 'readwrite');
+      const store = tx.objectStore('randomizer');
+      for (const [key, value] of pairs) store.put(value, key);
+      tx.oncomplete = resolve;
+      tx.onabort = () => reject(tx.error || new Error('Запись отменена'));
+    });
+  }
+
+  async getRandomizer(key) {
+    const db = await this.dbPromise;
+    if (!db) return null;
+    return new Promise((resolve, reject) => {
+      const req = db.transaction('randomizer').objectStore('randomizer').get(key);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async runArchives() {
+    const db=await this.dbPromise;
+    if(!db) return [];
+    return new Promise((resolve,reject)=>{
+      const request=db.transaction('randomizer').objectStore('randomizer')
+        .getAllKeys(IDBKeyRange.bound('run/','run/\uffff'));
+      request.onsuccess=()=>resolve(request.result.reverse());
+      request.onerror=()=>reject(request.error);
     });
   }
 

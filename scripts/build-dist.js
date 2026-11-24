@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { iconCatalog } from './icon-catalog.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -27,5 +28,16 @@ for (const dir of dirsToCopy) {
     fs.cpSync(src, dest, { recursive: true });
   }
 }
+
+const iconRoot = path.join(rootDir, 'Icons_ds2');
+const {files,index} = iconCatalog(iconRoot);
+if (!files.length) throw new Error('Отсутствуют игровые иконки');
+for (const file of files) {
+  const target=path.join(distDir,'Icons_ds2',file.path);
+  fs.mkdirSync(path.dirname(target),{recursive:true});
+  fs.copyFileSync(path.join(iconRoot,file.path),target);
+}
+fs.writeFileSync(path.join(distDir,'assets/randomizer/icon-index.json'),JSON.stringify(index));
+console.log('Embedded PNGs:',files.length);
 
 console.log('✔ dist folder successfully prepared for Tauri!');

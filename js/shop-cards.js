@@ -1,0 +1,135 @@
+import {iconBlob} from './bundled-icons.js';
+
+// Render at twice the normal display density so PNG export keeps text and sprites sharp.
+export const tileWidth = 144, tileHeight = 168;
+
+const icons = new Map();
+let textures, adaptedCellTile;
+export function invalidateIcons() { icons.clear(); adaptedCellTile = null; }
+const load = src => new Promise((resolve,reject) => {
+  const img = new Image();
+  img.onload = () => resolve(img);
+  img.onerror = () => reject(new Error('Не удалось открыть ' + src));
+  img.src = src;
+});
+function getAdaptedCell(cell) {
+  if (adaptedCellTile) return adaptedCellTile;
+  const targetW = 132, targetH = 132;
+  const tileC = document.createElement('canvas');
+  tileC.width = targetW; tileC.height = targetH;
+  const tctx = tileC.getContext('2d');
+  
+  const scale = targetH / cell.height;
+  const nativeW = targetW / scale;
+  const half = Math.floor(nativeW / 2);
+  const overlap = 20;
+  const sliceW = half + overlap;
+  
+  const leftC = document.createElement('canvas');
+  leftC.width = sliceW; leftC.height = cell.height;
+  leftC.getContext('2d').drawImage(cell, 0, 0, sliceW, cell.height, 0, 0, sliceW, cell.height);
+  
+  const rightC = document.createElement('canvas');
+  rightC.width = sliceW; rightC.height = cell.height;
+  const rctx = rightC.getContext('2d');
+  rctx.drawImage(cell, cell.width - sliceW, 0, sliceW, cell.height, 0, 0, sliceW, cell.height);
+  
+  const maskC = document.createElement('canvas');
+  maskC.width = sliceW; maskC.height = cell.height;
+  const mctx = maskC.getContext('2d');
+  const grad = mctx.createLinearGradient(0, 0, overlap * 2, 0);
+  grad.addColorStop(0, 'rgba(0,0,0,0)');
+  grad.addColorStop(1, 'rgba(0,0,0,1)');
+  mctx.fillStyle = grad;
+  mctx.fillRect(0, 0, overlap * 2, cell.height);
+  mctx.fillStyle = 'rgba(0,0,0,1)';
+  mctx.fillRect(overlap * 2, 0, sliceW - overlap * 2, cell.height);
+  
+  rctx.globalCompositeOperation = 'destination-in';
+  rctx.drawImage(maskC, 0, 0);
+  
+  const combined = document.createElement('canvas');
+  combined.width = nativeW; combined.height = cell.height;
+  const cctx = combined.getContext('2d');
+  cctx.drawImage(leftC, 0, 0);
+  cctx.drawImage(rightC, nativeW - sliceW, 0);
+  
+  tctx.drawImage(combined, 0, 0, nativeW, cell.height, 0, 0, targetW, targetH);
+  adaptedCellTile = tileC;
+  return adaptedCellTile;
+}
+async function localIcon(id, hint) {
+  const file = await iconBlob(id,hint);
+  if (!file) return null;
+  const bitmap = await createImageBitmap(file);
+  // Exported sprites have category-dependent transparent margins. Anchor the visible pixels.
+  const canvas = document.createElement('canvas');
+  canvas.width = bitmap.width; canvas.height = bitmap.height;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(bitmap,0,0);
+  bitmap.close();
+  const {data} = ctx.getImageData(0,0,canvas.width,canvas.height);
+  let left=canvas.width, top=canvas.height, right=-1, bottom=-1;
+  for (let y=0; y<canvas.height; y++) for (let x=0; x<canvas.width; x++) {
+    if (data[(y*canvas.width+x)*4+3] < 5) continue;
+    left=Math.min(left,x); right=Math.max(right,x); top=Math.min(top,y); bottom=Math.max(bottom,y);
+  }
+  return right < left ? null : {canvas,left,top,w:right-left+1,h:bottom-top+1};
+}
+export async function drawCard(entry) {
+  textures ??= Promise.all(['cell','pedestal'].map(n => load('./assets/randomizer/' + n + '.png')));
+  const id = entry.iconId;
+  if (Number.isInteger(id) && !icons.has(id)) icons.set(id,localIcon(id,entry.iconFile).catch(() => null));
+  const [[cell, pedestal], icon] = await Promise.all([textures,icons.get(id)]);
+  const canvas = document.createElement('canvas');
+  canvas.width=tileWidth; canvas.height=tileHeight;
+  const ctx=canvas.getContext('2d');
+  ctx.fillStyle='#151412'; ctx.fillRect(0,0,tileWidth,tileHeight);
+  ctx.drawImage(getAdaptedCell(cell),6,1);
+  ctx.drawImage(pedestal,21,87,102,46);
+  if (icon) {
+    const scale=Math.min(104/icon.w,111/icon.h);
+    const w=icon.w*scale,h=icon.h*scale;
+    ctx.drawImage(icon.canvas,icon.left,icon.top,icon.w,icon.h,(tileWidth-w)/2,117-h,w,h);
+  } else {
+    ctx.font='40px Georgia'; ctx.fillStyle='#a9a192'; ctx.textAlign='center'; ctx.fillText('◇',72,87);
+  }
+  function caption(value,x,y,font,align,color,width) {
+    ctx.font=font+'px Georgia'; ctx.textAlign=align; ctx.lineWidth=3; ctx.strokeStyle='#15120e';
+    ctx.strokeText(value,x,y,width); ctx.fillStyle=color; ctx.fillText(value,x,y,width);
+  }
+  caption(String(entry.quantity ?? '?'),131,125,34,'right','#e3dfd4',120);
+  if (entry.trade) {
+    caption('Обмен',131,161,28,'right','#e5c158',125);
+  } else {
+    caption(String(entry.price ?? 'Unknown'),131,161,34,'right','#e3dfd4',125);
+  }
+  canvas.setAttribute('role','img');
+  const tradeDesc = entry.trade ? 'Обмен: ' + (entry.materialName || entry.condition || 'Боссова душа') : '';
+  canvas.setAttribute('aria-label',[entry.name,entry.quantity ?? '?',tradeDesc || (entry.price ?? 'Unknown'),!entry.trade ? entry.condition : ''].filter(Boolean).join(' · '));
+  return canvas;
+}
+
+// Only consecutive imported tiles share a row. Screenshots retain their original dimensions.
+export async function shopRows(blocks,columns=10) {
+  const result=[];
+  let row=[];
+  async function flush() {
+    if (!row.length) return;
+    const tiles=await Promise.all(row.map(b=>drawCard(b.shopEntry)));
+    const canvas=document.createElement('canvas');
+    canvas.width=tiles.length*tileWidth; canvas.height=tileHeight;
+    const ctx=canvas.getContext('2d');
+    tiles.forEach((tile,i)=>ctx.drawImage(tile,tileWidth*i,0));
+    result.push({image:canvas.toDataURL()});
+    row=[];
+  }
+  for (const block of blocks) {
+    if (block.shopEntry) {
+      row.push(block);
+      if (row.length===columns) await flush();
+    } else { await flush(); result.push(block); }
+  }
+  await flush();
+  return result;
+}

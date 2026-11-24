@@ -3676,3 +3676,49 @@ body.instruction-open .main-content {
   height: 28px;
   cursor: pointer;
 }
+
+/* Randomizer controls and generated inventory tiles */
+.settings-modal-window .settings-modal-body { overflow-y: auto; max-height: 64vh; }
+.rz-settings { display: grid; gap: .6rem; padding: 1rem; }
+.rz-settings label { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+.rz-settings input, .rz-settings select { max-width: 100%; }
+#rz-status, #rz-report { white-space: pre-wrap; overflow-wrap: anywhere; }
+#rz-report { max-height: 14rem; overflow: auto; }
+#rz-preview { color: #ddd3bc; background: #161719; border: 1px solid #84704c; box-sizing: border-box; width: min(1160px, 94vw); max-height: 94vh; }
+#rz-preview[open] { display: flex; flex-direction: column; }
+#rz-preview h3, #rz-preview p { margin: 0 0 .5rem; }
+#rz-preview::backdrop { background: #000b; }
+.rz-scale-row { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+.rz-scale-row input[type="range"] { flex: 1; min-width: 120px; max-width: 180px; accent-color: #c9a44c; cursor: pointer; }
+.rz-scale-val { font-variant-numeric: tabular-nums; min-width: 3rem; color: #e5c158; }
+#rz-grid, .assembly-blocks-list:has(.rz-tile) {
+  --item-size: var(--rz-item-size, clamp(60px, 8.5vh, 72px));
+  display: grid;
+  grid-template-columns: repeat(auto-fill, min(100%, var(--item-size)));
+  gap: 2px;
+  align-content: start;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+#rz-grid { max-height: 72vh; }
+@media (max-height: 650px) {
+  #rz-grid, .assembly-blocks-list:has(.rz-tile) {
+    --preferred-size: var(--rz-item-size, 64px);
+    --item-size: max(min(60px, var(--preferred-size)), calc(var(--preferred-size) - 6px));
+  }
+}
+#rz-grid canvas { display: block; width: 100%; }
+#rz-preview form { display: flex; justify-content: flex-end; gap: .7rem; margin-top: 1rem; }
+.assembly-blocks-list:has(.rz-tile) { max-height: 48vh; }
+.assembly-blocks-list:has(.rz-tile) > :not(.rz-tile) { grid-column: 1 / -1; }
+.assembly-block-item.rz-tile { position: relative; min-width: 0; min-height: 0; padding: 0; border: 0; background: none; }
+.rz-tile .assembly-block-content { width: 100%; overflow: hidden; }
+.rz-tile .assembly-block-right-actions { position: absolute; top: 0; inset-inline: 0; background: #13110ff2; justify-content: center; gap: 0; opacity: 0; pointer-events: none; }
+.rz-tile:hover .assembly-block-right-actions, .rz-tile:focus-within .assembly-block-right-actions { opacity: 1; pointer-events: auto; }
+.rz-tile .btn-block-action { width: 33.33%; max-width: 24px; }
+.rz-thumb { width: 100%; aspect-ratio: 144 / 168; padding: 0; border: 0; border-radius: 0; }
+.rz-thumb canvas { display: block; width: 100%; }
+.rz-settings output, .rz-settings pre { overflow-wrap: anywhere; white-space: pre-wrap; }
+#rz-busy { color: #ddd3bc; background: #161719; border: 1px solid #84704c; }
