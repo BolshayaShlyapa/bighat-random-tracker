@@ -37,7 +37,9 @@ for (const file of files) {
   fs.mkdirSync(path.dirname(target),{recursive:true});
   fs.copyFileSync(path.join(iconRoot,file.path),target);
 }
-fs.writeFileSync(path.join(distDir,'assets/randomizer/icon-index.json'),JSON.stringify(index));
+const indexJson = JSON.stringify(index);
+fs.writeFileSync(path.join(rootDir,'assets/randomizer/icon-index.json'),indexJson);
+fs.writeFileSync(path.join(distDir,'assets/randomizer/icon-index.json'),indexJson);
 console.log('Embedded PNGs:',files.length);
 
 console.log('✔ dist folder successfully prepared for Tauri!');

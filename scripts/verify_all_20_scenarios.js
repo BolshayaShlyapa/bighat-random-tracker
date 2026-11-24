@@ -138,7 +138,21 @@ try {
   console.log('[PASS] Autofill with configured folders imports generation into current run without resetting progress');
 
   await configureAndStart(page);
-  console.log('[PASS] Generation imported via native source flow');
+  assert.equal(await page.locator('.rz-tile').count(), 0, 'Discovery Mode must start with 0 pre-filled shop tiles');
+  // Also verify attachRandomizer clears shop tiles from another generation in Discovery Mode
+  const staleCleared = await page.evaluate(async id => {
+    const { storage } = await import('/js/storage.js');
+    const c = storage.data.merchants.find(m => m.id === id);
+    c.assemblyBlocks.push({ id: 'rz_stale', shopEntry: { name: 'Stale Sword', iconId: 1000000, line: 1 } });
+    c.shopGeneration = 'old_hash_123';
+    c.isAssemblyMode = true;
+    await storage.attachRandomizer(storage.data.randomizer);
+    return { count: document.querySelectorAll('.rz-tile').length, blocks: c.assemblyBlocks.length, mode: c.isAssemblyMode };
+  }, melentiaId);
+  assert.equal(staleCleared.count, 0);
+  assert.equal(staleCleared.blocks, 0);
+  assert.equal(staleCleared.mode, false);
+  console.log('[PASS] Generation imported via native source flow (Discovery Mode leaves shops empty until filled)');
 
   // Scenario 11: Scale adjustment
   await page.locator('#btn-settings').click();

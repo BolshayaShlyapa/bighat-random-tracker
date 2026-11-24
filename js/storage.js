@@ -210,6 +210,19 @@ class StorageService {
   async attachRandomizer(snapshot) {
     this.data.randomizer = snapshot;
     this.data.seeds = { items: snapshot?.itemSeed || '', enemies: snapshot?.enemySeed || '' };
+    const mode = localStorage.getItem('bighat_randomizer_mode') || 'discovery';
+    const nextGen = snapshot?.hashes?.[0];
+    if (mode === 'discovery' && nextGen && Array.isArray(this.data.merchants)) {
+      this.data.merchants.forEach(card => {
+        const hasShopEntries = Array.isArray(card.assemblyBlocks) && card.assemblyBlocks.some(b => b.shopEntry);
+        if ((card.shopGeneration && card.shopGeneration !== nextGen) || (!card.shopGeneration && hasShopEntries)) {
+          card.assemblyBlocks = Array.isArray(card.assemblyBlocks) ? card.assemblyBlocks.filter(b => !b.shopEntry) : [];
+          delete card.shopGeneration;
+          delete card.shopLines;
+          if (card.assemblyBlocks.length === 0) card.isAssemblyMode = false;
+        }
+      });
+    }
     for (const [kind, seed] of Object.entries(this.data.seeds)) {
       const field = document.getElementById('seed-' + kind);
       if (field) field.value = seed;

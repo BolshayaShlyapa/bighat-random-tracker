@@ -60,16 +60,31 @@ function getAdaptedCell(cell) {
   adaptedCellTile = tileC;
   return adaptedCellTile;
 }
-async function localIcon(id, hint) {
-  const file = await iconBlob(id,hint);
+async function localIcon(id, hint, fallbackIds) {
+  const file = await iconBlob(id, hint, fallbackIds);
   if (!file) return null;
-  const bitmap = await createImageBitmap(file);
   // Exported sprites have category-dependent transparent margins. Anchor the visible pixels.
   const canvas = document.createElement('canvas');
-  canvas.width = bitmap.width; canvas.height = bitmap.height;
   const ctx = canvas.getContext('2d');
-  ctx.drawImage(bitmap,0,0);
-  bitmap.close();
+  try {
+    const bitmap = await createImageBitmap(file);
+    canvas.width = bitmap.width; canvas.height = bitmap.height;
+    ctx.drawImage(bitmap, 0, 0);
+    bitmap.close();
+  } catch {
+    const url = URL.createObjectURL(file);
+    try {
+      const img = new Image();
+      img.src = url;
+      await img.decode();
+      canvas.width = img.naturalWidth || img.width;
+      canvas.height = img.naturalHeight || img.height;
+      ctx.drawImage(img, 0, 0);
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+  if (!canvas.width || !canvas.height) return null;
   const {data} = ctx.getImageData(0,0,canvas.width,canvas.height);
   let left=canvas.width, top=canvas.height, right=-1, bottom=-1;
   for (let y=0; y<canvas.height; y++) for (let x=0; x<canvas.width; x++) {
@@ -81,8 +96,18 @@ async function localIcon(id, hint) {
 export async function drawCard(entry) {
   textures ??= Promise.all(['cell','pedestal'].map(n => load('./assets/randomizer/' + n + '.png')));
   const id = entry.iconId;
-  if (Number.isInteger(id) && !icons.has(id)) icons.set(id,localIcon(id,entry.iconFile).catch(() => null));
-  const [[cell, pedestal], icon] = await Promise.all([textures,icons.get(id)]);
+  const key = Number.isInteger(id) ? id : entry.iconFile || null;
+  if (key != null && !icons.has(key)) {
+    const pending = localIcon(id, entry.iconFile, [entry.equipId, entry.itemId]).then(res => {
+      if (!res && icons.get(key) === pending) icons.delete(key);
+      return res;
+    }).catch(() => {
+      if (icons.get(key) === pending) icons.delete(key);
+      return null;
+    });
+    icons.set(key, pending);
+  }
+  const [[cell, pedestal], icon] = await Promise.all([textures, key != null ? icons.get(key) : null]);
   const canvas = document.createElement('canvas');
   canvas.width=tileWidth; canvas.height=tileHeight;
   const ctx=canvas.getContext('2d');
