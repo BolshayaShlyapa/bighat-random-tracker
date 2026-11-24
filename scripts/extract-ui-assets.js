@@ -124,18 +124,20 @@ try {
     const pedTargetW = 204;
     const pedTargetH = Math.round(pedBox.h * (pedTargetW / pedBox.w));
 
-    // High-res dark leather background interior from large panel center in new_ui2 (avoids dark border vignette)
-    const shopBgBox = { x: 420, y: 240, w: 1200, h: 640 };
+    // Clean ragged dark panels in new_ui2 (bottom-right primary + middle-center dark backing) for 9-slice
+    const shopBgBox = { x: 1623, y: 1777, w: 370, h: 208 };
+    const shopBgLayerBox = { x: 766, y: 1687, w: 293, h: 166 };
     // Steel-blue header bar inside new_ui3
     const shopHeaderBox = { x: 100, y: 12, w: 1400, h: 52 };
 
     const results = {
-      boxes: { cellBox, hoverBox, pedBox, shopBgBox, shopHeaderBox },
+      boxes: { cellBox, hoverBox, pedBox, shopBgBox, shopBgLayerBox, shopHeaderBox },
       files: {
         'cell.png': cropToPng(u2.c, cellBox),
         'cell_hover.png': cropToPng(u1.c, hoverBox, 160, 160),
         'pedestal.png': cropToPng(u1.c, pedBox, pedTargetW, pedTargetH),
-        'shop_bg.png': cropToPng(u2.c, shopBgBox, 1024, 546, 'brightness(0.72)'),
+        'shop_bg.png': cropToPng(u2.c, shopBgBox, 370, 208, 'brightness(0.76)'),
+        'shop_bg_layer.png': cropToPng(u2.c, shopBgLayerBox, 293, 166, 'brightness(0.55)'),
         'shop_header.png': cropToPng(u3.c, shopHeaderBox, 700, 26),
       }
     };
@@ -150,7 +152,7 @@ try {
   }, catFiles.length);
 
   console.log('Extracted bounding boxes:', JSON.stringify(outputs.boxes, null, 2));
-  for (const name of ['cell.png', 'cell_hover.png', 'pedestal.png', 'shop_bg.png', 'shop_header.png']) {
+  for (const name of ['cell.png', 'cell_hover.png', 'pedestal.png', 'shop_bg.png', 'shop_bg_layer.png', 'shop_header.png']) {
     fs.writeFileSync(path.join(outDir, name), Buffer.from(outputs.files[name], 'base64'));
   }
   catFiles.forEach(([, destName], i) => {

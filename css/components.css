@@ -3687,8 +3687,9 @@ body.instruction-open .main-content {
 #rz-report { max-height: 14rem; overflow: auto; }
 #rz-preview {
   color: #ddd3bc;
-  background: #101010 url('../assets/randomizer/shop_bg.png') top left / 640px auto repeat;
-  border: 2px solid #6b5835;
+  background: transparent;
+  border: 8px solid transparent;
+  border-image: url('../assets/randomizer/shop_bg_layer.png') 20 fill / 14px / 0 stretch;
   box-shadow: 0 20px 60px #000d, inset 0 0 24px #000a;
   box-sizing: border-box;
   width: min(1160px, 94vw);
@@ -3711,15 +3712,24 @@ body.instruction-open .main-content {
 .rz-scale-row { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
 .rz-scale-row input[type="range"] { flex: 1; min-width: 120px; max-width: 180px; accent-color: #c9a44c; cursor: pointer; }
 .rz-scale-val { font-variant-numeric: tabular-nums; min-width: 3rem; color: #e5c158; }
+.rz-shop-container {
+  background: transparent;
+  border: 6px solid transparent;
+  border-radius: 0;
+  border-image: url('../assets/randomizer/shop_bg_layer.png') 20 fill / 12px / 0 stretch;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+}
 #rz-grid, .rz-shop-list {
   --item-size: var(--rz-item-size, clamp(60px, 8.5vh, 72px));
   display: flex;
   flex-direction: column;
   gap: 6px;
   padding: 6px;
-  background: #101010 url('../assets/randomizer/shop_bg.png') top left / 640px auto repeat;
-  border: 1px solid #5c4d36;
-  box-shadow: inset 0 0 14px #000b;
+  box-sizing: border-box;
+  background: transparent;
+  border: 6px solid transparent;
+  border-image: url('../assets/randomizer/shop_bg.png') 24 fill / 14px / 0 stretch;
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.55);
   min-width: 0;
   min-height: 0;
   overflow: hidden auto;
