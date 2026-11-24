@@ -93,95 +93,24 @@ export async function previewShop(card) {
       return;
     }
   }
-  const start=performance.now();
   const rawEntries=snapshot.shops?.[merchants[card.id]];
   if (!rawEntries?.length) throw new Error('В этой генерации для торговца нет позиций.');
   const entries=sortShopEntries(rawEntries);
-  const lookup=performance.now()-start;
-  const dialog=el('rz-preview'), grid=el('rz-grid');
-  dialog.showModal(); grid.replaceChildren();
-  const apply=el('rz-apply'); apply.disabled=true;
+  if (snapshot!==storage.data.randomizer || !storage.data.merchants.includes(card)) return;
   const generation=snapshot.hashes[0], same=card.shopGeneration===generation;
   const existing=card.assemblyBlocks || [];
   const present=new Set(existing.filter(b=>b.shopEntry).map(b=>b.shopEntry.line));
   const previous=new Set(card.shopLines ?? present);
   const added=entries.filter(e=>!previous.has(e.line));
   const itemsByLine=new Map(entries.map(e=>[e.line,e]));
-  const chosen=same ? [...existing.filter(b=>b.shopEntry && itemsByLine.has(b.shopEntry.line))
-    .map(b=>{
-      const fresh=itemsByLine.get(b.shopEntry.line);
-      return b.shopEntry.purchased ? {...fresh, purchased: true} : fresh;
-    }),...added] : entries;
-  el('rz-title').textContent=card.name;
-  const baseNote=same ? 'Обновление сохранит порядок и удалённые позиции.' :
-    'Применение заменит ранее собранные автопозиции этого торговца. Ручные скриншоты сохранятся.';
-  el('rz-note').textContent=baseNote+(snapshot.trusted ? '' : ' Согласованность файлов не подтверждена. Цены скрыты.');
-  const restoreBtn=el('rz-restore-items');
-  if (restoreBtn) restoreBtn.hidden=!(same && chosen.length < entries.length);
-  let selected=chosen;
-  const makeCatMarker=cat=>{
-    const marker=document.createElement('div');
-    marker.className='rz-cat-marker';
-    marker.title=cat.label;
-    const img=document.createElement('img');
-    img.src=cat.icon;
-    img.alt=cat.label;
-    marker.append(img);
-    return marker;
-  };
-  const makeCatRow=cat=>{
-    const row=document.createElement('div');
-    row.className='rz-cat-row';
-    row.dataset.category=cat.id;
-    const itemsGrid=document.createElement('div');
-    itemsGrid.className='rz-cat-items';
-    row.append(makeCatMarker(cat), itemsGrid);
-    return {row, itemsGrid};
-  };
-  const renderPreview=async list=>{
-    selected=list;
-    apply.disabled=true;
-    grid.replaceChildren();
-    const t0=performance.now();
-    const token=Symbol(); dialog.previewToken=token;
-    const tiles=await Promise.all(selected.map(drawCard));
-    if (!dialog.open || token!==dialog.previewToken) return;
-    const groups=new Map();
-    tiles.forEach((tile,i)=>{
-      const entry=selected[i];
-      const cat=getItemCategory(entry);
-      if (!groups.has(cat.id)) groups.set(cat.id,{cat,items:[]});
-      tile.title=itemDescription(entry);
-      const wrap=document.createElement('div');
-      wrap.className='rz-preview-tile';
-      wrap.append(tile);
-      groups.get(cat.id).items.push(wrap);
-    });
-    for (const {cat,items} of [...groups.values()].sort((a,b)=>a.cat.order-b.cat.order)) {
-      const created=makeCatRow(cat);
-      created.itemsGrid.append(...items);
-      grid.append(created.row);
-    }
-    el('rz-note').textContent=baseNote+(snapshot.trusted ? '' : ' Согласованность файлов не подтверждена. Цены скрыты.')+
-      ' Поиск '+lookup.toFixed(1)+' мс · Карточки '+Math.round(performance.now()-t0)+' мс';
-    apply.disabled=false;
-  };
-  if (restoreBtn) restoreBtn.onclick=()=>{
-    restoreBtn.hidden=true;
-    void renderPreview(entries);
-  };
-  await renderPreview(chosen);
-  apply.onclick=()=>{
-    if (snapshot!==storage.data.randomizer || !storage.data.merchants.includes(card)) {dialog.close();return;}
-    const makeBlock=e=>({id:'rz_'+e.line,shopEntry:e});
-    const fullMode = !same || selected === entries;
-    card.assemblyBlocks=fullMode ? [...existing.filter(b=>!b.shopEntry),...selected.map(makeBlock)] :
-      [...existing.filter(b=>!b.shopEntry || itemsByLine.has(b.shopEntry.line))
-        .map(b=>b.shopEntry ? {...b,shopEntry: b.shopEntry.purchased ? {...itemsByLine.get(b.shopEntry.line), purchased: true} : itemsByLine.get(b.shopEntry.line)} : b),...added.map(makeBlock)];
-    card.shopLines=entries.map(e=>e.line);
-    card.shopGeneration=generation; card.isAssemblyMode=true;
-    dialog.close(); storage.notify();
-  };
+  const makeBlock=e=>({id:'rz_'+e.line,shopEntry:e});
+  const fullMode = !same || present.size === 0;
+  card.assemblyBlocks=fullMode ? [...existing.filter(b=>!b.shopEntry),...entries.map(makeBlock)] :
+    [...existing.filter(b=>!b.shopEntry || itemsByLine.has(b.shopEntry.line))
+      .map(b=>b.shopEntry ? {...b,shopEntry: b.shopEntry.purchased ? {...itemsByLine.get(b.shopEntry.line), purchased: true} : itemsByLine.get(b.shopEntry.line)} : b),...added.map(makeBlock)];
+  card.shopLines=entries.map(e=>e.line);
+  card.shopGeneration=generation; card.isAssemblyMode=true;
+  storage.notify();
 }
 
 const lazyTiles=new IntersectionObserver(entries=>{

@@ -124,23 +124,28 @@ try {
   for(const id of ['m_staraya_torgovka_melentiya','m_torgovets_brony_maglin']){
   const card=page.locator('[data-card-id="'+id+'"].tracker-card');
   await card.locator('.rz-build').click();
-  await page.waitForSelector('#rz-grid canvas');
-  const metrics=()=>page.locator('#rz-grid').evaluate(grid=>{
-    const itemsGrid=grid.querySelector('.rz-cat-items');
-    const tile=grid.querySelector('.rz-preview-tile');
+  assert.equal(await page.evaluate(() => Boolean(document.querySelector('#rz-preview')?.open)), false);
+  await card.locator('.rz-tile').first().waitFor();
+  assert.ok(await card.locator('.rz-tile').count()>10);
+  const metrics=()=>card.locator('.assembly-blocks-list').evaluate(list=>{
+    const itemsGrid=list.querySelector('.rz-cat-items');
+    const tile=list.querySelector('.rz-tile');
     return {
       columns:getComputedStyle(itemsGrid).gridTemplateColumns.split(' ').length,
       width:tile.getBoundingClientRect().width,
-      clipped:grid.scrollWidth>grid.clientWidth+1, rows:grid.querySelectorAll('.rz-cat-row').length,
-      items:grid.querySelectorAll('.rz-preview-tile').length
+      clipped:list.scrollWidth>list.clientWidth+1, rows:list.querySelectorAll('.rz-cat-row').length,
+      items:list.querySelectorAll('.rz-tile').length
     };
   });
   const wide=await metrics();
   assert.ok(!wide.clipped && wide.width>=59 && wide.width<=75);
   if(id.includes('melentiya')) {
-    const ring=page.locator('#rz-grid canvas[title^="White Ring"]');
+    const whiteThumb=card.locator('.rz-thumb[title^="White Ring"]');
+    await whiteThumb.scrollIntoViewIfNeeded();
+    const ring=whiteThumb.locator('canvas');
+    await ring.waitFor();
     assert.match(await ring.getAttribute('aria-label'),/1 · 5240/);
-    await page.locator('#rz-grid').screenshot({path:join(tmpdir(),'bighat-compact-melentia.png')});
+    await card.locator('.assembly-blocks-list').screenshot({path:join(tmpdir(),'bighat-compact-melentia.png')});
   }
   await page.setViewportSize({width:960,height:600});
   await page.waitForFunction(()=>innerWidth===960 && innerHeight===600);
@@ -148,9 +153,6 @@ try {
   console.log(id,wide,small);
   assert.ok(!small.clipped && small.width>=59 && small.width<=75);
   assert.ok(small.columns<wide.columns);
-  console.log(await page.locator('#rz-note').innerText());
-  await page.locator('#rz-apply').click();
-  assert.ok(await card.locator('.rz-tile').count()>10);
   const editor=await card.evaluate(el=>({
     columns:getComputedStyle(el.querySelector('.rz-cat-items')).gridTemplateColumns.split(' ').length,
     clipped:el.querySelector('.assembly-blocks-list').scrollWidth>el.querySelector('.assembly-blocks-list').clientWidth+1,
@@ -158,6 +160,7 @@ try {
   }));
   assert.ok(editor.columns>1 && !editor.clipped && editor.height<=0.48*600+1);
   await page.setViewportSize({width:1360,height:840});
+  await page.waitForFunction(()=>innerWidth===1360 && innerHeight===840);
   }
   }
   assert.deepEqual(errors,[]);

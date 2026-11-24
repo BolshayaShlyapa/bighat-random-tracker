@@ -67,10 +67,14 @@ try {
   await page.locator('#rz-mode').selectOption('discovery');
   await page.locator('.btn-close-settings').click();
   await card.locator('.rz-build').click();
-  await page.waitForSelector('#rz-grid canvas');
-  await page.locator('#rz-grid canvas[title^="White Ring"]').screenshot({path:path.join(os.tmpdir(),'bighat-white-ring.png')});
-  const originalTile=await page.locator('#rz-grid canvas[title^="White Ring"]').evaluate(c=>c.toDataURL());
-  await page.locator('#rz-apply').click();
+  assert.equal(await page.evaluate(() => Boolean(document.querySelector('#rz-preview')?.open)), false);
+  await card.locator('.rz-tile').first().waitFor();
+  const whiteThumb = card.locator('.rz-thumb[title^="White Ring"]');
+  await whiteThumb.scrollIntoViewIfNeeded();
+  const whiteCanvas = whiteThumb.locator('canvas');
+  await whiteCanvas.waitFor();
+  await whiteCanvas.screenshot({path:path.join(os.tmpdir(),'bighat-white-ring.png')});
+  const originalTile=await whiteCanvas.evaluate(c=>c.toDataURL());
   const initial=await state();
   assert.ok(initial.status.isImportant && initial.tags.includes('test-tag'));
   assert.equal(initial.assemblyBlocks[0].label,'Manual');
@@ -81,7 +85,7 @@ try {
   await card.locator('.rz-tile').first().hover();
   await card.locator('.rz-tile .btn-block-delete').first().click();
   const edited=await state();
-  await card.locator('.rz-build').click(); await page.locator('#rz-apply').click();
+  await card.locator('.rz-build').click();
   assert.deepEqual((await state()).assemblyBlocks.map(b=>b.id),edited.assemblyBlocks.map(b=>b.id));
   const download=page.waitForEvent('download');
   const columns=await card.locator('.rz-cat-items').first().evaluate(grid=>getComputedStyle(grid).gridTemplateColumns.split(' ').length);

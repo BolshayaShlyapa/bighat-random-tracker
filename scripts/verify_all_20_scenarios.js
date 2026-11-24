@@ -115,9 +115,9 @@ try {
   await page.waitForFunction(() => document.querySelector('#rz-latest').textContent.includes('410883171662446'));
   await page.locator('.btn-close-settings').click();
   await melentiaCard.locator('.rz-build').click();
-  await page.waitForSelector('#rz-grid canvas');
-  assert.ok(await page.locator('#rz-grid canvas').count() >= 20);
-  await page.locator('#rz-preview button:has-text("Отмена")').click();
+  await melentiaCard.locator('.rz-tile').first().waitFor();
+  assert.equal(await page.evaluate(() => Boolean(document.querySelector('#rz-preview')?.open)), false);
+  assert.ok(await melentiaCard.locator('.rz-tile').count() >= 20);
   const preservedAfterAutofill = await page.evaluate(async id => {
     const { storage } = await import('/js/storage.js');
     const c = storage.data.merchants.find(m => m.id === id);
@@ -168,15 +168,12 @@ try {
 
   // Scenario 7: Melentia + category markers + double-click purchase toggle
   await melentiaCard.locator('.rz-build').click();
-  await page.waitForSelector('#rz-grid canvas');
-  const melentiaTiles = await page.locator('#rz-grid canvas').count();
-  const rowCount = await page.locator('#rz-grid .rz-cat-row').count();
-  const markerCount = await page.locator('#rz-grid .rz-cat-marker').count();
+  await melentiaCard.locator('.rz-tile').first().waitFor();
+  assert.equal(await page.evaluate(() => Boolean(document.querySelector('#rz-preview')?.open)), false);
+  const melentiaTiles = await melentiaCard.locator('.rz-tile').count();
+  const rowCount = await melentiaCard.locator('.rz-cat-row').count();
+  const markerCount = await melentiaCard.locator('.rz-cat-marker').count();
   assert.ok(melentiaTiles >= 20 && rowCount >= 5 && rowCount === markerCount, `Expected >=20 tiles and >=5 category rows, got ${melentiaTiles} / ${rowCount}`);
-  await page.locator('#rz-apply').click();
-  assert.ok(await melentiaCard.locator('.rz-tile').count() >= 20);
-  assert.ok(await melentiaCard.locator('.rz-cat-row').count() >= 5);
-  assert.ok(await melentiaCard.locator('.rz-cat-marker').count() >= 5);
 
   const firstThumb = melentiaCard.locator('.rz-thumb').first();
   await firstThumb.scrollIntoViewIfNeeded();
@@ -216,11 +213,9 @@ try {
   // Scenario 8: Maughlin
   const maughlinCard = page.locator('.tracker-card[data-card-id="m_torgovets_brony_maglin"]');
   await maughlinCard.locator('.rz-build').click();
-  await page.waitForSelector('#rz-grid canvas');
-  const maughlinTiles = await page.locator('#rz-grid canvas').count();
+  await maughlinCard.locator('.rz-tile').first().waitFor();
+  const maughlinTiles = await maughlinCard.locator('.rz-tile').count();
   assert.ok(maughlinTiles >= 15);
-  await page.locator('#rz-apply').click();
-  assert.ok(await maughlinCard.locator('.rz-tile').count() >= 15);
   console.log(`[PASS] Scenario 8: Auto-build Maughlin shop (${maughlinTiles} items)`);
 
   // Scenario 12: Responsiveness
@@ -243,11 +238,15 @@ try {
   assert.equal(await melentiaCard.locator('.rz-tile').count(), countBeforeDelete - 1);
 
   await melentiaCard.locator('.rz-build').click();
-  await page.waitForSelector('#rz-grid canvas');
-  assert.equal(await page.locator('#rz-restore-items').isVisible(), true);
-  await page.locator('#rz-restore-items').click();
-  await page.waitForFunction(expected => document.querySelectorAll('#rz-grid canvas').length === expected, countBeforeDelete);
-  await page.locator('#rz-apply').click();
+  await new Promise(r => setTimeout(r, 50));
+  assert.equal(await melentiaCard.locator('.rz-tile').count(), countBeforeDelete - 1);
+  await page.evaluate(async id => {
+    const { storage } = await import('/js/storage.js');
+    storage.clearAssembly('merchants', id);
+  }, melentiaId);
+  assert.equal(await melentiaCard.locator('.rz-tile').count(), 0);
+  await melentiaCard.locator('.rz-build').click();
+  await melentiaCard.locator('.rz-tile').first().waitFor();
   assert.equal(await melentiaCard.locator('.rz-tile').count(), countBeforeDelete);
   console.log('[PASS] Scenario 15: Reorder, delete, and restore deleted items succeeded');
 
