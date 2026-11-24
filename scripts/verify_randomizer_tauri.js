@@ -127,7 +127,9 @@ try {
   assert.equal(await page.evaluate(() => Boolean(document.querySelector('#rz-preview')?.open)), false);
   await card.locator('.rz-tile').first().waitFor();
   assert.ok(await card.locator('.rz-tile').count()>10);
-  const metrics=()=>card.locator('.assembly-blocks-list').evaluate(list=>{
+  assert.equal(await card.locator('.rz-tile .assembly-block-right-actions').count(), 0);
+  assert.equal(await card.locator('.assembly-paste-zone').count(), 0);
+  const metrics=()=>card.locator('.rz-shop-list').evaluate(list=>{
     const itemsGrid=list.querySelector('.rz-cat-items');
     const tile=list.querySelector('.rz-tile');
     return {
@@ -145,7 +147,7 @@ try {
     const ring=whiteThumb.locator('canvas');
     await ring.waitFor();
     assert.match(await ring.getAttribute('aria-label'),/1 · 5240/);
-    await card.locator('.assembly-blocks-list').screenshot({path:join(tmpdir(),'bighat-compact-melentia.png')});
+    await card.locator('.rz-shop-list').screenshot({path:join(tmpdir(),'bighat-compact-melentia.png')});
   }
   await page.setViewportSize({width:960,height:600});
   await page.waitForFunction(()=>innerWidth===960 && innerHeight===600);
@@ -155,8 +157,8 @@ try {
   assert.ok(small.columns<wide.columns);
   const editor=await card.evaluate(el=>({
     columns:getComputedStyle(el.querySelector('.rz-cat-items')).gridTemplateColumns.split(' ').length,
-    clipped:el.querySelector('.assembly-blocks-list').scrollWidth>el.querySelector('.assembly-blocks-list').clientWidth+1,
-    height:el.querySelector('.assembly-blocks-list').getBoundingClientRect().height
+    clipped:el.querySelector('.rz-shop-list').scrollWidth>el.querySelector('.rz-shop-list').clientWidth+1,
+    height:el.querySelector('.rz-shop-list').getBoundingClientRect().height
   }));
   assert.ok(editor.columns>1 && !editor.clipped && editor.height<=0.48*600+1);
   await page.setViewportSize({width:1360,height:840});
@@ -251,7 +253,7 @@ async function verifyNextGeneration(page,source) {
     const backup=await idbStorage.getRandomizer((await idbStorage.runArchives())[0]);
     const loaded=await storage.loadRun(backup);
     return {quantity:ring.quantity,price:ring.price,loaded:loaded.success,seed:storage.data.randomizer.itemSeed,
-      tiles:storage.data.merchants.reduce((n,c)=>n+(c.assemblyBlocks?.length || 0),0)};
+      tiles:storage.data.merchants.reduce((n,c)=>n+(c.shopItems?.length || 0),0)};
   });
   assert.deepEqual(result,{quantity:2,price:5240,loaded:true,seed:'461494255511659',tiles:136});
   console.log('Restart, duplicate, new paired seed, ambiguous enemies, corrupt/stale/conflicting PARAM, archive restoration passed.');

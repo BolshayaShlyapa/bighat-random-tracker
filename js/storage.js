@@ -35,6 +35,23 @@ function stripImagesForLocalStorage(data) {
   };
 }
 
+function migrateLegacyShopBlocks(data) {
+  if (!data || !Array.isArray(data.merchants)) return data;
+  data.merchants.forEach(card => {
+    if (!card || !Array.isArray(card.assemblyBlocks)) return;
+    const legacyShop = card.assemblyBlocks.filter(b => b && b.shopEntry);
+    if (legacyShop.length > 0 && !Array.isArray(card.shopItems)) {
+      card.shopItems = legacyShop;
+      card.assemblyBlocks = card.assemblyBlocks.filter(b => !b?.shopEntry);
+      if (card.isAssemblyMode && card.assemblyBlocks.length === 0) {
+        card.isAutoShop = true;
+        card.isAssemblyMode = false;
+      }
+    }
+  });
+  return data;
+}
+
 class StorageService {
   constructor() {
     this.data = this.loadData();
@@ -164,6 +181,7 @@ class StorageService {
               }
             });
           }
+          migrateLegacyShopBlocks(parsed);
           this.saveData(parsed);
           return parsed;
         }
@@ -214,12 +232,12 @@ class StorageService {
     const nextGen = snapshot?.hashes?.[0];
     if (mode === 'discovery' && nextGen && Array.isArray(this.data.merchants)) {
       this.data.merchants.forEach(card => {
-        const hasShopEntries = Array.isArray(card.assemblyBlocks) && card.assemblyBlocks.some(b => b.shopEntry);
-        if ((card.shopGeneration && card.shopGeneration !== nextGen) || (!card.shopGeneration && hasShopEntries)) {
-          card.assemblyBlocks = Array.isArray(card.assemblyBlocks) ? card.assemblyBlocks.filter(b => !b.shopEntry) : [];
+        const hasShopItems = Array.isArray(card.shopItems) && card.shopItems.length > 0;
+        if ((card.shopGeneration && card.shopGeneration !== nextGen) || (!card.shopGeneration && hasShopItems)) {
+          card.shopItems = [];
+          card.isAutoShop = false;
           delete card.shopGeneration;
           delete card.shopLines;
-          if (card.assemblyBlocks.length === 0) card.isAssemblyMode = false;
         }
       });
     }
@@ -338,11 +356,13 @@ class StorageService {
             ];
           }
 
-          // 3. Сброс сборки скриншотов
+          // 3. Сброс сборки скриншотов и автомагазина
           card.assemblyBlocks = [];
+          card.shopItems = [];
           delete card.shopGeneration;
           delete card.shopLines;
           card.isAssemblyMode = false;
+          card.isAutoShop = false;
 
           // 4. Сброс всех статусов
           if (tab === 'merchants') {
@@ -541,6 +561,7 @@ class StorageService {
       }
 
       // 4. Update memory state and localStorage
+      migrateLegacyShopBlocks(parsed);
       parsed.generationHistory=this.data.generationHistory || [];
       this.data = parsed;
       this.notify();
@@ -765,11 +786,34 @@ class StorageService {
     const card = this.getCard(tab, cardId);
     if (!card) return false;
     card.isAssemblyMode = forcedState !== undefined ? Boolean(forcedState) : !card.isAssemblyMode;
+    if (card.isAssemblyMode) card.isAutoShop = false;
     if (!Array.isArray(card.assemblyBlocks)) {
       card.assemblyBlocks = [];
     }
     this.notify();
     return card.isAssemblyMode;
+  }
+
+  setAutoShopMode(tab, cardId, enabled) {
+    if (tab !== 'merchants') return false;
+    const card = this.getCard(tab, cardId);
+    if (!card) return false;
+    card.isAutoShop = Boolean(enabled);
+    if (card.isAutoShop) card.isAssemblyMode = false;
+    this.notify();
+    return card.isAutoShop;
+  }
+
+  clearAutoShop(tab, cardId) {
+    if (tab !== 'merchants') return false;
+    const card = this.getCard(tab, cardId);
+    if (!card) return false;
+    card.shopItems = [];
+    card.isAutoShop = false;
+    delete card.shopGeneration;
+    delete card.shopLines;
+    this.notify();
+    return true;
   }
 
   // Add a new screenshot block to the card assembly (places on level below)

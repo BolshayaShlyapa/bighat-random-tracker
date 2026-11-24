@@ -1081,8 +1081,17 @@ class App {
       `;
     }).join('');
 
-    const isAssembly = tab === 'merchants' && Boolean(card.isAssemblyMode);
+    const isAutoShop = tab === 'merchants' && Boolean(card.isAutoShop);
+    const isAssembly = tab === 'merchants' && !isAutoShop && Boolean(card.isAssemblyMode);
     const assemblyBlocks = Array.isArray(card.assemblyBlocks) ? card.assemblyBlocks : [];
+    const shopItems = Array.isArray(card.shopItems) ? card.shopItems : [];
+    const shopItemsHtml = shopItems.map((block, index) => `
+      <div class="assembly-block-item rz-tile" data-block-id="${block.id}" data-index="${index}">
+        <div class="assembly-block-content">
+          <button type="button" class="assembly-thumb-container rz-thumb" aria-label="Просмотр магазина"></button>
+        </div>
+      </div>
+    `).join('');
 
     const assemblyBlocksHtml = assemblyBlocks.map((block, index) => {
       const hasValidImg = block.image && typeof block.image === 'string' && (
@@ -1160,7 +1169,32 @@ class App {
       <div class="card-right-column">
         ${bossSpawnRowHtml}
 
-        ${isAssembly ? `
+        ${isAutoShop ? `
+          <!-- Dedicated Auto Shop Container -->
+          <div class="rz-shop-container" data-card-id="${card.id}" data-tab="${tab}">
+            <div class="assembly-toolbar">
+              <div class="assembly-toolbar-left">
+                <span class="assembly-mode-tag">Ассортимент торговца</span>
+              </div>
+              <div class="assembly-toolbar-actions">
+                ${shopItems.length > 0 ? `
+                  <button type="button" class="bighat-btn btn-xs btn-outline-gold btn-rz-shop-preview" title="Открыть ассортимент магазина в Lightbox">
+                    Просмотр
+                  </button>
+                  <button type="button" class="bighat-btn btn-xs btn-outline-gold btn-rz-shop-download" title="Скачать ассортимент (.png)">
+                    Скачать PNG
+                  </button>
+                  <button type="button" class="bighat-btn btn-xs btn-outline-danger btn-rz-shop-clear" title="Очистить автоассортимент">
+                    Очистить
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+            <div class="rz-shop-list ${shopItems.length === 0 ? 'is-empty' : ''}">
+              ${shopItemsHtml}
+            </div>
+          </div>
+        ` : isAssembly ? `
           <!-- Assembly Canvas Container -->
           <div class="assembly-canvas-container" data-card-id="${card.id}" data-tab="${tab}">
             <!-- Assembly Header Toolbar -->
@@ -1217,9 +1251,14 @@ class App {
         <!-- Slot & Assembly Actions Row (Side-by-side buttons) -->
         <div class="card-slot-actions-row">
           ${tab === 'merchants' && supportsShop(card) ? '<button type="button" class="bighat-btn btn-outline-gold rz-build">Автоматически заполнить ассортимент</button>' : ''}
-          ${!isAssembly && card.slots && (tab === 'merchants' ? card.slots.length < 8 : card.slots.length < 6) ? `
+          ${!isAutoShop && !isAssembly && card.slots && (tab === 'merchants' ? card.slots.length < 8 : card.slots.length < 6) ? `
             <button type="button" class="btn-add-slot-row" data-card-id="${card.id}" data-tab="${tab}">
               + Добавить слот для скриншота
+            </button>
+          ` : ''}
+          ${tab === 'merchants' && isAutoShop ? `
+            <button type="button" class="btn-exit-auto-shop" data-card-id="${card.id}" data-tab="${tab}" title="Вернуться к обычным слотам скриншотов">
+              В обычные слоты
             </button>
           ` : ''}
           ${tab === 'merchants' ? `
@@ -1390,13 +1429,20 @@ class App {
       });
     }
 
-    // Toggle Assembly Mode Button ("В режим сборки скриншота" / "В обычные слоты")
+    // Auto-fill & Mode Switch Buttons
     const toggleAssemblyBtn = cardEl.querySelector('.btn-toggle-assembly-mode');
-    attachShopTiles(cardEl,card);
+    const exitAutoShopBtn = cardEl.querySelector('.btn-exit-auto-shop');
     cardEl.querySelector('.rz-build')?.addEventListener('click', e=>{
       e.stopPropagation();
       previewShop(card).catch(err=>pasteHandler.showToast(err.message,'error'));
     });
+    if (exitAutoShopBtn) {
+      exitAutoShopBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        storage.setAutoShopMode(tab, card.id, false);
+        pasteHandler.showToast('Переключено в обычные слоты', 'info');
+      });
+    }
     if (toggleAssemblyBtn) {
       toggleAssemblyBtn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -1418,8 +1464,102 @@ class App {
       });
     }
 
+    // Dedicated Auto-Shop Interactions (only on merchants tab when in auto-shop view)
+    const isAutoShop = tab === 'merchants' && Boolean(card.isAutoShop);
+    const isAssembly = tab === 'merchants' && !isAutoShop && Boolean(card.isAssemblyMode);
+    if (isAutoShop) {
+      attachShopTiles(cardEl, card);
+      const stitchAutoShop = () => {
+        const grid = cardEl.querySelector('.rz-cat-items') || cardEl.querySelector('.rz-shop-list');
+        const columns = grid && getComputedStyle(grid).gridTemplateColumns.split(' ').length;
+        return stitchAssemblyBlocks(card.shopItems, { columns: columns || 10 });
+      };
+      const shopPreviewBtn = cardEl.querySelector('.btn-rz-shop-preview');
+      if (shopPreviewBtn) {
+        shopPreviewBtn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          const stitched = await stitchAutoShop();
+          if (stitched) {
+            lightbox.open({
+              tab,
+              cardId: card.id,
+              slotId: 'assembly',
+              imageSrc: stitched,
+              title: `${card.name} - Полный магазин`
+            });
+          } else {
+            pasteHandler.showToast('Ассортимент пуст', 'warning');
+          }
+        });
+      }
+      const shopDownloadBtn = cardEl.querySelector('.btn-rz-shop-download');
+      if (shopDownloadBtn) {
+        shopDownloadBtn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          const stitched = await stitchAutoShop();
+          if (stitched) {
+            downloadStitchedAssembly(card.name, stitched);
+            pasteHandler.showToast('Скриншот магазина сохранён', 'success');
+          }
+        });
+      }
+      const shopClearBtn = cardEl.querySelector('.btn-rz-shop-clear');
+      if (shopClearBtn) {
+        shopClearBtn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          const ok = await confirmDialog.confirm({
+            title: 'ОЧИСТКА АССОРТИМЕНТА',
+            message: 'Вы уверены, что хотите очистить автозаполненный ассортимент торговца?',
+            details: 'Магазин снова можно будет заполнить кнопкой автозаполнения.',
+            confirmText: 'Очистить',
+            cancelText: 'Отмена',
+            icon: '⚔️',
+            isDanger: true
+          });
+          if (ok) {
+            storage.clearAutoShop(tab, card.id);
+            pasteHandler.showToast('Ассортимент очищен', 'info');
+          }
+        });
+      }
+      cardEl.querySelectorAll('.rz-shop-list .rz-tile').forEach(tileEl => {
+        const thumbWrap = tileEl.querySelector('.rz-thumb');
+        if (!thumbWrap) return;
+        let clickTimer = null;
+        thumbWrap.addEventListener('click', () => {
+          clearTimeout(clickTimer);
+          clickTimer = setTimeout(async () => {
+            const stitched = await stitchAutoShop();
+            if (stitched) {
+              lightbox.open({
+                tab,
+                cardId: card.id,
+                slotId: 'assembly',
+                imageSrc: stitched,
+                title: `${card.name} - Полный магазин`
+              });
+            }
+          }, 240);
+        });
+        thumbWrap.addEventListener('dblclick', async (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          clearTimeout(clickTimer);
+          const block = card.shopItems?.[Number(tileEl.dataset.index)];
+          if (!block?.shopEntry) return;
+          block.shopEntry.purchased = !block.shopEntry.purchased;
+          storage.saveData(storage.data);
+          const desc = itemDescription(block.shopEntry);
+          thumbWrap.title = desc;
+          thumbWrap.setAttribute('aria-label', desc);
+          const updatedCanvas = await drawCard(block.shopEntry);
+          thumbWrap.replaceChildren(updatedCanvas);
+        });
+      });
+    }
+
     // Assembly Mode Interactions (only on merchants tab when in assembly mode)
-    if (tab === 'merchants' && card.isAssemblyMode) {
+    if (tab === 'merchants' && isAssembly) {
       const stitchShop = () => {
         const grid = cardEl.querySelector('.rz-cat-items') || cardEl.querySelector('.assembly-blocks-list');
         const columns = grid && getComputedStyle(grid).gridTemplateColumns.split(' ').length;

@@ -143,11 +143,11 @@ try {
   const staleCleared = await page.evaluate(async id => {
     const { storage } = await import('/js/storage.js');
     const c = storage.data.merchants.find(m => m.id === id);
-    c.assemblyBlocks.push({ id: 'rz_stale', shopEntry: { name: 'Stale Sword', iconId: 1000000, line: 1 } });
+    c.shopItems = [{ id: 'rz_stale', shopEntry: { name: 'Stale Sword', iconId: 1000000, line: 1 } }];
     c.shopGeneration = 'old_hash_123';
-    c.isAssemblyMode = true;
+    c.isAutoShop = true;
     await storage.attachRandomizer(storage.data.randomizer);
-    return { count: document.querySelectorAll('.rz-tile').length, blocks: c.assemblyBlocks.length, mode: c.isAssemblyMode };
+    return { count: document.querySelectorAll('.rz-tile').length, blocks: c.shopItems.length, mode: c.isAutoShop };
   }, melentiaId);
   assert.equal(staleCleared.count, 0);
   assert.equal(staleCleared.blocks, 0);
@@ -174,6 +174,8 @@ try {
   const rowCount = await melentiaCard.locator('.rz-cat-row').count();
   const markerCount = await melentiaCard.locator('.rz-cat-marker').count();
   assert.ok(melentiaTiles >= 20 && rowCount >= 5 && rowCount === markerCount, `Expected >=20 tiles and >=5 category rows, got ${melentiaTiles} / ${rowCount}`);
+  assert.equal(await melentiaCard.locator('.rz-tile .assembly-block-right-actions').count(), 0);
+  assert.equal(await melentiaCard.locator('.assembly-paste-zone').count(), 0);
 
   const firstThumb = melentiaCard.locator('.rz-thumb').first();
   await firstThumb.scrollIntoViewIfNeeded();
@@ -188,23 +190,23 @@ try {
   const reloadedMelentia = page.locator(`.tracker-card[data-card-id="${melentiaId}"]`);
   const reloadedAria = await reloadedMelentia.locator('.rz-thumb').first().locator('canvas').getAttribute('aria-label');
   assert.match(reloadedAria, /0 · Выкуплено/);
-  // Verify strictly one row per category even if assemblyBlocks are stored unsorted
+  // Verify strictly one row per category even if shopItems are stored unsorted
   const uniqueCheck = await page.evaluate(async id => {
     const { storage } = await import('/js/storage.js');
     const card = storage.data.merchants.find(m => m.id === id);
-    const orig = card.assemblyBlocks.slice();
-    card.assemblyBlocks.reverse();
+    const orig = card.shopItems.slice();
+    card.shopItems.reverse();
     storage.notify();
     await new Promise(r => setTimeout(r, 50));
     const cats = Array.from(document.querySelectorAll(`.tracker-card[data-card-id="${id}"] .rz-cat-row`)).map(r => r.dataset.category);
-    card.assemblyBlocks = orig;
+    card.shopItems = orig;
     storage.notify();
     await new Promise(r => setTimeout(r, 50));
     return { cats, unique: new Set(cats).size === cats.length };
   }, melentiaId);
   assert.ok(uniqueCheck.unique, `Expected strictly 1 row per category even when unsorted, got: ${uniqueCheck.cats.join(', ')}`);
   await reloadedMelentia.locator('.rz-thumb canvas').first().waitFor();
-  await reloadedMelentia.locator('.assembly-blocks-list').screenshot({ path: path.join(os.tmpdir(), 'melentia_purchased_check.png') });
+  await reloadedMelentia.locator('.rz-shop-list').screenshot({ path: path.join(os.tmpdir(), 'melentia_purchased_check.png') });
   // Toggle back to unpurchased so remaining tests see standard state
   await reloadedMelentia.locator('.rz-thumb').first().dblclick();
   await page.waitForFunction(() => !document.querySelector('.rz-thumb canvas')?.getAttribute('aria-label')?.includes('Выкуплено'));
@@ -229,30 +231,27 @@ try {
   await page.setViewportSize({ width: 1440, height: 1000 });
   console.log(`[PASS] Scenario 12: Responsive grid (${smallMetrics.columns} cols, no horizontal scroll)`);
 
-  // Scenario 15 & restore deleted items UX
-  const countBeforeDelete = await melentiaCard.locator('.rz-tile').count();
-  await melentiaCard.locator('.rz-tile').first().hover();
-  await melentiaCard.locator('.rz-tile .btn-block-down').first().click();
-  await melentiaCard.locator('.rz-tile').first().hover();
-  await melentiaCard.locator('.rz-tile .btn-block-delete').first().click();
-  assert.equal(await melentiaCard.locator('.rz-tile').count(), countBeforeDelete - 1);
-
+  // Scenario 15 & separation from manual screenshot assembly
+  const countBeforeClear = await melentiaCard.locator('.rz-tile').count();
+  await melentiaCard.locator('.btn-toggle-assembly-mode').click();
+  await melentiaCard.locator('.assembly-canvas-container').waitFor();
+  assert.equal(await melentiaCard.locator('.rz-tile').count(), 0);
   await melentiaCard.locator('.rz-build').click();
-  await new Promise(r => setTimeout(r, 50));
-  assert.equal(await melentiaCard.locator('.rz-tile').count(), countBeforeDelete - 1);
+  await melentiaCard.locator('.rz-tile').first().waitFor();
+  assert.equal(await melentiaCard.locator('.rz-tile').count(), countBeforeClear);
   await page.evaluate(async id => {
     const { storage } = await import('/js/storage.js');
-    storage.clearAssembly('merchants', id);
+    storage.clearAutoShop('merchants', id);
   }, melentiaId);
   assert.equal(await melentiaCard.locator('.rz-tile').count(), 0);
   await melentiaCard.locator('.rz-build').click();
   await melentiaCard.locator('.rz-tile').first().waitFor();
-  assert.equal(await melentiaCard.locator('.rz-tile').count(), countBeforeDelete);
-  console.log('[PASS] Scenario 15: Reorder, delete, and restore deleted items succeeded');
+  assert.equal(await melentiaCard.locator('.rz-tile').count(), countBeforeClear);
+  console.log('[PASS] Scenario 15: Dedicated auto-shop mode separates from manual assembly and restores cleanly');
 
   // Scenario 16: Export PNG
   const downloadPromise = page.waitForEvent('download');
-  await melentiaCard.locator('.btn-assembly-download').click();
+  await melentiaCard.locator('.btn-rz-shop-download').click();
   const pngBytes = await fs.readFile(await (await downloadPromise).path());
   assert.equal(pngBytes.toString('ascii', 1, 4), 'PNG');
   console.log(`[PASS] Scenario 16: Exported PNG (${pngBytes.length} bytes)`);

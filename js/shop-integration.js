@@ -98,18 +98,18 @@ export async function previewShop(card) {
   const entries=sortShopEntries(rawEntries);
   if (snapshot!==storage.data.randomizer || !storage.data.merchants.includes(card)) return;
   const generation=snapshot.hashes[0], same=card.shopGeneration===generation;
-  const existing=card.assemblyBlocks || [];
+  const existing=Array.isArray(card.shopItems) ? card.shopItems : [];
   const present=new Set(existing.filter(b=>b.shopEntry).map(b=>b.shopEntry.line));
   const previous=new Set(card.shopLines ?? present);
   const added=entries.filter(e=>!previous.has(e.line));
   const itemsByLine=new Map(entries.map(e=>[e.line,e]));
   const makeBlock=e=>({id:'rz_'+e.line,shopEntry:e});
   const fullMode = !same || present.size === 0;
-  card.assemblyBlocks=fullMode ? [...existing.filter(b=>!b.shopEntry),...entries.map(makeBlock)] :
-    [...existing.filter(b=>!b.shopEntry || itemsByLine.has(b.shopEntry.line))
-      .map(b=>b.shopEntry ? {...b,shopEntry: b.shopEntry.purchased ? {...itemsByLine.get(b.shopEntry.line), purchased: true} : itemsByLine.get(b.shopEntry.line)} : b),...added.map(makeBlock)];
+  card.shopItems=fullMode ? entries.map(makeBlock) :
+    [...existing.filter(b=>b.shopEntry && itemsByLine.has(b.shopEntry.line))
+      .map(b=>({...b,shopEntry: b.shopEntry.purchased ? {...itemsByLine.get(b.shopEntry.line), purchased: true} : itemsByLine.get(b.shopEntry.line)})),...added.map(makeBlock)];
   card.shopLines=entries.map(e=>e.line);
-  card.shopGeneration=generation; card.isAssemblyMode=true;
+  card.shopGeneration=generation; card.isAutoShop=true; card.isAssemblyMode=false;
   storage.notify();
 }
 
@@ -121,7 +121,7 @@ const lazyTiles=new IntersectionObserver(entries=>{
 });
 export function detachShopTiles() {lazyTiles.disconnect();}
 export function attachShopTiles(cardEl,card) {
-  const list=cardEl.querySelector('.assembly-blocks-list');
+  const list=cardEl.querySelector('.rz-shop-list');
   if (!list) return;
   const tileEls=Array.from(cardEl.querySelectorAll('.rz-thumb'));
   if (!tileEls.length) return;
@@ -132,7 +132,8 @@ export function attachShopTiles(cardEl,card) {
   const groups=new Map();
   for(const tile of tileEls) {
     const itemEl=tile.closest('[data-index]');
-    const block=card.assemblyBlocks[Number(itemEl.dataset.index)];
+    const block=card.shopItems?.[Number(itemEl.dataset.index)];
+    if (!block?.shopEntry) continue;
     const cat=getItemCategory(block.shopEntry);
     if (!groups.has(cat.id)) groups.set(cat.id,{cat,items:[]});
     groups.get(cat.id).items.push(itemEl);
