@@ -18,12 +18,16 @@
   <link rel="stylesheet" href="./css/dark-souls-theme.css?v=3">
   <link rel="stylesheet" href="./css/components.css?v=67">
 
-  <!-- Restore persisted UI scale immediately to prevent layout jumps -->
+  <!-- Restore persisted UI scale & tracker palette immediately to prevent layout/theme flash -->
   <script>
     try {
       const savedScale = localStorage.getItem('bighat_ui_scale');
       if (savedScale && parseFloat(savedScale) >= 0.5 && parseFloat(savedScale) <= 3) {
         document.documentElement.style.zoom = savedScale;
+      }
+      const savedPalette = localStorage.getItem('bighat_tracker_palette');
+      if (savedPalette && savedPalette !== 'default') {
+        document.documentElement.dataset.palette = savedPalette;
       }
     } catch (_) {}
   </script>
@@ -358,6 +362,25 @@
             <button id="rz-manual" class="bighat-btn btn-xs">Начать ручной забег…</button>
           </section>
           <div class="settings-section">
+            <div class="settings-scale-card settings-palette-card">
+              <div class="settings-scale-row">
+                <label for="select-tracker-palette" class="settings-scale-label">Палитра Трекера:</label>
+                <div class="settings-item-control">
+                  <select id="select-tracker-palette" class="settings-select">
+                    <option value="default">Оригинальная (По умолчанию)</option>
+                    <option value="obsidian-gold">Obsidian &amp; Gold — Обсидиан и шампанское</option>
+                    <option value="midnight-brass">Midnight &amp; Brass — Полночь и латунь</option>
+                    <option value="ash-ember">Ash &amp; Ember — Пепел и угли</option>
+                    <option value="slate-teal">Slate &amp; Teal — Графит и бирюза</option>
+                    <option value="blood-silver">Blood &amp; Silver — Бордо и серебро</option>
+                    <option value="ancient-bronze">Ancient Bronze — Античная бронза</option>
+                    <option value="graphite-amethyst">Graphite &amp; Amethyst — Графит и аметист</option>
+                  </select>
+                </div>
+              </div>
+              <div id="palette-preview-swatches" class="palette-preview-swatches" aria-hidden="true"></div>
+              <div id="palette-preview-desc" class="palette-preview-desc"></div>
+            </div>
             <div class="settings-scale-card">
               <div class="settings-scale-row">
                 <label for="select-ui-scale" class="settings-scale-label">Размер всех элементов приложения:</label>

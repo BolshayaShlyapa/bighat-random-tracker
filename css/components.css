@@ -3255,7 +3255,7 @@ body.instruction-open .main-content {
    ========================================================================== */
 .settings-modal-window {
   width: 90%;
-  max-width: 500px;
+  max-width: 560px;
   background: var(--bg-card);
   border: 1.5px solid var(--gold-border);
   border-radius: var(--radius-md);
@@ -3303,6 +3303,8 @@ body.instruction-open .main-content {
 
 .settings-section {
   display: flex;
+  flex-direction: column;
+  gap: 12px;
   flex-direction: column;
   gap: 14px;
 }
@@ -3679,7 +3681,7 @@ body.instruction-open .main-content {
 }
 
 /* Randomizer controls and generated inventory tiles */
-.settings-modal-window .settings-modal-body { overflow-y: auto; max-height: 64vh; }
+.settings-modal-window .settings-modal-body { overflow-y: auto; max-height: 76vh; gap: 12px; padding: 16px 20px; }
 .rz-settings { display: grid; gap: .6rem; padding: 1rem; }
 .rz-settings label { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
 .rz-settings input, .rz-settings select { max-width: 100%; }
@@ -3846,3 +3848,246 @@ body.instruction-open .main-content {
 }
 .rz-settings output, .rz-settings pre { overflow-wrap: anywhere; white-space: pre-wrap; }
 #rz-busy { color: #ddd3bc; background: #161719; border: 1px solid #84704c; }
+
+/* ==========================================================================
+   TRACKER PALETTE PICKER & THEME OVERRIDES
+   ========================================================================== */
+.settings-palette-card {
+  gap: 10px;
+}
+.palette-preview-swatches {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+.palette-swatch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+}
+.palette-swatch-color {
+  width: 100%;
+  height: 22px;
+  border-radius: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.palette-swatch-name {
+  font-size: 10.5px;
+  line-height: 1.15;
+  color: var(--text-muted);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.palette-preview-desc {
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: var(--text-muted);
+}
+
+[data-palette]:not([data-palette="default"]) .app-header {
+  background: var(--bg-header);
+  border-bottom-color: var(--gold-border);
+}
+[data-palette]:not([data-palette="default"]) .tab-button {
+  color: var(--text-muted);
+}
+[data-palette]:not([data-palette="default"]) .tab-button:hover {
+  color: var(--gold-light);
+  background: rgba(var(--accent-rgb), 0.1);
+}
+[data-palette]:not([data-palette="default"]) .tab-button.active {
+  color: var(--text-main);
+  background: linear-gradient(180deg, var(--bg-gold-btn-top) 0%, var(--bg-gold-btn-bot) 100%);
+  border-color: var(--gold-primary);
+  box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.35), inset 0 0 8px rgba(var(--accent-rgb), 0.18);
+}
+[data-palette]:not([data-palette="default"]) .tab-button.active .tab-icon-img {
+  filter: drop-shadow(0 0 6px rgba(var(--accent-rgb), 0.6));
+}
+[data-palette]:not([data-palette="default"]) .search-wrapper {
+  background: var(--bg-input);
+  border-color: rgba(var(--accent-rgb), 0.42);
+}
+[data-palette]:not([data-palette="default"]) .search-wrapper:hover {
+  border-color: var(--gold-primary);
+  background: var(--bg-card);
+  box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.22), inset 0 2px 5px rgba(0, 0, 0, 0.7);
+}
+[data-palette]:not([data-palette="default"]) .search-wrapper:focus-within {
+  border-color: var(--gold-bright);
+  background: var(--bg-card-hover);
+  box-shadow: 0 0 18px rgba(var(--accent-rgb), 0.35), inset 0 1px 4px rgba(0, 0, 0, 0.5);
+}
+[data-palette]:not([data-palette="default"]) .search-input {
+  color: var(--text-main);
+}
+[data-palette]:not([data-palette="default"]) .search-input::placeholder,
+[data-palette]:not([data-palette="default"]) .seed-input::placeholder {
+  color: var(--text-dim);
+}
+[data-palette]:not([data-palette="default"]) .seed-input {
+  background: var(--bg-input);
+  border-color: var(--border-subtle);
+  color: var(--text-main);
+}
+[data-palette]:not([data-palette="default"]) .seed-input:focus {
+  border-color: rgba(var(--accent-rgb), 0.6);
+  background: var(--bg-card);
+  box-shadow: 0 0 8px rgba(var(--accent-rgb), 0.2);
+}
+[data-palette]:not([data-palette="default"]) .btn-save-run {
+  background: linear-gradient(180deg, var(--bg-gold-btn-top) 0%, var(--bg-gold-btn-bot) 100%);
+  border-color: var(--gold-primary);
+  color: var(--gold-light);
+}
+[data-palette]:not([data-palette="default"]) .btn-save-run:hover {
+  background: linear-gradient(180deg, var(--bg-gold-btn-hover-top) 0%, var(--bg-gold-btn-hover-bot) 100%);
+  border-color: var(--gold-bright);
+  box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.4);
+}
+[data-palette]:not([data-palette="default"]) .btn-load-run {
+  background: var(--bg-btn);
+  border-color: var(--border-strong);
+  color: var(--text-main);
+}
+[data-palette]:not([data-palette="default"]) .btn-load-run:hover {
+  background: var(--bg-btn-hover);
+  border-color: var(--gold-primary);
+  box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.3);
+}
+[data-palette]:not([data-palette="default"]) .paste-instruction-banner {
+  background: linear-gradient(90deg, rgba(var(--accent-rgb), 0.14) 0%, rgba(var(--accent-rgb), 0.06) 50%, rgba(var(--accent-rgb), 0.1) 100%);
+  border-bottom-color: rgba(var(--accent-rgb), 0.25);
+  color: var(--text-main);
+}
+[data-palette]:not([data-palette="default"]) .tracker-card {
+  background: var(--bg-card);
+  border-color: var(--border-subtle);
+}
+[data-palette]:not([data-palette="default"]) .tracker-card:hover {
+  border-color: var(--gold-border);
+  box-shadow: 0 12px 30px -5px rgba(0, 0, 0, 0.8), 0 0 15px rgba(var(--accent-rgb), 0.14);
+}
+[data-palette]:not([data-palette="default"]) .card-left-column {
+  background: linear-gradient(180deg, var(--bg-card-header) 0%, var(--bg-slot) 100%);
+  border-right-color: var(--border-subtle);
+}
+[data-palette]:not([data-palette="default"]) .card-entity-name {
+  color: var(--gold-light);
+}
+[data-palette]:not([data-palette="default"]) .card-covenant-badge {
+  background: linear-gradient(90deg, rgba(var(--accent-rgb), 0.18) 0%, rgba(0, 0, 0, 0.45) 100%);
+  border-color: rgba(var(--accent-rgb), 0.42);
+  border-left-color: var(--gold-primary);
+}
+[data-palette]:not([data-palette="default"]) .card-covenant-badge .covenant-name {
+  color: var(--gold-light);
+  text-shadow: 0 0 6px rgba(var(--accent-rgb), 0.4);
+}
+[data-palette]:not([data-palette="default"]) .slot-card {
+  background: var(--bg-slot);
+  border-color: var(--border-subtle);
+}
+[data-palette]:not([data-palette="default"]) .slot-card:hover {
+  border-color: var(--gold-border);
+  background: var(--bg-slot-hover);
+}
+[data-palette]:not([data-palette="default"]) .tag-pill {
+  background: var(--bg-slot);
+  border-color: var(--border-subtle);
+  color: var(--text-main);
+}
+[data-palette]:not([data-palette="default"]) .tag-pill:hover {
+  background: var(--bg-btn);
+  border-color: var(--gold-border);
+}
+[data-palette]:not([data-palette="default"]) .btn-toggle-assembly-mode,
+[data-palette]:not([data-palette="default"]) .btn-exit-auto-shop {
+  background: rgba(var(--accent-rgb), 0.08);
+  border-color: rgba(var(--accent-rgb), 0.35);
+  color: var(--gold-light);
+}
+[data-palette]:not([data-palette="default"]) .btn-toggle-assembly-mode:hover,
+[data-palette]:not([data-palette="default"]) .btn-exit-auto-shop:hover {
+  background: rgba(var(--accent-rgb), 0.16);
+  border-color: var(--gold-primary);
+  box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.25);
+}
+[data-palette]:not([data-palette="default"]) .btn-add-slot-row {
+  border-color: var(--border-subtle);
+  color: var(--text-muted);
+}
+[data-palette]:not([data-palette="default"]) .btn-add-slot-row:hover {
+  border-color: var(--gold-border);
+  color: var(--gold-light);
+  background: rgba(var(--accent-rgb), 0.06);
+}
+[data-palette]:not([data-palette="default"]) .assembly-canvas-container {
+  background: var(--bg-slot);
+  border-color: var(--border-subtle);
+}
+[data-palette]:not([data-palette="default"]) .assembly-mode-tag {
+  color: var(--gold-light);
+}
+[data-palette]:not([data-palette="default"]) .assembly-paste-zone.is-empty-zone {
+  background: var(--bg-main);
+  border-color: var(--border-subtle);
+}
+[data-palette]:not([data-palette="default"]) .assembly-paste-zone.assembly-active-target,
+[data-palette]:not([data-palette="default"]) .assembly-paste-zone.pulse-active {
+  background: rgba(var(--accent-rgb), 0.08);
+  box-shadow: 0 0 16px rgba(var(--accent-rgb), 0.3);
+}
+[data-palette]:not([data-palette="default"]) .modal-window {
+  background: var(--bg-modal);
+  border-color: var(--gold-border);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9), 0 0 25px rgba(var(--accent-rgb), 0.22);
+}
+[data-palette]:not([data-palette="default"]) .modal-header,
+[data-palette]:not([data-palette="default"]) .modal-footer {
+  background: var(--bg-modal-chrome);
+  border-color: var(--gold-border);
+}
+[data-palette]:not([data-palette="default"]) .settings-modal-body {
+  background: var(--bg-modal);
+}
+[data-palette]:not([data-palette="default"]) .settings-scale-card {
+  background: var(--bg-main);
+  border-color: var(--border-subtle);
+}
+[data-palette]:not([data-palette="default"]) .settings-scale-card:hover {
+  border-color: var(--gold-border-bright);
+}
+[data-palette]:not([data-palette="default"]) .settings-scale-label,
+[data-palette]:not([data-palette="default"]) .rz-settings {
+  color: var(--text-main);
+}
+[data-palette]:not([data-palette="default"]) .settings-select {
+  background: var(--bg-btn);
+  border-color: var(--border-subtle);
+  color: var(--text-main);
+}
+[data-palette]:not([data-palette="default"]) .settings-select:hover,
+[data-palette]:not([data-palette="default"]) .settings-select:focus {
+  border-color: var(--gold-primary);
+  box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.35);
+}
+[data-palette]:not([data-palette="default"]) .settings-select option {
+  background: var(--bg-card);
+  color: var(--text-main);
+}
+[data-palette]:not([data-palette="default"]) .settings-scale-hint {
+  color: var(--gold-primary);
+}
+[data-palette]:not([data-palette="default"]) .rz-scale-row input[type="range"] {
+  accent-color: var(--gold-primary);
+}
+[data-palette]:not([data-palette="default"]) .rz-scale-val {
+  color: var(--gold-light);
+}

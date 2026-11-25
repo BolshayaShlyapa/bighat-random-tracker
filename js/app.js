@@ -14,6 +14,105 @@ import { lightbox } from './lightbox.js';
 import { confirmDialog } from './confirm-dialog.js';
 import { stitchAssemblyBlocks, downloadStitchedAssembly } from './assembly-stitcher.js';
 
+const TRACKER_PALETTES = {
+  default: {
+    label: 'Оригинальная (По умолчанию)',
+    desc: 'Тёмно-сапфировая базовая тема трекера с классическим золотым акцентом.',
+    swatches: [
+      { name: 'Фон', color: '#090b0e' },
+      { name: 'Панели', color: '#131722' },
+      { name: 'Кнопки', color: '#1e2430' },
+      { name: 'Границы', color: '#242b38' },
+      { name: 'Акцент', color: '#d4af37' },
+      { name: 'Текст', color: '#f1f5f9' }
+    ]
+  },
+  'obsidian-gold': {
+    label: 'Obsidian & Gold — Обсидиан и шампанское',
+    desc: 'Сдержанный, дорогой, практически монохромный дизайн. Отлично сочетается с оригинальным инвентарём.',
+    swatches: [
+      { name: 'Фон', color: '#101010' },
+      { name: 'Панели', color: '#181818' },
+      { name: 'Кнопки', color: '#252525' },
+      { name: 'Границы', color: '#353535' },
+      { name: 'Акцент', color: '#C5A572' },
+      { name: 'Текст', color: '#E8E4DC' }
+    ]
+  },
+  'midnight-brass': {
+    label: 'Midnight & Brass — Полночь и латунь',
+    desc: 'Холодный фон и тёплый акцент. Современный игровой интерфейс, близкий к базовой гамме.',
+    swatches: [
+      { name: 'Фон', color: '#0D1117' },
+      { name: 'Панели', color: '#161C26' },
+      { name: 'Кнопки', color: '#212A36' },
+      { name: 'Границы', color: '#303B49' },
+      { name: 'Акцент', color: '#C9A66B' },
+      { name: 'Текст', color: '#E2E8F0' }
+    ]
+  },
+  'ash-ember': {
+    label: 'Ash & Ember — Пепел и угли',
+    desc: 'Тёплая угольная палитра. Передаёт атмосферу костров Dark Souls без декоративных элементов.',
+    swatches: [
+      { name: 'Фон', color: '#121212' },
+      { name: 'Панели', color: '#1C1A19' },
+      { name: 'Кнопки', color: '#292624' },
+      { name: 'Границы', color: '#3B3430' },
+      { name: 'Акцент', color: '#D28A50' },
+      { name: 'Текст', color: '#E7DDD3' }
+    ]
+  },
+  'slate-teal': {
+    label: 'Slate & Teal — Графит и бирюза',
+    desc: 'Технологичный, спокойный дизайн. Больше похож на профессиональное приложение, чем на игровое меню.',
+    swatches: [
+      { name: 'Фон', color: '#101418' },
+      { name: 'Панели', color: '#181F25' },
+      { name: 'Кнопки', color: '#222C34' },
+      { name: 'Границы', color: '#34434C' },
+      { name: 'Акцент', color: '#79B5AF' },
+      { name: 'Текст', color: '#E0E7E9' }
+    ]
+  },
+  'blood-silver': {
+    label: 'Blood & Silver — Бордо и серебро',
+    desc: 'Строгая готическая эстетика. Приглушённый бордовый вместо привычного золота.',
+    swatches: [
+      { name: 'Фон', color: '#111114' },
+      { name: 'Панели', color: '#1C1C21' },
+      { name: 'Кнопки', color: '#28282F' },
+      { name: 'Границы', color: '#383842' },
+      { name: 'Акцент', color: '#C16C78' },
+      { name: 'Текст', color: '#DCDCE4' }
+    ]
+  },
+  'ancient-bronze': {
+    label: 'Ancient Bronze — Античная бронза',
+    desc: 'Приглушённые оливковые и бронзовые оттенки. Хорошо сочетаются с камнем, доспехами и портретами NPC.',
+    swatches: [
+      { name: 'Фон', color: '#141613' },
+      { name: 'Панели', color: '#1D201C' },
+      { name: 'Кнопки', color: '#292E27' },
+      { name: 'Границы', color: '#3B4237' },
+      { name: 'Акцент', color: '#B6A078' },
+      { name: 'Текст', color: '#E2E3D7' }
+    ]
+  },
+  'graphite-amethyst': {
+    label: 'Graphite & Amethyst — Графит и аметист',
+    desc: 'Современная RPG-эстетика с лёгким магическим оттенком. Необычный вариант для игрового трекера.',
+    swatches: [
+      { name: 'Фон', color: '#111116' },
+      { name: 'Панели', color: '#1A1922' },
+      { name: 'Кнопки', color: '#252430' },
+      { name: 'Границы', color: '#373442' },
+      { name: 'Акцент', color: '#A79ACF' },
+      { name: 'Текст', color: '#E4E1ED' }
+    ]
+  }
+};
+
 class App {
   constructor() {
     this.currentTab = 'merchants';
@@ -23,6 +122,7 @@ class App {
 
   async init() {
     this.initUiScale();
+    this.initTrackerPalette();
     this.bindProtectionAndShortcuts();
     this.bindHeaderEvents();
     this.bindMiniBanner();
@@ -48,6 +148,54 @@ class App {
         if (searchInput) searchInput.focus();
       }
     });
+  }
+
+  // Tracker Color Palette (Persists user preference across sessions)
+  initTrackerPalette() {
+    let savedPalette = 'default';
+    try {
+      savedPalette = localStorage.getItem('bighat_tracker_palette') || 'default';
+    } catch (_) {}
+    this.applyTrackerPalette(savedPalette, false);
+  }
+
+  applyTrackerPalette(paletteId, persist = true) {
+    const key = Object.hasOwn(TRACKER_PALETTES, paletteId) ? paletteId : 'default';
+    if (key === 'default') {
+      delete document.documentElement.dataset.palette;
+    } else {
+      document.documentElement.dataset.palette = key;
+    }
+    if (persist) {
+      try {
+        localStorage.setItem('bighat_tracker_palette', key);
+      } catch (_) {}
+    }
+    const select = document.getElementById('select-tracker-palette');
+    if (select && select.value !== key) {
+      select.value = key;
+    }
+    const meta = TRACKER_PALETTES[key];
+    const swatchesEl = document.getElementById('palette-preview-swatches');
+    if (swatchesEl && meta) {
+      swatchesEl.replaceChildren(...meta.swatches.map(sw => {
+        const item = document.createElement('div');
+        item.className = 'palette-swatch';
+        const box = document.createElement('span');
+        box.className = 'palette-swatch-color';
+        box.style.backgroundColor = sw.color;
+        box.title = `${sw.name}: ${sw.color}`;
+        const label = document.createElement('span');
+        label.className = 'palette-swatch-name';
+        label.textContent = sw.name;
+        item.append(box, label);
+        return item;
+      }));
+    }
+    const descEl = document.getElementById('palette-preview-desc');
+    if (descEl && meta) {
+      descEl.textContent = meta.desc;
+    }
   }
 
   // UI Scale & Zoom Control (Persists user preference across sessions)
@@ -688,6 +836,17 @@ class App {
           const val = e.target.value;
           this.applyUiScale(val);
           pasteHandler.showToast(`✨ Масштаб интерфейса: ${Math.round(parseFloat(val) * 100)}%`, 'info');
+        });
+      }
+
+      // Tracker Palette Dropdown
+      const paletteSelect = document.getElementById('select-tracker-palette');
+      if (paletteSelect) {
+        paletteSelect.addEventListener('change', (e) => {
+          const id = e.target.value;
+          this.applyTrackerPalette(id);
+          const meta = TRACKER_PALETTES[id];
+          pasteHandler.showToast(`🎨 Палитра: ${meta?.label || id}`, 'info');
         });
       }
     }
