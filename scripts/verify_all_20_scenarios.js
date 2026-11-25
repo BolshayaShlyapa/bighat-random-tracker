@@ -356,6 +356,35 @@ try {
   assert.equal(restoredMelentia.customNote, 'Do not lose this note');
   console.log('[PASS] Scenario 19: Legacy run preserved');
 
+  // Verify #btn-new-run opens confirm modal (never settings modal), cancels cleanly, and resets on confirm
+  await page.locator('.btn-close-help:visible').click({ timeout: 1000 }).catch(() => {});
+  await page.locator('#btn-new-run').click();
+  await page.waitForSelector('#confirm-modal:not(.modal-hidden)');
+  assert.equal(await page.locator('#settings-modal').evaluate(el => el.classList.contains('modal-hidden')), true, '#btn-new-run must NOT open Settings modal');
+  await page.locator('#confirm-btn-cancel').click();
+  await page.waitForSelector('#confirm-modal.modal-hidden');
+  const afterCancel = await page.evaluate(async id => (await import('/js/storage.js')).storage.data.merchants.find(m => m.id === id), melentiaId);
+  assert.equal(afterCancel.status.isImportant, true, 'Canceling New Run must keep progress');
+
+  await page.locator('#btn-new-run').click();
+  await page.waitForSelector('#confirm-modal:not(.modal-hidden)');
+  await page.locator('#confirm-btn-ok').click();
+  await page.waitForSelector('#confirm-modal.modal-hidden');
+  await page.waitForFunction(id => {
+    const c = document.querySelector(`.tracker-card[data-card-id="${id}"]`);
+    return c && !document.getElementById('seed-items')?.value;
+  }, melentiaId);
+  assert.equal(await page.locator('#settings-modal').evaluate(el => el.classList.contains('modal-hidden')), true, 'Confirming New Run must NOT open Settings modal');
+  const afterConfirm = await page.evaluate(async id => {
+    const { storage } = await import('/js/storage.js');
+    const c = storage.data.merchants.find(m => m.id === id);
+    return { isImportant: c.status.isImportant, tags: c.tags.length, seed: storage.data.seeds.items };
+  }, melentiaId);
+  assert.equal(afterConfirm.isImportant, false);
+  assert.equal(afterConfirm.tags, 0);
+  assert.equal(afterConfirm.seed, '');
+  console.log('[PASS] New Run button strictly resets run via confirmation modal without opening settings');
+
   // Scenario 20: Zero errors
   assert.deepEqual(pageErrors, [], `Browser errors: ${pageErrors.join('; ')}`);
   console.log('[PASS] Scenario 20: Zero runtime errors');

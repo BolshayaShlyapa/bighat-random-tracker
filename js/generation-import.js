@@ -135,6 +135,24 @@ export function bindGenerationSettings() {
   };
   el('rz-rescan').onclick=refreshPaths;
   el('btn-settings').addEventListener('click',()=>{void refreshPaths();void archives();});
+  const startGenBtn=el('rz-start-generation');
+  if (startGenBtn) startGenBtn.onclick=async()=>{
+    if (startGenBtn.disabled) return;
+    const busy=el('rz-busy');
+    startGenBtn.disabled=true;
+    busy?.showModal();
+    try {
+      await startGeneration();
+      el('rz-status').textContent='';
+      el('settings-modal').classList.add('modal-hidden');
+      window.dispatchEvent(new CustomEvent('bighat:generation-started'));
+    } catch(err) {
+      showGenerationError(err);
+    } finally {
+      busy?.close();
+      startGenBtn.disabled=false;
+    }
+  };
   const importCurrentBtn=el('rz-import-current');
   if (importCurrentBtn) importCurrentBtn.onclick=async()=>{
     const busy=el('rz-busy');
@@ -171,16 +189,6 @@ export function bindGenerationSettings() {
     } else {
       showGenerationError(res.error || 'Не удалось восстановить архив');
     }
-  };
-  el('rz-manual').onclick=async()=>{
-    if(!await confirmDialog.confirm({title:'Ручной забег',message:'Сохранить предыдущий прогресс и начать пустой ручной забег?',confirmText:'Начать'})) return;
-    const busy=el('rz-busy');
-    busy.showModal();
-    try {
-      await storage.startRun(null);
-      el('rz-status').textContent='Начат ручной забег';
-      el('settings-modal').classList.add('modal-hidden');
-    } catch(err) {showGenerationError(err);} finally {busy.close();}
   };
   void refreshPaths();
   void archives();

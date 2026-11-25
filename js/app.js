@@ -2,7 +2,6 @@
  * BigHat RANDOM TRACKER - Main Application Controller
  * Dark Souls 2: Scholar of the First Sin Randomizer
  */
-import {startGeneration, showGenerationError} from './generation-import.js';
 import { storage } from './storage.js';
 import {initIntegration, supportsShop, previewShop, attachShopTiles, detachShopTiles, itemDescription} from './shop-integration.js';
 import {drawCard} from './shop-cards.js';
@@ -578,36 +577,55 @@ class App {
       }
     });
 
-    // New Run Button (resets all tags, statuses, screenshots, and slots across all tabs)
+    const clearUiAfterRunReset = () => {
+      pasteHandler.clearActiveTarget();
+      const searchInput = document.getElementById('search-input');
+      const searchClear = document.getElementById('search-clear');
+      if (searchInput && searchInput.value) {
+        searchInput.value = '';
+        if (searchClear) searchClear.style.display = 'none';
+        this.searchQuery = '';
+        this.renderCurrentTab();
+      }
+    };
+
+    // New Run Button (strictly resets run progress with confirmation; never opens settings)
     const newRunBtn = document.getElementById('btn-new-run');
     if (newRunBtn) {
       newRunBtn.addEventListener('click', async () => {
-        const busy=document.getElementById('rz-busy');
-        if(newRunBtn.disabled) return;
-        newRunBtn.disabled=true;
-        busy.showModal();
+        if (newRunBtn.disabled) return;
+        const ok = await confirmDialog.confirm({
+          title: 'НОВЫЙ ЗАБЕГ',
+          message: 'Вы уверены, что хотите сбросить текущий забег?',
+          details: 'Все статусы, теги, заметки, скриншоты, магазины и сиды будут очищены. Предыдущий прогресс сохранится в архиве настроек.',
+          confirmText: 'Да, сбросить всё',
+          cancelText: 'Отмена',
+          isDanger: true
+        });
+        if (!ok) return;
+
+        const busy = document.getElementById('rz-busy');
+        newRunBtn.disabled = true;
+        busy?.showModal();
         try {
-          await startGeneration();
-        } catch(error) {
-          showGenerationError(error);
+          await storage.startRun(null);
+        } catch (err) {
+          console.error('Ошибка при сбросе забега:', err);
+          pasteHandler.showToast('Ошибка при сбросе забега: ' + (err.message || err), 'error');
           return;
         } finally {
-          busy.close();
-          newRunBtn.disabled=false;
+          busy?.close();
+          newRunBtn.disabled = false;
         }
-        pasteHandler.clearActiveTarget();
-        const searchInput = document.getElementById('search-input');
-        const searchClear = document.getElementById('search-clear');
-        if (searchInput && searchInput.value) {
-          searchInput.value = '';
-          if (searchClear) searchClear.style.display = 'none';
-          this.searchQuery = '';
-          this.renderCurrentTab();
-        }
-
-        pasteHandler.showToast('Генерация импортирована. Новый забег готов.', 'success');
+        clearUiAfterRunReset();
+        pasteHandler.showToast('Прогресс сброшен. Новый забег готов.', 'success');
       });
     }
+
+    window.addEventListener('bighat:generation-started', () => {
+      clearUiAfterRunReset();
+      pasteHandler.showToast('Генерация импортирована. Новый забег готов.', 'success');
+    });
 
     // Save Run Button (prompts confirmation, then saves run to saves/ folder and provides JSON backup)
     const saveRunBtn = document.getElementById('btn-save-run');

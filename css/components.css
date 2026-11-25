@@ -314,7 +314,7 @@
   align-items: center;
   gap: 8px;
   width: 100%;
-  min-width: 180px;
+  min-width: 140px;
   max-width: 360px;
   height: 36px;
   background: var(--bg-surface);
@@ -556,6 +556,29 @@
   background: var(--bg-control);
   border-color: var(--border-subtle);
   color: var(--text-main);
+}
+
+.toolbar-actions .bighat-btn.toolbar-settings-btn {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-muted);
+}
+
+.toolbar-actions .bighat-btn.toolbar-settings-btn:hover {
+  background: var(--bg-control);
+  border-color: var(--border-subtle);
+  color: var(--text-main);
+}
+
+.toolbar-actions .bighat-btn.toolbar-settings-btn .gear-icon-svg {
+  transition: transform 0.25s ease;
+}
+
+.toolbar-actions .bighat-btn.toolbar-settings-btn:hover .gear-icon-svg {
+  transform: rotate(30deg);
 }
 
 .toolbar-actions .bighat-btn:focus-visible {
@@ -3914,6 +3937,10 @@ body.instruction-open .main-content {
   flex-wrap: wrap;
   font-size: 13.5px;
   color: var(--text-main);
+}
+.rz-settings > .rz-generation-actions {
+  justify-content: flex-start;
+  gap: 8px;
 }
 .rz-settings strong {
   font-family: 'Alegreya Sans SC', sans-serif;

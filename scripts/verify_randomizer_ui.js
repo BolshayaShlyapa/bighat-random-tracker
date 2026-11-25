@@ -106,7 +106,8 @@ try {
     return canvas.toDataURL();
   },{base64:png.toString('base64'),i:whiteIndex,columns});
   assert.equal(cropped,originalTile,'Exported White Ring must match the preview pixel for pixel');
-  await page.locator('#btn-new-run').click();
+  await page.locator('#btn-settings').click();
+  await page.locator('#rz-start-generation').click();
   await page.waitForFunction(()=>document.querySelector('#rz-status').textContent.includes('уже импортирована'));
   await page.locator('.btn-close-settings').click();
   assert.deepEqual((await state()).shopItems.map(b=>b.id),initial.shopItems.map(b=>b.id));

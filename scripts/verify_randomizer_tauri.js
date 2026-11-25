@@ -43,7 +43,7 @@ try {
   if(process.argv.includes('--restore')) {
     await verifyNextGeneration(page,source);
   } else {
-  await page.locator('#btn-new-run').click();
+  await page.locator('#btn-settings').click();
   await page.locator('#rz-sheets').waitFor({state:'visible'});
   assert.ok(await page.locator('.rz-build').count()>0);
   for (const kind of ['sheets','params']) {
@@ -108,8 +108,7 @@ try {
     await page.waitForFunction(kind=>document.querySelector('#rz-'+kind+'-path').textContent.includes('Файлы доступны'),kind);
   }
   await page.waitForFunction(()=>document.querySelector('#rz-latest').textContent.includes('410883171662446'));
-  await page.locator('.btn-close-settings').click();
-  await page.locator('#btn-new-run').click();
+  await page.locator('#rz-start-generation').click();
   await page.waitForFunction(()=>document.querySelector('#seed-items').value==='461494255511659',null,{timeout:10000}).catch(async err=>{throw new Error(err.message+' '+await page.locator('#rz-status').textContent())});
   const contents=await page.evaluate(async()=>{
     const {storage}=await import('/js/storage.js');
@@ -205,8 +204,9 @@ async function verifyNextGeneration(page,source) {
   });
   const old=await active();
   const attempt=async message=>{
-    await page.locator('#btn-new-run').click();
-    await page.waitForFunction(()=>!document.querySelector('#btn-new-run').disabled);
+    if (await page.locator('#settings-modal.modal-hidden').count()) await page.locator('#btn-settings').click();
+    await page.locator('#rz-start-generation').click();
+    await page.waitForFunction(()=>!document.querySelector('#rz-start-generation').disabled);
     assert.match(await page.locator('#rz-status').textContent(),message);
     await page.locator('.btn-close-settings').click();
     assert.equal(await active(),old);
@@ -249,7 +249,8 @@ async function verifyNextGeneration(page,source) {
   await writeFile(ambiguous,enemy);
   await attempt(/однозначной/);
   await rename(ambiguous,ambiguous+'.inactive');
-  await page.locator('#btn-new-run').click();
+  if (await page.locator('#settings-modal.modal-hidden').count()) await page.locator('#btn-settings').click();
+  await page.locator('#rz-start-generation').click();
   await page.waitForFunction(()=>document.querySelector('#seed-items').value==='461494255511660');
   const result=await page.evaluate(async()=>{
     const {storage}=await import('/js/storage.js'),{idbStorage}=await import('/js/idb-storage.js');

@@ -26,12 +26,11 @@ export async function connectTestSource(page, folder) {
   });
 }
 export async function configureAndStart(page) {
-  await page.locator('#btn-new-run').click();
+  await page.locator('#btn-settings').click();
   await page.locator('#rz-sheets').click();
   await page.locator('#rz-params').click();
   await page.waitForFunction(()=>document.querySelector('#rz-latest').textContent.includes('410883171662446'));
-  await page.locator('.btn-close-settings').click();
-  await page.locator('#btn-new-run').click();
+  await page.locator('#rz-start-generation').click();
   await page.waitForFunction(()=>document.querySelector('#seed-items').value==='461494255511659',null,{timeout:10000}).catch(async error=>{
     throw new Error(error.message+' '+await page.locator('#rz-status').textContent());
   });
