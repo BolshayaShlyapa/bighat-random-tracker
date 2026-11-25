@@ -3803,8 +3803,9 @@ body.instruction-open .main-content {
   z-index: 2;
 }
 .rz-cat-marker img {
-  width: 86%;
-  height: 86%;
+  width: 96%;
+  height: 96%;
+  display: block;
   object-fit: contain;
   filter: drop-shadow(0 1px 2px #000d);
   pointer-events: none;

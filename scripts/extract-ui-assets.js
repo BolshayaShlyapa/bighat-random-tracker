@@ -90,25 +90,16 @@ try {
       return out.toDataURL('image/png').replace(/^data:image\/png;base64,/, '');
     }
 
-    function cropSquareTrimmed(info, size = 96) {
+    function scaleSquareCentered(info, size = 128) {
       const { c } = info;
-      const box = findBox(info, 0, 0, c.width, c.height, 12);
       const out = document.createElement('canvas');
       out.width = size;
       out.height = size;
       const ctx = out.getContext('2d');
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = 'high';
-      const pad = Math.round(size * 0.02);
-      const avail = size - pad * 2;
-      const scale = Math.min(avail / box.w, avail / box.h);
-      const dw = box.w * scale;
-      const dh = box.h * scale;
-      ctx.drawImage(c, box.x, box.y, box.w, box.h, (size - dw) / 2, (size - dh) / 2, dw, dh);
-      return {
-        box,
-        png: out.toDataURL('image/png').replace(/^data:image\/png;base64,/, '')
-      };
+      ctx.drawImage(c, 0, 0, c.width, c.height, 0, 0, size, size);
+      return out.toDataURL('image/png').replace(/^data:image\/png;base64,/, '');
     }
 
     const u1 = getCanvas('u1');
@@ -158,9 +149,7 @@ try {
     };
 
     for (let i = 0; i < catCount; i++) {
-      const trimmed = cropSquareTrimmed(getCanvas('c' + i), 96);
-      results.files['cat_' + i] = trimmed.png;
-      if (i === 0) results.boxes.cat0Trim = trimmed.box;
+      results.files['cat_' + i] = scaleSquareCentered(getCanvas('c' + i), 128);
     }
 
     return results;
