@@ -250,25 +250,28 @@
   height: 60px;
   background: var(--bg-header);
   border-bottom: 1px solid var(--border-subtle);
-  padding: 0 20px;
+  padding: 0;
   display: flex;
   align-items: center;
 }
 
 .header-top-row {
-  display: flex;
+  display: grid;
+  grid-template-columns: 245px minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  gap: 0;
   width: 100%;
   max-width: 1520px;
   margin: 0 auto;
+  padding: 0 20px;
 }
 
 .toolbar-left {
   display: flex;
   align-items: center;
-  gap: 10px;
+  justify-content: center;
+  width: 100%;
+  padding: 0 1px;
   flex-shrink: 0;
 }
 
@@ -292,10 +295,9 @@
 
 /* Raycast-Inspired Search Channel + Tierlist Quick Action */
 .toolbar-center {
-  flex: 1;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: flex-start;
   gap: 8px;
   min-width: 0;
 }
@@ -305,9 +307,10 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  flex: 1 1 auto;
   width: 100%;
   min-width: 120px;
-  max-width: 360px;
+  max-width: none;
   height: 36px;
   background: var(--bg-surface);
   border: 1px solid rgba(255, 255, 255, 0.05);
@@ -414,6 +417,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  margin-left: 8px;
   flex-shrink: 0;
 }
 
@@ -3759,12 +3763,6 @@ body.instruction-open .main-content {
    RESPONSIVENESS (1280x720, 1366x768, 1024px & Side-by-side Windows)
    ========================================================================== */
 @media (max-width: 1360px) {
-  .app-header {
-    padding: 0 16px;
-  }
-  .header-top-row {
-    gap: 8px;
-  }
   .gen-status-check-btn {
     padding: 0 9px;
     gap: 6px;
@@ -3792,16 +3790,27 @@ body.instruction-open .main-content {
   .app-header {
     height: auto;
     min-height: 56px;
-    padding: 8px 16px;
+    padding: 8px 0;
   }
   .header-top-row {
+    display: flex;
     flex-wrap: wrap;
+    justify-content: space-between;
     gap: 8px 12px;
+    padding: 0 16px;
+  }
+  .toolbar-left {
+    width: auto;
+    justify-content: flex-start;
+    padding: 0;
   }
   .toolbar-center {
     order: 3;
     flex: 1 1 100%;
     justify-content: flex-start;
+  }
+  .toolbar-right {
+    margin-left: 0;
   }
   .toolbar-search-divider {
     display: none;
