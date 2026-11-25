@@ -42,6 +42,30 @@ assert.ok(match(sheet,false).entries.every(e=>e.price===null));
 assert.ok(match(sheet,true,new Map()).entries.every(e=>!e.iconFile));
 const unresolved=result.entries.filter(e=>e.issue);
 assert.ok(unresolved.every(e=>e.trade && e.price===null));
-console.log({sales:383,trades:106,paramOnly:result.entries.filter(e=>e.paramOnly).length,
+assert.equal(result.entries.filter(e=>e.paramOnly).length, 4);
+assert.ok(result.entries.every(e=>e.enable !== 1));
+
+const byMerchant = m => result.entries.filter(e => e.merchant === m);
+const maughlin = byMerchant('Maughlin the Armourer');
+assert.equal(maughlin.length, 54);
+assert.ok(!maughlin.some(e => e.name === 'Moon Butterfly Hat' || e.name === 'Moon Butterfly Skirt'));
+assert.ok(!maughlin.some(e => e.name === 'Royal Soldier Helm' && e.quantity === '∞'));
+
+const melentia = byMerchant('Merchant Hag Melentia');
+assert.equal(melentia.length, 27);
+assert.ok(['Lenigrast\'s Key', 'Pharros\' Lockstone', 'Fragrant Branch of Yore'].every(n => melentia.some(e => e.name === n)));
+assert.ok(!melentia.some(e => ['Lucatiel of Mirrah', 'Felkin the Outcast', 'Royal Sorcerer Navlaan', 'Mild Mannered Pate', 'Blue Sentinel Targray'].includes(e.condition)));
+
+const gavlan = byMerchant('Lonesome Gavlan');
+assert.equal(gavlan.length, 5);
+assert.ok(!gavlan.some(e => e.condition === 'Doors of Pharros' || e.condition === 'Harvest Valley'));
+
+const ornifexTrades = byMerchant('Weaponsmith Ornifex').filter(e => e.trade);
+const straidTrades = byMerchant('Straid of Olaphis').filter(e => e.trade);
+assert.equal(ornifexTrades.length, 38);
+assert.equal(straidTrades.length, 30);
+assert.ok([...ornifexTrades, ...straidTrades].every(e => typeof e.materialName === 'string' && e.materialName.startsWith('Душа')));
+
+console.log({sales:383,trades:ornifexTrades.length+straidTrades.length,paramOnly:result.entries.filter(e=>e.paramOnly).length,
   indexed:icons.size,withIcon:result.entries.filter(e=>e.iconFile).length,
   priced:result.entries.filter(e=>e.price!==null).length,unresolved:unresolved.length});

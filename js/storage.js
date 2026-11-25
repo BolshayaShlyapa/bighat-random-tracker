@@ -3,6 +3,7 @@
  */
 import { getInitialData, TAG_CATEGORIES, DS2_BOSSES, DS2_BOSS_ARENAS_DATA, DS2_LOCATIONS_DATA } from './mock-data.js';
 import { idbStorage } from './idb-storage.js';
+import { sanitizeShopEntries } from './randomizer-data.js';
 
 const STORAGE_KEY = 'bighat_random_tracker_ds2_v4';
 
@@ -33,6 +34,35 @@ function stripImagesForLocalStorage(data) {
     bosses: Array.isArray(data.bosses) ? data.bosses.map(stripCard) : [],
     locations: Array.isArray(data.locations) ? data.locations.map(stripCard) : []
   };
+}
+
+function sanitizeStoredShops(data) {
+  if (!data || typeof data !== 'object') return data;
+  if (data.randomizer?.shops && typeof data.randomizer.shops === 'object') {
+    for (const [merchant, entries] of Object.entries(data.randomizer.shops)) {
+      if (Array.isArray(entries)) {
+        data.randomizer.shops[merchant] = sanitizeShopEntries(entries);
+      }
+    }
+  }
+  if (Array.isArray(data.merchants)) {
+    data.merchants.forEach(card => {
+      if (!card || !Array.isArray(card.shopItems) || !card.shopItems.length) return;
+      const entries = [];
+      const nonShopBlocks = [];
+      for (const block of card.shopItems) {
+        if (block?.shopEntry) entries.push(block.shopEntry);
+        else if (block) nonShopBlocks.push(block);
+      }
+      if (!entries.length) return;
+      const clean = sanitizeShopEntries(entries);
+      card.shopItems = [...clean.map(e => ({ id: 'rz_' + e.line, shopEntry: e })), ...nonShopBlocks];
+      if (Array.isArray(card.shopLines)) {
+        card.shopLines = clean.map(e => e.line);
+      }
+    });
+  }
+  return data;
 }
 
 function migrateLegacyShopBlocks(data) {
@@ -182,6 +212,7 @@ class StorageService {
             });
           }
           migrateLegacyShopBlocks(parsed);
+          sanitizeStoredShops(parsed);
           this.saveData(parsed);
           return parsed;
         }
@@ -562,6 +593,7 @@ class StorageService {
 
       // 4. Update memory state and localStorage
       migrateLegacyShopBlocks(parsed);
+      sanitizeStoredShops(parsed);
       parsed.generationHistory=this.data.generationHistory || [];
       this.data = parsed;
       this.notify();

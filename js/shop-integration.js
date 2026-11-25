@@ -1,5 +1,5 @@
 import {attachGenerationToCurrentRun, bindGenerationSettings, hasConfiguredGenerationFolders, showGenerationError} from './generation-import.js';
-import {getItemCategory, sortShopEntries} from './randomizer-data.js';
+import {getItemCategory, getTradeSoulInfo, sortShopEntries} from './randomizer-data.js';
 import {drawCard} from './shop-cards.js';
 import {storage} from './storage.js';
 
@@ -46,7 +46,7 @@ export function initIntegration() {
     const list=el('rz-report');
     list.hidden=!spoiler || !snapshot;
     list.textContent=spoiler && snapshot ? Object.entries(snapshot.shops).map(([name,entries])=>
-      name+'\n'+entries.map(e=>[e.name, e.trade?'обмен':'покупка', e.condition, e.price ?? 'Unknown',
+      name+'\n'+entries.map(e=>[e.name, e.trade?'обмен ('+getTradeSoulInfo(e).full+')':'покупка', e.trade?'':e.condition, e.price ?? 'Unknown',
         e.issue ? e.issue+' (строка '+e.line+', '+e.original+'; Row ID '+(e.candidates?.join(', ') || 'Unknown')+')' : '',
         !e.iconFile?'нет иконки '+(e.iconId ?? 'Unknown'):''].filter(Boolean).join(' · ')).join('\n')).join('\n\n')+
       '\n'+snapshot.diagnostics.map(d=>d.line+' '+d.raw).join('\n') : '';
@@ -65,13 +65,14 @@ export function itemDescription(entry) {
       'Двойной клик ЛКМ — вернуть в ассортимент'
     ].join('\n');
   }
+  const soulFull = entry.trade ? getTradeSoulInfo(entry).full : '';
   return [
     entry.name,
     entry.marked ? 'Отмечено для покупки (ПКМ — снять)' : '',
-    entry.trade ? 'Обмен: ' + (entry.materialName || entry.condition || 'Боссова душа') : '',
+    entry.trade ? 'Требуется: ' + soulFull : '',
     entry.condition && !entry.trade ? entry.condition : '',
     'Количество: ' + (entry.quantity ?? '?'),
-    entry.trade ? (entry.price != null ? 'Доплата: ' + entry.price + ' душ' : 'Без доплаты') : 'Души: ' + (entry.price ?? 'Unknown')
+    entry.trade ? (entry.price != null ? 'Доплата: ' + entry.price + ' душ' + (entry.freeFirstTrade ? ' (первый обмен — бесплатно)' : '') : 'Без доплаты') : 'Души: ' + (entry.price ?? 'Unknown')
   ].filter(Boolean).join('\n');
 }
 

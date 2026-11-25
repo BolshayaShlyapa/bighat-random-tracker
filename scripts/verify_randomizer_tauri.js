@@ -266,6 +266,6 @@ async function verifyNextGeneration(page,source) {
     return {quantity:ring.quantity,price:ring.price,loaded:loaded.success,seed:storage.data.randomizer.itemSeed,
       tiles:storage.data.merchants.reduce((n,c)=>n+(c.shopItems?.length || 0),0)};
   });
-  assert.deepEqual(result,{quantity:2,price:5240,loaded:true,seed:'461494255511659',tiles:136});
+  assert.deepEqual(result,{quantity:2,price:5240,loaded:true,seed:'461494255511659',tiles:81});
   console.log('Restart, duplicate, new paired seed, ambiguous enemies, corrupt/stale/conflicting PARAM, archive restoration passed.');
 }

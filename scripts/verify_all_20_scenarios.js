@@ -59,8 +59,9 @@ assert.ok(withConditions.some(e => e.condition.includes('1000 Souls')));
 console.log(`[PASS] Scenario 10: Unlock conditions handled (Majula, 1000 Souls, boss souls)`);
 
 const ornifexTrades = matchResult.entries.filter(e => e.merchant === 'Weaponsmith Ornifex' && e.trade);
-assert.ok(ornifexTrades.length > 0 && ornifexTrades.every(e => !e.issue && e.materialName), 'All Ornifex trades resolved with materialName');
-console.log(`[PASS] Special Case: All ${ornifexTrades.length} Ornifex trades resolved without slot conflicts`);
+assert.equal(ornifexTrades.length, 38, `Expected 38 deduplicated Ornifex trades, got ${ornifexTrades.length}`);
+assert.ok(ornifexTrades.every(e => !e.issue && e.materialName?.startsWith('Душа')), 'All Ornifex trades resolved with Russian materialName');
+console.log(`[PASS] Special Case: All ${ornifexTrades.length} deduplicated Ornifex trades resolved with Russian soul names`);
 
 // UI & Browser Scenarios against dist/
 const root = path.resolve('dist');
@@ -297,30 +298,52 @@ try {
   await reloadedMelentia.locator('.rz-thumb').first().dblclick();
   await page.waitForFunction(() => !document.querySelector('.rz-thumb canvas')?.getAttribute('aria-label')?.includes('Выкуплено'));
 
-  // Verify sticky merchant avatar follows the top edge below .app-header when scrolled down
-  const stickyCheck = await page.evaluate(id => {
-    const card = document.querySelector(`.tracker-card[data-card-id="${id}"]`);
-    const targetY = Math.max(0, window.scrollY + card.getBoundingClientRect().top + 450);
-    window.scrollTo(0, targetY);
-    const headerRect = document.querySelector('.app-header').getBoundingClientRect();
-    const cardRect = card.getBoundingClientRect();
-    const stickyRect = card.querySelector('.card-left-sticky').getBoundingClientRect();
-    return { headerRect, cardRect, stickyRect };
-  }, melentiaId);
-  assert.ok(stickyCheck.cardRect.top < stickyCheck.headerRect.bottom - 100, `Expected card top scrolled past header, got cardTop=${stickyCheck.cardRect.top}, headerBottom=${stickyCheck.headerRect.bottom}`);
-  assert.ok(stickyCheck.stickyRect.top >= stickyCheck.headerRect.bottom - 2 && stickyCheck.stickyRect.top <= stickyCheck.headerRect.bottom + 24, `Expected sticky avatar pinned right below header (${stickyCheck.headerRect.bottom}), got top=${stickyCheck.stickyRect.top}`);
-  assert.ok(stickyCheck.stickyRect.bottom <= stickyCheck.cardRect.bottom + 2, `Expected sticky avatar inside card bounds, got stickyBottom=${stickyCheck.stickyRect.bottom}, cardBottom=${stickyCheck.cardRect.bottom}`);
-  await page.screenshot({ path: path.join(os.tmpdir(), 'melentia_sticky_avatar.png') });
-  await page.evaluate(() => window.scrollTo(0, 0));
-  console.log(`[PASS] Scenario 7: Auto-build Melentia shop (${melentiaTiles} items, ${markerCount} category markers, LMB silent, RMB gold mark + DBL purchase persisted, sticky avatar pinned @ top=${Math.round(stickyCheck.stickyRect.top)}px)`);
-
-  // Scenario 8: Maughlin
-  const maughlinCard = page.locator('.tracker-card[data-card-id="m_torgovets_brony_maglin"]');
+  // Verify sticky merchant avatar follows the top edge below .app-header when scrolled down (using Maughlin's taller 54-item card)
+  const maughlinId = 'm_torgovets_brony_maglin';
+  const maughlinCard = page.locator(`.tracker-card[data-card-id="${maughlinId}"]`);
   await maughlinCard.locator('.rz-build').click();
   await maughlinCard.locator('.rz-tile').first().waitFor();
   const maughlinTiles = await maughlinCard.locator('.rz-tile').count();
-  assert.ok(maughlinTiles >= 15);
+  assert.equal(maughlinTiles, 54, `Expected 54 accurate Maughlin tiles, got ${maughlinTiles}`);
   console.log(`[PASS] Scenario 8: Auto-build Maughlin shop (${maughlinTiles} items)`);
+
+  const stickyCheck = await page.evaluate(id => {
+    const card = document.querySelector(`.tracker-card[data-card-id="${id}"]`);
+    const rect = card.getBoundingClientRect();
+    const sticky = card.querySelector('.card-left-sticky');
+    const stickyH = sticky.getBoundingClientRect().height;
+    const offset = Math.min(450, Math.max(140, Math.floor((rect.height - stickyH) * 0.5)));
+    const targetY = Math.max(0, window.scrollY + rect.top + offset);
+    window.scrollTo(0, targetY);
+    const headerRect = document.querySelector('.app-header').getBoundingClientRect();
+    const cardRect = card.getBoundingClientRect();
+    const stickyRect = sticky.getBoundingClientRect();
+    return { headerRect, cardRect, stickyRect };
+  }, maughlinId);
+  assert.ok(stickyCheck.cardRect.top < stickyCheck.headerRect.bottom - 100, `Expected card top scrolled past header, got cardTop=${stickyCheck.cardRect.top}, headerBottom=${stickyCheck.headerRect.bottom}`);
+  assert.ok(stickyCheck.stickyRect.top >= stickyCheck.headerRect.bottom - 2 && stickyCheck.stickyRect.top <= stickyCheck.headerRect.bottom + 24, `Expected sticky avatar pinned right below header (${stickyCheck.headerRect.bottom}), got top=${stickyCheck.stickyRect.top}`);
+  assert.ok(stickyCheck.stickyRect.bottom <= stickyCheck.cardRect.bottom + 2, `Expected sticky avatar inside card bounds, got stickyBottom=${stickyCheck.stickyRect.bottom}, cardBottom=${stickyCheck.cardRect.bottom}`);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  console.log(`[PASS] Scenario 7: Auto-build Melentia shop (${melentiaTiles} items, ${markerCount} category markers, LMB silent, RMB gold mark + DBL purchase persisted, sticky avatar pinned @ top=${Math.round(stickyCheck.stickyRect.top)}px)`);
+
+  // Verify Ornifex & Straid Russian soul trade tiles + Gavlan accurate inventory
+  const gavlanCard = page.locator('.tracker-card[data-card-id="m_odinokiy_gavlan"]');
+  await gavlanCard.locator('.rz-build').click();
+  await gavlanCard.locator('.rz-tile').first().waitFor();
+  assert.equal(await gavlanCard.locator('.rz-tile').count(), 5, 'Gavlan must have exactly 5 randomized items');
+
+  for (const [mId, expectedCount] of [['m_oruzheynik_ornifeks', 53], ['m_streyd_iz_olafisa', 47]]) {
+    const tCard = page.locator(`.tracker-card[data-card-id="${mId}"]`);
+    await tCard.locator('.rz-build').click();
+    await tCard.locator('.rz-tile').first().waitFor();
+    const tCount = await tCard.locator('.rz-tile').count();
+    assert.equal(tCount, expectedCount, `Expected ${expectedCount} tiles for ${mId}, got ${tCount}`);
+    const firstTradeCanvas = tCard.locator('.rz-thumb[title*="Требуется: Душа "]').first().locator('canvas');
+    await firstTradeCanvas.waitFor();
+    const aria = await firstTradeCanvas.getAttribute('aria-label');
+    assert.match(aria, /Обмен: Душа /);
+  }
+  console.log('[PASS] Ornifex (53 items, 38 unique trades), Straid (47 items), and Gavlan (5 items) verified with Russian Boss Soul labels');
 
   // Scenario 12: Responsiveness
   await page.setViewportSize({ width: 960, height: 600 });

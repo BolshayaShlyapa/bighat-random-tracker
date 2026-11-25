@@ -1,4 +1,5 @@
 import {iconBlob} from './bundled-icons.js';
+import {getTradeSoulInfo} from './randomizer-data.js';
 
 // Render at twice the normal display density so PNG export keeps text and sprites sharp.
 export const tileWidth = 144, tileHeight = 168;
@@ -166,15 +167,48 @@ export async function drawCard(entry) {
   if (!entry.trade && entry.condition) {
     caption('★',15,29,22,'left',purchased ? '#7a6c45' : '#e5c158',24);
   }
+  function drawTradeSoulCaption(lines) {
+    const prevJoin = ctx.lineJoin;
+    ctx.lineJoin = 'round';
+    ctx.textAlign = 'center';
+    ctx.strokeStyle = '#15120e';
+    ctx.fillStyle = '#e5c158';
+    if (lines.length === 1) {
+      let size = 17;
+      ctx.font = `600 ${size}px "Segoe UI", system-ui, sans-serif`;
+      while (size > 13 && ctx.measureText(lines[0]).width > 122) {
+        size -= 1;
+        ctx.font = `600 ${size}px "Segoe UI", system-ui, sans-serif`;
+      }
+      ctx.lineWidth = 3;
+      ctx.strokeText(lines[0], 72, 152, 124);
+      ctx.fillText(lines[0], 72, 152, 124);
+    } else {
+      let size = 14.5;
+      ctx.font = `600 ${size}px "Segoe UI", system-ui, sans-serif`;
+      while (size > 12 && lines.some(line => ctx.measureText(line).width > 122)) {
+        size -= 0.5;
+        ctx.font = `600 ${size}px "Segoe UI", system-ui, sans-serif`;
+      }
+      ctx.lineWidth = 2.6;
+      const ys = [143, 158];
+      lines.slice(0, 2).forEach((line, idx) => {
+        ctx.strokeText(line, 72, ys[idx], 124);
+        ctx.fillText(line, 72, ys[idx], 124);
+      });
+    }
+    ctx.lineJoin = prevJoin;
+  }
+  const soulInfo = entry.trade ? getTradeSoulInfo(entry) : null;
   if (!purchased) {
     if (entry.trade) {
-      caption('Обмен',131,156,25,'right','#e5c158',120);
+      drawTradeSoulCaption(soulInfo.lines);
     } else {
       caption(String(entry.price ?? 'Unknown'),131,156,30,'right','#e3dfd4',120);
     }
   }
   canvas.setAttribute('role','img');
-  const tradeDesc = entry.trade ? 'Обмен: ' + (entry.materialName || entry.condition || 'Боссова душа') : '';
+  const tradeDesc = entry.trade ? 'Обмен: ' + soulInfo.full : '';
   canvas.setAttribute('aria-label',[
     entry.name,
     purchased ? '0' : (entry.quantity ?? '?'),
