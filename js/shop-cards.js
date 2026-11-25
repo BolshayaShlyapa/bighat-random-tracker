@@ -19,26 +19,30 @@ function getAdaptedCardBg(cardBg) {
   const ctx = c.getContext('2d');
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
+  // Outer 2px dark black border wrapping around the outside of the entire item_ui1 frame
+  ctx.fillStyle = '#080808';
+  ctx.fillRect(0, 0, tileWidth, tileHeight);
   const sw = cardBg.width, sh = cardBg.height;
-  const s = 12, d = 7, w = tileWidth, h = tileHeight;
+  const ox = 2, oy = 2, w = tileWidth - 4, h = tileHeight - 4;
+  const s = 12, d = 7;
   // 4 corners
-  ctx.drawImage(cardBg, 0, 0, s, s, 0, 0, d, d);
-  ctx.drawImage(cardBg, sw - s, 0, s, s, w - d, 0, d, d);
-  ctx.drawImage(cardBg, 0, sh - s, s, s, 0, h - d, d, d);
-  ctx.drawImage(cardBg, sw - s, sh - s, s, s, w - d, h - d, d, d);
+  ctx.drawImage(cardBg, 0, 0, s, s, ox, oy, d, d);
+  ctx.drawImage(cardBg, sw - s, 0, s, s, ox + w - d, oy, d, d);
+  ctx.drawImage(cardBg, 0, sh - s, s, s, ox, oy + h - d, d, d);
+  ctx.drawImage(cardBg, sw - s, sh - s, s, s, ox + w - d, oy + h - d, d, d);
   // Top, bottom, left, right rails
-  ctx.drawImage(cardBg, s, 0, sw - s * 2, s, d, 0, w - d * 2, d);
-  ctx.drawImage(cardBg, s, sh - s, sw - s * 2, s, d, h - d, w - d * 2, d);
-  ctx.drawImage(cardBg, 0, s, s, sh - s * 2, 0, d, d, h - d * 2);
-  ctx.drawImage(cardBg, sw - s, s, s, sh - s * 2, w - d, d, d, h - d * 2);
+  ctx.drawImage(cardBg, s, 0, sw - s * 2, s, ox + d, oy, w - d * 2, d);
+  ctx.drawImage(cardBg, s, sh - s, sw - s * 2, s, ox + d, oy + h - d, w - d * 2, d);
+  ctx.drawImage(cardBg, 0, s, s, sh - s * 2, ox, oy + d, d, h - d * 2);
+  ctx.drawImage(cardBg, sw - s, s, s, sh - s * 2, ox + w - d, oy + d, d, h - d * 2);
   // Center fill
-  ctx.drawImage(cardBg, s, s, sw - s * 2, sh - s * 2, d, d, w - d * 2, h - d * 2);
+  ctx.drawImage(cardBg, s, s, sw - s * 2, sh - s * 2, ox + d, oy + d, w - d * 2, h - d * 2);
   adaptedCardBg = c;
   return adaptedCardBg;
 }
 function getAdaptedCell(cell) {
   if (adaptedCellTile) return adaptedCellTile;
-  const targetW = 128, targetH = 126;
+  const targetW = 124, targetH = 122;
   const tileC = document.createElement('canvas');
   tileC.width = targetW; tileC.height = targetH;
   const tctx = tileC.getContext('2d');
@@ -139,15 +143,15 @@ export async function drawCard(entry) {
   ctx.imageSmoothingQuality = 'high';
   const purchased = Boolean(entry.purchased);
   ctx.drawImage(getAdaptedCardBg(cardBg), 0, 0);
-  ctx.drawImage(getAdaptedCell(cell), 8, 5);
+  ctx.drawImage(getAdaptedCell(cell), 10, 8);
   if (purchased) ctx.filter = 'grayscale(1) brightness(0.55)';
-  ctx.drawImage(pedestal,21,85,102,46);
+  ctx.drawImage(pedestal,21,83,102,46);
   if (icon) {
-    const scale=Math.min(104/icon.w,109/icon.h);
+    const scale=Math.min(100/icon.w,102/icon.h);
     const w=icon.w*scale,h=icon.h*scale;
-    ctx.drawImage(icon.canvas,icon.left,icon.top,icon.w,icon.h,(tileWidth-w)/2,115-h,w,h);
+    ctx.drawImage(icon.canvas,icon.left,icon.top,icon.w,icon.h,(tileWidth-w)/2,113-h,w,h);
   } else {
-    ctx.font='40px Georgia'; ctx.fillStyle='#a9a192'; ctx.textAlign='center'; ctx.fillText('◇',72,85);
+    ctx.font='40px Georgia'; ctx.fillStyle='#a9a192'; ctx.textAlign='center'; ctx.fillText('◇',72,83);
   }
   ctx.filter = 'none';
   function caption(value,x,y,font,align,color,width) {
@@ -160,13 +164,13 @@ export async function drawCard(entry) {
     caption(String(entry.quantity ?? '?'),129,123,34,'right','#e3dfd4',116);
   }
   if (!entry.trade && entry.condition) {
-    caption('★',16,30,22,'left',purchased ? '#7a6c45' : '#e5c158',24);
+    caption('★',15,29,22,'left',purchased ? '#7a6c45' : '#e5c158',24);
   }
   if (!purchased) {
     if (entry.trade) {
-      caption('Обмен',131,157,26,'right','#e5c158',120);
+      caption('Обмен',131,156,25,'right','#e5c158',120);
     } else {
-      caption(String(entry.price ?? 'Unknown'),131,157,32,'right','#e3dfd4',120);
+      caption(String(entry.price ?? 'Unknown'),131,156,30,'right','#e3dfd4',120);
     }
   }
   canvas.setAttribute('role','img');

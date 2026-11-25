@@ -110,8 +110,8 @@ try {
     const tbg = getCanvas('tbg');
     const it1 = getCanvas('it1');
 
-    // Dark ragged inner cell in new_ui2
-    const cellBox = findBox(u2, 755, 1675, 1068, 1858, 25);
+    // Dark ragged inner cell in new_ui2 (clean flood-filled bounds without adjacent x=755 line)
+    const cellBox = { x: 766, y: 1687, w: 293, h: 166 };
     // Outer card frame background from item_ui1.png
     const itemCardBgBox = findBox(it1, 0, 0, it1.c.width, it1.c.height, 12);
     // Ragged golden-orange hover glow in new_ui1 (top-center)

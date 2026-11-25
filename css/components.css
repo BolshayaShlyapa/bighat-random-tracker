@@ -3770,7 +3770,7 @@ body.instruction-open .main-content {
 .rz-thumb::after, .rz-preview-tile::after {
   content: '';
   position: absolute;
-  inset: 3% 5.5% 22% 5.5%;
+  inset: 4.8% 6.9% 22.6% 6.9%;
   background: url('../assets/randomizer/cell_hover.png') center / 100% 100% no-repeat;
   mix-blend-mode: screen;
   opacity: 0;
