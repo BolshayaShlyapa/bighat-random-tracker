@@ -155,12 +155,16 @@ try {
   console.log(id,wide,small);
   assert.ok(!small.clipped && small.width>=59 && small.width<=75);
   assert.ok(small.columns<wide.columns);
-  const editor=await card.evaluate(el=>({
-    columns:getComputedStyle(el.querySelector('.rz-cat-items')).gridTemplateColumns.split(' ').length,
-    clipped:el.querySelector('.rz-shop-list').scrollWidth>el.querySelector('.rz-shop-list').clientWidth+1,
-    height:el.querySelector('.rz-shop-list').getBoundingClientRect().height
-  }));
-  assert.ok(editor.columns>1 && !editor.clipped && editor.height<=0.48*600+1);
+  const editor=await card.evaluate(el=>{
+    const list=el.querySelector('.rz-shop-list');
+    return {
+      columns:getComputedStyle(el.querySelector('.rz-cat-items')).gridTemplateColumns.split(' ').length,
+      clipped:list.scrollWidth>list.clientWidth+1,
+      scrollHeight:list.scrollHeight,
+      clientHeight:list.clientHeight
+    };
+  });
+  assert.ok(editor.columns>1 && !editor.clipped && editor.scrollHeight<=editor.clientHeight+2);
   await page.setViewportSize({width:1360,height:840});
   await page.waitForFunction(()=>innerWidth===1360 && innerHeight===840);
   }
