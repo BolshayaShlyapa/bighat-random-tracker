@@ -247,14 +247,27 @@ export function renderResistancesHtml(resistances) {
     <div class="boss-resists-table">
       <!-- Line 1: Melee (Ближний бой) -->
       <div class="resists-line resists-line-melee">
-        <span class="combat-mode-badge badge-melee" title="Ближний бой"><span class="mode-emoji mode-emoji-melee">⚔️</span></span>
+        <span class="combat-mode-badge badge-melee" title="Ближний бой">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"></polyline>
+            <line x1="13" y1="19" x2="19" y2="13"></line>
+            <line x1="16" y1="16" x2="20" y2="20"></line>
+          </svg>
+        </span>
         ${renderGroup("magic", meleeData, "Ближний бой")}
         ${renderGroup("phys", meleeData, "Ближний бой")}
         ${renderGroup("status", meleeData, "Статус-эффекты")}
       </div>
       <!-- Line 2: Ranged (Дальний бой) -->
       <div class="resists-line resists-line-ranged">
-        <span class="combat-mode-badge badge-ranged" title="Дальний бой"><span class="mode-emoji mode-emoji-ranged">🏹</span></span>
+        <span class="combat-mode-badge badge-ranged" title="Дальний бой">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <circle cx="12" cy="12" r="3"></circle>
+            <line x1="12" y1="3" x2="12" y2="6"></line>
+            <line x1="12" y1="18" x2="12" y2="21"></line>
+          </svg>
+        </span>
         ${renderGroup("magic", rangedData, "Дальний бой")}
         ${renderGroup("phys", rangedData, "Дальний бой")}
         ${renderGroup("status", rangedData, "Статус-эффекты")}

@@ -91,6 +91,22 @@ try {
   console.log('[PASS] Scenario 1: App loaded, tracker cards rendered');
 
   await page.locator('.btn-close-help').click();
+  // Verify desktop shell interactions: Ctrl+K search focus, sidebar toggle persistence, quick hints popover
+  await page.keyboard.press('Control+KeyK');
+  assert.equal(await page.evaluate(() => document.activeElement?.id), 'search-input', 'Ctrl+K must focus #search-input');
+  await page.keyboard.press('Escape');
+  await page.locator('#btn-toggle-sidebar').click();
+  assert.equal(await page.evaluate(() => document.documentElement.classList.contains('sidebar-expanded')), true);
+  await page.reload();
+  await page.waitForSelector('.tracker-card');
+  await page.locator('.btn-close-help:visible').click({ timeout: 1000 }).catch(() => {});
+  assert.equal(await page.evaluate(() => document.documentElement.classList.contains('sidebar-expanded')), true, 'Sidebar expanded state must persist across reload');
+  await page.locator('#btn-toggle-sidebar').click();
+  assert.equal(await page.evaluate(() => document.documentElement.classList.contains('sidebar-expanded')), false);
+  await page.locator('#btn-quick-hints').click();
+  assert.equal(await page.locator('#paste-instruction-banner').evaluate(el => !el.classList.contains('banner-hidden')), true, 'Quick hints popover should open from sidebar');
+  await page.locator('#btn-close-banner').click();
+  assert.equal(await page.locator('#paste-instruction-banner').evaluate(el => el.classList.contains('banner-hidden')), true);
 
   const melentiaId = 'm_staraya_torgovka_melentiya';
   const legacyRun = await page.evaluate(async id => {

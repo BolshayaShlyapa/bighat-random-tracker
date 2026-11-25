@@ -9,21 +9,24 @@
   <meta name="description" content="Десктопный трекер товаров торговцев, наград боссов и локаций для Dark Souls 2 Scholar of the First Sin Randomizer со скриншотами через Ctrl+V и тегами.">
   <link rel="icon" type="image/jpeg" href="./assets/images/channel_logo.jpg">
 
-  <!-- Google Fonts: Cinzel Decorative, Cinzel (Logo) & Alegreya Sans, Alegreya Sans SC, Forum (UI) -->
+  <!-- Google Fonts: Inter (UI), Cinzel & Forum (Restrained DS2 Display Headings), Alegreya Sans SC (Protected Shop Widget) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500&family=Alegreya+Sans+SC:wght@500;700&family=Cinzel:wght@600;700;800&family=Cinzel+Decorative:wght@700&family=Forum&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans+SC:wght@500;700&family=Cinzel:wght@600;700&family=Forum&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <!-- Stylesheets -->
-  <link rel="stylesheet" href="./css/dark-souls-theme.css?v=4">
-  <link rel="stylesheet" href="./css/components.css?v=69">
+  <link rel="stylesheet" href="./css/dark-souls-theme.css?v=5">
+  <link rel="stylesheet" href="./css/components.css?v=71">
 
-  <!-- Restore persisted UI scale & tracker palette immediately to prevent layout/theme flash -->
+  <!-- Restore persisted UI scale, sidebar state & tracker palette immediately to prevent flash -->
   <script>
     try {
       const savedScale = localStorage.getItem('bighat_ui_scale');
       if (savedScale && parseFloat(savedScale) >= 0.5 && parseFloat(savedScale) <= 3) {
         document.documentElement.style.zoom = savedScale;
+      }
+      if (localStorage.getItem('bighat_sidebar_expanded') === 'true') {
+        document.documentElement.classList.add('sidebar-expanded');
       }
       const savedPalette = localStorage.getItem('bighat_tracker_palette');
       const normalizedPalette = savedPalette === 'obsidian-gold' ? 'default' : savedPalette;
@@ -36,135 +39,193 @@
 <body class="instruction-open">
 
   <div class="app-container">
-    <!-- APP HEADER (Wireframe 1, 2, 3 Header) -->
-    <header class="app-header">
-      <div class="header-top-row">
-        
-        <!-- LEFT: LOGO & APP TITLE (Links to YouTube channel @BolshayaShlyapa) -->
-        <a href="https://www.youtube.com/@BolshayaShlyapa" target="_blank" rel="noopener noreferrer" class="header-logo-group" title="Перейти на YouTube-канал Большая Шляпа (@BolshayaShlyapa)">
-          <img src="./assets/images/channel_logo.jpg?v=1" alt="Логотип канала Большая Шляпа" class="header-logo-img">
-          <div class="header-brand-titles">
-            <span class="brand-title-line">BIGHAT</span>
-            <span class="brand-title-line">RANDOM</span>
-            <span class="brand-title-line">TRACKER</span>
-            <img src="./assets/images/ds2_sotfs_logo.png?v=7" alt="Dark Souls II: Scholar of the First Sin" class="game-sub-logo">
+    <!-- LEFT GLOBAL NAVIGATION RAIL -->
+    <aside class="app-sidebar" id="app-sidebar" aria-label="Глобальная навигация">
+      <div class="sidebar-top">
+        <a href="https://www.youtube.com/@BolshayaShlyapa" target="_blank" rel="noopener noreferrer" class="sidebar-brand" title="BigHat Random Tracker — YouTube @BolshayaShlyapa">
+          <img src="./assets/images/channel_logo.jpg?v=1" alt="BigHat" class="sidebar-brand-img">
+          <div class="sidebar-brand-text">
+            <span class="sidebar-brand-name">BigHat</span>
+            <span class="sidebar-brand-sub">DS2 Tracker</span>
           </div>
         </a>
 
-        <!-- CENTER: TABS (Торговцы, Боссы, Локации) -->
-        <nav class="header-tabs-nav" aria-label="Разделы трекера">
-          <button type="button" class="tab-button active" data-tab="merchants" id="tab-btn-merchants">
-            <img src="./assets/images/Icon1/Merch-Icon.png" alt="" class="tab-icon-img"><span class="tab-label">Торговцы</span>
+        <nav class="sidebar-nav" aria-label="Разделы трекера">
+          <button type="button" class="tab-button active" data-tab="merchants" id="tab-btn-merchants" data-tooltip="Торговцы" aria-label="Торговцы">
+            <svg class="nav-svg-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"></path>
+              <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
+              <path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"></path>
+              <path d="M2 7h20"></path>
+              <path d="M22 7v3a2 2 0 0 1-2 2a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7"></path>
+            </svg>
+            <span class="nav-item-label">Торговцы</span>
           </button>
-          <button type="button" class="tab-button" data-tab="bosses" id="tab-btn-bosses">
-            <img src="./assets/images/Icon1/Boss-Icon.png" alt="" class="tab-icon-img"><span class="tab-label">Боссы</span>
+          <button type="button" class="tab-button" data-tab="bosses" id="tab-btn-bosses" data-tooltip="Боссы" aria-label="Боссы">
+            <svg class="nav-svg-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"></polyline>
+              <line x1="13" y1="19" x2="19" y2="13"></line>
+              <line x1="16" y1="16" x2="20" y2="20"></line>
+              <line x1="19" y1="21" x2="21" y2="19"></line>
+              <polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"></polyline>
+              <line x1="5" y1="14" x2="9" y2="18"></line>
+              <line x1="7" y1="17" x2="4" y2="20"></line>
+              <line x1="3" y1="19" x2="5" y2="21"></line>
+            </svg>
+            <span class="nav-item-label">Боссы</span>
           </button>
-          <button type="button" class="tab-button" data-tab="locations" id="tab-btn-locations">
-            <img src="./assets/images/Icon1/location-Icon.png" alt="" class="tab-icon-img"><span class="tab-label">Локации</span>
+          <button type="button" class="tab-button" data-tab="locations" id="tab-btn-locations" data-tooltip="Локации" aria-label="Локации">
+            <svg class="nav-svg-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+            </svg>
+            <span class="nav-item-label">Локации</span>
           </button>
         </nav>
+      </div>
 
-        <!-- RIGHT: SEARCH & ACTIONS -->
-        <div class="header-right-actions">
-          <!-- Search input -->
-          <div class="search-wrapper">
-            <svg class="search-icon header-svg-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="7"></circle>
-              <path d="M20 20l-3.5-3.5"></path>
-            </svg>
-            <input type="text" id="search-input" class="search-input" placeholder="Поиск по имени или тегу..." autocomplete="off">
-            <span class="search-kbd-hint" aria-hidden="true">/</span>
-            <button id="search-clear" class="btn-clear" style="display:none;" title="Очистить поиск">&times;</button>
+      <div class="sidebar-footer">
+        <button type="button" class="sidebar-utility-btn" id="btn-quick-hints" data-tooltip="Горячие клавиши" aria-label="Горячие клавиши и подсказки">
+          <svg class="nav-svg-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect width="20" height="16" x="2" y="4" rx="2"></rect>
+            <path d="M6 8h.001"></path>
+            <path d="M10 8h.001"></path>
+            <path d="M14 8h.001"></path>
+            <path d="M18 8h.001"></path>
+            <path d="M8 12h.001"></path>
+            <path d="M12 12h.001"></path>
+            <path d="M16 12h.001"></path>
+            <path d="M7 16h10"></path>
+          </svg>
+          <span class="nav-item-label">Подсказки</span>
+        </button>
+        <button type="button" class="sidebar-utility-btn btn-help" id="btn-help" data-tooltip="Инструкция" aria-label="Справка и инструкция">
+          <svg class="nav-svg-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+          </svg>
+          <span class="nav-item-label">Инструкция</span>
+        </button>
+        <button type="button" class="sidebar-utility-btn btn-settings" id="btn-settings" data-tooltip="Настройки" aria-label="Настройки приложения">
+          <svg class="nav-svg-icon gear-icon-svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span class="nav-item-label">Настройки</span>
+        </button>
+        <div class="sidebar-divider" aria-hidden="true"></div>
+        <button type="button" class="sidebar-utility-btn" id="btn-toggle-sidebar" data-tooltip="Развернуть меню" aria-label="Переключить боковую панель" aria-expanded="false">
+          <svg class="nav-svg-icon sidebar-collapse-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect width="18" height="18" x="3" y="3" rx="2"></rect>
+            <path d="M9 3v18"></path>
+          </svg>
+          <span class="nav-item-label">Свернуть</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- RIGHT WORKSPACE COLUMN -->
+    <div class="app-shell-main">
+      <!-- TOP TOOLBAR (56-60px Desktop Application Toolbar) -->
+      <header class="app-header">
+        <div class="header-top-row">
+          <div class="toolbar-left">
+            <h1 class="toolbar-section-title" id="toolbar-section-title">Торговцы</h1>
+            <span class="toolbar-section-count" id="toolbar-section-count"></span>
           </div>
 
-          <!-- Seed Ledger Plaque (до 15 цифр) -->
-          <div class="seeds-group" title="Сиды рандомайзера для сохранения забега">
-            <label class="seed-row" for="seed-items">
-              <svg class="seed-icon-svg" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M14.5 17.5L3 6V3h3l11.5 11.5"></path>
-                <path d="M13 19l6-6"></path>
-                <path d="M16 16l4 4"></path>
-                <path d="M19 21l2-2"></path>
+          <div class="toolbar-center">
+            <div class="search-wrapper">
+              <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle>
+                <path d="M20 20l-3.5-3.5"></path>
               </svg>
-              <input type="text" id="seed-items" class="seed-input" placeholder="Сид предметов" maxlength="15" inputmode="numeric" autocomplete="off" title="Сид зарандомленных предметов (до 15 цифр)">
-            </label>
-            <label class="seed-row" for="seed-enemies">
-              <svg class="seed-icon-svg" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="9" cy="12" r="1"></circle>
-                <circle cx="15" cy="12" r="1"></circle>
-                <path d="M8 20v2h8v-2"></path>
-                <path d="M12.5 17l-.5-1-.5 1h1z"></path>
-                <path d="M16 20a2 2 0 0 0 1.56-3.25 8 8 0 1 0-11.12 0A2 2 0 0 0 8 20"></path>
-              </svg>
-              <input type="text" id="seed-enemies" class="seed-input" placeholder="Сид врагов" maxlength="15" inputmode="numeric" autocomplete="off" title="Сид зарандомленных врагов (до 15 цифр)">
-            </label>
+              <input type="text" id="search-input" class="search-input" placeholder="Поиск по имени или тегу..." autocomplete="off">
+              <span class="search-kbd-group" aria-hidden="true">
+                <kbd class="kbd-keycap">Ctrl</kbd>
+                <kbd class="kbd-keycap">K</kbd>
+              </span>
+              <button type="button" id="search-clear" class="btn-clear" style="display:none;" title="Очистить поиск">&times;</button>
+            </div>
           </div>
 
-          <!-- Header Action buttons -->
-          <div class="header-action-group">
-            <div class="run-buttons-group">
-              <button type="button" class="bighat-btn btn-new-run" id="btn-new-run" title="Начать новый забег (сбросить все теги, статусы и скриншоты)">
-                <svg class="btn-svg-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M12 3v5"></path>
-                  <path d="M9.5 6l2.5 2.5L14.5 6"></path>
-                  <path d="M7 18.5c0-3 2-5.5 5-7.5 3 2 5 4.5 5 7.5"></path>
-                  <path d="M4.5 21h15"></path>
+          <div class="toolbar-right">
+            <!-- Run Seeds Info Block -->
+            <div class="seeds-group" title="Сиды рандомайзера текущего забега">
+              <label class="seed-field" for="seed-items">
+                <span class="seed-field-label">Предметы</span>
+                <input type="text" id="seed-items" class="seed-input" placeholder="Сид…" maxlength="15" inputmode="numeric" autocomplete="off" title="Сид зарандомленных предметов (до 15 цифр)">
+              </label>
+              <div class="seed-divider" aria-hidden="true"></div>
+              <label class="seed-field" for="seed-enemies">
+                <span class="seed-field-label">Враги</span>
+                <input type="text" id="seed-enemies" class="seed-input" placeholder="Сид…" maxlength="15" inputmode="numeric" autocomplete="off" title="Сид зарандомленных врагов (до 15 цифр)">
+              </label>
+            </div>
+
+            <!-- Run Toolbar Actions -->
+            <div class="toolbar-actions">
+              <button type="button" class="bighat-btn btn-gold btn-save-run" id="btn-save-run" title="Сохранить текущий забег (Ctrl + S)">
+                <svg class="btn-svg-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                  <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                  <polyline points="7 3 7 8 15 8"></polyline>
+                </svg>
+                <span>Сохранить</span>
+              </button>
+              <button type="button" class="bighat-btn btn-secondary btn-load-run" id="btn-load-run" title="Загрузить сохранённый забег">
+                <svg class="btn-svg-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                </svg>
+                <span>Загрузить</span>
+              </button>
+              <button type="button" class="bighat-btn btn-danger btn-new-run" id="btn-new-run" title="Начать новый забег">
+                <svg class="btn-svg-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                  <path d="M3 3v5h5"></path>
                 </svg>
                 <span>Новый забег</span>
               </button>
-              <div class="run-actions-subrow">
-                <button type="button" class="bighat-btn btn-save-run" id="btn-save-run" title="Сохранить текущий забег в файл">
-                  <svg class="btn-svg-icon" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
-                    <polyline points="17 21 17 13 7 13 7 21"></polyline>
-                    <polyline points="7 3 7 8 15 8"></polyline>
-                  </svg>
-                  <span>Сохранить</span>
-                </button>
-                <button type="button" class="bighat-btn btn-load-run" id="btn-load-run" title="Загрузить сохранённый забег">
-                  <svg class="btn-svg-icon" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
-                  </svg>
-                  <span>Загрузить</span>
-                </button>
-              </div>
-            </div>
-            <div class="header-tools-group">
-              <button type="button" class="bighat-btn btn-secondary btn-help" id="btn-help" title="Справка и инструкция">
-                <span class="btn-help-icon">
-                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <circle cx="12" cy="12" r="9.5"></circle>
-                    <path d="M9.5 9a2.5 2.5 0 0 1 4.9.8c0 1.7-2.4 2.2-2.4 3.7"></path>
-                    <circle cx="12" cy="17" r="0.6" fill="currentColor"></circle>
-                  </svg>
-                </span>
-              </button>
-              <button type="button" class="bighat-btn btn-secondary btn-settings" id="btn-settings" title="Настройки приложения">
-                <svg class="gear-icon-svg" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <circle cx="12" cy="12" r="3.2"></circle>
-                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-                </svg>
-              </button>
             </div>
           </div>
-
         </div>
+      </header>
 
-      </div>
-    </header>
+      <!-- CONTEXTUAL QUICK HINTS POPOVER -->
+      <aside class="paste-instruction-banner quick-hints-popover banner-hidden" id="paste-instruction-banner" role="region" aria-label="Быстрые подсказки и горячие клавиши">
+        <div class="quick-hints-header">
+          <span class="quick-hints-title">Горячие клавиши и захват</span>
+          <button type="button" class="btn-close-banner" id="btn-close-banner" title="Закрыть подсказку">&times;</button>
+        </div>
+        <div class="quick-hints-grid">
+          <div class="quick-hint-row">
+            <span class="quick-hint-action">Скриншот области (в оконном режиме)</span>
+            <span class="quick-hint-keys"><kbd class="kbd-keycap">Win</kbd><kbd class="kbd-keycap">Shift</kbd><kbd class="kbd-keycap">S</kbd> <span class="hint-or">/</span> <kbd class="kbd-keycap">PrtSc</kbd></span>
+          </div>
+          <div class="quick-hint-row">
+            <span class="quick-hint-action">Вставить в выбранный слот</span>
+            <span class="quick-hint-keys"><kbd class="kbd-keycap">Ctrl</kbd><kbd class="kbd-keycap">V</kbd></span>
+          </div>
+          <div class="quick-hint-row">
+            <span class="quick-hint-action">Глобальный поиск</span>
+            <span class="quick-hint-keys"><kbd class="kbd-keycap">Ctrl</kbd><kbd class="kbd-keycap">K</kbd></span>
+          </div>
+          <div class="quick-hint-row">
+            <span class="quick-hint-action">Сохранить забег</span>
+            <span class="quick-hint-keys"><kbd class="kbd-keycap">Ctrl</kbd><kbd class="kbd-keycap">S</kbd></span>
+          </div>
+          <div class="quick-hint-row">
+            <span class="quick-hint-action">Пометить / выкупить предмет</span>
+            <span class="quick-hint-keys"><kbd class="kbd-keycap">ПКМ</kbd> <span class="hint-or">/</span> <kbd class="kbd-keycap">2&times;ЛКМ</kbd></span>
+          </div>
+        </div>
+      </aside>
 
-    <!-- INSTRUCTION SUB-BANNER -->
-    <aside class="paste-instruction-banner" id="paste-instruction-banner">
-      <div class="banner-text">
-        <span><strong>Быстрый захват:</strong> Разверните игру в окне без рамки, сделайте скриншот <span class="kbd-badge">Win + Shift + S</span> или <span class="kbd-badge">PrtSc</span>, выберите слот и нажмите <span class="kbd-badge">Ctrl + V</span> <span class="banner-sep" aria-hidden="true">◆</span> <strong>Просмотр:</strong> Нажмите на скриншот для увеличения.</span>
-      </div>
-      <button type="button" class="btn-close-banner" id="btn-close-banner" title="Скрыть мини-инструкцию">&times;</button>
-    </aside>
-
-    <!-- MAIN CARDS VIEWPORT -->
-    <main class="main-content" id="main-content-container">
-      <!-- Cards dynamically rendered by app.js -->
-    </main>
+      <!-- MAIN CARDS VIEWPORT -->
+      <main class="main-content" id="main-content-container">
+        <!-- Cards dynamically rendered by app.js -->
+      </main>
+    </div>
 
     <!-- ADD CARD MODAL -->
     <div id="add-card-modal" class="bighat-modal modal-hidden">
@@ -212,8 +273,11 @@
       <div class="modal-window instruction-modal-window">
         <div class="modal-header">
           <div class="modal-title-group">
-            <span class="modal-rune">&#128366;</span>
-            <h3 class="modal-title">ИНСТРУКЦИЯ</h3>
+            <svg class="modal-rune" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+              <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+            </svg>
+            <h3 class="modal-title">Инструкция</h3>
           </div>
           <button class="modal-close-btn" title="Закрыть">&times;</button>
         </div>
@@ -361,7 +425,7 @@
         </div>
 
         <div class="modal-footer">
-          <button type="button" class="bighat-btn btn-sm btn-secondary" id="btn-restore-banner" style="margin-right: auto;" title="Показать мини-инструкцию под шапкой">👁️ Показать мини-подсказку под шапкой</button>
+          <button type="button" class="bighat-btn btn-sm btn-secondary" id="btn-restore-banner" style="margin-right: auto;" title="Показать окно быстрых горячих клавиш">Показать быстрые клавиши</button>
           <button type="button" class="bighat-btn btn-gold btn-close-help">Закрыть</button>
         </div>
       </div>
@@ -462,8 +526,10 @@
       <div class="modal-window load-run-modal-window">
         <div class="modal-header">
           <div class="modal-title-group">
-            <span class="modal-rune">📂</span>
-            <h3 class="modal-title" id="load-run-modal-title">ЗАГРУЗИТЬ ЗАБЕГ</h3>
+            <svg class="modal-rune" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+            </svg>
+            <h3 class="modal-title" id="load-run-modal-title">Загрузить забег</h3>
           </div>
           <button type="button" class="modal-close-btn" id="btn-close-load-run" title="Закрыть">&times;</button>
         </div>
@@ -472,8 +538,8 @@
           <!-- Server Saves Section -->
           <div class="load-run-section">
             <div class="load-run-section-header">
-              <span class="load-run-section-title">Сохранённые забеги в папке приложения (saves/):</span>
-              <button type="button" class="bighat-btn btn-secondary btn-refresh-saves" id="btn-refresh-saves" title="Обновить список забегов">🔄 Обновить</button>
+              <span class="load-run-section-title">Сохранённые забеги в папке saves/:</span>
+              <button type="button" class="bighat-btn btn-xs btn-secondary btn-refresh-saves" id="btn-refresh-saves" title="Обновить список забегов">Обновить</button>
             </div>
             <div class="saved-runs-list" id="saved-runs-list">
               <div class="saved-runs-loading">Поиск сохранённых забегов...</div>
@@ -482,13 +548,17 @@
 
           <!-- Divider -->
           <div class="load-run-divider">
-            <span>ИЛИ</span>
+            <span>или</span>
           </div>
 
           <!-- File Picker Section -->
           <div class="load-run-section">
             <div class="load-run-dropzone" id="load-run-dropzone" title="Нажмите для выбора файла сохранения или перетащите его сюда">
-              <span class="dropzone-icon">📥</span>
+              <svg class="dropzone-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
               <div class="dropzone-text">Перетащите файл <strong>.json</strong> сюда или нажмите для выбора</div>
               <input type="file" id="load-run-file-input" accept=".json,application/json" style="display: none;">
               <button type="button" class="bighat-btn btn-gold btn-choose-file" id="btn-choose-file">Выбрать файл с диска</button>
@@ -536,6 +606,6 @@
     <button class="bighat-btn">Отмена</button>
     <button type="button" class="bighat-btn btn-gold" id="rz-apply">Применить</button></form></dialog>
   <dialog id="rz-busy" aria-label="Импорт генерации" oncancel="event.preventDefault()">Проверка файлов и сохранение забега…</dialog>
-  <script type="module" src="./js/app.js?v=29"></script>
+  <script type="module" src="./js/app.js?v=30"></script>
 </body>
 </html>

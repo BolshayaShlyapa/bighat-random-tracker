@@ -19,10 +19,10 @@ const TRACKER_PALETTES = {
     label: 'Obsidian & Gold — Обсидиан и шампанское (По умолчанию)',
     desc: 'Сдержанный, дорогой, практически монохромный дизайн. Отлично сочетается с оригинальным инвентарём.',
     swatches: [
-      { name: 'Фон', color: '#0E0E0E' },
-      { name: 'Панели', color: '#181817' },
-      { name: 'Кнопки', color: '#232321' },
-      { name: 'Границы', color: '#2C2B29' },
+      { name: 'Фон', color: '#101010' },
+      { name: 'Панели', color: '#181818' },
+      { name: 'Кнопки', color: '#252525' },
+      { name: 'Границы', color: '#353535' },
       { name: 'Акцент', color: '#C5A572' },
       { name: 'Текст', color: '#E8E4DC' }
     ]
@@ -121,6 +121,7 @@ class App {
   }
 
   async init() {
+    this.initSidebarToggle();
     this.initStickyHeaderOffset();
     this.initUiScale();
     this.initTrackerPalette();
@@ -199,6 +200,31 @@ class App {
     if (descEl && meta) {
       descEl.textContent = meta.desc;
     }
+  }
+
+  initSidebarToggle() {
+    const toggleBtn = document.getElementById('btn-toggle-sidebar');
+    if (!toggleBtn) return;
+
+    const syncUi = (expanded) => {
+      document.documentElement.classList.toggle('sidebar-expanded', expanded);
+      toggleBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+      toggleBtn.setAttribute('data-tooltip', expanded ? 'Свернуть меню' : 'Развернуть меню');
+    };
+
+    let initialExpanded = false;
+    try {
+      initialExpanded = localStorage.getItem('bighat_sidebar_expanded') === 'true';
+    } catch (_) {}
+    syncUi(initialExpanded);
+
+    toggleBtn.addEventListener('click', () => {
+      const next = !document.documentElement.classList.contains('sidebar-expanded');
+      syncUi(next);
+      try {
+        localStorage.setItem('bighat_sidebar_expanded', String(next));
+      } catch (_) {}
+    });
   }
 
   initStickyHeaderOffset() {
@@ -341,6 +367,18 @@ class App {
         return;
       }
 
+      // Ctrl + K -> Активация глобального поиска (Raycast-стиль)
+      if (lowerKey === 'k' || code === 'KeyK') {
+        e.preventDefault();
+        e.stopPropagation();
+        const searchInput = document.getElementById('search-input');
+        if (searchInput) {
+          searchInput.focus();
+          searchInput.select();
+        }
+        return;
+      }
+
       // Перехват Ctrl + P (печать страницы)
       if (lowerKey === 'p' || code === 'KeyP') {
         e.preventDefault();
@@ -458,6 +496,19 @@ class App {
       searchWrapper.addEventListener('click', (e) => {
         if (e.target !== searchClear) {
           searchInput.focus();
+        }
+      });
+      searchInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          if (searchInput.value) {
+            searchInput.value = '';
+            this.searchQuery = '';
+            searchClear.style.display = 'none';
+            this.renderCurrentTab();
+          } else {
+            searchInput.blur();
+          }
         }
       });
     }
@@ -782,35 +833,59 @@ class App {
     }
   }
 
-  // Mini-instruction banner under header
+  // Quick Hints / Shortcuts Popover (replaces old top promo banner)
   bindMiniBanner() {
-    const banner = document.getElementById('paste-instruction-banner');
+    const popover = document.getElementById('paste-instruction-banner');
+    const toggleBtn = document.getElementById('btn-quick-hints');
     const closeBtn = document.getElementById('btn-close-banner');
     const restoreBtn = document.getElementById('btn-restore-banner');
 
-    if (!banner) return;
+    if (!popover) return;
 
-    // Check if user previously closed the banner
-    const isHidden = localStorage.getItem('bighat_hide_mini_instruction') === 'true';
-    if (isHidden) {
-      banner.classList.add('banner-hidden');
+    const setOpen = (open) => {
+      popover.classList.toggle('banner-hidden', !open);
+      if (toggleBtn) toggleBtn.classList.toggle('active', open);
+    };
+
+    // Always start tucked away so workspace opens cleanly without banner clutter
+    setOpen(false);
+
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setOpen(popover.classList.contains('banner-hidden'));
+      });
     }
 
     if (closeBtn) {
       closeBtn.addEventListener('click', () => {
-        banner.classList.add('banner-hidden');
-        localStorage.setItem('bighat_hide_mini_instruction', 'true');
-        pasteHandler.showToast('Мини-инструкция скрыта', 'info');
+        setOpen(false);
       });
     }
 
     if (restoreBtn) {
       restoreBtn.addEventListener('click', () => {
-        banner.classList.remove('banner-hidden');
-        localStorage.removeItem('bighat_hide_mini_instruction');
-        pasteHandler.showToast('Мини-инструкция включена под шапкой', 'info');
+        const helpModal = document.getElementById('help-modal');
+        if (helpModal) {
+          helpModal.classList.add('modal-hidden');
+          document.body.classList.remove('instruction-open');
+        }
+        setOpen(true);
       });
     }
+
+    document.addEventListener('pointerdown', (e) => {
+      if (popover.classList.contains('banner-hidden')) return;
+      if (popover.contains(e.target)) return;
+      if (toggleBtn && toggleBtn.contains(e.target)) return;
+      setOpen(false);
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !popover.classList.contains('banner-hidden')) {
+        setOpen(false);
+      }
+    });
   }
 
   bindModals() {
@@ -948,6 +1023,14 @@ class App {
     const list = storage.data[this.currentTab] || [];
     const rawQuery = (this.searchQuery || '').trim().toLowerCase();
 
+    const TAB_TITLES = {
+      merchants: 'Торговцы',
+      bosses: 'Боссы',
+      locations: 'Локации'
+    };
+    const titleEl = document.getElementById('toolbar-section-title');
+    if (titleEl) titleEl.textContent = TAB_TITLES[this.currentTab] || 'Трекер';
+
     // Filter items
     const filtered = list.filter(card => {
       if (!rawQuery) return true;
@@ -1034,6 +1117,11 @@ class App {
       });
     }
 
+    const countEl = document.getElementById('toolbar-section-count');
+    if (countEl) {
+      countEl.textContent = rawQuery ? `${filtered.length} из ${list.length}` : `${list.length}`;
+    }
+
     if (filtered.length === 0) {
       container.innerHTML = `
         <div class="empty-state">
@@ -1086,108 +1174,157 @@ class App {
       `;
     }).join('');
 
-    // Left Column Content
+    // Left Column: Semantic Status Controls & Integrated Character Card
+    const checkSvg = `
+      <svg class="status-check-svg" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="3.5 8.5 6.5 11.5 12.5 4.5"></polyline>
+      </svg>`;
+
+    const starSvg = `
+      <svg class="status-glyph-svg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+      </svg>`;
+
+    const giftSvg = `
+      <svg class="status-glyph-svg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="20 12 20 22 4 22 4 12"></polyline>
+        <rect width="20" height="5" x="2" y="7"></rect>
+        <line x1="12" x2="12" y1="22" y2="7"></line>
+        <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path>
+        <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path>
+      </svg>`;
+
+    const flameSvg = `
+      <svg class="status-glyph-svg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path>
+      </svg>`;
+
+    const mapPinSvg = `
+      <svg class="char-loc-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path>
+        <circle cx="12" cy="10" r="3"></circle>
+      </svg>`;
+
     const lockClosedSvg = `
-      <svg class="status-lock-svg" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <svg class="status-lock-svg" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
         <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-        <circle cx="12" cy="16" r="1.2" fill="currentColor"></circle>
       </svg>`;
 
     const lockOpenSvg = `
-      <svg class="status-lock-svg lock-open" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-        <path d="M7 11V7a5 5 0 0 1 9.9-1"></path>
-        <circle cx="12" cy="16" r="1.2" fill="currentColor"></circle>
+      <svg class="status-lock-svg lock-open" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="20 6 9 17 4 12"></polyline>
       </svg>`;
 
-    let statusDotsHtml = '';
+    let isStateFound = false;
+    let foundLabelText = 'Найден';
+    let foundTooltip = '';
+    let statusControlsHtml = '';
+
     if (tab === 'merchants') {
       const s = card.status || {};
-      const isFound = (card.slots || []).some(slot => Boolean(slot.image));
+      isStateFound = (card.slots || []).some(slot => Boolean(slot.image)) || Boolean(card.isAutoShop && card.shopItems?.length);
+      foundTooltip = isStateFound ? 'Торговец найден (есть данные или скриншот)' : 'Торговец не найден (загрузите скриншот или заполните ассортимент)';
 
-      statusDotsHtml = `
+      statusControlsHtml = `
         <div class="status-indicators merchant-status-indicators">
-          <div class="status-row">
-            <label class="status-box status-box-gift ${s.hasGift ? 'active' : ''}" title="Подарок получен от НПС (нажмите для отметки)" data-status-key="hasGift">
-              <span class="status-square">${s.hasGift ? '■' : '□'}</span> Подарок
-            </label>
-            <label class="status-box status-box-important ${s.isImportant ? 'active' : ''}" title="Важный торговец (нажмите, чтобы поднять в самый верх)" data-status-key="isImportant">
-              <span class="status-square">${s.isImportant ? '■' : '□'}</span> Важный
-            </label>
-          </div>
-          <div class="status-row status-row-sub">
-            <div class="status-box status-found-badge ${isFound ? 'is-found active' : 'not-found'}" title="${isFound ? 'Торговец найден (скриншот загружен)' : 'Торговец не найден (загрузите скриншот в карточку)'}">
-              <span class="status-lock-icon">${isFound ? lockOpenSvg : lockClosedSvg}</span>
-              <span class="status-lock-text">Найден</span>
-            </div>
-          </div>
+          <button type="button" class="status-box status-control-row status-box-gift ${s.hasGift ? 'active' : ''}" role="checkbox" aria-checked="${Boolean(s.hasGift)}" title="Подарок получен от НПС (нажмите для отметки)" data-status-key="hasGift">
+            <span class="status-control-left">
+              ${giftSvg}
+              <span class="status-control-label">Подарок</span>
+            </span>
+            <span class="status-checkbox-ui">${s.hasGift ? checkSvg : ''}</span>
+          </button>
+          <button type="button" class="status-box status-control-row status-box-important ${s.isImportant ? 'active' : ''}" aria-pressed="${Boolean(s.isImportant)}" title="Важный торговец (поднимает карточку вверх)" data-status-key="isImportant">
+            <span class="status-control-left">
+              ${starSvg}
+              <span class="status-control-label">Важный</span>
+            </span>
+            <span class="status-toggle-pill">${s.isImportant ? 'Вкл' : 'Выкл'}</span>
+          </button>
         </div>
       `;
     } else if (tab === 'bosses') {
       const s = card.status || {};
-      const isDefeated = (card.slots || []).some(slot => Boolean(slot.image));
+      isStateFound = (card.slots || []).some(slot => Boolean(slot.image));
+      foundLabelText = 'Повержен';
+      foundTooltip = isStateFound ? 'Босс повержен (скриншот загружен)' : 'Босс ещё не повержен (загрузите скриншот в карточку)';
 
       const asceticCount = typeof s.asceticCount === 'number' ? s.asceticCount : 0;
       const isAsceticActive = asceticCount > 0;
 
-      statusDotsHtml = `
+      statusControlsHtml = `
         <div class="status-indicators boss-status-indicators">
-          <div class="status-row">
-            <label class="status-box status-ascetic ${isAsceticActive ? 'active' : ''}" title="Уголь Вражды (+1 при нажатии, до +8, далее сброс)" data-status-key="asceticCount">
-              <span class="status-square">${isAsceticActive ? '■' : '□'}</span> ${isAsceticActive ? `Уголь +${asceticCount}` : 'Уголь'}
-            </label>
-            <label class="status-box status-box-important ${s.isImportant ? 'active' : ''}" title="Важный дроп (нажмите, чтобы поднять босспит в самый верх)" data-status-key="isImportant">
-              <span class="status-square">${s.isImportant ? '■' : '□'}</span> Важный дроп
-            </label>
-          </div>
-          <div class="status-row status-row-sub">
-            <div class="status-box status-found-badge ${isDefeated ? 'is-found active' : 'not-found'}" title="${isDefeated ? 'Босс повержен (скриншот загружен)' : 'Босс еще не повержен (загрузите скриншот в карточку)'}">
-              <span class="status-lock-icon">${isDefeated ? lockOpenSvg : lockClosedSvg}</span>
-              <span class="status-lock-text">Повержен</span>
-            </div>
-          </div>
+          <button type="button" class="status-box status-control-row status-ascetic ${isAsceticActive ? 'active' : ''}" aria-pressed="${isAsceticActive}" title="Уголь Вражды (+1 при нажатии, до +8, далее сброс)" data-status-key="asceticCount">
+            <span class="status-control-left">
+              ${flameSvg}
+              <span class="status-control-label">Уголь Вражды</span>
+            </span>
+            <span class="status-counter-badge">${isAsceticActive ? `+${asceticCount}` : '0'}</span>
+          </button>
+          <button type="button" class="status-box status-control-row status-box-important ${s.isImportant ? 'active' : ''}" aria-pressed="${Boolean(s.isImportant)}" title="Важный дроп (поднимает арену вверх)" data-status-key="isImportant">
+            <span class="status-control-left">
+              ${starSvg}
+              <span class="status-control-label">Важный дроп</span>
+            </span>
+            <span class="status-toggle-pill">${s.isImportant ? 'Вкл' : 'Выкл'}</span>
+          </button>
         </div>
       `;
     } else {
       const s = card.status || {};
-      const isAshes = (card.slots || []).some(slot => Boolean(slot.image));
+      isStateFound = (card.slots || []).some(slot => Boolean(slot.image));
+      foundLabelText = 'Жаждет угли';
+      foundTooltip = isStateFound ? 'Жаждет угли (скриншот загружен)' : 'Жаждет угли (загрузите скриншот в карточку)';
 
-      statusDotsHtml = `
+      statusControlsHtml = `
         <div class="status-indicators location-status-indicators">
-          <div class="status-row">
-            <label class="status-box ${s.explored ? 'active' : ''}" title="Локация исследована (нажмите для отметки)" data-status-key="explored">
-              <span class="status-square">${s.explored ? '■' : '□'}</span> Исследовано
-            </label>
-            <label class="status-box status-box-important ${s.isImportant ? 'active' : ''}" title="Важный лут (нажмите, чтобы поднять в самый верх)" data-status-key="isImportant">
-              <span class="status-square">${s.isImportant ? '■' : '□'}</span> Важный лут
-            </label>
-          </div>
-          <div class="status-row status-row-sub">
-            <div class="status-box status-found-badge ${isAshes ? 'is-found active' : 'not-found'}" title="${isAshes ? 'Жаждет угли (скриншот загружен)' : 'Жаждет угли (загрузите скриншот в карточку)'}">
-              <span class="status-lock-icon">${isAshes ? lockOpenSvg : lockClosedSvg}</span>
-              <span class="status-lock-text">Жаждет угли</span>
-            </div>
-          </div>
+          <button type="button" class="status-box status-control-row status-box-explored ${s.explored ? 'active' : ''}" role="checkbox" aria-checked="${Boolean(s.explored)}" title="Локация исследована (нажмите для отметки)" data-status-key="explored">
+            <span class="status-control-left">
+              ${mapPinSvg}
+              <span class="status-control-label">Исследовано</span>
+            </span>
+            <span class="status-checkbox-ui">${s.explored ? checkSvg : ''}</span>
+          </button>
+          <button type="button" class="status-box status-control-row status-box-important ${s.isImportant ? 'active' : ''}" aria-pressed="${Boolean(s.isImportant)}" title="Важный лут (поднимает локацию вверх)" data-status-key="isImportant">
+            <span class="status-control-left">
+              ${starSvg}
+              <span class="status-control-label">Важный лут</span>
+            </span>
+            <span class="status-toggle-pill">${s.isImportant ? 'Вкл' : 'Выкл'}</span>
+          </button>
         </div>
       `;
     }
 
+    const foundBadgeHtml = `
+      <div class="status-box status-found-badge ${isStateFound ? 'is-found active' : 'not-found'}" title="${foundTooltip}">
+        <span class="status-lock-icon">${isStateFound ? lockOpenSvg : lockClosedSvg}</span>
+        <span class="status-lock-text">${foundLabelText}</span>
+      </div>
+    `;
+
     // Right Column: Boss spawn selector row (specifically for Tab 2 Bosses wireframe)
     let bossSpawnRowHtml = '';
     if (tab === 'bosses') {
-      const b = card.spawnedBoss || { id: "unknown", name: "Не исследован (Нажмите для выбора)", icon: "❓", category: "Неизвестно" };
+      const b = card.spawnedBoss || { id: "unknown", name: "Не исследован (Нажмите для выбора)", icon: "unknown", category: "Неизвестно" };
       const isKnown = b.id && b.id !== 'unknown';
       const isImg = b.icon && (b.icon.includes('/') || b.icon.endsWith('.jpg') || b.icon.endsWith('.png'));
+      const unknownBossSvg = `
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"></circle>
+          <path d="M9.5 9a2.5 2.5 0 0 1 4.9.8c0 1.6-2.4 2.1-2.4 3.6"></path>
+          <circle cx="12" cy="17" r="0.6" fill="currentColor"></circle>
+        </svg>`;
 
       bossSpawnRowHtml = `
         <div class="boss-spawn-banner ${isKnown ? 'has-spawned-boss' : ''}" data-card-id="${card.id}" title="${isKnown ? 'Нажмите, чтобы изменить заспавнившегося босса' : 'Нажмите, чтобы выбрать заспавнившегося босса'}">
           <div class="boss-spawn-left">
             <div class="boss-spawn-avatar">
-              ${isImg ? `<img src="${b.icon}" alt="${b.name}" class="boss-spawn-avatar-img" />` : (b.icon || '❓')}
+              ${isImg ? `<img src="${b.icon}" alt="${b.name}" class="boss-spawn-avatar-img" />` : unknownBossSvg}
             </div>
             <div class="boss-spawn-info">
-              <span class="boss-spawn-label">ЗАСПАВНИВШИЙСЯ БОСС:</span>
+              <span class="boss-spawn-label">Заспавнившийся босс</span>
               <strong class="boss-spawn-name">${b.name}</strong>
               ${isKnown && b.resistances ? renderResistancesHtml(b.resistances) : `<span class="boss-spawn-cat">${b.category || ''}</span>`}
             </div>
@@ -1313,36 +1450,41 @@ class App {
       `;
     }).join('');
 
+    const roleMetaParts = [];
+    if (card.covenant) roleMetaParts.push(`Ковенант «${card.covenant}»`);
+    if (card.dlc) roleMetaParts.push(`DLC: ${card.dlc}`);
+    if (!roleMetaParts.length) {
+      roleMetaParts.push(tab === 'merchants' ? 'Торговец' : tab === 'bosses' ? 'Арена босса' : 'Локация');
+    }
+
     cardEl.innerHTML = `
-      <!-- LEFT COLUMN (Fixed ~220px) as per wireframe -->
+      <!-- LEFT COLUMN (Unified Character Context Panel) -->
       <div class="card-left-column">
         <div class="card-left-sticky">
-          <div class="card-avatar-wrapper">
+          <div class="char-portrait-stage">
             <img src="${card.avatar}" alt="${card.name}" class="card-avatar-img" onerror="this.src='./assets/images/bighat_logo.jpg'" />
-            <div class="card-avatar-border"></div>
+            <div class="char-portrait-scrim" aria-hidden="true"></div>
+            <div class="char-portrait-top">
+              ${foundBadgeHtml}
+            </div>
+            <div class="char-portrait-overlay">
+              <h4 class="card-entity-name" title="${card.name}">${card.name}</h4>
+              <div class="char-role-meta" title="${roleMetaParts.join(' · ')}">${roleMetaParts.join(' · ')}</div>
+            </div>
           </div>
-          
-          <!-- Status indicator dots (3 squares in wireframe) -->
-          ${statusDotsHtml}
 
-          <!-- Fixed Name under avatar -->
-          <div class="card-name-plate">
-            <h4 class="card-entity-name">${card.name}</h4>
-            ${card.covenant ? `
-              <div class="card-covenant-badge" title="Лидер ковенанта: «${card.covenant}»">
-                <span class="covenant-prefix">Ковенант:</span> <span class="covenant-name">«${card.covenant}»</span>
-              </div>
-            ` : ''}
-            ${card.dlc ? `
-              <div class="card-covenant-badge card-dlc-badge" title="DLC: ${card.dlc}">
-                <span class="covenant-prefix">DLC:</span> <span class="covenant-name">${card.dlc}</span>
-              </div>
-            ` : ''}
+          <div class="char-panel-body">
             ${card.location ? `
-              <div class="card-entity-sub card-entity-locations">
-                ${renderLocationBadgesHtml(card.location)}
+              <div class="char-location-row">
+                ${mapPinSvg}
+                <div class="card-entity-locations">
+                  ${renderLocationBadgesHtml(card.location)}
+                </div>
               </div>
+              <div class="char-panel-divider" aria-hidden="true"></div>
             ` : ''}
+
+            ${statusControlsHtml}
           </div>
         </div>
       </div>
