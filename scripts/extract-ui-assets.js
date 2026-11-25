@@ -29,6 +29,7 @@ const server = http.createServer(async (req, res) => {
       <img id="u1" src="/new_ui1.png">
       <img id="u2" src="/new_ui2.png">
       <img id="u3" src="/new_ui3.png">
+      <img id="tbg" src="/test_background.png">
       ${catFiles.map(([src], i) => `<img id="c${i}" src="/${src}">`).join('\n')}
     </body></html>`;
     res.writeHead(200, { 'Content-Type': 'text/html' }).end(html);
@@ -105,6 +106,7 @@ try {
     const u1 = getCanvas('u1');
     const u2 = getCanvas('u2');
     const u3 = getCanvas('u3');
+    const tbg = getCanvas('tbg');
 
     // Dark ragged cell in new_ui2
     const cellBox = findBox(u2, 755, 1675, 1068, 1858, 25);
@@ -115,8 +117,8 @@ try {
     const pedTargetW = 204;
     const pedTargetH = Math.round(pedBox.h * (pedTargetW / pedBox.w));
 
-    // Clean ragged dark panels in new_ui2 (bottom-right primary + middle-center dark backing) for 9-slice
-    const shopBgBox = { x: 1623, y: 1777, w: 370, h: 208 };
+    // Torn square leather panel from test_background.png + dark backing from new_ui2 for 9-slice
+    const shopBgBox = findBox(tbg, 0, 0, tbg.c.width, tbg.c.height, 12);
     const shopBgLayerBox = { x: 766, y: 1687, w: 293, h: 166 };
     // Steel-blue header bar inside new_ui3
     const shopHeaderBox = { x: 100, y: 12, w: 1400, h: 52 };
@@ -141,7 +143,7 @@ try {
         'cell.png': cropToPng(u2.c, cellBox),
         'cell_hover.png': cropToPng(u1.c, hoverBox, 160, 160),
         'pedestal.png': cropToPng(u1.c, pedBox, pedTargetW, pedTargetH),
-        'shop_bg.png': cropToPng(u2.c, shopBgBox, 370, 208, 'brightness(0.76)'),
+        'shop_bg.png': cropToPng(tbg.c, shopBgBox, 768, 768, 'brightness(0.76)'),
         'shop_bg_layer.png': cropToPng(u2.c, shopBgLayerBox, 293, 166, 'brightness(0.55)'),
         'shop_header.png': cropToPng(u3.c, shopHeaderBox, 700, 26),
         'cat_frame.png': buildCategoryFrame(u3.c),
