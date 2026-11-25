@@ -4,8 +4,9 @@
  */
 import { storage } from './storage.js';
 import { startGeneration, checkGenerationFreshness, isGenerationOutdated, clearGenerationOutdated } from './generation-import.js';
-import {initIntegration, supportsShop, previewShop, attachShopTiles, detachShopTiles, itemDescription} from './shop-integration.js';
+import {initIntegration, supportsShop, previewShop, attachShopTiles, detachShopTiles, itemDescription, syncThumbTierStar} from './shop-integration.js';
 import {drawCard} from './shop-cards.js';
+import { getTierlistGroups, getActiveTierlistId, getActiveTierlist, setActiveTierlistId, subscribeTierlist } from './tierlists.js';
 import { TAG_CATEGORIES, PRESET_TAGS, LEGACY_TAG_MAP, DS2_BOSSES, renderResistancesHtml, renderLocationBadgesHtml, stemRussianWord } from './mock-data.js';
 import { pasteHandler } from './paste-handler.js';
 import { tagPicker } from './tag-picker.js';
@@ -602,12 +603,7 @@ class App {
       }
     };
 
-    const tierlistBtn = document.getElementById('btn-tierlist');
-    if (tierlistBtn) {
-      tierlistBtn.addEventListener('click', () => {
-        pasteHandler.showToast('Раздел «Тирлист» в разработке — скоро появится!', 'info');
-      });
-    }
+    this.bindTierlistDropdown();
 
     const genStatusBlock = document.getElementById('gen-status-block');
     if (genStatusBlock) {
@@ -899,6 +895,106 @@ class App {
         }
       });
     }
+  }
+
+  bindTierlistDropdown() {
+    const wrap = document.getElementById('tierlist-dropdown-wrap');
+    const btn = document.getElementById('btn-tierlist');
+    const menu = document.getElementById('tierlist-dropdown-menu');
+    if (!wrap || !btn || !menu) return;
+
+    const checkSvg = `<svg class="tierlist-menu-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3.5 8.5 6.5 11.5 12.5 4.5"></polyline></svg>`;
+
+    const setOpen = (open) => {
+      menu.classList.toggle('dropdown-hidden', !open);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    };
+
+    const buildMenu = () => {
+      menu.innerHTML = '';
+      const header = document.createElement('div');
+      header.className = 'tierlist-menu-header';
+      header.textContent = 'Подсветка тирлиста';
+      menu.appendChild(header);
+
+      const addOption = (id, label, showStar = false) => {
+        const option = document.createElement('button');
+        option.type = 'button';
+        option.className = 'tierlist-menu-option';
+        option.dataset.tierlistId = id;
+        option.setAttribute('role', 'menuitemradio');
+        option.innerHTML = `
+          <span class="tierlist-menu-option-left">
+            ${showStar ? '<span class="tierlist-menu-star" aria-hidden="true">★</span>' : ''}
+            <span>${label}</span>
+          </span>
+          ${checkSvg}
+        `;
+        option.addEventListener('click', (e) => {
+          e.stopPropagation();
+          setActiveTierlistId(id);
+          setOpen(false);
+          const active = getActiveTierlist();
+          pasteHandler.showToast(
+            active ? `★ Тирлист: ${active.label}` : 'Подсветка тирлиста отключена',
+            'info'
+          );
+        });
+        menu.appendChild(option);
+      };
+
+      addOption('none', 'Нет', false);
+
+      for (const group of getTierlistGroups()) {
+        if (!group.profiles?.length) continue;
+        const divider = document.createElement('div');
+        divider.className = 'tierlist-menu-divider';
+        menu.appendChild(divider);
+
+        const groupLabel = document.createElement('div');
+        groupLabel.className = 'tierlist-menu-group-label';
+        groupLabel.textContent = group.label;
+        menu.appendChild(groupLabel);
+
+        for (const profile of group.profiles) {
+          addOption(profile.id, profile.label, true);
+        }
+      }
+    };
+
+    const syncState = () => {
+      const activeId = getActiveTierlistId();
+      const active = getActiveTierlist();
+      btn.classList.toggle('has-active-tierlist', Boolean(active));
+      btn.title = active ? `Тирлист: ${active.label}` : 'Тирлист (Нет)';
+      menu.querySelectorAll('.tierlist-menu-option').forEach(opt => {
+        const selected = opt.dataset.tierlistId === activeId;
+        opt.classList.toggle('is-selected', selected);
+        opt.setAttribute('aria-checked', selected ? 'true' : 'false');
+      });
+    };
+
+    buildMenu();
+    syncState();
+    setOpen(false);
+    subscribeTierlist(syncState);
+
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setOpen(menu.classList.contains('dropdown-hidden'));
+    });
+
+    document.addEventListener('pointerdown', (e) => {
+      if (menu.classList.contains('dropdown-hidden')) return;
+      if (!wrap.contains(e.target)) setOpen(false);
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !menu.classList.contains('dropdown-hidden')) {
+        setOpen(false);
+        btn.focus();
+      }
+    });
   }
 
   // Quick Hints / Shortcuts Popover (replaces old top promo banner)
@@ -1946,6 +2042,7 @@ class App {
           thumbWrap.setAttribute('aria-label', desc);
           const updatedCanvas = await drawCard(block.shopEntry);
           thumbWrap.replaceChildren(updatedCanvas);
+          syncThumbTierStar(thumbWrap, block.shopEntry);
         });
       });
     }

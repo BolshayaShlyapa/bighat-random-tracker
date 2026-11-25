@@ -305,7 +305,57 @@ try {
   await maughlinCard.locator('.rz-tile').first().waitFor();
   const maughlinTiles = await maughlinCard.locator('.rz-tile').count();
   assert.equal(maughlinTiles, 54, `Expected 54 accurate Maughlin tiles, got ${maughlinTiles}`);
-  console.log(`[PASS] Scenario 8: Auto-build Maughlin shop (${maughlinTiles} items)`);
+  assert.equal(await page.locator('.rz-tier-star').count(), 0, 'Default tierlist "Нет" must not show any stars');
+
+  // Verify tierlist dropdown (Нет / Медийные личности -> BigHat / Комьюнити -> Community) and glowing Pickaxe star
+  await page.locator('#btn-tierlist').click();
+  await page.waitForSelector('#tierlist-dropdown-menu:not(.dropdown-hidden)');
+  const menuText = await page.locator('#tierlist-dropdown-menu').innerText();
+  assert.match(menuText, /Нет/);
+  assert.match(menuText, /Медийные личности/);
+  assert.match(menuText, /BigHat/);
+  assert.match(menuText, /Комьюнити/);
+  assert.equal(await page.locator('#tierlist-dropdown-menu .tierlist-menu-option.is-selected').getAttribute('data-tierlist-id'), 'none');
+
+  await page.evaluate(async id => {
+    const { storage } = await import('/js/storage.js');
+    const c = storage.data.merchants.find(m => m.id === id);
+    if (c?.shopItems?.[0]?.shopEntry) {
+      window.__origMaughlinSlot0 = structuredClone(c.shopItems[0].shopEntry);
+      c.shopItems[0].shopEntry = {
+        ...c.shopItems[0].shopEntry,
+        itemId: 2610000,
+        equipId: 2610000,
+        iconId: 2610000,
+        iconFile: 'HQ_WP_IC_0002610000.png',
+        name: 'Pickaxe'
+      };
+      storage.notify();
+    }
+  }, maughlinId);
+
+  await page.locator('#tierlist-dropdown-menu .tierlist-menu-option[data-tierlist-id="bighat"]').click();
+  await page.waitForFunction(() => document.querySelector('#btn-tierlist')?.classList.contains('has-active-tierlist'));
+  await maughlinCard.locator('.rz-thumb.is-tier-fav .rz-tier-star').first().waitFor();
+  assert.equal(await maughlinCard.locator('.rz-thumb.is-tier-fav').count(), 1, 'Only Pickaxe should get the BigHat star');
+  assert.match(await maughlinCard.locator('.rz-thumb.is-tier-fav').first().getAttribute('title'), /★ Фаворит тирлиста: BigHat/);
+
+  // Switch back to Нет and verify stars disappear cleanly
+  await page.locator('#btn-tierlist').click();
+  await page.locator('#tierlist-dropdown-menu .tierlist-menu-option[data-tierlist-id="none"]').click();
+  await page.waitForFunction(() => !document.querySelector('#btn-tierlist')?.classList.contains('has-active-tierlist'));
+  assert.equal(await maughlinCard.locator('.rz-tier-star').count(), 0);
+  await page.evaluate(async id => {
+    const { storage } = await import('/js/storage.js');
+    const c = storage.data.merchants.find(m => m.id === id);
+    if (c?.shopItems?.[0] && window.__origMaughlinSlot0) {
+      c.shopItems[0].shopEntry = window.__origMaughlinSlot0;
+      delete window.__origMaughlinSlot0;
+      storage.notify();
+    }
+  }, maughlinId);
+  await maughlinCard.locator('.rz-tile').first().waitFor();
+  console.log(`[PASS] Scenario 8: Auto-build Maughlin shop (${maughlinTiles} items) & Tierlist dropdown/star highlight verified`);
 
   const stickyCheck = await page.evaluate(id => {
     const card = document.querySelector(`.tracker-card[data-card-id="${id}"]`);

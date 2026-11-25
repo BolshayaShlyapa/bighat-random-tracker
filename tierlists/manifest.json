@@ -1,0 +1,26 @@
+{
+  "groups": [
+    {
+      "id": "creators",
+      "label": "Медийные личности",
+      "profiles": [
+        {
+          "id": "bighat",
+          "label": "BigHat",
+          "file": "bighat.txt"
+        }
+      ]
+    },
+    {
+      "id": "community",
+      "label": "Комьюнити",
+      "profiles": [
+        {
+          "id": "community",
+          "label": "Community",
+          "file": "community.txt"
+        }
+      ]
+    }
+  ]
+}

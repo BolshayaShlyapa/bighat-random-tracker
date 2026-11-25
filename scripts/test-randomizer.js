@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {generations,iconIndex,matchShops,parseSheet,price,readParam} from '../js/randomizer-data.js';
+import {getActiveTierlistId, isTierlistFavorite, setActiveTierlistId} from '../js/tierlists.js';
 
 const names=folder=>fs.readdirSync(folder).map(name=>({name}));
 const [run]=generations(names('test_generation'));
@@ -65,6 +66,16 @@ const straidTrades = byMerchant('Straid of Olaphis').filter(e => e.trade);
 assert.equal(ornifexTrades.length, 38);
 assert.equal(straidTrades.length, 30);
 assert.ok([...ornifexTrades, ...straidTrades].every(e => typeof e.materialName === 'string' && e.materialName.startsWith('Душа')));
+
+assert.equal(getActiveTierlistId(), 'none');
+assert.equal(isTierlistFavorite({ itemId: 2610000, name: 'Pickaxe' }), false);
+setActiveTierlistId('bighat');
+assert.equal(getActiveTierlistId(), 'bighat');
+assert.equal(isTierlistFavorite({ itemId: 2610000, name: 'Pickaxe' }), true);
+assert.equal(isTierlistFavorite({ name: 'Кирка' }), true);
+assert.equal(isTierlistFavorite({ itemId: 1630000, name: 'Eleum Loyce' }), false);
+setActiveTierlistId('none');
+assert.equal(getActiveTierlistId(), 'none');
 
 console.log({sales:383,trades:ornifexTrades.length+straidTrades.length,paramOnly:result.entries.filter(e=>e.paramOnly).length,
   indexed:icons.size,withIcon:result.entries.filter(e=>e.iconFile).length,

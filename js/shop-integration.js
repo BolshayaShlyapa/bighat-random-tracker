@@ -2,6 +2,7 @@ import {attachGenerationToCurrentRun, bindGenerationSettings, hasConfiguredGener
 import {getItemCategory, getTradeSoulInfo, sortShopEntries} from './randomizer-data.js';
 import {drawCard} from './shop-cards.js';
 import {storage} from './storage.js';
+import {getActiveTierlist, isTierlistFavorite, subscribeTierlist} from './tierlists.js';
 
 const merchants = Object.fromEntries(Object.entries({
   staraya_torgovka_melentiya:'Merchant Hag Melentia', torgovets_brony_maglin:'Maughlin the Armourer',
@@ -55,6 +56,54 @@ export function initIntegration() {
   mode.onchange=()=>{localStorage.setItem('bighat_randomizer_mode',mode.value);refresh();};
   storage.subscribe(refresh); refresh();
   bindGenerationSettings();
+  subscribeTierlist(() => refreshVisibleTierlistStars());
+}
+
+const TIER_STAR_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>`;
+
+export function syncThumbTierStar(thumbEl, entry) {
+  if (!thumbEl || !entry) return;
+  const fav = isTierlistFavorite(entry);
+  const purchased = Boolean(entry.purchased);
+  thumbEl.classList.toggle('is-tier-fav', fav);
+  thumbEl.classList.toggle('is-purchased', purchased);
+  let starEl = thumbEl.querySelector(':scope > .rz-tier-star');
+  if (fav) {
+    if (!starEl) {
+      starEl = document.createElement('span');
+      starEl.className = 'rz-tier-star';
+      starEl.setAttribute('aria-hidden', 'true');
+      starEl.innerHTML = TIER_STAR_SVG;
+      thumbEl.append(starEl);
+    }
+  } else if (starEl) {
+    starEl.remove();
+  }
+}
+
+export function refreshVisibleTierlistStars() {
+  const active = getActiveTierlist();
+  document.querySelectorAll('.rz-thumb').forEach(thumb => {
+    const entry = thumb.shopEntry;
+    if (!entry) return;
+    syncThumbTierStar(thumb, entry);
+    const desc = itemDescription(entry);
+    thumb.title = desc;
+    thumb.setAttribute('aria-label', desc);
+    const canvas = thumb.querySelector('canvas');
+    if (canvas) {
+      const purchased = Boolean(entry.purchased);
+      const soulFull = entry.trade ? getTradeSoulInfo(entry).full : '';
+      const tradeDesc = entry.trade ? 'Обмен: ' + soulFull : '';
+      const fav = isTierlistFavorite(entry, active);
+      canvas.setAttribute('aria-label', [
+        entry.name,
+        purchased ? '0' : (entry.quantity ?? '?'),
+        purchased ? 'Выкуплено' : (tradeDesc || (entry.price ?? 'Unknown')),
+        fav && active ? '★ ' + active.label : ''
+      ].filter(Boolean).join(' · '));
+    }
+  });
 }
 
 export function itemDescription(entry) {
@@ -66,11 +115,12 @@ export function itemDescription(entry) {
     ].join('\n');
   }
   const soulFull = entry.trade ? getTradeSoulInfo(entry).full : '';
+  const activeTier = isTierlistFavorite(entry) ? getActiveTierlist() : null;
   return [
     entry.name,
+    activeTier ? '★ Фаворит тирлиста: ' + activeTier.label : '',
     entry.marked ? 'Отмечено для покупки (ПКМ — снять)' : '',
     entry.trade ? 'Требуется: ' + soulFull : '',
-    entry.condition && !entry.trade ? entry.condition : '',
     'Количество: ' + (entry.quantity ?? '?'),
     entry.trade ? (entry.price != null ? 'Доплата: ' + entry.price + ' душ' + (entry.freeFirstTrade ? ' (первый обмен — бесплатно)' : '') : 'Без доплаты') : 'Души: ' + (entry.price ?? 'Unknown')
   ].filter(Boolean).join('\n');
@@ -125,7 +175,10 @@ export async function previewShop(card) {
 const lazyTiles=new IntersectionObserver(entries=>{
   for (const {target,isIntersecting} of entries) if(isIntersecting) {
     lazyTiles.unobserve(target);
-    drawCard(target.shopEntry).then(tile=>target.replaceChildren(tile)).catch(()=>{target.textContent=target.shopEntry.name;});
+    drawCard(target.shopEntry).then(tile=>{
+      target.replaceChildren(tile);
+      syncThumbTierStar(target, target.shopEntry);
+    }).catch(()=>{target.textContent=target.shopEntry.name;});
   }
 });
 export function detachShopTiles() {lazyTiles.disconnect();}
@@ -148,6 +201,7 @@ export function attachShopTiles(cardEl,card) {
     groups.get(cat.id).items.push(itemEl);
     tile.shopEntry=block.shopEntry;
     tile.classList.toggle('is-marked', Boolean(block.shopEntry.marked && !block.shopEntry.purchased));
+    syncThumbTierStar(tile, block.shopEntry);
     tile.title=itemDescription(block.shopEntry);
     tile.setAttribute('aria-label',tile.title);
     lazyTiles.observe(tile);

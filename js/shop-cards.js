@@ -1,5 +1,6 @@
 import {iconBlob} from './bundled-icons.js';
 import {getTradeSoulInfo} from './randomizer-data.js';
+import {getActiveTierlist, isTierlistFavorite} from './tierlists.js';
 
 // Render at twice the normal display density so PNG export keeps text and sprites sharp.
 export const tileWidth = 144, tileHeight = 168;
@@ -122,7 +123,7 @@ async function localIcon(id, hint, fallbackIds) {
   }
   return right < left ? null : {canvas,left,top,w:right-left+1,h:bottom-top+1};
 }
-export async function drawCard(entry) {
+export async function drawCard(entry, options = {}) {
   textures ??= Promise.all(['item_card_bg','cell','pedestal'].map(n => load('./assets/randomizer/' + n + '.png')));
   const id = entry.iconId;
   const key = Number.isInteger(id) ? id : entry.iconFile || null;
@@ -164,8 +165,33 @@ export async function drawCard(entry) {
   } else {
     caption(String(entry.quantity ?? '?'),129,123,34,'right','#e3dfd4',116);
   }
-  if (!entry.trade && entry.condition) {
-    caption('★',15,29,22,'left',purchased ? '#7a6c45' : '#e5c158',24);
+  function drawCanvasTierStar(cx, cy, outerR, innerR, dim) {
+    ctx.save();
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const r = i % 2 === 0 ? outerR : innerR;
+      const angle = (Math.PI / 5) * i - Math.PI / 2;
+      const sx = cx + Math.cos(angle) * r;
+      const sy = cy + Math.sin(angle) * r;
+      if (i === 0) ctx.moveTo(sx, sy);
+      else ctx.lineTo(sx, sy);
+    }
+    ctx.closePath();
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 2.2;
+    ctx.strokeStyle = '#15120e';
+    if (!dim) {
+      ctx.shadowColor = 'rgba(255, 224, 115, 0.9)';
+      ctx.shadowBlur = 9;
+    }
+    ctx.stroke();
+    ctx.fillStyle = dim ? '#7a6c45' : '#ffe48a';
+    ctx.fill();
+    ctx.restore();
+  }
+  const activeTier = isTierlistFavorite(entry) ? getActiveTierlist() : null;
+  if (options.includeTierStar && activeTier) {
+    drawCanvasTierStar(22, 22, 9.5, 4.3, purchased);
   }
   function drawTradeSoulCaption(lines) {
     const prevJoin = ctx.lineJoin;
@@ -213,7 +239,7 @@ export async function drawCard(entry) {
     entry.name,
     purchased ? '0' : (entry.quantity ?? '?'),
     purchased ? 'Выкуплено' : (tradeDesc || (entry.price ?? 'Unknown')),
-    !entry.trade ? entry.condition : ''
+    activeTier ? '★ ' + activeTier.label : ''
   ].filter(Boolean).join(' · '));
   return canvas;
 }
@@ -224,7 +250,7 @@ export async function shopRows(blocks,columns=10) {
   let row=[];
   async function flush() {
     if (!row.length) return;
-    const tiles=await Promise.all(row.map(b=>drawCard(b.shopEntry)));
+    const tiles=await Promise.all(row.map(b=>drawCard(b.shopEntry,{includeTierStar:true})));
     const canvas=document.createElement('canvas');
     canvas.width=tiles.length*tileWidth; canvas.height=tileHeight;
     const ctx=canvas.getContext('2d');
