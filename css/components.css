@@ -3764,13 +3764,13 @@ body.instruction-open .main-content {
 .rz-shop-list > :not(.rz-tile):not(.rz-cat-row) { width: 100%; }
 .assembly-block-item.rz-tile { position: relative; min-width: 0; min-height: 0; padding: 0; border: 0; background: none; }
 .rz-tile .assembly-block-content { width: 100%; overflow: hidden; }
-.rz-thumb { position: relative; width: 100%; aspect-ratio: 144 / 168; padding: 0; border: 0; border-radius: 0; background: #151412; cursor: pointer; }
+.rz-thumb { position: relative; width: 100%; aspect-ratio: 144 / 168; padding: 0; border: 0; border-radius: 0; background: transparent; cursor: pointer; }
 .rz-thumb canvas, .rz-preview-tile canvas { display: block; width: 100%; transition: filter .12s ease; }
-.rz-preview-tile { position: relative; width: 100%; aspect-ratio: 144 / 168; background: #151412; }
+.rz-preview-tile { position: relative; width: 100%; aspect-ratio: 144 / 168; background: transparent; }
 .rz-thumb::after, .rz-preview-tile::after {
   content: '';
   position: absolute;
-  inset: 0 0 21.43% 0;
+  inset: 3% 5.5% 22% 5.5%;
   background: url('../assets/randomizer/cell_hover.png') center / 100% 100% no-repeat;
   mix-blend-mode: screen;
   opacity: 0;

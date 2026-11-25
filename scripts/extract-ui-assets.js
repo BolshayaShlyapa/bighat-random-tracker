@@ -30,6 +30,7 @@ const server = http.createServer(async (req, res) => {
       <img id="u2" src="/new_ui2.png">
       <img id="u3" src="/new_ui3.png">
       <img id="tbg" src="/test_background.png">
+      <img id="it1" src="/item_ui1.png">
       ${catFiles.map(([src], i) => `<img id="c${i}" src="/${src}">`).join('\n')}
     </body></html>`;
     res.writeHead(200, { 'Content-Type': 'text/html' }).end(html);
@@ -107,9 +108,12 @@ try {
     const u2 = getCanvas('u2');
     const u3 = getCanvas('u3');
     const tbg = getCanvas('tbg');
+    const it1 = getCanvas('it1');
 
-    // Dark ragged cell in new_ui2
+    // Dark ragged inner cell in new_ui2
     const cellBox = findBox(u2, 755, 1675, 1068, 1858, 25);
+    // Outer card frame background from item_ui1.png
+    const itemCardBgBox = findBox(it1, 0, 0, it1.c.width, it1.c.height, 12);
     // Ragged golden-orange hover glow in new_ui1 (top-center)
     const hoverBox = findBox(u1, 800, 60, 1460, 730, 12);
     // HD pedestal in new_ui1
@@ -138,9 +142,10 @@ try {
     }
 
     const results = {
-      boxes: { cellBox, hoverBox, pedBox, shopBgBox, shopBgLayerBox, shopHeaderBox },
+      boxes: { cellBox, itemCardBgBox, hoverBox, pedBox, shopBgBox, shopBgLayerBox, shopHeaderBox },
       files: {
         'cell.png': cropToPng(u2.c, cellBox),
+        'item_card_bg.png': cropToPng(it1.c, itemCardBgBox, 256, 256),
         'cell_hover.png': cropToPng(u1.c, hoverBox, 160, 160),
         'pedestal.png': cropToPng(u1.c, pedBox, pedTargetW, pedTargetH),
         'shop_bg.png': cropToPng(tbg.c, shopBgBox, 768, 768, 'brightness(0.76)'),
@@ -158,7 +163,7 @@ try {
   }, catFiles.length);
 
   console.log('Extracted bounding boxes:', JSON.stringify(outputs.boxes, null, 2));
-  for (const name of ['cell.png', 'cell_hover.png', 'pedestal.png', 'shop_bg.png', 'shop_bg_layer.png', 'shop_header.png', 'cat_frame.png']) {
+  for (const name of ['cell.png', 'item_card_bg.png', 'cell_hover.png', 'pedestal.png', 'shop_bg.png', 'shop_bg_layer.png', 'shop_header.png', 'cat_frame.png']) {
     fs.writeFileSync(path.join(outDir, name), Buffer.from(outputs.files[name], 'base64'));
   }
   catFiles.forEach(([, destName], i) => {

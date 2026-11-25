@@ -74,7 +74,15 @@ try {
   const whiteCanvas = whiteThumb.locator('canvas');
   await whiteCanvas.waitFor();
   await whiteCanvas.screenshot({path:path.join(os.tmpdir(),'bighat-white-ring.png')});
-  const originalTile=await whiteCanvas.evaluate(c=>c.toDataURL());
+  const originalTile=await whiteCanvas.evaluate(c=>{
+    const out=document.createElement('canvas');
+    out.width=c.width; out.height=c.height;
+    const ctx=out.getContext('2d');
+    ctx.fillStyle='#070a0f';
+    ctx.fillRect(0,0,out.width,out.height);
+    ctx.drawImage(c,0,0);
+    return out.toDataURL();
+  });
   const initial=await state();
   assert.ok(initial.status.isImportant && initial.tags.includes('test-tag'));
   assert.equal(initial.assemblyBlocks[0].label,'Manual');
