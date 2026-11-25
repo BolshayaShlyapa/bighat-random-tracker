@@ -16,7 +16,7 @@
 
   <!-- Stylesheets -->
   <link rel="stylesheet" href="./css/dark-souls-theme.css?v=5">
-  <link rel="stylesheet" href="./css/components.css?v=79">
+  <link rel="stylesheet" href="./css/components.css?v=80">
 
   <!-- Restore persisted UI scale, sidebar state & tracker palette immediately to prevent flash -->
   <script>
@@ -136,23 +136,21 @@
               <input type="text" id="search-input" class="search-input" placeholder="Поиск по имени или тегу..." autocomplete="off">
               <button type="button" id="search-clear" class="btn-clear" style="display:none;" title="Очистить поиск">&times;</button>
             </div>
+            <button type="button" class="bighat-btn btn-tierlist" id="btn-tierlist" title="Тирлист" aria-label="Тирлист">
+              <svg class="tierlist-icon-svg" viewBox="0 0 24 22" width="22" height="20" fill="none" aria-hidden="true">
+                <rect class="tier-track" x="1" y="1" width="22" height="5.4" rx="1.7" fill="#3B3936"></rect>
+                <rect class="tier-badge tier-s" x="1" y="1" width="7.2" height="5.4" rx="1.7" fill="#C9655C"></rect>
+                <rect class="tier-track" x="1" y="8.3" width="22" height="5.4" rx="1.7" fill="#3B3936"></rect>
+                <rect class="tier-badge tier-a" x="1" y="8.3" width="7.2" height="5.4" rx="1.7" fill="#D18E50"></rect>
+                <rect class="tier-track" x="1" y="15.6" width="22" height="5.4" rx="1.7" fill="#3B3936"></rect>
+                <rect class="tier-badge tier-b" x="1" y="15.6" width="7.2" height="5.4" rx="1.7" fill="#D3BA6A"></rect>
+              </svg>
+            </button>
           </div>
 
           <span class="toolbar-actions-divider toolbar-search-divider" aria-hidden="true"></span>
 
           <div class="toolbar-right">
-            <button type="button" class="bighat-btn btn-tierlist" id="btn-tierlist" title="Тирлист предметов и боссов">
-              <svg class="btn-svg-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M8 6h13"></path>
-                <path d="M8 12h13"></path>
-                <path d="M8 18h13"></path>
-                <path d="M3 6h.01"></path>
-                <path d="M3 12h.01"></path>
-                <path d="M3 18h.01"></path>
-              </svg>
-              <span>Тирлист</span>
-            </button>
-
             <div class="gen-status-block" id="gen-status-block" data-gen-state="idle">
               <button type="button" class="gen-status-check-btn" id="gen-status-check" title="Нажмите, чтобы проверить наличие новой генерации items и enemies">
                 <span class="gen-status-dot" id="gen-status-dot" aria-hidden="true"></span>
