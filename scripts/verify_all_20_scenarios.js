@@ -163,7 +163,19 @@ try {
   await scaleInput.fill('64');
   await scaleInput.dispatchEvent('input');
   assert.equal(await page.locator('#rz-scale-value').innerText(), '64px');
-  // Test Tracker Palette dropdown + persistence
+  // Test Tracker Palette default (Obsidian & Gold) + dropdown + persistence + legacy normalization
+  const defaultPaletteCheck = await page.evaluate(() => ({
+    attr: document.documentElement.dataset.palette,
+    accent: getComputedStyle(document.documentElement).getPropertyValue('--gold-primary').trim().toLowerCase(),
+    selected: document.querySelector('#select-tracker-palette')?.value
+  }));
+  assert.equal(defaultPaletteCheck.attr, undefined);
+  assert.equal(defaultPaletteCheck.accent, '#c5a572');
+  assert.equal(defaultPaletteCheck.selected, 'default');
+
+  await page.locator('#select-tracker-palette').selectOption('classic-sapphire');
+  assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--gold-primary').trim().toLowerCase()), '#d4af37');
+
   await page.locator('#select-tracker-palette').selectOption('slate-teal');
   const tealCheck = await page.evaluate(() => ({
     attr: document.documentElement.dataset.palette,
@@ -182,8 +194,15 @@ try {
   assert.equal(await page.locator('#select-tracker-palette').inputValue(), 'slate-teal');
   await page.locator('#select-tracker-palette').selectOption('default');
   assert.equal(await page.evaluate(() => document.documentElement.dataset.palette), undefined);
-  await page.locator('.btn-close-settings').click();
-  console.log('[PASS] Scenario 11: Shop icon scale slider and Tracker Palette selector persist cleanly');
+  assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--gold-primary').trim().toLowerCase()), '#c5a572');
+  // Legacy 'obsidian-gold' value normalizes to default
+  await page.evaluate(() => localStorage.setItem('bighat_tracker_palette', 'obsidian-gold'));
+  await page.reload();
+  await page.waitForSelector('.tracker-card');
+  await page.locator('.btn-close-help:visible').click({ timeout: 1000 }).catch(() => {});
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.palette), undefined);
+  assert.equal(await page.evaluate(() => localStorage.getItem('bighat_tracker_palette')), 'default');
+  console.log('[PASS] Scenario 11: Obsidian & Gold default, shop icon scale slider, and Tracker Palette selector persist cleanly');
 
   // Scenario 7: Melentia + category markers + double-click purchase toggle
   await melentiaCard.locator('.rz-build').click();

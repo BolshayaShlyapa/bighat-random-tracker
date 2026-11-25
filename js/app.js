@@ -16,32 +16,20 @@ import { stitchAssemblyBlocks, downloadStitchedAssembly } from './assembly-stitc
 
 const TRACKER_PALETTES = {
   default: {
-    label: 'Оригинальная (По умолчанию)',
-    desc: 'Тёмно-сапфировая базовая тема трекера с классическим золотым акцентом.',
-    swatches: [
-      { name: 'Фон', color: '#090b0e' },
-      { name: 'Панели', color: '#131722' },
-      { name: 'Кнопки', color: '#1e2430' },
-      { name: 'Границы', color: '#242b38' },
-      { name: 'Акцент', color: '#d4af37' },
-      { name: 'Текст', color: '#f1f5f9' }
-    ]
-  },
-  'obsidian-gold': {
-    label: 'Obsidian & Gold — Обсидиан и шампанское',
+    label: 'Obsidian & Gold — Обсидиан и шампанское (По умолчанию)',
     desc: 'Сдержанный, дорогой, практически монохромный дизайн. Отлично сочетается с оригинальным инвентарём.',
     swatches: [
-      { name: 'Фон', color: '#101010' },
-      { name: 'Панели', color: '#181818' },
-      { name: 'Кнопки', color: '#252525' },
-      { name: 'Границы', color: '#353535' },
+      { name: 'Фон', color: '#0E0E0E' },
+      { name: 'Панели', color: '#181817' },
+      { name: 'Кнопки', color: '#232321' },
+      { name: 'Границы', color: '#2C2B29' },
       { name: 'Акцент', color: '#C5A572' },
       { name: 'Текст', color: '#E8E4DC' }
     ]
   },
   'midnight-brass': {
     label: 'Midnight & Brass — Полночь и латунь',
-    desc: 'Холодный фон и тёплый акцент. Современный игровой интерфейс, близкий к базовой гамме.',
+    desc: 'Холодный фон и тёплый акцент. Современный игровой интерфейс, близкий к сапфировой гамме.',
     swatches: [
       { name: 'Фон', color: '#0D1117' },
       { name: 'Панели', color: '#161C26' },
@@ -110,6 +98,18 @@ const TRACKER_PALETTES = {
       { name: 'Акцент', color: '#A79ACF' },
       { name: 'Текст', color: '#E4E1ED' }
     ]
+  },
+  'classic-sapphire': {
+    label: 'Classic Sapphire — Классический сапфир',
+    desc: 'Прежняя тёмно-сапфировая тема трекера с ярким золотым акцентом.',
+    swatches: [
+      { name: 'Фон', color: '#090b0e' },
+      { name: 'Панели', color: '#131722' },
+      { name: 'Кнопки', color: '#1e2430' },
+      { name: 'Границы', color: '#242b38' },
+      { name: 'Акцент', color: '#d4af37' },
+      { name: 'Текст', color: '#f1f5f9' }
+    ]
   }
 };
 
@@ -157,11 +157,13 @@ class App {
     try {
       savedPalette = localStorage.getItem('bighat_tracker_palette') || 'default';
     } catch (_) {}
-    this.applyTrackerPalette(savedPalette, false);
+    const normalized = savedPalette === 'obsidian-gold' ? 'default' : savedPalette;
+    this.applyTrackerPalette(normalized, normalized !== savedPalette);
   }
 
   applyTrackerPalette(paletteId, persist = true) {
-    const key = Object.hasOwn(TRACKER_PALETTES, paletteId) ? paletteId : 'default';
+    const requested = paletteId === 'obsidian-gold' ? 'default' : paletteId;
+    const key = Object.hasOwn(TRACKER_PALETTES, requested) ? requested : 'default';
     if (key === 'default') {
       delete document.documentElement.dataset.palette;
     } else {

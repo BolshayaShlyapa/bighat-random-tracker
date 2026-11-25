@@ -3,64 +3,69 @@
    ========================================================================== */
 
 :root {
-  /* DS2 Color Palette */
-  --bg-deep: #090b0e;
-  --bg-main: #0e1117;
-  --bg-card: #131722;
-  --bg-card-hover: #181d2b;
-  --bg-card-header: #10141f;
-  --bg-slot: #0b0d12;
-  --bg-slot-hover: #151a24;
-  --bg-overlay: rgba(5, 7, 10, 0.85);
+  /* Obsidian & Champagne Gold Primary Design System */
+  --bg-deep: #0E0E0E;
+  --bg-main: #141413;
+  --bg-card: #181817;
+  --bg-card-hover: #1E1E1C;
+  --bg-card-header: #151514;
+  --bg-slot: #111110;
+  --bg-slot-hover: #1B1A18;
+  --bg-overlay: rgba(6, 6, 6, 0.86);
 
-  /* Gold & Brass Metals */
-  --gold-primary: #d4af37;
-  --gold-light: #f3e5ab;
-  --gold-bright: #fcd34d;
-  --gold-dark: #8c7324;
-  --gold-border: #4d4021;
-  --gold-border-bright: #b89332;
+  /* Champagne Gold & Aged Brass Metals */
+  --gold-primary: #C5A572;
+  --gold-light: #EAE0CC;
+  --gold-bright: #DFC394;
+  --gold-dark: #8B7149;
+  --gold-border: #4A3E2C;
+  --gold-border-bright: #C5A572;
 
-  /* Bonfire Embers & Flames */
-  --ember-orange: #ea580c;
-  --ember-bright: #f97316;
-  --ember-amber: #f59e0b;
-  --ember-glow: rgba(234, 88, 12, 0.4);
+  /* Warm Bonfire Embers & Flames */
+  --ember-orange: #C86D3B;
+  --ember-bright: #DF8550;
+  --ember-amber: #D49B4B;
+  --ember-glow: rgba(200, 109, 59, 0.35);
 
-  /* Soul & Sorcery Blues */
-  --soul-blue: #38bdf8;
-  --soul-dark: #0369a1;
-  --soul-glow: rgba(56, 189, 248, 0.35);
+  /* Muted Sorcery & Slate Blues */
+  --soul-blue: #6FA3B8;
+  --soul-dark: #2C4A57;
+  --soul-glow: rgba(111, 163, 184, 0.28);
 
-  /* Hollow / Danger Crimson */
-  --crimson-red: #ef4444;
-  --crimson-dark: #991b1b;
+  /* Noble Garnet / Hollow Crimson */
+  --crimson-red: #C95454;
+  --crimson-dark: #6E2326;
+  --danger-rgb: 201, 84, 84;
 
   /* Typography Colors */
-  --text-main: #f1f5f9;
-  --text-muted: #94a3b8;
-  --text-dim: #64748b;
-  --text-gold: #fef08a;
+  --text-main: #E8E4DC;
+  --text-muted: #A8A298;
+  --text-dim: #757067;
+  --text-gold: #EAE0CC;
 
-  /* Borders & Shadows */
-  --border-subtle: #242b38;
-  --border-strong: #374151;
-  --accent-rgb: 212, 175, 55;
-  --bg-header: rgba(12, 14, 20, 0.95);
-  --bg-btn: #1e2430;
-  --bg-btn-hover: #283142;
-  --bg-input: #090c12;
-  --bg-modal: #11151f;
-  --bg-modal-chrome: #0c0e14;
-  --bg-body-top: #07090c;
-  --bg-body-bot: #0d1016;
-  --bg-gold-btn-top: #3a2e12;
-  --bg-gold-btn-bot: #201a09;
-  --bg-gold-btn-hover-top: #4d3d18;
-  --bg-gold-btn-hover-bot: #2e250e;
-  --shadow-card: 0 10px 25px -5px rgba(0, 0, 0, 0.7), 0 8px 10px -6px rgba(0, 0, 0, 0.7);
-  --shadow-gold: 0 0 15px rgba(212, 175, 55, 0.25);
-  --shadow-ember: 0 0 20px rgba(234, 88, 12, 0.35);
+  /* Surfaces, Interactive & Shadows */
+  --border-subtle: #2C2B29;
+  --border-strong: #3E3C38;
+  --accent-rgb: 197, 165, 114;
+  --bg-header: rgba(15, 15, 14, 0.94);
+  --bg-btn: #232321;
+  --bg-btn-hover: #2E2D2A;
+  --bg-input: #0F0F0E;
+  --bg-modal: #171716;
+  --bg-modal-chrome: #121211;
+  --bg-body-top: #0B0B0B;
+  --bg-body-bot: #121211;
+  --bg-gold-btn-top: #332B1F;
+  --bg-gold-btn-bot: #1F1A13;
+  --bg-gold-btn-hover-top: #443929;
+  --bg-gold-btn-hover-bot: #2B241A;
+  --bg-danger-btn-top: #381819;
+  --bg-danger-btn-bot: #210E0F;
+  --bg-danger-btn-hover-top: #4D2022;
+  --bg-danger-btn-hover-bot: #2E1314;
+  --shadow-card: 0 12px 30px -6px rgba(0, 0, 0, 0.78), 0 4px 12px -4px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 248, 235, 0.03);
+  --shadow-gold: 0 0 16px rgba(var(--accent-rgb), 0.22);
+  --shadow-ember: 0 0 20px rgba(200, 109, 59, 0.35);
 
   /* Font Families */
   --font-serif: 'Forum', Georgia, serif;
@@ -81,6 +86,10 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+}
+
+[hidden] {
+  display: none !important;
 }
 
 html, body {
@@ -232,15 +241,16 @@ h1, h2, h3, h4, h5 {
 }
 
 .bighat-btn.btn-danger {
-  background: rgba(239, 68, 68, 0.12);
-  border-color: rgba(239, 68, 68, 0.4);
-  color: #fca5a5;
+  background: linear-gradient(180deg, var(--bg-danger-btn-top) 0%, var(--bg-danger-btn-bot) 100%);
+  border-color: rgba(var(--danger-rgb), 0.48);
+  color: #EAC4C4;
 }
 
 .bighat-btn.btn-danger:hover {
-  background: rgba(239, 68, 68, 0.25);
+  background: linear-gradient(180deg, var(--bg-danger-btn-hover-top) 0%, var(--bg-danger-btn-hover-bot) 100%);
   border-color: var(--crimson-red);
-  color: #fff;
+  color: #FFF4F4;
+  box-shadow: 0 0 12px rgba(var(--danger-rgb), 0.35);
 }
 
 /* Animations */
@@ -268,40 +278,54 @@ h1, h2, h3, h4, h5 {
 /* ==========================================================================
    CURATED TRACKER PALETTES
    ========================================================================== */
-[data-palette="obsidian-gold"] {
-  --bg-deep: #101010;
-  --bg-main: #141414;
-  --bg-card: #181818;
-  --bg-card-hover: #202020;
-  --bg-card-header: #141414;
-  --bg-slot: #121212;
-  --bg-slot-hover: #212121;
-  --bg-header: rgba(16, 16, 16, 0.96);
-  --bg-btn: #252525;
-  --bg-btn-hover: #303030;
-  --bg-input: #111111;
-  --bg-modal: #181818;
-  --bg-modal-chrome: #131313;
-  --bg-body-top: #0d0d0d;
-  --bg-body-bot: #131313;
-  --bg-gold-btn-top: #342c20;
-  --bg-gold-btn-bot: #211c14;
-  --bg-gold-btn-hover-top: #453a2a;
-  --bg-gold-btn-hover-bot: #2c251a;
-  --gold-primary: #C5A572;
-  --gold-light: #EAE0CC;
-  --gold-bright: #DFC394;
-  --gold-dark: #8B7149;
-  --gold-border: #4D412E;
-  --gold-border-bright: #C5A572;
-  --accent-rgb: 197, 165, 114;
-  --text-main: #E8E4DC;
-  --text-muted: #AAA49B;
-  --text-dim: #767168;
-  --text-gold: #EAE0CC;
-  --border-subtle: #353535;
-  --border-strong: #474747;
-  --shadow-gold: 0 0 15px rgba(197, 165, 114, 0.25);
+[data-palette="classic-sapphire"] {
+  --bg-deep: #090b0e;
+  --bg-main: #0e1117;
+  --bg-card: #131722;
+  --bg-card-hover: #181d2b;
+  --bg-card-header: #10141f;
+  --bg-slot: #0b0d12;
+  --bg-slot-hover: #151a24;
+  --bg-header: rgba(12, 14, 20, 0.95);
+  --bg-btn: #1e2430;
+  --bg-btn-hover: #283142;
+  --bg-input: #090c12;
+  --bg-modal: #11151f;
+  --bg-modal-chrome: #0c0e14;
+  --bg-body-top: #07090c;
+  --bg-body-bot: #0d1016;
+  --bg-gold-btn-top: #3a2e12;
+  --bg-gold-btn-bot: #201a09;
+  --bg-gold-btn-hover-top: #4d3d18;
+  --bg-gold-btn-hover-bot: #2e250e;
+  --bg-danger-btn-top: #42171b;
+  --bg-danger-btn-bot: #240c0f;
+  --bg-danger-btn-hover-top: #5c1f24;
+  --bg-danger-btn-hover-bot: #361114;
+  --gold-primary: #d4af37;
+  --gold-light: #f3e5ab;
+  --gold-bright: #fcd34d;
+  --gold-dark: #8c7324;
+  --gold-border: #4d4021;
+  --gold-border-bright: #b89332;
+  --accent-rgb: 212, 175, 55;
+  --ember-orange: #ea580c;
+  --ember-bright: #f97316;
+  --ember-amber: #f59e0b;
+  --ember-glow: rgba(234, 88, 12, 0.4);
+  --soul-blue: #38bdf8;
+  --soul-dark: #0369a1;
+  --soul-glow: rgba(56, 189, 248, 0.35);
+  --crimson-red: #ef4444;
+  --crimson-dark: #991b1b;
+  --danger-rgb: 239, 68, 68;
+  --text-main: #f1f5f9;
+  --text-muted: #94a3b8;
+  --text-dim: #64748b;
+  --text-gold: #fef08a;
+  --border-subtle: #242b38;
+  --border-strong: #374151;
+  --shadow-gold: 0 0 15px rgba(212, 175, 55, 0.25);
 }
 
 [data-palette="midnight-brass"] {
