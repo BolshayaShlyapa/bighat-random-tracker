@@ -3778,6 +3778,41 @@ body.instruction-open .main-content {
 }
 .rz-thumb:hover::after, .rz-thumb:focus-visible::after, .rz-preview-tile:hover::after { opacity: 0.72; }
 .rz-thumb:hover canvas, .rz-thumb:focus-visible canvas, .rz-preview-tile:hover canvas { filter: brightness(1.1); }
+@property --rz-gold-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+@keyframes rz-gold-shimmer {
+  to { --rz-gold-angle: 360deg; }
+}
+.rz-thumb.is-marked {
+  box-shadow: 0 0 8px rgba(242, 198, 84, 0.55), 0 0 14px rgba(212, 175, 55, 0.35);
+}
+.rz-thumb.is-marked::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 2px;
+  background: conic-gradient(
+    from var(--rz-gold-angle),
+    #7b581b 0deg,
+    #d4af37 45deg,
+    #fff3b0 85deg,
+    #f5d061 125deg,
+    #8c6621 190deg,
+    #d4af37 250deg,
+    #fff3b0 295deg,
+    #7b581b 360deg
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 4;
+  animation: rz-gold-shimmer 2.8s linear infinite;
+}
 .rz-cat-marker {
   position: relative;
   width: 100%;

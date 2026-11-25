@@ -67,6 +67,7 @@ export function itemDescription(entry) {
   }
   return [
     entry.name,
+    entry.marked ? 'Отмечено для покупки (ПКМ — снять)' : '',
     entry.trade ? 'Обмен: ' + (entry.materialName || entry.condition || 'Боссова душа') : '',
     entry.condition && !entry.trade ? entry.condition : '',
     'Количество: ' + (entry.quantity ?? '?'),
@@ -107,7 +108,14 @@ export async function previewShop(card) {
   const fullMode = !same || present.size === 0;
   card.shopItems=fullMode ? entries.map(makeBlock) :
     [...existing.filter(b=>b.shopEntry && itemsByLine.has(b.shopEntry.line))
-      .map(b=>({...b,shopEntry: b.shopEntry.purchased ? {...itemsByLine.get(b.shopEntry.line), purchased: true} : itemsByLine.get(b.shopEntry.line)})),...added.map(makeBlock)];
+      .map(b=>{
+        const fresh = itemsByLine.get(b.shopEntry.line);
+        return {...b,shopEntry: {
+          ...fresh,
+          ...(b.shopEntry.purchased ? {purchased: true} : {}),
+          ...(b.shopEntry.marked && !b.shopEntry.purchased ? {marked: true} : {})
+        }};
+      }),...added.map(makeBlock)];
   card.shopLines=entries.map(e=>e.line);
   card.shopGeneration=generation; card.isAutoShop=true; card.isAssemblyMode=false;
   storage.notify();
@@ -138,6 +146,7 @@ export function attachShopTiles(cardEl,card) {
     if (!groups.has(cat.id)) groups.set(cat.id,{cat,items:[]});
     groups.get(cat.id).items.push(itemEl);
     tile.shopEntry=block.shopEntry;
+    tile.classList.toggle('is-marked', Boolean(block.shopEntry.marked && !block.shopEntry.purchased));
     tile.title=itemDescription(block.shopEntry);
     tile.setAttribute('aria-label',tile.title);
     lazyTiles.observe(tile);

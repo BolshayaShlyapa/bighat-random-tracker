@@ -1525,29 +1525,29 @@ class App {
       cardEl.querySelectorAll('.rz-shop-list .rz-tile').forEach(tileEl => {
         const thumbWrap = tileEl.querySelector('.rz-thumb');
         if (!thumbWrap) return;
-        let clickTimer = null;
-        thumbWrap.addEventListener('click', () => {
-          clearTimeout(clickTimer);
-          clickTimer = setTimeout(async () => {
-            const stitched = await stitchAutoShop();
-            if (stitched) {
-              lightbox.open({
-                tab,
-                cardId: card.id,
-                slotId: 'assembly',
-                imageSrc: stitched,
-                title: `${card.name} - Полный магазин`
-              });
-            }
-          }, 240);
+        thumbWrap.addEventListener('contextmenu', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const block = card.shopItems?.[Number(tileEl.dataset.index)];
+          if (!block?.shopEntry) return;
+          if (block.shopEntry.purchased && !block.shopEntry.marked) return;
+          block.shopEntry.marked = !block.shopEntry.marked;
+          thumbWrap.classList.toggle('is-marked', Boolean(block.shopEntry.marked));
+          const desc = itemDescription(block.shopEntry);
+          thumbWrap.title = desc;
+          thumbWrap.setAttribute('aria-label', desc);
+          storage.saveData(storage.data);
         });
         thumbWrap.addEventListener('dblclick', async (e) => {
           e.preventDefault();
           e.stopPropagation();
-          clearTimeout(clickTimer);
           const block = card.shopItems?.[Number(tileEl.dataset.index)];
           if (!block?.shopEntry) return;
           block.shopEntry.purchased = !block.shopEntry.purchased;
+          if (block.shopEntry.purchased) {
+            block.shopEntry.marked = false;
+            thumbWrap.classList.remove('is-marked');
+          }
           storage.saveData(storage.data);
           const desc = itemDescription(block.shopEntry);
           thumbWrap.title = desc;

@@ -178,18 +178,27 @@ try {
   assert.equal(await melentiaCard.locator('.assembly-paste-zone').count(), 0);
 
   const firstThumb = melentiaCard.locator('.rz-thumb').first();
+  const secondThumb = melentiaCard.locator('.rz-thumb').nth(1);
   await firstThumb.scrollIntoViewIfNeeded();
   await page.waitForSelector('.rz-thumb canvas');
+  // Single LMB click on shop tile must NOT open Lightbox
+  await firstThumb.click();
+  await page.waitForTimeout(300);
+  assert.ok(await page.locator('#bighat-lightbox-modal').evaluate(el => el.classList.contains('lightbox-modal-hidden')), 'Single LMB click must not open Lightbox');
+  // Double LMB marks as purchased; RMB marks second tile with shimmering gold border
   await firstThumb.dblclick();
   await page.waitForFunction(() => document.querySelector('.rz-thumb canvas')?.getAttribute('aria-label')?.includes('Выкуплено'));
   const purchasedAria = await firstThumb.locator('canvas').getAttribute('aria-label');
   assert.match(purchasedAria, /0 · Выкуплено/);
+  await secondThumb.click({ button: 'right' });
+  await page.waitForFunction(() => document.querySelectorAll('.rz-thumb')[1]?.classList.contains('is-marked'));
   await page.reload();
   await page.waitForSelector('.rz-thumb canvas');
   await page.locator('.btn-close-help:visible').click({ timeout: 1000 }).catch(() => {});
   const reloadedMelentia = page.locator(`.tracker-card[data-card-id="${melentiaId}"]`);
   const reloadedAria = await reloadedMelentia.locator('.rz-thumb').first().locator('canvas').getAttribute('aria-label');
   assert.match(reloadedAria, /0 · Выкуплено/);
+  assert.equal(await reloadedMelentia.locator('.rz-thumb').nth(1).evaluate(el => el.classList.contains('is-marked')), true, 'RMB gold mark must persist across reload');
   // Verify strictly one row per category even if shopItems are stored unsorted
   const uniqueCheck = await page.evaluate(async id => {
     const { storage } = await import('/js/storage.js');
@@ -207,10 +216,12 @@ try {
   assert.ok(uniqueCheck.unique, `Expected strictly 1 row per category even when unsorted, got: ${uniqueCheck.cats.join(', ')}`);
   await reloadedMelentia.locator('.rz-thumb canvas').first().waitFor();
   await reloadedMelentia.locator('.rz-shop-list').screenshot({ path: path.join(os.tmpdir(), 'melentia_purchased_check.png') });
-  // Toggle back to unpurchased so remaining tests see standard state
+  // Toggle both back so remaining tests see standard state
+  await reloadedMelentia.locator('.rz-thumb').nth(1).click({ button: 'right' });
+  await page.waitForFunction(() => !document.querySelectorAll('.rz-thumb')[1]?.classList.contains('is-marked'));
   await reloadedMelentia.locator('.rz-thumb').first().dblclick();
   await page.waitForFunction(() => !document.querySelector('.rz-thumb canvas')?.getAttribute('aria-label')?.includes('Выкуплено'));
-  console.log(`[PASS] Scenario 7: Auto-build Melentia shop (${melentiaTiles} items, ${markerCount} category markers, double-click purchase persisted)`);
+  console.log(`[PASS] Scenario 7: Auto-build Melentia shop (${melentiaTiles} items, ${markerCount} category markers, LMB silent, RMB gold mark + DBL purchase persisted)`);
 
   // Scenario 8: Maughlin
   const maughlinCard = page.locator('.tracker-card[data-card-id="m_torgovets_brony_maglin"]');
