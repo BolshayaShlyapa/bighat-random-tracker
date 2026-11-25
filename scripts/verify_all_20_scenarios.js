@@ -154,6 +154,31 @@ try {
   console.log('[PASS] Autofill with configured folders imports generation into current run without resetting progress');
 
   await configureAndStart(page);
+  const toolbarUiCheck = await page.evaluate(() => ({
+    kbdBadges: document.querySelectorAll('.search-wrapper .search-kbd-group').length,
+    tierlistVisible: Boolean(document.getElementById('btn-tierlist')?.offsetParent),
+    titleSize: parseFloat(getComputedStyle(document.getElementById('toolbar-section-title')).fontSize),
+    dateText: document.getElementById('gen-status-date')?.textContent.trim(),
+    timeText: document.getElementById('gen-status-time')?.textContent.trim(),
+    genState: document.getElementById('gen-status-block')?.dataset.genState
+  }));
+  assert.equal(toolbarUiCheck.kbdBadges, 0, 'Search shortcut badges must be removed');
+  assert.equal(toolbarUiCheck.tierlistVisible, true, 'Tierlist button must be visible');
+  assert.ok(toolbarUiCheck.titleSize >= 24, `Section title font-size should be enlarged, got ${toolbarUiCheck.titleSize}`);
+  assert.match(toolbarUiCheck.dateText, /^\d{2}\.\d{2}\.\d{4}$/);
+  assert.match(toolbarUiCheck.timeText, /^\d{2}:\d{2}$/);
+  assert.equal(toolbarUiCheck.genState, 'idle');
+
+  await page.locator('#gen-status-block').click();
+  await page.waitForFunction(() => document.getElementById('gen-status-block')?.dataset.genState === 'idle');
+  assert.equal(await page.locator('#btn-new-run').evaluate(el => el.classList.contains('btn-new-run-glow')), false);
+
+  await page.locator('#btn-gen-seeds-toggle').click();
+  assert.equal(await page.locator('#gen-seeds-popover').evaluate(el => !el.classList.contains('popover-hidden')), true);
+  assert.equal(await page.locator('#seed-items').inputValue(), '461494255511659');
+  await page.locator('#btn-gen-seeds-toggle').click();
+  assert.equal(await page.locator('#gen-seeds-popover').evaluate(el => el.classList.contains('popover-hidden')), true);
+
   assert.equal(await page.locator('.rz-tile').count(), 0, 'Discovery Mode must start with 0 pre-filled shop tiles');
   // Also verify attachRandomizer clears shop tiles from another generation in Discovery Mode
   const staleCleared = await page.evaluate(async id => {

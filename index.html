@@ -16,7 +16,7 @@
 
   <!-- Stylesheets -->
   <link rel="stylesheet" href="./css/dark-souls-theme.css?v=5">
-  <link rel="stylesheet" href="./css/components.css?v=74">
+  <link rel="stylesheet" href="./css/components.css?v=76">
 
   <!-- Restore persisted UI scale, sidebar state & tracker palette immediately to prevent flash -->
   <script>
@@ -134,26 +134,58 @@
                 <path d="M20 20l-3.5-3.5"></path>
               </svg>
               <input type="text" id="search-input" class="search-input" placeholder="Поиск по имени или тегу..." autocomplete="off">
-              <span class="search-kbd-group" aria-hidden="true">
-                <kbd class="kbd-keycap">Ctrl</kbd>
-                <kbd class="kbd-keycap">K</kbd>
-              </span>
               <button type="button" id="search-clear" class="btn-clear" style="display:none;" title="Очистить поиск">&times;</button>
             </div>
           </div>
 
           <div class="toolbar-right">
-            <!-- Run Seeds Info Block -->
-            <div class="seeds-group" title="Сиды рандомайзера текущего забега">
-              <label class="seed-field" for="seed-items">
-                <span class="seed-field-label">Предметы</span>
-                <input type="text" id="seed-items" class="seed-input" placeholder="Сид…" maxlength="15" inputmode="numeric" autocomplete="off" title="Сид зарандомленных предметов (до 15 цифр)">
-              </label>
-              <div class="seed-divider" aria-hidden="true"></div>
-              <label class="seed-field" for="seed-enemies">
-                <span class="seed-field-label">Враги</span>
-                <input type="text" id="seed-enemies" class="seed-input" placeholder="Сид…" maxlength="15" inputmode="numeric" autocomplete="off" title="Сид зарандомленных врагов (до 15 цифр)">
-              </label>
+            <button type="button" class="bighat-btn btn-tierlist" id="btn-tierlist" title="Тирлист предметов и боссов">
+              <svg class="btn-svg-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M8 6h13"></path>
+                <path d="M8 12h13"></path>
+                <path d="M8 18h13"></path>
+                <path d="M3 6h.01"></path>
+                <path d="M3 12h.01"></path>
+                <path d="M3 18h.01"></path>
+              </svg>
+              <span>Тирлист</span>
+            </button>
+
+            <!-- Generation Timestamp + Freshness Pill & Seeds Popover -->
+            <div class="gen-status-wrapper" id="gen-status-wrapper">
+              <div class="gen-status-block" id="gen-status-block" data-gen-state="idle">
+                <button type="button" class="gen-status-check-btn" id="gen-status-check" title="Нажмите, чтобы проверить наличие новой генерации items и enemies">
+                  <span class="gen-status-dot" id="gen-status-dot" aria-hidden="true"></span>
+                  <span class="gen-status-date" id="gen-status-date">--.--.----</span>
+                  <span class="gen-status-sep" aria-hidden="true">&middot;</span>
+                  <span class="gen-status-time" id="gen-status-time">--:--</span>
+                </button>
+                <span class="gen-status-inner-divider" aria-hidden="true"></span>
+                <button type="button" class="gen-seeds-toggle" id="btn-gen-seeds-toggle" title="Сиды текущего забега" aria-label="Показать сиды забега" aria-expanded="false" aria-controls="gen-seeds-popover">
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="4" y1="9" x2="20" y2="9"></line>
+                    <line x1="4" y1="15" x2="20" y2="15"></line>
+                    <line x1="10" y1="3" x2="8" y2="21"></line>
+                    <line x1="16" y1="3" x2="14" y2="21"></line>
+                  </svg>
+                </button>
+              </div>
+
+              <div class="gen-seeds-popover popover-hidden" id="gen-seeds-popover" role="region" aria-label="Сиды текущего забега">
+                <div class="gen-popover-header">
+                  <span class="gen-popover-title">Сиды забега</span>
+                  <span class="gen-popover-state" id="gen-popover-state" data-state="empty">Не импортировано</span>
+                </div>
+                <label class="gen-popover-field" for="seed-items">
+                  <span class="gen-popover-label">Предметы</span>
+                  <input type="text" id="seed-items" class="seed-input" placeholder="Сид…" maxlength="15" inputmode="numeric" autocomplete="off" title="Сид зарандомленных предметов (до 15 цифр)">
+                </label>
+                <label class="gen-popover-field" for="seed-enemies">
+                  <span class="gen-popover-label">Враги</span>
+                  <input type="text" id="seed-enemies" class="seed-input" placeholder="Сид…" maxlength="15" inputmode="numeric" autocomplete="off" title="Сид зарандомленных врагов (до 15 цифр)">
+                </label>
+                <button type="button" class="bighat-btn btn-xs gen-popover-check-btn" id="btn-gen-popover-check">Проверить новые файлы</button>
+              </div>
             </div>
 
             <!-- Run Toolbar Actions -->

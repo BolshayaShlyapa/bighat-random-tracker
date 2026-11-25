@@ -45,6 +45,124 @@ async function read(source,headerOnly=false) {
   return new File([bytes],source.name,{lastModified:source.modified});
 }
 let revision=0;
+let lastDiscoveredTime=null;
+let isCheckingFreshness=false;
+let outdatedInfo=null;
+
+function formatGenTimestamp(value) {
+  if (value === null || value === undefined || value === '') return { date: '--.--.----', time: '--:--' };
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return { date: '--.--.----', time: '--:--' };
+  const pad = n => String(n).padStart(2, '0');
+  return {
+    date: `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}`,
+    time: `${pad(d.getHours())}:${pad(d.getMinutes())}`
+  };
+}
+
+function setOutdatedVisualState(outdated, newerTime = null) {
+  outdatedInfo = outdated ? { newerTime } : null;
+  const block = el('gen-status-block');
+  const newRunBtn = el('btn-new-run');
+  if (block) block.dataset.genState = outdated ? 'outdated' : 'idle';
+  if (newRunBtn) newRunBtn.classList.toggle('btn-new-run-glow', Boolean(outdated));
+  updateGenerationStatusBadge();
+}
+
+export function isGenerationOutdated() {
+  return Boolean(outdatedInfo);
+}
+
+export function clearGenerationOutdated() {
+  setOutdatedVisualState(false);
+}
+
+export function updateGenerationStatusBadge(fallbackTime = null) {
+  if (fallbackTime !== null && fallbackTime !== undefined) {
+    lastDiscoveredTime = fallbackTime;
+  }
+  const dateEl = el('gen-status-date');
+  const timeEl = el('gen-status-time');
+  const block = el('gen-status-block');
+  const checkBtn = el('gen-status-check');
+  const popoverStateEl = el('gen-popover-state');
+  const current = storage.data.randomizer;
+  const activeTimestamp = current?.generatedAt ?? lastDiscoveredTime ?? null;
+  const { date, time } = formatGenTimestamp(activeTimestamp);
+  if (dateEl) dateEl.textContent = date;
+  if (timeEl) timeEl.textContent = time;
+
+  let tooltip;
+  if (outdatedInfo) {
+    const nextFormatted = formatGenTimestamp(outdatedInfo.newerTime);
+    tooltip = `Найдена новая генерация (${nextFormatted.date} ${nextFormatted.time}). Нажмите «Новый забег», чтобы обновить таблицы.`;
+  } else if (current?.generatedAt) {
+    tooltip = `Генерация активного забега от ${date} ${time}. Нажмите для проверки новых файлов.`;
+  } else if (lastDiscoveredTime) {
+    tooltip = `Последняя найденная генерация от ${date} ${time}. Нажмите для проверки новых файлов.`;
+  } else {
+    tooltip = 'Нажмите, чтобы проверить наличие новой генерации items и enemies';
+  }
+  if (checkBtn) checkBtn.title = tooltip;
+  else if (block) block.title = tooltip;
+
+  if (popoverStateEl) {
+    if (outdatedInfo) {
+      popoverStateEl.textContent = 'Есть новая генерация';
+      popoverStateEl.dataset.state = 'outdated';
+    } else if (current?.generatedAt) {
+      popoverStateEl.textContent = 'Актуально';
+      popoverStateEl.dataset.state = 'current';
+    } else {
+      popoverStateEl.textContent = 'Не импортировано';
+      popoverStateEl.dataset.state = 'empty';
+    }
+  }
+}
+
+export async function checkGenerationFreshness() {
+  if (isCheckingFreshness) return { status: 'busy' };
+  const block = el('gen-status-block');
+  isCheckingFreshness = true;
+  if (block) block.dataset.genState = 'checking';
+  const minBlink = new Promise(resolve => setTimeout(resolve, 480));
+  try {
+    const [{ time, sources }] = await Promise.all([discover(), minBlink]);
+    const seeds = await Promise.all([sources[0], sources[3]].map(async source => {
+      const header = await (await read(source, true)).text();
+      return header.match(/^#SEED[ \t]+(\d+)\s*$/m)?.[1] || 'не найден';
+    }));
+    const latestItemName = sources[0]?.name;
+    const latestEnemyName = sources[3]?.name;
+    const current = storage.data.randomizer;
+    let isOutdated = false;
+    if (current) {
+      const currentTime = new Date(current.generatedAt).getTime();
+      isOutdated = Boolean(
+        latestItemName !== current.file ||
+        latestEnemyName !== current.enemy ||
+        seeds[0] !== current.itemSeed ||
+        seeds[1] !== current.enemySeed ||
+        (Number.isFinite(currentTime) && time > currentTime)
+      );
+    } else {
+      const alreadyPlayed = (storage.data.generationHistory || []).some(
+        h => h.itemSeed === seeds[0] && h.enemySeed === seeds[1]
+      );
+      isOutdated = !alreadyPlayed;
+    }
+    lastDiscoveredTime = time;
+    setOutdatedVisualState(isOutdated, time);
+    return { status: isOutdated ? 'outdated' : 'current', time, seeds };
+  } catch (err) {
+    await minBlink;
+    setOutdatedVisualState(false);
+    return { status: 'error', message: String(err?.message || err) };
+  } finally {
+    isCheckingFreshness = false;
+  }
+}
+
 async function refreshPaths() {
   const current=++revision;
   try {
@@ -53,9 +171,18 @@ async function refreshPaths() {
       const header=await (await read(source,true)).text();
       return header.match(/^#SEED[ \t]+(\d+)\s*$/m)?.[1] || 'не найден';
     }));
-    if(current===revision) el('rz-latest').textContent=new Date(time).toLocaleString('ru-RU')+
-      ' · Item seed '+seeds[0]+' · Enemy seed '+seeds[1];
-  } catch(err) {if(current===revision) el('rz-latest').textContent=err.message;}
+    if(current===revision) {
+      el('rz-latest').textContent=new Date(time).toLocaleString('ru-RU')+
+        ' · Item seed '+seeds[0]+' · Enemy seed '+seeds[1];
+      updateGenerationStatusBadge(time);
+    }
+  } catch(err) {
+    if(current===revision) {
+      lastDiscoveredTime = null;
+      el('rz-latest').textContent=err.message;
+      updateGenerationStatusBadge();
+    }
+  }
 }
 function readImport(data) {
   return new Promise((resolve,reject)=>{
@@ -95,6 +222,7 @@ export async function attachGenerationToCurrentRun() {
   const {snapshot}=await loadGenerationSnapshot();
   await storage.attachRandomizer(snapshot);
   el('rz-status').textContent='Генерация загружена в текущий забег';
+  clearGenerationOutdated();
   return snapshot;
 }
 
@@ -103,6 +231,7 @@ export async function startGeneration() {
   if(history.some(h=>h.itemSeed===snapshot.itemSeed && h.enemySeed===snapshot.enemySeed))
     throw new Error('Эта генерация уже импортирована. Нового забега нет.');
   await storage.startRun(snapshot);
+  clearGenerationOutdated();
 }
 
 export function showGenerationError(error) {
@@ -190,6 +319,8 @@ export function bindGenerationSettings() {
       showGenerationError(res.error || 'Не удалось восстановить архив');
     }
   };
+  storage.subscribe(() => updateGenerationStatusBadge());
+  updateGenerationStatusBadge();
   void refreshPaths();
   void archives();
 }

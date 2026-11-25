@@ -249,9 +249,15 @@ async function verifyNextGeneration(page,source) {
   await writeFile(ambiguous,enemy);
   await attempt(/однозначной/);
   await rename(ambiguous,ambiguous+'.inactive');
-  if (await page.locator('#settings-modal.modal-hidden').count()) await page.locator('#btn-settings').click();
-  await page.locator('#rz-start-generation').click();
+  await page.locator('#gen-status-block').click();
+  await page.waitForFunction(() => document.getElementById('gen-status-block')?.dataset.genState === 'outdated');
+  assert.equal(await page.locator('#btn-new-run').evaluate(el => el.classList.contains('btn-new-run-glow')), true);
+  await page.locator('#btn-new-run').click();
+  await page.waitForSelector('#confirm-modal:not(.modal-hidden)');
+  await page.locator('#confirm-btn-ok').click();
   await page.waitForFunction(()=>document.querySelector('#seed-items').value==='461494255511660');
+  assert.equal(await page.locator('#gen-status-block').getAttribute('data-gen-state'), 'idle');
+  assert.equal(await page.locator('#btn-new-run').evaluate(el => el.classList.contains('btn-new-run-glow')), false);
   const result=await page.evaluate(async()=>{
     const {storage}=await import('/js/storage.js'),{idbStorage}=await import('/js/idb-storage.js');
     const s=storage.data.randomizer,ring=s.shops['Merchant Hag Melentia'].find(e=>e.rowId===75400300);

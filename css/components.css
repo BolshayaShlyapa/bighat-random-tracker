@@ -250,7 +250,7 @@
   height: 60px;
   background: var(--bg-header);
   border-bottom: 1px solid var(--border-subtle);
-  padding: 0 24px;
+  padding: 0 20px;
   display: flex;
   align-items: center;
 }
@@ -259,7 +259,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 14px;
   width: 100%;
   max-width: 1520px;
   margin: 0 auto;
@@ -274,26 +274,16 @@
 
 .toolbar-section-title {
   font-family: var(--font-display);
-  font-size: 18px;
-  font-weight: 600;
+  font-size: 25px;
+  font-weight: 700;
   letter-spacing: 0.02em;
   color: var(--text-main);
-  line-height: 1.2;
+  line-height: 1.1;
   margin: 0;
 }
 
 .toolbar-section-count {
-  display: inline-flex;
-  align-items: center;
-  height: 22px;
-  padding: 0 8px;
-  border-radius: var(--radius-sm);
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  color: var(--text-dim);
-  font-size: 11.5px;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
+  display: none;
 }
 
 .toolbar-section-count:empty {
@@ -314,7 +304,7 @@
   align-items: center;
   gap: 8px;
   width: 100%;
-  min-width: 140px;
+  min-width: 120px;
   max-width: 360px;
   height: 36px;
   background: var(--bg-surface);
@@ -417,77 +407,290 @@
   vertical-align: middle;
 }
 
-/* Toolbar Right: Labeled Seeds + Run Actions */
+/* Toolbar Right: Tierlist, Generation Freshness Block + Run Actions */
 .toolbar-right {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   flex-shrink: 0;
 }
 
-.seeds-group {
-  display: flex;
+.bighat-btn.btn-tierlist {
+  height: 36px;
+  padding: 0 13px;
+  gap: 7px;
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  background: var(--bg-surface);
+  border-color: var(--border-main);
+  color: var(--text-main);
+}
+
+.bighat-btn.btn-tierlist:hover {
+  background: var(--bg-control);
+  border-color: var(--text-dim);
+  color: var(--text-main);
+}
+
+/* Single-Row 36px Generation Freshness Pill + Seeds Popover */
+.gen-status-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.gen-status-block {
+  display: inline-flex;
   align-items: center;
   height: 36px;
   background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--border-main);
   border-radius: var(--radius-md);
-  padding: 0 4px;
+  overflow: hidden;
+  user-select: none;
   flex-shrink: 0;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
-.seed-field {
-  display: flex;
+.gen-status-block:hover {
+  border-color: var(--text-dim);
+}
+
+.gen-status-block[data-gen-state="checking"] {
+  border-color: rgba(var(--accent-rgb), 0.55);
+}
+
+.gen-status-block[data-gen-state="outdated"] {
+  border-color: rgba(224, 90, 82, 0.58);
+  background: rgba(48, 33, 32, 0.52);
+}
+
+.gen-status-check-btn {
+  display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   height: 100%;
-  padding: 0 8px;
-  cursor: text;
+  padding: 0 11px;
+  background: transparent;
+  border: none;
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
 }
 
-.seed-field-label {
-  font-size: 11px;
+.gen-status-check-btn:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.gen-status-check-btn:focus-visible,
+.gen-seeds-toggle:focus-visible {
+  outline: 2px solid rgba(var(--accent-rgb), 0.75);
+  outline-offset: -2px;
+}
+
+.gen-status-date {
+  color: var(--text-muted);
   font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+
+.gen-status-sep {
   color: var(--text-dim);
-  white-space: nowrap;
+  margin: 0 -2px;
   user-select: none;
 }
 
-.seed-divider {
+.gen-status-time {
+  color: var(--text-main);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.gen-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text-dim);
+  box-shadow: 0 0 0 1.5px rgba(232, 228, 220, 0.18);
+  flex-shrink: 0;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+@keyframes gen-dot-blink {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+  50% {
+    opacity: 0.22;
+    transform: scale(0.85);
+  }
+}
+
+.gen-status-block[data-gen-state="checking"] .gen-status-dot {
+  background: var(--text-main);
+  box-shadow: 0 0 6px rgba(232, 228, 220, 0.65);
+  animation: gen-dot-blink 0.55s ease-in-out infinite;
+}
+
+@keyframes gen-dot-alert {
+  0%, 100% {
+    box-shadow: 0 0 0 2px rgba(224, 90, 82, 0.28), 0 0 6px rgba(224, 90, 82, 0.55);
+  }
+  50% {
+    box-shadow: 0 0 0 3px rgba(224, 90, 82, 0.42), 0 0 11px rgba(224, 90, 82, 0.85);
+  }
+}
+
+.gen-status-block[data-gen-state="outdated"] .gen-status-dot {
+  background: #E05A52;
+  animation: gen-dot-alert 2.2s ease-in-out infinite;
+}
+
+.gen-status-inner-divider {
   width: 1px;
   height: 18px;
   background: var(--border-subtle);
   flex-shrink: 0;
 }
 
-.seed-input {
-  width: 112px;
-  height: 24px;
+.gen-seeds-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 100%;
+  padding: 0;
   background: transparent;
   border: none;
-  border-radius: 4px;
-  padding: 0 4px;
+  color: var(--text-dim);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.gen-seeds-toggle:hover,
+.gen-seeds-toggle[aria-expanded="true"] {
+  background: var(--bg-control);
+  color: var(--text-main);
+}
+
+.gen-seeds-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 268px;
+  z-index: 320;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-main);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-elevated);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.gen-seeds-popover.popover-hidden {
+  display: none;
+}
+
+.gen-popover-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.gen-popover-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.gen-popover-state {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px 7px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-dim);
+}
+
+.gen-popover-state[data-state="current"] {
+  color: var(--status-success);
+  border-color: rgba(131, 168, 139, 0.35);
+}
+
+.gen-popover-state[data-state="outdated"] {
+  color: #F4B4B0;
+  background: rgba(48, 33, 32, 0.72);
+  border-color: rgba(224, 90, 82, 0.45);
+}
+
+.gen-popover-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  cursor: text;
+}
+
+.gen-popover-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-dim);
+}
+
+.gen-popover-field:focus-within .gen-popover-label {
+  color: var(--gold-light);
+}
+
+.seed-input {
+  width: 100%;
+  height: 30px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 0 9px;
   font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
   font-variant-numeric: tabular-nums;
-  font-size: 12px;
+  font-size: 12.5px;
   color: var(--text-main);
   outline: none;
-  transition: background-color var(--transition-fast), color var(--transition-fast);
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
 }
 
 .seed-input::placeholder {
   font-family: var(--font-sans);
   color: var(--text-dim);
-  font-size: 11.5px;
-}
-
-.seed-field:focus-within .seed-field-label {
-  color: var(--gold-light);
+  font-size: 12px;
 }
 
 .seed-input:focus {
-  background: var(--bg-elevated);
+  border-color: var(--gold-primary);
+  background: var(--bg-control);
+}
+
+.gen-popover-check-btn {
+  width: 100%;
+  height: 30px;
+  margin-top: 2px;
+  background: var(--bg-control);
+  border-color: var(--border-main);
   color: var(--text-main);
+}
+
+.gen-popover-check-btn:hover {
+  background: var(--bg-hover);
+  border-color: var(--text-dim);
 }
 
 .toolbar-actions {
@@ -556,6 +759,24 @@
   background: var(--bg-hover);
   border-color: var(--border-main);
   color: var(--text-main);
+}
+
+@keyframes new-run-gentle-glow {
+  0%, 100% {
+    border-color: rgba(var(--accent-rgb), 0.55);
+    box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.24), inset 0 0 0 1px rgba(var(--accent-rgb), 0.14);
+  }
+  50% {
+    border-color: rgba(var(--accent-rgb), 0.92);
+    box-shadow: 0 0 18px rgba(var(--accent-rgb), 0.44), inset 0 0 0 1px rgba(var(--accent-rgb), 0.3);
+  }
+}
+
+.toolbar-actions .bighat-btn.btn-new-run.btn-new-run-glow {
+  color: var(--gold-light);
+  background: color-mix(in srgb, var(--bg-control) 84%, rgba(var(--accent-rgb), 0.2));
+  border-color: rgba(var(--accent-rgb), 0.72);
+  animation: new-run-gentle-glow 2.4s ease-in-out infinite;
 }
 
 .toolbar-actions .bighat-btn.toolbar-settings-btn {
@@ -3623,37 +3844,18 @@ body.instruction-open .main-content {
     padding: 0 16px;
   }
   .header-top-row {
-    gap: 12px;
+    gap: 10px;
   }
-  .seeds-group {
-    flex-direction: column;
-    height: auto;
-    padding: 3px 8px;
-    gap: 2px;
-  }
-  .seed-field {
-    height: 17px;
-    padding: 0;
-    justify-content: space-between;
-    gap: 8px;
-  }
-  .seed-divider {
-    display: none;
-  }
-  .seed-input {
-    width: 108px;
-    height: 17px;
-    font-size: 11px;
-    text-align: right;
+  .gen-status-check-btn {
+    padding: 0 9px;
+    gap: 6px;
+    font-size: 12px;
   }
 }
 
 @media (max-width: 1080px) {
-  .toolbar-section-count {
-    display: none;
-  }
-  .search-kbd-group {
-    display: none;
+  .toolbar-section-title {
+    font-size: 21px;
   }
   .bighat-btn span {
     font-size: 12px;

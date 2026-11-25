@@ -3,6 +3,7 @@
  * Dark Souls 2: Scholar of the First Sin Randomizer
  */
 import { storage } from './storage.js';
+import { startGeneration, checkGenerationFreshness, isGenerationOutdated, clearGenerationOutdated } from './generation-import.js';
 import {initIntegration, supportsShop, previewShop, attachShopTiles, detachShopTiles, itemDescription} from './shop-integration.js';
 import {drawCard} from './shop-cards.js';
 import { TAG_CATEGORIES, PRESET_TAGS, LEGACY_TAG_MAP, DS2_BOSSES, renderResistancesHtml, renderLocationBadgesHtml, stemRussianWord } from './mock-data.js';
@@ -589,12 +590,82 @@ class App {
       }
     };
 
-    // New Run Button (strictly resets run progress with confirmation; never opens settings)
+    const tierlistBtn = document.getElementById('btn-tierlist');
+    if (tierlistBtn) {
+      tierlistBtn.addEventListener('click', () => {
+        pasteHandler.showToast('Раздел «Тирлист» в разработке — скоро появится!', 'info');
+      });
+    }
+
+    const genStatusWrapper = document.getElementById('gen-status-wrapper');
+    const genStatusBlock = document.getElementById('gen-status-block');
+    const seedsToggleBtn = document.getElementById('btn-gen-seeds-toggle');
+    const seedsPopover = document.getElementById('gen-seeds-popover');
+    const popoverCheckBtn = document.getElementById('btn-gen-popover-check');
+
+    const setSeedsPopoverOpen = (open) => {
+      if (!seedsPopover || !seedsToggleBtn) return;
+      seedsPopover.classList.toggle('popover-hidden', !open);
+      seedsToggleBtn.setAttribute('aria-expanded', String(open));
+    };
+
+    const handleStatusCheck = async () => {
+      const res = await checkGenerationFreshness();
+      if (res.status === 'outdated') {
+        pasteHandler.showToast('Найдена новая генерация! Нажмите «Новый забег», чтобы обновить таблицы.', 'info');
+      } else if (res.status === 'current') {
+        pasteHandler.showToast('Данные актуальны — новых файлов генерации не найдено.', 'success');
+      } else if (res.status === 'error' && res.message) {
+        pasteHandler.showToast(res.message, 'info');
+      }
+    };
+
+    if (genStatusBlock) {
+      genStatusBlock.addEventListener('click', (e) => {
+        if (e.target.closest('#btn-gen-seeds-toggle')) return;
+        void handleStatusCheck();
+      });
+    }
+
+    if (popoverCheckBtn) {
+      popoverCheckBtn.addEventListener('click', () => {
+        void handleStatusCheck();
+      });
+    }
+
+    if (seedsToggleBtn && seedsPopover) {
+      seedsToggleBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setSeedsPopoverOpen(seedsPopover.classList.contains('popover-hidden'));
+      });
+
+      document.addEventListener('pointerdown', (e) => {
+        if (seedsPopover.classList.contains('popover-hidden')) return;
+        if (genStatusWrapper && genStatusWrapper.contains(e.target)) return;
+        setSeedsPopoverOpen(false);
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !seedsPopover.classList.contains('popover-hidden')) {
+          setSeedsPopoverOpen(false);
+        }
+      });
+    }
+
+    // New Run Button (imports newer detected generation when glowing, or resets run progress with confirmation)
     const newRunBtn = document.getElementById('btn-new-run');
     if (newRunBtn) {
       newRunBtn.addEventListener('click', async () => {
         if (newRunBtn.disabled) return;
-        const ok = await confirmDialog.confirm({
+        const hasFreshGen = isGenerationOutdated();
+        const ok = await confirmDialog.confirm(hasFreshGen ? {
+          title: 'НОВЫЙ ЗАБЕГ',
+          message: 'Начать новый забег с новой генерацией?',
+          details: 'Текущий прогресс будет сброшен (и сохранён в архив), а в трекер сразу загрузятся актуальные файлы items и enemies.',
+          confirmText: 'Начать с новой генерацией',
+          cancelText: 'Отмена',
+          isDanger: false
+        } : {
           title: 'НОВЫЙ ЗАБЕГ',
           message: 'Вы уверены, что хотите сбросить текущий забег?',
           details: 'Все статусы, теги, заметки, скриншоты, магазины и сиды будут очищены. Предыдущий прогресс сохранится в архиве настроек.',
@@ -608,17 +679,25 @@ class App {
         newRunBtn.disabled = true;
         busy?.showModal();
         try {
-          await storage.startRun(null);
+          if (hasFreshGen) {
+            await startGeneration();
+          } else {
+            await storage.startRun(null);
+            clearGenerationOutdated();
+          }
         } catch (err) {
-          console.error('Ошибка при сбросе забега:', err);
-          pasteHandler.showToast('Ошибка при сбросе забега: ' + (err.message || err), 'error');
+          console.error('Ошибка при запуске нового забега:', err);
+          pasteHandler.showToast('Ошибка: ' + (err.message || err), 'error');
           return;
         } finally {
           busy?.close();
           newRunBtn.disabled = false;
         }
         clearUiAfterRunReset();
-        pasteHandler.showToast('Прогресс сброшен. Новый забег готов.', 'success');
+        pasteHandler.showToast(
+          hasFreshGen ? 'Новый забег начат с актуальной генерацией.' : 'Прогресс сброшен. Новый забег готов.',
+          'success'
+        );
       });
     }
 
