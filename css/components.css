@@ -497,6 +497,72 @@
   flex-shrink: 0;
 }
 
+.toolbar-actions-divider {
+  width: 1px;
+  height: 22px;
+  background: var(--border-main);
+  margin: 0 4px;
+  flex-shrink: 0;
+}
+
+.toolbar-actions .bighat-btn {
+  height: 36px;
+  gap: 7px;
+  border-radius: var(--radius-md);
+}
+
+.toolbar-actions .bighat-btn.btn-save-run {
+  padding: 0 14px;
+  font-weight: 600;
+  background: var(--text-main);
+  border-color: var(--text-main);
+  color: var(--bg-main);
+}
+
+.toolbar-actions .bighat-btn.btn-save-run:hover {
+  filter: brightness(1.07);
+  border-color: var(--text-main);
+  color: var(--bg-main);
+}
+
+.toolbar-actions .bighat-btn.btn-save-run:active {
+  transform: scale(0.98);
+  filter: brightness(0.96);
+}
+
+.toolbar-actions .bighat-btn.btn-load-run {
+  padding: 0 14px;
+  font-weight: 600;
+  background: var(--bg-surface);
+  border-color: var(--border-main);
+  color: var(--text-main);
+}
+
+.toolbar-actions .bighat-btn.btn-load-run:hover {
+  background: var(--bg-control);
+  border-color: var(--text-dim);
+  color: var(--text-main);
+}
+
+.toolbar-actions .bighat-btn.btn-new-run {
+  padding: 0 10px;
+  font-weight: 500;
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-muted);
+}
+
+.toolbar-actions .bighat-btn.btn-new-run:hover {
+  background: var(--bg-control);
+  border-color: var(--border-subtle);
+  color: var(--text-main);
+}
+
+.toolbar-actions .bighat-btn:focus-visible {
+  outline: 2px solid rgba(var(--accent-rgb), 0.75);
+  outline-offset: 2px;
+}
+
 .btn-svg-icon {
   width: 16px;
   height: 16px;
