@@ -545,16 +545,16 @@
 }
 
 .toolbar-actions .bighat-btn.btn-new-run {
-  padding: 0 10px;
+  padding: 0 14px;
   font-weight: 500;
-  background: transparent;
-  border-color: transparent;
-  color: var(--text-muted);
+  background: var(--bg-control);
+  border-color: var(--border-subtle);
+  color: var(--text-main);
 }
 
 .toolbar-actions .bighat-btn.btn-new-run:hover {
-  background: var(--bg-control);
-  border-color: var(--border-subtle);
+  background: var(--bg-hover);
+  border-color: var(--border-main);
   color: var(--text-main);
 }
 
