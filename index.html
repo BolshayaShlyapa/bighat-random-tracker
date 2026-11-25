@@ -16,7 +16,7 @@
 
   <!-- Stylesheets -->
   <link rel="stylesheet" href="./css/dark-souls-theme.css?v=5">
-  <link rel="stylesheet" href="./css/components.css?v=76">
+  <link rel="stylesheet" href="./css/components.css?v=77">
 
   <!-- Restore persisted UI scale, sidebar state & tracker palette immediately to prevent flash -->
   <script>
@@ -151,47 +151,50 @@
               <span>Тирлист</span>
             </button>
 
-            <!-- Generation Timestamp + Freshness Pill & Seeds Popover -->
-            <div class="gen-status-wrapper" id="gen-status-wrapper">
-              <div class="gen-status-block" id="gen-status-block" data-gen-state="idle">
-                <button type="button" class="gen-status-check-btn" id="gen-status-check" title="Нажмите, чтобы проверить наличие новой генерации items и enemies">
-                  <span class="gen-status-dot" id="gen-status-dot" aria-hidden="true"></span>
-                  <span class="gen-status-date" id="gen-status-date">--.--.----</span>
-                  <span class="gen-status-sep" aria-hidden="true">&middot;</span>
-                  <span class="gen-status-time" id="gen-status-time">--:--</span>
-                </button>
-                <span class="gen-status-inner-divider" aria-hidden="true"></span>
-                <button type="button" class="gen-seeds-toggle" id="btn-gen-seeds-toggle" title="Сиды текущего забега" aria-label="Показать сиды забега" aria-expanded="false" aria-controls="gen-seeds-popover">
-                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <line x1="4" y1="9" x2="20" y2="9"></line>
-                    <line x1="4" y1="15" x2="20" y2="15"></line>
-                    <line x1="10" y1="3" x2="8" y2="21"></line>
-                    <line x1="16" y1="3" x2="14" y2="21"></line>
-                  </svg>
-                </button>
-              </div>
+            <span class="toolbar-actions-divider" aria-hidden="true"></span>
 
-              <div class="gen-seeds-popover popover-hidden" id="gen-seeds-popover" role="region" aria-label="Сиды текущего забега">
-                <div class="gen-popover-header">
-                  <span class="gen-popover-title">Сиды забега</span>
-                  <span class="gen-popover-state" id="gen-popover-state" data-state="empty">Не импортировано</span>
+            <!-- Unified Current-Run Lifecycle Dock (Status + Seeds + Save + Load) -->
+            <div class="run-control-dock" role="group" aria-label="Управление текущим забегом">
+              <div class="gen-status-wrapper" id="gen-status-wrapper">
+                <div class="gen-status-block" id="gen-status-block" data-gen-state="idle">
+                  <button type="button" class="gen-status-check-btn" id="gen-status-check" title="Нажмите, чтобы проверить наличие новой генерации items и enemies">
+                    <span class="gen-status-dot" id="gen-status-dot" aria-hidden="true"></span>
+                    <span class="gen-status-date" id="gen-status-date">--.--.----</span>
+                    <span class="gen-status-sep" aria-hidden="true">&middot;</span>
+                    <span class="gen-status-time" id="gen-status-time">--:--</span>
+                  </button>
+                  <span class="gen-status-inner-divider" aria-hidden="true"></span>
+                  <button type="button" class="gen-seeds-toggle" id="btn-gen-seeds-toggle" title="Сиды текущего забега" aria-label="Показать сиды забега" aria-expanded="false" aria-controls="gen-seeds-popover">
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <line x1="4" y1="9" x2="20" y2="9"></line>
+                      <line x1="4" y1="15" x2="20" y2="15"></line>
+                      <line x1="10" y1="3" x2="8" y2="21"></line>
+                      <line x1="16" y1="3" x2="14" y2="21"></line>
+                    </svg>
+                  </button>
                 </div>
-                <label class="gen-popover-field" for="seed-items">
-                  <span class="gen-popover-label">Предметы</span>
-                  <input type="text" id="seed-items" class="seed-input" placeholder="Сид…" maxlength="15" inputmode="numeric" autocomplete="off" title="Сид зарандомленных предметов (до 15 цифр)">
-                </label>
-                <label class="gen-popover-field" for="seed-enemies">
-                  <span class="gen-popover-label">Враги</span>
-                  <input type="text" id="seed-enemies" class="seed-input" placeholder="Сид…" maxlength="15" inputmode="numeric" autocomplete="off" title="Сид зарандомленных врагов (до 15 цифр)">
-                </label>
-                <button type="button" class="bighat-btn btn-xs gen-popover-check-btn" id="btn-gen-popover-check">Проверить новые файлы</button>
-              </div>
-            </div>
 
-            <!-- Run Toolbar Actions -->
-            <div class="toolbar-actions">
+                <div class="gen-seeds-popover popover-hidden" id="gen-seeds-popover" role="region" aria-label="Сиды текущего забега">
+                  <div class="gen-popover-header">
+                    <span class="gen-popover-title">Сиды забега</span>
+                    <span class="gen-popover-state" id="gen-popover-state" data-state="empty">Не импортировано</span>
+                  </div>
+                  <label class="gen-popover-field" for="seed-items">
+                    <span class="gen-popover-label">Предметы</span>
+                    <input type="text" id="seed-items" class="seed-input" placeholder="Сид…" maxlength="15" inputmode="numeric" autocomplete="off" title="Сид зарандомленных предметов (до 15 цифр)">
+                  </label>
+                  <label class="gen-popover-field" for="seed-enemies">
+                    <span class="gen-popover-label">Враги</span>
+                    <input type="text" id="seed-enemies" class="seed-input" placeholder="Сид…" maxlength="15" inputmode="numeric" autocomplete="off" title="Сид зарандомленных врагов (до 15 цифр)">
+                  </label>
+                  <button type="button" class="bighat-btn btn-xs gen-popover-check-btn" id="btn-gen-popover-check">Проверить новые файлы</button>
+                </div>
+              </div>
+
+              <span class="run-dock-divider" aria-hidden="true"></span>
+
               <button type="button" class="bighat-btn btn-save-run" id="btn-save-run" title="Сохранить текущий забег (Ctrl + S)">
-                <svg class="btn-svg-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <svg class="btn-svg-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
                   <polyline points="17 21 17 13 7 13 7 21"></polyline>
                   <polyline points="7 3 7 8 15 8"></polyline>
@@ -199,12 +202,17 @@
                 <span>Сохранить</span>
               </button>
               <button type="button" class="bighat-btn btn-secondary btn-load-run" id="btn-load-run" title="Загрузить сохранённый забег">
-                <svg class="btn-svg-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <svg class="btn-svg-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
                 </svg>
                 <span>Загрузить</span>
               </button>
-              <span class="toolbar-actions-divider" aria-hidden="true"></span>
+            </div>
+
+            <span class="toolbar-actions-divider" aria-hidden="true"></span>
+
+            <!-- Global Reset & Settings -->
+            <div class="toolbar-actions">
               <button type="button" class="bighat-btn btn-new-run" id="btn-new-run" title="Начать новый забег">
                 <svg class="btn-svg-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>

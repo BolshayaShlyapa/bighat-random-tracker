@@ -432,7 +432,29 @@
   color: var(--text-main);
 }
 
-/* Single-Row 36px Generation Freshness Pill + Seeds Popover */
+/* Unified Current-Run Lifecycle Dock (Status + Seeds + Save + Load) */
+.run-control-dock {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 40px;
+  padding: 3px;
+  background: var(--bg-deep);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+  flex-shrink: 0;
+}
+
+.run-dock-divider {
+  width: 1px;
+  height: 18px;
+  background: var(--border-subtle);
+  margin: 0 2px;
+  flex-shrink: 0;
+}
+
+/* Single-Row Generation Freshness Pill + Seeds Popover */
 .gen-status-wrapper {
   position: relative;
   display: inline-flex;
@@ -443,10 +465,10 @@
 .gen-status-block {
   display: inline-flex;
   align-items: center;
-  height: 36px;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-main);
-  border-radius: var(--radius-md);
+  height: 32px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 7px;
   overflow: hidden;
   user-select: none;
   flex-shrink: 0;
@@ -454,16 +476,17 @@
 }
 
 .gen-status-block:hover {
-  border-color: var(--text-dim);
+  background: rgba(255, 255, 255, 0.04);
+  border-color: var(--border-subtle);
 }
 
 .gen-status-block[data-gen-state="checking"] {
-  border-color: rgba(var(--accent-rgb), 0.55);
+  border-color: rgba(var(--accent-rgb), 0.5);
 }
 
 .gen-status-block[data-gen-state="outdated"] {
-  border-color: rgba(224, 90, 82, 0.58);
-  background: rgba(48, 33, 32, 0.52);
+  border-color: rgba(224, 90, 82, 0.56);
+  background: rgba(48, 33, 32, 0.72);
 }
 
 .gen-status-check-btn {
@@ -582,8 +605,8 @@
 
 .gen-seeds-popover {
   position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
+  top: calc(100% + 10px);
+  left: 0;
   width: 268px;
   z-index: 320;
   background: var(--bg-elevated);
@@ -693,6 +716,50 @@
   border-color: var(--text-dim);
 }
 
+.run-control-dock .bighat-btn {
+  height: 32px;
+  gap: 7px;
+  border-radius: 7px;
+}
+
+.run-control-dock .bighat-btn.btn-save-run {
+  padding: 0 13px;
+  font-weight: 600;
+  background: var(--text-main);
+  border-color: var(--text-main);
+  color: var(--bg-main);
+}
+
+.run-control-dock .bighat-btn.btn-save-run:hover {
+  filter: brightness(1.07);
+  border-color: var(--text-main);
+  color: var(--bg-main);
+}
+
+.run-control-dock .bighat-btn.btn-save-run:active {
+  transform: scale(0.98);
+  filter: brightness(0.96);
+}
+
+.run-control-dock .bighat-btn.btn-load-run {
+  padding: 0 12px;
+  font-weight: 600;
+  background: var(--bg-surface);
+  border-color: var(--border-subtle);
+  color: var(--text-main);
+}
+
+.run-control-dock .bighat-btn.btn-load-run:hover {
+  background: var(--bg-control);
+  border-color: var(--border-main);
+  color: var(--text-main);
+}
+
+.run-control-dock .bighat-btn:focus-visible {
+  outline: 2px solid rgba(var(--accent-rgb), 0.75);
+  outline-offset: 2px;
+}
+
 .toolbar-actions {
   display: flex;
   align-items: center;
@@ -704,7 +771,7 @@
   width: 1px;
   height: 22px;
   background: var(--border-main);
-  margin: 0 4px;
+  margin: 0;
   flex-shrink: 0;
 }
 
@@ -712,39 +779,6 @@
   height: 36px;
   gap: 7px;
   border-radius: var(--radius-md);
-}
-
-.toolbar-actions .bighat-btn.btn-save-run {
-  padding: 0 14px;
-  font-weight: 600;
-  background: var(--text-main);
-  border-color: var(--text-main);
-  color: var(--bg-main);
-}
-
-.toolbar-actions .bighat-btn.btn-save-run:hover {
-  filter: brightness(1.07);
-  border-color: var(--text-main);
-  color: var(--bg-main);
-}
-
-.toolbar-actions .bighat-btn.btn-save-run:active {
-  transform: scale(0.98);
-  filter: brightness(0.96);
-}
-
-.toolbar-actions .bighat-btn.btn-load-run {
-  padding: 0 14px;
-  font-weight: 600;
-  background: var(--bg-surface);
-  border-color: var(--border-main);
-  color: var(--text-main);
-}
-
-.toolbar-actions .bighat-btn.btn-load-run:hover {
-  background: var(--bg-control);
-  border-color: var(--text-dim);
-  color: var(--text-main);
 }
 
 .toolbar-actions .bighat-btn.btn-new-run {
