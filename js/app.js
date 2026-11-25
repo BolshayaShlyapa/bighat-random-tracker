@@ -121,6 +121,7 @@ class App {
   }
 
   async init() {
+    this.initStickyHeaderOffset();
     this.initUiScale();
     this.initTrackerPalette();
     this.bindProtectionAndShortcuts();
@@ -198,6 +199,23 @@ class App {
     }
   }
 
+  initStickyHeaderOffset() {
+    this.updateStickyHeaderOffset();
+    window.addEventListener('resize', () => this.updateStickyHeaderOffset());
+    const header = document.querySelector('.app-header');
+    if (header && typeof ResizeObserver !== 'undefined') {
+      this._headerResizeObserver = new ResizeObserver(() => this.updateStickyHeaderOffset());
+      this._headerResizeObserver.observe(header);
+    }
+  }
+
+  updateStickyHeaderOffset() {
+    const header = document.querySelector('.app-header');
+    if (header && header.offsetHeight > 0) {
+      document.documentElement.style.setProperty('--app-header-height', `${header.offsetHeight}px`);
+    }
+  }
+
   // UI Scale & Zoom Control (Persists user preference across sessions)
   initUiScale() {
     let savedScale = '1';
@@ -237,6 +255,7 @@ class App {
 
     // Keep all screenshot sizes invariant to UI scale changes (size at 100% is default constant)
     this.updateAllScreenshotScales(numScale);
+    this.updateStickyHeaderOffset();
   }
 
   updateAllScreenshotScales(numScale) {
@@ -1295,32 +1314,34 @@ class App {
     cardEl.innerHTML = `
       <!-- LEFT COLUMN (Fixed ~220px) as per wireframe -->
       <div class="card-left-column">
-        <div class="card-avatar-wrapper">
-          <img src="${card.avatar}" alt="${card.name}" class="card-avatar-img" onerror="this.src='./assets/images/bighat_logo.jpg'" />
-          <div class="card-avatar-border"></div>
-        </div>
-        
-        <!-- Status indicator dots (3 squares in wireframe) -->
-        ${statusDotsHtml}
+        <div class="card-left-sticky">
+          <div class="card-avatar-wrapper">
+            <img src="${card.avatar}" alt="${card.name}" class="card-avatar-img" onerror="this.src='./assets/images/bighat_logo.jpg'" />
+            <div class="card-avatar-border"></div>
+          </div>
+          
+          <!-- Status indicator dots (3 squares in wireframe) -->
+          ${statusDotsHtml}
 
-        <!-- Fixed Name under avatar -->
-        <div class="card-name-plate">
-          <h4 class="card-entity-name">${card.name}</h4>
-          ${card.covenant ? `
-            <div class="card-covenant-badge" title="Лидер ковенанта: «${card.covenant}»">
-              <span class="covenant-prefix">Ковенант:</span> <span class="covenant-name">«${card.covenant}»</span>
-            </div>
-          ` : ''}
-          ${card.dlc ? `
-            <div class="card-covenant-badge card-dlc-badge" title="DLC: ${card.dlc}">
-              <span class="covenant-prefix">DLC:</span> <span class="covenant-name">${card.dlc}</span>
-            </div>
-          ` : ''}
-          ${card.location ? `
-            <div class="card-entity-sub card-entity-locations">
-              ${renderLocationBadgesHtml(card.location)}
-            </div>
-          ` : ''}
+          <!-- Fixed Name under avatar -->
+          <div class="card-name-plate">
+            <h4 class="card-entity-name">${card.name}</h4>
+            ${card.covenant ? `
+              <div class="card-covenant-badge" title="Лидер ковенанта: «${card.covenant}»">
+                <span class="covenant-prefix">Ковенант:</span> <span class="covenant-name">«${card.covenant}»</span>
+              </div>
+            ` : ''}
+            ${card.dlc ? `
+              <div class="card-covenant-badge card-dlc-badge" title="DLC: ${card.dlc}">
+                <span class="covenant-prefix">DLC:</span> <span class="covenant-name">${card.dlc}</span>
+              </div>
+            ` : ''}
+            ${card.location ? `
+              <div class="card-entity-sub card-entity-locations">
+                ${renderLocationBadgesHtml(card.location)}
+              </div>
+            ` : ''}
+          </div>
         </div>
       </div>
 

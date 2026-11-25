@@ -240,7 +240,23 @@ try {
   await page.waitForFunction(() => !document.querySelectorAll('.rz-thumb')[1]?.classList.contains('is-marked'));
   await reloadedMelentia.locator('.rz-thumb').first().dblclick();
   await page.waitForFunction(() => !document.querySelector('.rz-thumb canvas')?.getAttribute('aria-label')?.includes('Выкуплено'));
-  console.log(`[PASS] Scenario 7: Auto-build Melentia shop (${melentiaTiles} items, ${markerCount} category markers, LMB silent, RMB gold mark + DBL purchase persisted)`);
+
+  // Verify sticky merchant avatar follows the top edge below .app-header when scrolled down
+  const stickyCheck = await page.evaluate(id => {
+    const card = document.querySelector(`.tracker-card[data-card-id="${id}"]`);
+    const targetY = Math.max(0, window.scrollY + card.getBoundingClientRect().top + 450);
+    window.scrollTo(0, targetY);
+    const headerRect = document.querySelector('.app-header').getBoundingClientRect();
+    const cardRect = card.getBoundingClientRect();
+    const stickyRect = card.querySelector('.card-left-sticky').getBoundingClientRect();
+    return { headerRect, cardRect, stickyRect };
+  }, melentiaId);
+  assert.ok(stickyCheck.cardRect.top < stickyCheck.headerRect.bottom - 100, `Expected card top scrolled past header, got cardTop=${stickyCheck.cardRect.top}, headerBottom=${stickyCheck.headerRect.bottom}`);
+  assert.ok(stickyCheck.stickyRect.top >= stickyCheck.headerRect.bottom - 2 && stickyCheck.stickyRect.top <= stickyCheck.headerRect.bottom + 24, `Expected sticky avatar pinned right below header (${stickyCheck.headerRect.bottom}), got top=${stickyCheck.stickyRect.top}`);
+  assert.ok(stickyCheck.stickyRect.bottom <= stickyCheck.cardRect.bottom + 2, `Expected sticky avatar inside card bounds, got stickyBottom=${stickyCheck.stickyRect.bottom}, cardBottom=${stickyCheck.cardRect.bottom}`);
+  await page.screenshot({ path: path.join(os.tmpdir(), 'melentia_sticky_avatar.png') });
+  await page.evaluate(() => window.scrollTo(0, 0));
+  console.log(`[PASS] Scenario 7: Auto-build Melentia shop (${melentiaTiles} items, ${markerCount} category markers, LMB silent, RMB gold mark + DBL purchase persisted, sticky avatar pinned @ top=${Math.round(stickyCheck.stickyRect.top)}px)`);
 
   // Scenario 8: Maughlin
   const maughlinCard = page.locator('.tracker-card[data-card-id="m_torgovets_brony_maglin"]');
@@ -258,6 +274,8 @@ try {
     clientWidth: grid.clientWidth
   }));
   assert.ok(smallMetrics.scrollWidth <= smallMetrics.clientWidth + 2);
+  const narrowStickyPos = await maughlinCard.locator('.card-left-sticky').evaluate(el => getComputedStyle(el).position);
+  assert.equal(narrowStickyPos, 'static', 'Expected .card-left-sticky to revert to static on narrow viewport');
   await page.setViewportSize({ width: 1440, height: 1000 });
   console.log(`[PASS] Scenario 12: Responsive grid (${smallMetrics.columns} cols, no horizontal scroll)`);
 

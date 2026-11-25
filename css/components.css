@@ -619,7 +619,7 @@
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-card);
   transition: var(--transition);
-  overflow: hidden;
+  overflow: clip;
   position: relative;
 }
 
@@ -645,6 +645,15 @@
   background: linear-gradient(180deg, #10141f 0%, #0a0d13 100%);
   border-right: 1.5px solid var(--border-subtle);
   text-align: center;
+}
+
+.card-left-sticky {
+  position: sticky;
+  top: calc(var(--app-header-height, 96px) + 12px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
 }
 
 .card-avatar-wrapper {
@@ -3486,6 +3495,9 @@ body.instruction-open .main-content {
   .card-left-column {
     border-right: none;
     border-bottom: 1.5px solid var(--border-subtle);
+  }
+  .card-left-sticky {
+    position: static;
   }
   .header-top-row {
     flex-wrap: wrap;
