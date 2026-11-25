@@ -85,7 +85,6 @@ export function updateGenerationStatusBadge(fallbackTime = null) {
   const timeEl = el('gen-status-time');
   const block = el('gen-status-block');
   const checkBtn = el('gen-status-check');
-  const popoverStateEl = el('gen-popover-state');
   const current = storage.data.randomizer;
   const activeTimestamp = current?.generatedAt ?? lastDiscoveredTime ?? null;
   const { date, time } = formatGenTimestamp(activeTimestamp);
@@ -105,19 +104,6 @@ export function updateGenerationStatusBadge(fallbackTime = null) {
   }
   if (checkBtn) checkBtn.title = tooltip;
   else if (block) block.title = tooltip;
-
-  if (popoverStateEl) {
-    if (outdatedInfo) {
-      popoverStateEl.textContent = 'Есть новая генерация';
-      popoverStateEl.dataset.state = 'outdated';
-    } else if (current?.generatedAt) {
-      popoverStateEl.textContent = 'Актуально';
-      popoverStateEl.dataset.state = 'current';
-    } else {
-      popoverStateEl.textContent = 'Не импортировано';
-      popoverStateEl.dataset.state = 'empty';
-    }
-  }
 }
 
 export async function checkGenerationFreshness() {

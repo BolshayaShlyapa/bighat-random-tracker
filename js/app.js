@@ -597,57 +597,16 @@ class App {
       });
     }
 
-    const genStatusWrapper = document.getElementById('gen-status-wrapper');
     const genStatusBlock = document.getElementById('gen-status-block');
-    const seedsToggleBtn = document.getElementById('btn-gen-seeds-toggle');
-    const seedsPopover = document.getElementById('gen-seeds-popover');
-    const popoverCheckBtn = document.getElementById('btn-gen-popover-check');
-
-    const setSeedsPopoverOpen = (open) => {
-      if (!seedsPopover || !seedsToggleBtn) return;
-      seedsPopover.classList.toggle('popover-hidden', !open);
-      seedsToggleBtn.setAttribute('aria-expanded', String(open));
-    };
-
-    const handleStatusCheck = async () => {
-      const res = await checkGenerationFreshness();
-      if (res.status === 'outdated') {
-        pasteHandler.showToast('Найдена новая генерация! Нажмите «Новый забег», чтобы обновить таблицы.', 'info');
-      } else if (res.status === 'current') {
-        pasteHandler.showToast('Данные актуальны — новых файлов генерации не найдено.', 'success');
-      } else if (res.status === 'error' && res.message) {
-        pasteHandler.showToast(res.message, 'info');
-      }
-    };
-
     if (genStatusBlock) {
-      genStatusBlock.addEventListener('click', (e) => {
-        if (e.target.closest('#btn-gen-seeds-toggle')) return;
-        void handleStatusCheck();
-      });
-    }
-
-    if (popoverCheckBtn) {
-      popoverCheckBtn.addEventListener('click', () => {
-        void handleStatusCheck();
-      });
-    }
-
-    if (seedsToggleBtn && seedsPopover) {
-      seedsToggleBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        setSeedsPopoverOpen(seedsPopover.classList.contains('popover-hidden'));
-      });
-
-      document.addEventListener('pointerdown', (e) => {
-        if (seedsPopover.classList.contains('popover-hidden')) return;
-        if (genStatusWrapper && genStatusWrapper.contains(e.target)) return;
-        setSeedsPopoverOpen(false);
-      });
-
-      window.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && !seedsPopover.classList.contains('popover-hidden')) {
-          setSeedsPopoverOpen(false);
+      genStatusBlock.addEventListener('click', async () => {
+        const res = await checkGenerationFreshness();
+        if (res.status === 'outdated') {
+          pasteHandler.showToast('Найдена новая генерация! Нажмите «Новый забег», чтобы обновить таблицы.', 'info');
+        } else if (res.status === 'current') {
+          pasteHandler.showToast('Данные актуальны — новых файлов генерации не найдено.', 'success');
+        } else if (res.status === 'error' && res.message) {
+          pasteHandler.showToast(res.message, 'info');
         }
       });
     }

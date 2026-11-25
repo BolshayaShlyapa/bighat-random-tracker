@@ -172,12 +172,8 @@ try {
   await page.locator('#gen-status-block').click();
   await page.waitForFunction(() => document.getElementById('gen-status-block')?.dataset.genState === 'idle');
   assert.equal(await page.locator('#btn-new-run').evaluate(el => el.classList.contains('btn-new-run-glow')), false);
-
-  await page.locator('#btn-gen-seeds-toggle').click();
-  assert.equal(await page.locator('#gen-seeds-popover').evaluate(el => !el.classList.contains('popover-hidden')), true);
+  assert.equal(await page.locator('#btn-gen-seeds-toggle').count(), 0, 'Seeds popover toggle should not appear on main header');
   assert.equal(await page.locator('#seed-items').inputValue(), '461494255511659');
-  await page.locator('#btn-gen-seeds-toggle').click();
-  assert.equal(await page.locator('#gen-seeds-popover').evaluate(el => el.classList.contains('popover-hidden')), true);
 
   assert.equal(await page.locator('.rz-tile').count(), 0, 'Discovery Mode must start with 0 pre-filled shop tiles');
   // Also verify attachRandomizer clears shop tiles from another generation in Discovery Mode

@@ -256,7 +256,7 @@ async function verifyNextGeneration(page,source) {
   await page.waitForSelector('#confirm-modal:not(.modal-hidden)');
   await page.locator('#confirm-btn-ok').click();
   await page.waitForFunction(()=>document.querySelector('#seed-items').value==='461494255511660');
-  assert.equal(await page.locator('#gen-status-block').getAttribute('data-gen-state'), 'idle');
+  await page.waitForFunction(() => !document.querySelector('#btn-new-run')?.disabled && document.getElementById('gen-status-block')?.dataset.genState === 'idle');
   assert.equal(await page.locator('#btn-new-run').evaluate(el => el.classList.contains('btn-new-run-glow')), false);
   const result=await page.evaluate(async()=>{
     const {storage}=await import('/js/storage.js'),{idbStorage}=await import('/js/idb-storage.js');
