@@ -124,7 +124,7 @@ async function localIcon(id, hint, fallbackIds) {
   return right < left ? null : {canvas,left,top,w:right-left+1,h:bottom-top+1};
 }
 export async function drawCard(entry, options = {}) {
-  textures ??= Promise.all(['item_card_bg','cell','pedestal'].map(n => load('./assets/randomizer/' + n + '.png')));
+  textures ??= Promise.all(['item_card_bg','cell','pedestal','infinity_3'].map(n => load('./assets/randomizer/' + n + '.png')));
   const id = entry.iconId;
   const key = Number.isInteger(id) ? id : entry.iconFile || null;
   if (key != null && !icons.has(key)) {
@@ -137,7 +137,7 @@ export async function drawCard(entry, options = {}) {
     });
     icons.set(key, pending);
   }
-  const [[cardBg, cell, pedestal], icon] = await Promise.all([textures, key != null ? icons.get(key) : null]);
+  const [[cardBg, cell, pedestal, infinityIcon], icon] = await Promise.all([textures, key != null ? icons.get(key) : null]);
   const canvas = document.createElement('canvas');
   canvas.width=tileWidth; canvas.height=tileHeight;
   const ctx=canvas.getContext('2d');
@@ -162,6 +162,8 @@ export async function drawCard(entry, options = {}) {
   }
   if (purchased) {
     caption('0',129,123,34,'right','#a8a399',116);
+  } else if (entry.quantity === '∞' && infinityIcon) {
+    ctx.drawImage(infinityIcon, 89, 96, 49, 31);
   } else {
     caption(String(entry.quantity ?? '?'),129,123,34,'right','#e3dfd4',116);
   }
