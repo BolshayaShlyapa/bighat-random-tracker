@@ -1746,25 +1746,20 @@ class App {
           </div>
         `}
 
-        <!-- Slot & Assembly Actions Row (Side-by-side buttons) -->
-        <div class="card-slot-actions-row">
-          ${tab === 'merchants' && supportsShop(card) ? '<button type="button" class="bighat-btn btn-outline-gold rz-build">Автоматически заполнить ассортимент</button>' : ''}
-          ${!isAutoShop && !isAssembly && card.slots && (tab === 'merchants' ? card.slots.length < 8 : card.slots.length < 6) ? `
-            <button type="button" class="btn-add-slot-row" data-card-id="${card.id}" data-tab="${tab}">
-              + Добавить слот для скриншота
-            </button>
-          ` : ''}
-          ${tab === 'merchants' && isAutoShop ? `
-            <button type="button" class="btn-exit-auto-shop" data-card-id="${card.id}" data-tab="${tab}" title="Вернуться к обычным слотам скриншотов">
-              В обычные слоты
-            </button>
-          ` : ''}
-          ${tab === 'merchants' ? `
+        ${tab === 'merchants' ? `
+          <!-- Slot & Assembly Actions Row (Side-by-side buttons) -->
+          <div class="card-slot-actions-row">
+            ${supportsShop(card) ? '<button type="button" class="bighat-btn btn-outline-gold rz-build">Автоматически заполнить ассортимент</button>' : ''}
+            ${isAutoShop ? `
+              <button type="button" class="btn-exit-auto-shop" data-card-id="${card.id}" data-tab="${tab}" title="Вернуться к обычным слотам скриншотов">
+                В обычные слоты
+              </button>
+            ` : ''}
             <button type="button" class="btn-toggle-assembly-mode ${isAssembly ? 'is-active' : ''}" data-card-id="${card.id}" data-tab="${tab}" title="${isAssembly ? 'Вернуться к отдельным слотам' : 'Перейти в режим сборки всех вкладок на едином скриншоте'}">
               ${isAssembly ? 'В обычные слоты' : 'В режим сборки скриншота'}
             </button>
-          ` : ''}
-        </div>
+          </div>
+        ` : ''}
 
         <!-- Tags Bar (Wireframe 1 & 3) -->
         <div class="card-tags-footer">
@@ -1916,16 +1911,6 @@ class App {
         });
       }
     });
-
-    // Add slot button
-    const addSlotBtn = cardEl.querySelector('.btn-add-slot-row');
-    if (addSlotBtn) {
-      addSlotBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        storage.addSlot(tab, card.id);
-        pasteHandler.showToast('Слот добавлен', 'info');
-      });
-    }
 
     // Auto-fill & Mode Switch Buttons
     const toggleAssemblyBtn = cardEl.querySelector('.btn-toggle-assembly-mode');

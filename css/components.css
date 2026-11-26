@@ -1699,30 +1699,6 @@
 
 
 
-.btn-add-slot-row {
-  align-self: flex-start;
-  height: 32px;
-  background: transparent;
-  border: 1px dashed var(--border-main);
-  border-radius: var(--radius-sm);
-  color: var(--text-muted);
-  font-family: var(--font-sans);
-  font-weight: 500;
-  font-size: 12.5px;
-  padding: 0 12px;
-  cursor: pointer;
-  transition: var(--transition-fast);
-  display: inline-flex;
-  align-items: center;
-}
-
-.btn-add-slot-row:hover {
-  border-style: solid;
-  border-color: var(--gold-border);
-  color: var(--gold-light);
-  background: rgba(var(--accent-rgb), 0.08);
-}
-
 /* Card slot actions container (side-by-side buttons) */
 .card-slot-actions-row {
   display: flex;
