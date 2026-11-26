@@ -208,7 +208,7 @@ try {
     selected: document.querySelector('#select-tracker-palette')?.value
   }));
   assert.equal(defaultPaletteCheck.attr, undefined);
-  assert.equal(defaultPaletteCheck.accent, '#cca972');
+  assert.equal(defaultPaletteCheck.accent, '#d8b26e');
   assert.equal(defaultPaletteCheck.selected, 'default');
 
   await page.locator('#select-tracker-palette').selectOption('classic-sapphire');
@@ -232,7 +232,7 @@ try {
   assert.equal(await page.locator('#select-tracker-palette').inputValue(), 'slate-teal');
   await page.locator('#select-tracker-palette').selectOption('default');
   assert.equal(await page.evaluate(() => document.documentElement.dataset.palette), undefined);
-  assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--gold-primary').trim().toLowerCase()), '#cca972');
+  assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--gold-primary').trim().toLowerCase()), '#d8b26e');
   // Legacy 'obsidian-gold' value normalizes to default
   await page.evaluate(() => localStorage.setItem('bighat_tracker_palette', 'obsidian-gold'));
   await page.reload();

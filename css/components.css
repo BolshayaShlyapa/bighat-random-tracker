@@ -173,9 +173,14 @@
 }
 
 .sidebar-nav .tab-button.active {
-  background: var(--bg-active);
-  color: var(--gold-light);
-  border-color: rgba(var(--accent-rgb), 0.2);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--gold-primary) 34%, var(--bg-deep)) 0%,
+    color-mix(in srgb, var(--gold-primary) 24%, var(--bg-deep)) 100%
+  );
+  color: var(--gold-bright);
+  border-color: color-mix(in srgb, var(--gold-primary) 50%, var(--bg-deep));
+  box-shadow: inset 0 1px 0 rgba(255, 232, 178, 0.15), 0 1px 3px rgba(0, 0, 0, 0.45);
 }
 
 .sidebar-nav .tab-button.active::before {
@@ -914,15 +919,20 @@
 .toolbar-save-group .bighat-btn.btn-save-run {
   padding: 0 15px;
   font-weight: 600;
-  background: var(--text-main);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--text-main) 96%, #FFF8EC) 0%,
+    color-mix(in srgb, var(--text-main) 88%, var(--gold-primary) 12%) 100%
+  );
   border-color: var(--text-main);
-  color: var(--bg-main);
+  color: #141210;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 1px 3px rgba(0, 0, 0, 0.48);
 }
 
 .toolbar-save-group .bighat-btn.btn-save-run:hover {
   filter: brightness(1.07);
   border-color: var(--text-main);
-  color: var(--bg-main);
+  color: #141210;
 }
 
 .toolbar-save-group .bighat-btn.btn-save-run:active {
@@ -1157,7 +1167,7 @@
 }
 
 .tracker-card.is-important {
-  border-color: rgba(var(--accent-rgb), 0.56);
+  border-color: color-mix(in srgb, var(--gold-primary) 64%, var(--bg-deep));
   box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.16), var(--shadow-card);
 }
 
@@ -1214,9 +1224,9 @@
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgba(16, 16, 16, 0.1) 0%,
-    rgba(16, 16, 16, 0.14) 36%,
-    rgba(20, 20, 21, 0.84) 76%,
+    rgba(18, 18, 18, 0) 0%,
+    rgba(18, 18, 18, 0.03) 46%,
+    rgba(18, 18, 18, 0.84) 80%,
     var(--bg-card-header) 100%
   );
   pointer-events: none;
@@ -1375,13 +1385,14 @@
   height: 30px;
   padding: 0 9px;
   background: var(--bg-elevated);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid color-mix(in srgb, var(--border-main) 85%, var(--border-subtle));
   border-radius: 6px;
   font-family: var(--font-sans);
   font-size: 12.5px;
   font-weight: 500;
   color: color-mix(in srgb, var(--text-main) 88%, var(--text-muted));
   cursor: pointer;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
   transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
   user-select: none;
 }
@@ -1516,22 +1527,31 @@
 }
 
 .status-box.status-box-important.active {
-  background: var(--text-main);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--text-main) 96%, #FFF8EC) 0%,
+    color-mix(in srgb, var(--text-main) 88%, var(--gold-primary) 12%) 100%
+  );
   border-color: var(--text-main);
-  color: var(--bg-main);
+  color: #141210;
   font-weight: 600;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 1px 3px rgba(0, 0, 0, 0.48);
 }
 
 .status-box.status-box-important.active:hover {
-  background: var(--text-main);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--text-main) 96%, #FFF8EC) 0%,
+    color-mix(in srgb, var(--text-main) 88%, var(--gold-primary) 12%) 100%
+  );
   border-color: var(--text-main);
-  color: var(--bg-main);
+  color: #141210;
   filter: brightness(1.07);
 }
 
 .status-box.status-box-important.active .status-glyph-svg {
-  fill: var(--bg-main);
-  color: var(--bg-main);
+  fill: #141210;
+  color: #141210;
   opacity: 1;
 }
 
@@ -1705,7 +1725,7 @@
   position: relative;
   min-height: 52px;
   border-radius: 8px;
-  border: 1px solid var(--border-subtle);
+  border: 1px solid color-mix(in srgb, var(--border-main) 74%, var(--border-subtle));
   background: var(--bg-slot);
   transition: var(--transition);
   cursor: pointer;
@@ -1818,13 +1838,22 @@
   gap: 7px;
   font-size: 12.5px;
   font-weight: 500;
-  background: rgba(var(--accent-rgb), 0.10);
-  border-color: rgba(var(--accent-rgb), 0.36);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--gold-primary) 20%, var(--bg-deep)) 0%,
+    color-mix(in srgb, var(--gold-primary) 13%, var(--bg-deep)) 100%
+  );
+  border-color: color-mix(in srgb, var(--gold-primary) 42%, var(--bg-deep));
   color: var(--gold-light);
+  box-shadow: inset 0 1px 0 rgba(255, 232, 178, 0.12), 0 1px 2px rgba(0, 0, 0, 0.45);
 }
 
 .btn-upload-slot:hover {
-  background: rgba(var(--accent-rgb), 0.20);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--gold-primary) 28%, var(--bg-deep)) 0%,
+    color-mix(in srgb, var(--gold-primary) 19%, var(--bg-deep)) 100%
+  );
   border-color: var(--gold-primary);
   color: var(--gold-bright);
 }
@@ -1961,13 +1990,22 @@
   font-size: 12.5px;
   font-weight: 500;
   gap: 8px;
-  background: linear-gradient(180deg, rgba(var(--accent-rgb), 0.28) 0%, rgba(var(--accent-rgb), 0.16) 100%);
-  border: 1px solid rgba(var(--accent-rgb), 0.5);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--gold-primary) 34%, var(--bg-deep)) 0%,
+    color-mix(in srgb, var(--gold-primary) 23%, var(--bg-deep)) 100%
+  );
+  border: 1px solid color-mix(in srgb, var(--gold-primary) 52%, var(--bg-deep));
   color: var(--gold-bright);
+  box-shadow: inset 0 1px 0 rgba(255, 232, 178, 0.16), 0 1px 2px rgba(0, 0, 0, 0.5);
 }
 
 .card-slot-actions-row .rz-build:hover {
-  background: linear-gradient(180deg, rgba(var(--accent-rgb), 0.36) 0%, rgba(var(--accent-rgb), 0.22) 100%);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--gold-primary) 42%, var(--bg-deep)) 0%,
+    color-mix(in srgb, var(--gold-primary) 29%, var(--bg-deep)) 100%
+  );
   border-color: var(--gold-primary);
   color: var(--text-main);
 }
@@ -1975,10 +2013,10 @@
 .btn-toggle-assembly-mode, .btn-exit-auto-shop {
   align-self: flex-start;
   height: 34px;
-  background: var(--bg-control);
-  border: 1px solid var(--border-main);
+  background: linear-gradient(180deg, var(--bg-hover) 0%, var(--bg-control) 100%);
+  border: 1px solid color-mix(in srgb, var(--border-main) 82%, var(--text-muted) 18%);
   border-radius: 7px;
-  color: color-mix(in srgb, var(--text-main) 88%, var(--text-muted));
+  color: var(--text-main);
   font-family: var(--font-sans);
   font-weight: 500;
   font-size: 12.5px;
@@ -1989,6 +2027,7 @@
   align-items: center;
   gap: 7px;
   user-select: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 1px 2px rgba(0, 0, 0, 0.45);
 }
 
 .btn-toggle-assembly-mode:hover, .btn-exit-auto-shop:hover {

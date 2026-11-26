@@ -4,30 +4,30 @@
 
 :root {
   /* Premium Minimalist Desktop Obsidian & Gold Palette (Spec Section 4) */
-  --bg-deep: #0E0E0F;
-  --bg-secondary: #111112;
-  --bg-main: #111112;
-  --bg-surface: #161617;
-  --bg-card: #161617;
-  --bg-elevated: #1D1D1E;
-  --bg-card-hover: #1D1D1E;
-  --bg-card-header: #141415;
-  --bg-control: #232325;
-  --bg-btn: #232325;
-  --bg-hover: #2A2A2D;
-  --bg-btn-hover: #2A2A2D;
-  --bg-slot: #111112;
-  --bg-slot-hover: #18181A;
+  --bg-deep: #0C0C0D;
+  --bg-secondary: #0E0E0F;
+  --bg-main: #0D0D0E;
+  --bg-surface: #171717;
+  --bg-card: #171717;
+  --bg-elevated: #20201F;
+  --bg-card-hover: #20201F;
+  --bg-card-header: #121212;
+  --bg-control: #272726;
+  --bg-btn: #272726;
+  --bg-hover: #2F2F2E;
+  --bg-btn-hover: #2F2F2E;
+  --bg-slot: #141414;
+  --bg-slot-hover: #1B1B1B;
   --bg-overlay: rgba(0, 0, 0, 0.78);
 
   /* Champagne Gold Accents (Restrained 15% DS2 identity) */
-  --gold-primary: #CCA972;
-  --gold-light: #E2C99C;
-  --gold-bright: #EAD2A8;
-  --gold-dark: #8C734B;
-  --gold-border: rgba(204, 169, 114, 0.42);
-  --gold-border-bright: #CCA972;
-  --bg-active: #33291C;
+  --gold-primary: #D8B26E;
+  --gold-light: #EED7A6;
+  --gold-bright: #F5E2AA;
+  --gold-dark: #8F744A;
+  --gold-border: rgba(216, 178, 110, 0.50);
+  --gold-border-bright: #D8B26E;
+  --bg-active: #473A25;
 
   /* Semantic Status & Game Accents */
   --status-success: #83A88B;
@@ -49,20 +49,20 @@
   --crimson-dark: #6E322E;
 
   /* Typography Colors */
-  --text-main: #ECE6DC;
-  --text-muted: #A9A49B;
-  --text-dim: #79756E;
-  --text-gold: #E2C99C;
+  --text-main: #F1E8D8;
+  --text-muted: #B0AAA0;
+  --text-dim: #7E7A73;
+  --text-gold: #EED7A6;
 
   /* Borders, Surfaces & Shadows */
-  --border-main: #333336;
-  --border-strong: #333336;
-  --border-subtle: #242427;
-  --accent-rgb: 204, 169, 114;
-  --bg-header: #121213;
-  --bg-sidebar: #111112;
-  --bg-input: #111112;
-  --bg-modal: #161617;
+  --border-main: #353534;
+  --border-strong: #353534;
+  --border-subtle: #2A2A29;
+  --accent-rgb: 216, 178, 110;
+  --bg-header: #111111;
+  --bg-sidebar: #111212;
+  --bg-input: #141414;
+  --bg-modal: #171717;
   --bg-modal-chrome: #141414;
   --bg-body-top: #101010;
   --bg-body-bot: #101010;
@@ -81,8 +81,8 @@
 
   /* Font Families */
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-serif: 'Forum', 'Cinzel', Georgia, serif;
-  --font-display: 'Cinzel', 'Forum', Georgia, serif;
+  --font-serif: Georgia, 'Forum', 'Times New Roman', serif;
+  --font-display: Georgia, 'Cinzel', 'Forum', serif;
   --font-sc: 'Alegreya Sans SC', 'Inter', sans-serif;
 
   /* 4px Spatial & Motion Tokens */

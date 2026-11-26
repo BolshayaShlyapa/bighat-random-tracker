@@ -20,12 +20,12 @@ const TRACKER_PALETTES = {
     label: 'Obsidian & Gold — Обсидиан и шампанское (По умолчанию)',
     desc: 'Сдержанный, дорогой, практически монохромный дизайн. Отлично сочетается с оригинальным инвентарём.',
     swatches: [
-      { name: 'Фон', color: '#111112' },
-      { name: 'Панели', color: '#161617' },
-      { name: 'Кнопки', color: '#232325' },
-      { name: 'Границы', color: '#333336' },
-      { name: 'Акцент', color: '#CCA972' },
-      { name: 'Текст', color: '#ECE6DC' }
+      { name: 'Фон', color: '#0D0D0E' },
+      { name: 'Панели', color: '#171717' },
+      { name: 'Кнопки', color: '#272726' },
+      { name: 'Границы', color: '#353534' },
+      { name: 'Акцент', color: '#D8B26E' },
+      { name: 'Текст', color: '#F1E8D8' }
     ]
   },
   'midnight-brass': {
