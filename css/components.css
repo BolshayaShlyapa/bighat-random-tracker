@@ -1443,30 +1443,36 @@
   border-color: var(--text-main);
 }
 
-.status-box.status-box-gift.active {
-  background: var(--bg-active);
-  border-color: var(--gold-border);
-  color: var(--gold-light);
+.status-box.status-box-gift.active,
+.status-box.status-box-explored.active,
+.status-box.status-box-found.active,
+.status-box.status-box-found.active:hover {
+  background: color-mix(in srgb, var(--bg-elevated) 65%, var(--bg-control) 35%);
+  border-color: color-mix(in srgb, var(--border-main) 78%, var(--text-muted) 22%);
+  color: var(--text-main);
 }
 
-.status-box.status-box-gift.active .status-checkbox-ui {
-  background: var(--gold-bright);
-  border-color: var(--gold-bright);
-  color: #0E0E0E;
-  box-shadow: 0 0 8px rgba(var(--accent-rgb), 0.35);
+.status-box.status-box-gift.active:hover,
+.status-box.status-box-explored.active:hover {
+  background: var(--bg-hover);
+  border-color: color-mix(in srgb, var(--border-main) 60%, var(--text-main) 40%);
+  color: var(--text-main);
 }
 
-.status-box.status-box-explored.active {
-  background: rgba(131, 168, 139, 0.12);
-  border-color: rgba(131, 168, 139, 0.42);
-  color: #C3DEC8;
+.status-box.status-box-gift.active .status-glyph-svg,
+.status-box.status-box-found.active .status-glyph-svg,
+.status-box.status-box-explored.active .status-glyph-svg {
+  color: var(--text-main);
+  opacity: 0.95;
 }
 
-.status-box.status-box-explored.active .status-checkbox-ui {
-  background: #8FC49A;
-  border-color: #A7D6B1;
-  color: #0B140D;
-  box-shadow: 0 0 8px rgba(131, 168, 139, 0.35);
+.status-box.status-box-gift.active .status-checkbox-ui,
+.status-box.status-box-explored.active .status-checkbox-ui,
+.status-box.status-box-found.active .status-checkbox-ui {
+  background: color-mix(in srgb, var(--text-main) 92%, var(--gold-primary) 8%);
+  border-color: color-mix(in srgb, var(--text-main) 92%, var(--gold-primary) 8%);
+  color: #141210;
+  box-shadow: none;
 }
 
 .status-box.status-box-found {
@@ -1475,22 +1481,8 @@
 
 .status-box.status-box-found:hover {
   background: var(--bg-elevated);
-  border-color: var(--border-subtle);
-  color: var(--text-muted);
-}
-
-.status-box.status-box-found.active,
-.status-box.status-box-found.active:hover {
-  background: rgba(131, 168, 139, 0.12);
-  border-color: rgba(131, 168, 139, 0.42);
-  color: #C3DEC8;
-}
-
-.status-box.status-box-found.active .status-checkbox-ui {
-  background: #8FC49A;
-  border-color: #A7D6B1;
-  color: #0B140D;
-  box-shadow: 0 0 8px rgba(131, 168, 139, 0.35);
+  border-color: color-mix(in srgb, var(--border-main) 85%, var(--border-subtle));
+  color: color-mix(in srgb, var(--text-main) 88%, var(--text-muted));
 }
 
 .status-counter-badge {
