@@ -1501,23 +1501,6 @@
   flex-shrink: 0;
 }
 
-.status-box.status-box-important {
-  background: color-mix(in srgb, var(--bg-elevated) 90%, var(--text-main) 10%);
-  border-color: color-mix(in srgb, var(--border-main) 72%, var(--text-main) 28%);
-  color: color-mix(in srgb, var(--text-main) 88%, var(--text-muted));
-}
-
-.status-box.status-box-important .status-glyph-svg {
-  color: var(--text-main);
-  opacity: 0.86;
-}
-
-.status-box.status-box-important:hover {
-  background: color-mix(in srgb, var(--bg-hover) 84%, var(--text-main) 16%);
-  border-color: color-mix(in srgb, var(--border-main) 55%, var(--text-main) 45%);
-  color: var(--text-main);
-}
-
 .status-box.status-box-important.active {
   background: linear-gradient(
     180deg,
@@ -4843,44 +4826,3 @@ body.instruction-open .main-content {
   margin: auto;
 }
 #rz-busy::backdrop { background: var(--bg-overlay); backdrop-filter: blur(4px); }
-
-/* ==========================================================================
-   TRACKER PALETTE PICKER PREVIEW
-   ========================================================================== */
-.settings-palette-card {
-  gap: 10px;
-}
-.palette-preview-swatches {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 6px;
-}
-.palette-swatch {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  min-width: 0;
-}
-.palette-swatch-color {
-  width: 100%;
-  height: 22px;
-  border-radius: 3px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-}
-.palette-swatch-name {
-  font-size: 10.5px;
-  line-height: 1.15;
-  color: var(--text-muted);
-  text-align: center;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 100%;
-}
-.palette-preview-desc {
-  font-size: 12.5px;
-  line-height: 1.35;
-  color: var(--text-muted);
-}

@@ -201,46 +201,16 @@ try {
   await scaleInput.fill('64');
   await scaleInput.dispatchEvent('input');
   assert.equal(await page.locator('#rz-scale-value').innerText(), '64px');
-  // Test Tracker Palette default (Obsidian & Gold) + dropdown + persistence + legacy normalization
+  // Verify Obsidian & Gold default and absence of palette switcher in Settings
+  assert.equal(await page.locator('#select-tracker-palette').count(), 0);
   const defaultPaletteCheck = await page.evaluate(() => ({
     attr: document.documentElement.dataset.palette,
-    accent: getComputedStyle(document.documentElement).getPropertyValue('--gold-primary').trim().toLowerCase(),
-    selected: document.querySelector('#select-tracker-palette')?.value
+    accent: getComputedStyle(document.documentElement).getPropertyValue('--gold-primary').trim().toLowerCase()
   }));
   assert.equal(defaultPaletteCheck.attr, undefined);
   assert.equal(defaultPaletteCheck.accent, '#d8b26e');
-  assert.equal(defaultPaletteCheck.selected, 'default');
-
-  await page.locator('#select-tracker-palette').selectOption('classic-sapphire');
-  assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--gold-primary').trim().toLowerCase()), '#d4af37');
-
-  await page.locator('#select-tracker-palette').selectOption('slate-teal');
-  const tealCheck = await page.evaluate(() => ({
-    attr: document.documentElement.dataset.palette,
-    accent: getComputedStyle(document.documentElement).getPropertyValue('--gold-primary').trim().toLowerCase(),
-    swatches: document.querySelectorAll('#palette-preview-swatches .palette-swatch').length
-  }));
-  assert.equal(tealCheck.attr, 'slate-teal');
-  assert.equal(tealCheck.accent, '#79b5af');
-  assert.equal(tealCheck.swatches, 6);
   await page.locator('.btn-close-settings').click();
-  await page.reload();
-  await page.waitForSelector('.tracker-card');
-  await page.locator('.btn-close-help:visible').click({ timeout: 1000 }).catch(() => {});
-  assert.equal(await page.evaluate(() => document.documentElement.dataset.palette), 'slate-teal');
-  await page.locator('#btn-settings').click();
-  assert.equal(await page.locator('#select-tracker-palette').inputValue(), 'slate-teal');
-  await page.locator('#select-tracker-palette').selectOption('default');
-  assert.equal(await page.evaluate(() => document.documentElement.dataset.palette), undefined);
-  assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--gold-primary').trim().toLowerCase()), '#d8b26e');
-  // Legacy 'obsidian-gold' value normalizes to default
-  await page.evaluate(() => localStorage.setItem('bighat_tracker_palette', 'obsidian-gold'));
-  await page.reload();
-  await page.waitForSelector('.tracker-card');
-  await page.locator('.btn-close-help:visible').click({ timeout: 1000 }).catch(() => {});
-  assert.equal(await page.evaluate(() => document.documentElement.dataset.palette), undefined);
-  assert.equal(await page.evaluate(() => localStorage.getItem('bighat_tracker_palette')), 'default');
-  console.log('[PASS] Scenario 11: Obsidian & Gold default, shop icon scale slider, and Tracker Palette selector persist cleanly');
+  console.log('[PASS] Scenario 11: Obsidian & Gold default and shop icon scale slider verified');
 
   // Scenario 7: Melentia + category markers + double-click purchase toggle
   await melentiaCard.locator('.rz-build').click();
