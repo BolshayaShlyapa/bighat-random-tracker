@@ -1470,7 +1470,6 @@
   color: var(--bg-deep);
 }
 
-.status-toggle-pill,
 .status-counter-badge {
   display: inline-flex;
   align-items: center;
@@ -1487,22 +1486,41 @@
   flex-shrink: 0;
 }
 
+.status-box.status-box-important {
+  background: color-mix(in srgb, var(--bg-elevated) 90%, var(--text-main) 10%);
+  border-color: color-mix(in srgb, var(--border-main) 72%, var(--text-main) 28%);
+  color: color-mix(in srgb, var(--text-main) 88%, var(--text-muted));
+}
+
+.status-box.status-box-important .status-glyph-svg {
+  color: var(--text-main);
+  opacity: 0.86;
+}
+
+.status-box.status-box-important:hover {
+  background: color-mix(in srgb, var(--bg-hover) 84%, var(--text-main) 16%);
+  border-color: color-mix(in srgb, var(--border-main) 55%, var(--text-main) 45%);
+  color: var(--text-main);
+}
+
 .status-box.status-box-important.active {
-  background: var(--bg-active);
-  border-color: var(--gold-border);
-  color: var(--gold-light);
+  background: var(--text-main);
+  border-color: var(--text-main);
+  color: var(--bg-main);
+  font-weight: 600;
+}
+
+.status-box.status-box-important.active:hover {
+  background: var(--text-main);
+  border-color: var(--text-main);
+  color: var(--bg-main);
+  filter: brightness(1.07);
 }
 
 .status-box.status-box-important.active .status-glyph-svg {
-  fill: var(--gold-primary);
-  color: var(--gold-primary);
+  fill: var(--bg-main);
+  color: var(--bg-main);
   opacity: 1;
-}
-
-.status-box.status-box-important.active .status-toggle-pill {
-  background: rgba(var(--accent-rgb), 0.18);
-  border-color: rgba(var(--accent-rgb), 0.45);
-  color: var(--gold-light);
 }
 
 .status-box.status-ascetic:hover {

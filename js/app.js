@@ -1694,7 +1694,6 @@ class App {
               ${starSvg}
               <span class="status-control-label">Важный</span>
             </span>
-            <span class="status-toggle-pill">${s.isImportant ? 'Вкл' : 'Выкл'}</span>
           </button>
         </div>
       `;
@@ -1721,7 +1720,6 @@ class App {
               ${starSvg}
               <span class="status-control-label">Важный дроп</span>
             </span>
-            <span class="status-toggle-pill">${s.isImportant ? 'Вкл' : 'Выкл'}</span>
           </button>
         </div>
       `;
@@ -1745,7 +1743,6 @@ class App {
               ${starSvg}
               <span class="status-control-label">Важный лут</span>
             </span>
-            <span class="status-toggle-pill">${s.isImportant ? 'Вкл' : 'Выкл'}</span>
           </button>
         </div>
       `;
