@@ -1828,23 +1828,26 @@ class App {
           ` : `
             <div class="slot-empty-prompt">
               <div class="slot-empty-icon">
-                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
-                  <circle cx="12" cy="13" r="4"></circle>
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7"></path>
+                  <line x1="16" y1="5" x2="22" y2="5"></line>
+                  <line x1="19" y1="2" x2="19" y2="8"></line>
+                  <circle cx="9" cy="9" r="1.6"></circle>
+                  <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path>
                 </svg>
               </div>
               <div class="slot-empty-texts">
-                <span class="slot-empty-title">Слот для скриншота</span>
-                <span class="slot-paste-hint">Нажмите для выбора этого слота, а затем <span class="kbd-badge">Ctrl + V</span></span>
+                <span class="slot-empty-title">Добавить скриншот</span>
+                <span class="slot-paste-hint">Выберите слот и нажмите <span class="kbd-badge">Ctrl + V</span></span>
               </div>
               <div class="slot-empty-actions">
-                <button type="button" class="bighat-btn btn-xs btn-outline-gold btn-upload-slot">
-                  <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <button type="button" class="bighat-btn btn-upload-slot">
+                  <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M8 10V2.5"></path>
                     <path d="M5 5.5 8 2.5l3 3"></path>
                     <path d="M2.5 10.5v2a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-2"></path>
                   </svg>
-                  Загрузить файл
+                  Загрузить
                 </button>
                 ${index >= 3 ? `
                   <button type="button" class="btn-delete-empty-slot" title="Удалить добавленный слот" data-slot-id="${slot.id}" data-card-id="${card.id}" data-tab="${tab}">&times;</button>
