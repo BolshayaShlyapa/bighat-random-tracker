@@ -1079,7 +1079,11 @@ class App {
 
     if (!menu || !tabButtons.length) return;
 
-    const checkSvg = `<svg class="tab-filter-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3.5 8.5 6.5 11.5 12.5 4.5"></polyline></svg>`;
+    const FILTER_ICONS = {
+      all: `<svg class="tab-filter-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 5.5 8 2.5l5.5 3L8 8.5l-5.5-3Z"></path><path d="M2.5 8.5 8 11.5l5.5-3"></path><path d="M2.5 11.5 8 14.5l5.5-3"></path></svg>`,
+      open: `<svg class="tab-filter-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7.5" width="10" height="6" rx="1.5"></rect><path d="M5.5 7.5V5.2a2.5 2.5 0 0 1 4.8-.9"></path></svg>`,
+      closed: `<svg class="tab-filter-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7.5" width="10" height="6" rx="1.5"></rect><path d="M5.5 7.5V5.2a2.5 2.5 0 0 1 5 0v2.3"></path><circle cx="8" cy="10.5" r="0.6" fill="currentColor"></circle></svg>`
+    };
 
     let activeDrag = null;
     let suppressContextMenuUntil = 0;
@@ -1145,11 +1149,11 @@ class App {
         opt.classList.toggle('is-selected', isSelected);
         opt.setAttribute('aria-checked', isSelected ? 'true' : 'false');
         opt.innerHTML = `
-          <span class="tab-filter-option-label">${item.label}</span>
-          <span class="tab-filter-option-right">
-            <span class="tab-filter-count">${item.count}</span>
-            ${checkSvg}
+          <span class="tab-filter-option-left">
+            ${FILTER_ICONS[item.key] || ''}
+            <span class="tab-filter-option-label">${item.label}</span>
           </span>
+          <span class="tab-filter-count">${item.count}</span>
         `;
         menu.appendChild(opt);
       });
@@ -1166,7 +1170,6 @@ class App {
 
       menu.style.left = `${left}px`;
       menu.style.top = `${top}px`;
-      menu.style.setProperty('--caret-top', `${Math.round(btnCenterY - top)}px`);
       menu.style.visibility = '';
 
       let hoveredOption = null;
