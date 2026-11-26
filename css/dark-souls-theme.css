@@ -4,30 +4,30 @@
 
 :root {
   /* Premium Minimalist Desktop Obsidian & Gold Palette (Spec Section 4) */
-  --bg-deep: #101010;
-  --bg-secondary: #141414;
-  --bg-main: #141414;
-  --bg-surface: #181818;
-  --bg-card: #181818;
-  --bg-elevated: #202020;
-  --bg-card-hover: #202020;
-  --bg-card-header: #161616;
-  --bg-control: #252525;
-  --bg-btn: #252525;
-  --bg-hover: #2D2D2D;
-  --bg-btn-hover: #2D2D2D;
-  --bg-slot: #141414;
-  --bg-slot-hover: #1D1D1D;
-  --bg-overlay: rgba(0, 0, 0, 0.76);
+  --bg-deep: #0E0E0F;
+  --bg-secondary: #111112;
+  --bg-main: #111112;
+  --bg-surface: #161617;
+  --bg-card: #161617;
+  --bg-elevated: #1D1D1E;
+  --bg-card-hover: #1D1D1E;
+  --bg-card-header: #141415;
+  --bg-control: #232325;
+  --bg-btn: #232325;
+  --bg-hover: #2A2A2D;
+  --bg-btn-hover: #2A2A2D;
+  --bg-slot: #111112;
+  --bg-slot-hover: #18181A;
+  --bg-overlay: rgba(0, 0, 0, 0.78);
 
   /* Champagne Gold Accents (Restrained 15% DS2 identity) */
-  --gold-primary: #C5A572;
-  --gold-light: #DCC49A;
-  --gold-bright: #DCC49A;
+  --gold-primary: #CCA972;
+  --gold-light: #E2C99C;
+  --gold-bright: #EAD2A8;
   --gold-dark: #8C734B;
-  --gold-border: rgba(197, 165, 114, 0.34);
-  --gold-border-bright: #C5A572;
-  --bg-active: #30291F;
+  --gold-border: rgba(204, 169, 114, 0.42);
+  --gold-border-bright: #CCA972;
+  --bg-active: #33291C;
 
   /* Semantic Status & Game Accents */
   --status-success: #83A88B;
@@ -49,20 +49,20 @@
   --crimson-dark: #6E322E;
 
   /* Typography Colors */
-  --text-main: #E8E4DC;
-  --text-muted: #A3A09A;
-  --text-dim: #777570;
-  --text-gold: #DCC49A;
+  --text-main: #ECE6DC;
+  --text-muted: #A9A49B;
+  --text-dim: #79756E;
+  --text-gold: #E2C99C;
 
   /* Borders, Surfaces & Shadows */
-  --border-main: #353535;
-  --border-strong: #353535;
-  --border-subtle: #292929;
-  --accent-rgb: 197, 165, 114;
-  --bg-header: #141414;
-  --bg-sidebar: #141414;
-  --bg-input: #141414;
-  --bg-modal: #181818;
+  --border-main: #333336;
+  --border-strong: #333336;
+  --border-subtle: #242427;
+  --accent-rgb: 204, 169, 114;
+  --bg-header: #121213;
+  --bg-sidebar: #111112;
+  --bg-input: #111112;
+  --bg-modal: #161617;
   --bg-modal-chrome: #141414;
   --bg-body-top: #101010;
   --bg-body-bot: #101010;

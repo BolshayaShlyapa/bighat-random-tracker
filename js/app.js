@@ -20,12 +20,12 @@ const TRACKER_PALETTES = {
     label: 'Obsidian & Gold — Обсидиан и шампанское (По умолчанию)',
     desc: 'Сдержанный, дорогой, практически монохромный дизайн. Отлично сочетается с оригинальным инвентарём.',
     swatches: [
-      { name: 'Фон', color: '#101010' },
-      { name: 'Панели', color: '#181818' },
-      { name: 'Кнопки', color: '#252525' },
-      { name: 'Границы', color: '#353535' },
-      { name: 'Акцент', color: '#C5A572' },
-      { name: 'Текст', color: '#E8E4DC' }
+      { name: 'Фон', color: '#111112' },
+      { name: 'Панели', color: '#161617' },
+      { name: 'Кнопки', color: '#232325' },
+      { name: 'Границы', color: '#333336' },
+      { name: 'Акцент', color: '#CCA972' },
+      { name: 'Текст', color: '#ECE6DC' }
     ]
   },
   'midnight-brass': {
@@ -1838,7 +1838,14 @@ class App {
                 <span class="slot-paste-hint">Нажмите для выбора этого слота, а затем <span class="kbd-badge">Ctrl + V</span></span>
               </div>
               <div class="slot-empty-actions">
-                <button type="button" class="bighat-btn btn-xs btn-outline-gold btn-upload-slot">Загрузить файл</button>
+                <button type="button" class="bighat-btn btn-xs btn-outline-gold btn-upload-slot">
+                  <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M8 10V2.5"></path>
+                    <path d="M5 5.5 8 2.5l3 3"></path>
+                    <path d="M2.5 10.5v2a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-2"></path>
+                  </svg>
+                  Загрузить файл
+                </button>
                 ${index >= 3 ? `
                   <button type="button" class="btn-delete-empty-slot" title="Удалить добавленный слот" data-slot-id="${slot.id}" data-card-id="${card.id}" data-tab="${tab}">&times;</button>
                 ` : ''}
@@ -2033,13 +2040,18 @@ class App {
                 Назад
               </button>
             ` : `
-              ${supportsShop(card) && !(isAutoShop && shopItems.length > 0) ? '<button type="button" class="bighat-btn btn-outline-gold rz-build">Автоматически заполнить ассортимент</button>' : ''}
+              ${supportsShop(card) && !(isAutoShop && shopItems.length > 0) ? '<button type="button" class="bighat-btn btn-outline-gold rz-build"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 5.5A6 6 0 0 0 3.3 4.2"></path><path d="M2.5 2.5v3h3"></path><path d="M2.5 10.5A6 6 0 0 0 12.7 11.8"></path><path d="M13.5 13.5v-3h-3"></path></svg>Автоматически заполнить ассортимент</button>' : ''}
               ${isAutoShop ? `
                 <button type="button" class="btn-exit-auto-shop" data-card-id="${card.id}" data-tab="${tab}" title="Вернуться к обычным слотам скриншотов">
                   В обычные слоты
                 </button>
               ` : ''}
               <button type="button" class="btn-toggle-assembly-mode" data-card-id="${card.id}" data-tab="${tab}" title="Перейти в режим сборки всех вкладок на едином скриншоте">
+                <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="2" y="2.5" width="12" height="8.5" rx="1.5"></rect>
+                  <path d="M5.5 13.5h5"></path>
+                  <path d="M8 11v2.5"></path>
+                </svg>
                 В режим сборки скриншота
               </button>
             `}
