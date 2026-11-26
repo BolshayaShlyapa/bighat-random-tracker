@@ -1414,13 +1414,22 @@
   width: 16px;
   height: 16px;
   border-radius: 4px;
-  border: 1.5px solid var(--border-main);
-  background: var(--bg-deep);
+  border: 1.5px solid color-mix(in srgb, var(--text-muted) 68%, var(--border-main));
+  background: color-mix(in srgb, var(--bg-deep) 85%, #000 15%);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.55);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.status-checkbox-ui .status-check-svg {
+  stroke-width: 2.6;
+}
+
+.status-box.status-control-row:not(.status-box-found):hover .status-checkbox-ui {
+  border-color: var(--text-main);
 }
 
 .status-box.status-box-gift.active {
@@ -1430,9 +1439,10 @@
 }
 
 .status-box.status-box-gift.active .status-checkbox-ui {
-  background: var(--gold-primary);
-  border-color: var(--gold-primary);
-  color: var(--bg-deep);
+  background: var(--gold-bright);
+  border-color: var(--gold-bright);
+  color: #0E0E0E;
+  box-shadow: 0 0 8px rgba(var(--accent-rgb), 0.35);
 }
 
 .status-box.status-box-explored.active {
@@ -1442,9 +1452,10 @@
 }
 
 .status-box.status-box-explored.active .status-checkbox-ui {
-  background: var(--status-success);
-  border-color: var(--status-success);
-  color: var(--bg-deep);
+  background: #8FC49A;
+  border-color: #A7D6B1;
+  color: #0B140D;
+  box-shadow: 0 0 8px rgba(131, 168, 139, 0.35);
 }
 
 .status-box.status-box-found {
@@ -1465,9 +1476,10 @@
 }
 
 .status-box.status-box-found.active .status-checkbox-ui {
-  background: var(--status-success);
-  border-color: var(--status-success);
-  color: var(--bg-deep);
+  background: #8FC49A;
+  border-color: #A7D6B1;
+  color: #0B140D;
+  box-shadow: 0 0 8px rgba(131, 168, 139, 0.35);
 }
 
 .status-counter-badge {
