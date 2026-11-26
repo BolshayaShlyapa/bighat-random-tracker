@@ -276,6 +276,7 @@ class StorageService {
           card.isAutoShop = false;
           delete card.shopGeneration;
           delete card.shopLines;
+          delete card.assemblyReturnToAutoShop;
         }
       });
     }
@@ -399,6 +400,7 @@ class StorageService {
           card.shopItems = [];
           delete card.shopGeneration;
           delete card.shopLines;
+          delete card.assemblyReturnToAutoShop;
           card.isAssemblyMode = false;
           card.isAutoShop = false;
 
@@ -824,8 +826,17 @@ class StorageService {
     if (tab !== 'merchants') return false;
     const card = this.getCard(tab, cardId);
     if (!card) return false;
-    card.isAssemblyMode = forcedState !== undefined ? Boolean(forcedState) : !card.isAssemblyMode;
-    if (card.isAssemblyMode) card.isAutoShop = false;
+    const nextAssembly = forcedState !== undefined ? Boolean(forcedState) : !card.isAssemblyMode;
+    if (nextAssembly) {
+      card.assemblyReturnToAutoShop = Boolean(card.isAutoShop && Array.isArray(card.shopItems) && card.shopItems.length > 0);
+      card.isAssemblyMode = true;
+      card.isAutoShop = false;
+    } else {
+      const shouldReturnToAutoShop = Boolean(card.assemblyReturnToAutoShop && Array.isArray(card.shopItems) && card.shopItems.length > 0);
+      card.isAssemblyMode = false;
+      card.isAutoShop = shouldReturnToAutoShop;
+      delete card.assemblyReturnToAutoShop;
+    }
     if (!Array.isArray(card.assemblyBlocks)) {
       card.assemblyBlocks = [];
     }
@@ -839,6 +850,7 @@ class StorageService {
     if (!card) return false;
     card.isAutoShop = Boolean(enabled);
     if (card.isAutoShop) card.isAssemblyMode = false;
+    delete card.assemblyReturnToAutoShop;
     this.notify();
     return card.isAutoShop;
   }
@@ -851,6 +863,7 @@ class StorageService {
     card.isAutoShop = false;
     delete card.shopGeneration;
     delete card.shopLines;
+    delete card.assemblyReturnToAutoShop;
     this.notify();
     return true;
   }

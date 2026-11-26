@@ -410,20 +410,37 @@ try {
 
   // Scenario 15 & separation from manual screenshot assembly
   const countBeforeClear = await melentiaCard.locator('.rz-tile').count();
+  assert.equal(await melentiaCard.locator('.rz-build').count(), 0);
   await melentiaCard.locator('.btn-toggle-assembly-mode').click();
   await melentiaCard.locator('.assembly-canvas-container').waitFor();
   assert.equal(await melentiaCard.locator('.rz-tile').count(), 0);
-  await melentiaCard.locator('.rz-build').click();
+  assert.equal(await melentiaCard.locator('.card-slot-actions-row button').count(), 1);
+  assert.equal((await melentiaCard.locator('.card-slot-actions-row button').innerText()).trim(), 'Назад');
+  assert.equal(await melentiaCard.locator('.rz-build').count(), 0);
+  await melentiaCard.locator('.btn-toggle-assembly-mode').click();
   await melentiaCard.locator('.rz-tile').first().waitFor();
   assert.equal(await melentiaCard.locator('.rz-tile').count(), countBeforeClear);
+  assert.equal(await melentiaCard.locator('.rz-build').count(), 0);
   await page.evaluate(async id => {
     const { storage } = await import('/js/storage.js');
     storage.clearAutoShop('merchants', id);
   }, melentiaId);
   assert.equal(await melentiaCard.locator('.rz-tile').count(), 0);
+  assert.equal(await melentiaCard.locator('.rz-build').count(), 1);
+  await melentiaCard.locator('.btn-toggle-assembly-mode').click();
+  await melentiaCard.locator('.assembly-canvas-container').waitFor();
+  assert.equal(await melentiaCard.locator('.card-slot-actions-row button').count(), 1);
+  assert.equal((await melentiaCard.locator('.card-slot-actions-row button').innerText()).trim(), 'Назад');
+  assert.equal(await melentiaCard.locator('.rz-build').count(), 0);
+  await melentiaCard.locator('.btn-toggle-assembly-mode').click();
+  await melentiaCard.locator('.screenshot-slots-container').waitFor();
+  assert.equal(await melentiaCard.locator('.screenshot-slots-container').count(), 1);
+  assert.equal(await melentiaCard.locator('.rz-tile').count(), 0);
+  assert.equal(await melentiaCard.locator('.rz-build').count(), 1);
   await melentiaCard.locator('.rz-build').click();
   await melentiaCard.locator('.rz-tile').first().waitFor();
   assert.equal(await melentiaCard.locator('.rz-tile').count(), countBeforeClear);
+  assert.equal(await melentiaCard.locator('.rz-build').count(), 0);
   console.log('[PASS] Scenario 15: Dedicated auto-shop mode separates from manual assembly and restores cleanly');
 
   // Scenario 16: Export PNG

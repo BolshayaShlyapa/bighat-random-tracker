@@ -1749,15 +1749,21 @@ class App {
         ${tab === 'merchants' ? `
           <!-- Slot & Assembly Actions Row (Side-by-side buttons) -->
           <div class="card-slot-actions-row">
-            ${supportsShop(card) ? '<button type="button" class="bighat-btn btn-outline-gold rz-build">Автоматически заполнить ассортимент</button>' : ''}
-            ${isAutoShop ? `
-              <button type="button" class="btn-exit-auto-shop" data-card-id="${card.id}" data-tab="${tab}" title="Вернуться к обычным слотам скриншотов">
-                В обычные слоты
+            ${isAssembly ? `
+              <button type="button" class="btn-toggle-assembly-mode is-active" data-card-id="${card.id}" data-tab="${tab}" title="${card.assemblyReturnToAutoShop && shopItems.length > 0 ? 'Вернуться к ассортименту торговца' : 'Вернуться к обычным слотам'}">
+                Назад
               </button>
-            ` : ''}
-            <button type="button" class="btn-toggle-assembly-mode ${isAssembly ? 'is-active' : ''}" data-card-id="${card.id}" data-tab="${tab}" title="${isAssembly ? 'Вернуться к отдельным слотам' : 'Перейти в режим сборки всех вкладок на едином скриншоте'}">
-              ${isAssembly ? 'В обычные слоты' : 'В режим сборки скриншота'}
-            </button>
+            ` : `
+              ${supportsShop(card) && !(isAutoShop && shopItems.length > 0) ? '<button type="button" class="bighat-btn btn-outline-gold rz-build">Автоматически заполнить ассортимент</button>' : ''}
+              ${isAutoShop ? `
+                <button type="button" class="btn-exit-auto-shop" data-card-id="${card.id}" data-tab="${tab}" title="Вернуться к обычным слотам скриншотов">
+                  В обычные слоты
+                </button>
+              ` : ''}
+              <button type="button" class="btn-toggle-assembly-mode" data-card-id="${card.id}" data-tab="${tab}" title="Перейти в режим сборки всех вкладок на едином скриншоте">
+                В режим сборки скриншота
+              </button>
+            `}
           </div>
         ` : ''}
 
@@ -1941,7 +1947,11 @@ class App {
             }
           }, 40);
         } else {
-          pasteHandler.showToast('Переключено в обычные слоты', 'info');
+          const updatedCard = storage.getCard(tab, card.id);
+          pasteHandler.showToast(
+            updatedCard?.isAutoShop ? 'Возврат к ассортименту торговца' : 'Переключено в обычные слоты',
+            'info'
+          );
           pasteHandler.clearActiveTarget();
         }
       });

@@ -1741,12 +1741,6 @@
   background: var(--bg-hover);
 }
 
-.btn-toggle-assembly-mode.is-active {
-  background: var(--bg-active);
-  border-color: var(--gold-border);
-  color: var(--gold-light);
-}
-
 /* --------------------------------------------------------------------------
    SCREENSHOT ASSEMBLY MODE (Image Stitched Builder)
    -------------------------------------------------------------------------- */

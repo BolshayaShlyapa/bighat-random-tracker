@@ -91,7 +91,12 @@ try {
   assert.ok(initial.shopItems.length > 10);
   assert.equal(await card.locator('.rz-tile .assembly-block-right-actions').count(), 0);
   assert.equal(await card.locator('.assembly-paste-zone').count(), 0);
+  assert.equal(await card.locator('.rz-build').count(), 0);
+  await card.locator('.btn-exit-auto-shop').click();
+  assert.equal(await card.locator('.rz-build').count(), 1);
   await card.locator('.rz-build').click();
+  await card.locator('.rz-tile').first().waitFor();
+  assert.equal(await card.locator('.rz-build').count(), 0);
   assert.equal((await state()).shopItems.length, initial.shopItems.length);
   const download=page.waitForEvent('download');
   const columns=await card.locator('.rz-cat-items').first().evaluate(grid=>getComputedStyle(grid).gridTemplateColumns.split(' ').length);

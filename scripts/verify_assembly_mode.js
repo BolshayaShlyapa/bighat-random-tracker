@@ -51,12 +51,12 @@ async function verify() {
 
   let currentCard = await getCard();
 
-  // Verify button text changed to clean "В обычные слоты" (no emoji)
+  // Verify button text changed to clean "Назад" (no emoji)
   const updatedToggleBtn = await currentCard.$('.btn-toggle-assembly-mode');
   const updatedToggleText = (await updatedToggleBtn.innerText()).trim();
   console.log('Updated toggle button text:', updatedToggleText);
-  if (updatedToggleText !== 'В обычные слоты') {
-    throw new Error(`Expected button text to be "В обычные слоты", got "${updatedToggleText}"`);
+  if (updatedToggleText !== 'Назад') {
+    throw new Error(`Expected button text to be "Назад", got "${updatedToggleText}"`);
   }
 
   // Verify toolbar has no emojis
