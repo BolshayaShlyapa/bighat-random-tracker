@@ -118,6 +118,11 @@ class App {
   constructor() {
     this.currentTab = 'merchants';
     this.searchQuery = '';
+    this.tabFilters = {
+      merchants: 'all',
+      bosses: 'all',
+      locations: 'all'
+    };
     this.init();
   }
 
@@ -478,13 +483,12 @@ class App {
     const tabButtons = document.querySelectorAll('.tab-button');
     tabButtons.forEach(btn => {
       btn.addEventListener('click', () => {
-        tabButtons.forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        this.currentTab = btn.dataset.tab;
-        pasteHandler.clearActiveTarget();
+        this.setActiveTab(btn.dataset.tab);
         this.renderCurrentTab();
       });
     });
+
+    this.bindTabFilterMenu();
 
     // Search bar
     const searchInput = document.getElementById('search-input');
@@ -593,12 +597,17 @@ class App {
 
     const clearUiAfterRunReset = () => {
       pasteHandler.clearActiveTarget();
+      const hadActiveFilter = Object.values(this.tabFilters).some(v => v !== 'all');
+      this.tabFilters = { merchants: 'all', bosses: 'all', locations: 'all' };
+      this.updateTabFilterIndicators();
       const searchInput = document.getElementById('search-input');
       const searchClear = document.getElementById('search-clear');
       if (searchInput && searchInput.value) {
         searchInput.value = '';
         if (searchClear) searchClear.style.display = 'none';
         this.searchQuery = '';
+        this.renderCurrentTab();
+      } else if (hadActiveFilter) {
         this.renderCurrentTab();
       }
     };
@@ -1007,6 +1016,238 @@ class App {
     });
   }
 
+  setActiveTab(tab) {
+    const tabButtons = document.querySelectorAll('.tab-button');
+    tabButtons.forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    this.currentTab = tab;
+    pasteHandler.clearActiveTarget();
+  }
+
+  isCardOpened(card, tab) {
+    if (!card) return false;
+    if (tab === 'merchants') {
+      const hasSlotImg = (card.slots || []).some(slot => Boolean(slot.image));
+      const hasAssemblyImg = Array.isArray(card.assemblyBlocks) && card.assemblyBlocks.some(b => Boolean(b && b.image));
+      const hasAutoShopItems = Array.isArray(card.shopItems) && card.shopItems.length > 0;
+      return hasSlotImg || hasAssemblyImg || hasAutoShopItems;
+    }
+    if (tab === 'bosses') {
+      return Boolean(card.spawnedBoss && card.spawnedBoss.id && card.spawnedBoss.id !== 'unknown');
+    }
+    if (tab === 'locations') {
+      return (card.slots || []).some(slot => Boolean(slot.image));
+    }
+    return false;
+  }
+
+  updateTabFilterIndicators() {
+    document.querySelectorAll('.tab-button[data-tab]').forEach(btn => {
+      const tab = btn.dataset.tab;
+      const activeFilter = this.tabFilters[tab] || 'all';
+      btn.classList.toggle('has-active-filter', activeFilter !== 'all');
+    });
+
+    const badge = document.getElementById('toolbar-filter-badge');
+    if (badge) {
+      const currentFilter = this.tabFilters[this.currentTab] || 'all';
+      if (currentFilter === 'open') {
+        badge.textContent = 'Открытые ×';
+        badge.style.display = 'inline-flex';
+      } else if (currentFilter === 'closed') {
+        badge.textContent = 'Закрытые ×';
+        badge.style.display = 'inline-flex';
+      } else {
+        badge.textContent = '';
+        badge.style.display = 'none';
+      }
+    }
+  }
+
+  bindTabFilterMenu() {
+    const menu = document.getElementById('tab-filter-menu');
+    const tabButtons = document.querySelectorAll('.tab-button[data-tab]');
+    const filterBadge = document.getElementById('toolbar-filter-badge');
+
+    if (filterBadge) {
+      filterBadge.addEventListener('click', () => {
+        if ((this.tabFilters[this.currentTab] || 'all') !== 'all') {
+          this.tabFilters[this.currentTab] = 'all';
+          this.renderCurrentTab();
+        }
+      });
+    }
+
+    if (!menu || !tabButtons.length) return;
+
+    const checkSvg = `<svg class="tab-filter-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3.5 8.5 6.5 11.5 12.5 4.5"></polyline></svg>`;
+
+    let activeDrag = null;
+    let suppressContextMenuUntil = 0;
+
+    // Suppress native context menu during RMB hold-and-release and briefly after release
+    window.addEventListener('contextmenu', (e) => {
+      if (activeDrag || Date.now() < suppressContextMenuUntil) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }, true);
+
+    tabButtons.forEach(btn => {
+      btn.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+      });
+    });
+
+    const closeMenu = () => {
+      if (activeDrag) {
+        activeDrag.btn.classList.remove('is-filter-menu-target');
+        window.removeEventListener('mousemove', activeDrag.onMouseMove, true);
+        window.removeEventListener('mouseup', activeDrag.onMouseUp, true);
+        window.removeEventListener('keydown', activeDrag.onKeyDown, true);
+        window.removeEventListener('blur', activeDrag.onBlur);
+        activeDrag = null;
+      }
+      menu.classList.add('dropdown-hidden');
+      menu.style.visibility = '';
+      menu.querySelectorAll('.tab-filter-option.is-hovered').forEach(el => el.classList.remove('is-hovered'));
+      document.documentElement.classList.remove('tab-filter-menu-open');
+    };
+
+    const openForButton = (btn) => {
+      const targetTab = btn.dataset.tab;
+      if (!targetTab) return;
+
+      closeMenu();
+
+      const list = storage.data[targetTab] || [];
+      let openCount = 0;
+      for (const card of list) {
+        if (this.isCardOpened(card, targetTab)) openCount++;
+      }
+      const closedCount = list.length - openCount;
+      const currentFilter = this.tabFilters[targetTab] || 'all';
+
+      const options = [
+        { key: 'all', label: 'Все', count: list.length },
+        { key: 'open', label: 'Открытые', count: openCount },
+        { key: 'closed', label: 'Закрытые', count: closedCount }
+      ];
+
+      menu.innerHTML = '';
+
+      options.forEach(item => {
+        const opt = document.createElement('button');
+        opt.type = 'button';
+        opt.className = 'tab-filter-option';
+        opt.dataset.filter = item.key;
+        opt.setAttribute('role', 'menuitemradio');
+        const isSelected = currentFilter === item.key;
+        opt.classList.toggle('is-selected', isSelected);
+        opt.setAttribute('aria-checked', isSelected ? 'true' : 'false');
+        opt.innerHTML = `
+          <span class="tab-filter-option-label">${item.label}</span>
+          <span class="tab-filter-option-right">
+            <span class="tab-filter-count">${item.count}</span>
+            ${checkSvg}
+          </span>
+        `;
+        menu.appendChild(opt);
+      });
+
+      menu.style.visibility = 'hidden';
+      menu.classList.remove('dropdown-hidden');
+      document.documentElement.classList.add('tab-filter-menu-open');
+      btn.classList.add('is-filter-menu-target');
+
+      const menuHeight = menu.offsetHeight || 104;
+      const left = Math.round(btn.offsetLeft + btn.offsetWidth + 8);
+      const btnCenterY = btn.offsetTop + btn.offsetHeight / 2;
+      const top = Math.round(btnCenterY - menuHeight / 2);
+
+      menu.style.left = `${left}px`;
+      menu.style.top = `${top}px`;
+      menu.style.setProperty('--caret-top', `${Math.round(btnCenterY - top)}px`);
+      menu.style.visibility = '';
+
+      let hoveredOption = null;
+
+      const updateHoverAtPoint = (clientX, clientY) => {
+        const hit = document.elementFromPoint(clientX, clientY)?.closest?.('.tab-filter-option');
+        let nextHovered = (hit && menu.contains(hit)) ? hit : null;
+
+        if (!nextHovered) {
+          const zoom = parseFloat(document.documentElement.style.zoom) || 1;
+          const mRect = menu.getBoundingClientRect();
+          if (
+            clientX >= mRect.left - 2 * zoom &&
+            clientX <= mRect.right + 28 * zoom &&
+            clientY >= mRect.top - 6 * zoom &&
+            clientY <= mRect.bottom + 6 * zoom
+          ) {
+            let bestDist = Infinity;
+            menu.querySelectorAll('.tab-filter-option').forEach(opt => {
+              const r = opt.getBoundingClientRect();
+              const dist = Math.abs(clientY - (r.top + r.height / 2));
+              if (dist < bestDist) {
+                bestDist = dist;
+                nextHovered = opt;
+              }
+            });
+          }
+        }
+
+        if (nextHovered !== hoveredOption) {
+          if (hoveredOption) hoveredOption.classList.remove('is-hovered');
+          if (nextHovered) nextHovered.classList.add('is-hovered');
+          hoveredOption = nextHovered;
+        }
+        return hoveredOption;
+      };
+
+      const onMouseMove = (e) => {
+        updateHoverAtPoint(e.clientX, e.clientY);
+      };
+
+      const onMouseUp = (e) => {
+        if (e.button !== 2) return;
+        const chosen = updateHoverAtPoint(e.clientX, e.clientY) || hoveredOption;
+        const selectedFilter = chosen?.dataset?.filter;
+        suppressContextMenuUntil = Date.now() + 250;
+        closeMenu();
+        if (selectedFilter) {
+          this.tabFilters[targetTab] = selectedFilter;
+          this.setActiveTab(targetTab);
+          this.renderCurrentTab();
+        }
+      };
+
+      const onKeyDown = (e) => {
+        if (e.key === 'Escape') {
+          suppressContextMenuUntil = Date.now() + 250;
+          closeMenu();
+        }
+      };
+
+      const onBlur = () => {
+        closeMenu();
+      };
+
+      activeDrag = { btn, onMouseMove, onMouseUp, onKeyDown, onBlur };
+      window.addEventListener('mousemove', onMouseMove, true);
+      window.addEventListener('mouseup', onMouseUp, true);
+      window.addEventListener('keydown', onKeyDown, true);
+      window.addEventListener('blur', onBlur);
+    };
+
+    tabButtons.forEach(btn => {
+      btn.addEventListener('mousedown', (e) => {
+        if (e.button !== 2) return;
+        e.preventDefault();
+        openForButton(btn);
+      });
+    });
+  }
+
   // Quick Hints / Shortcuts Popover (replaces old top promo banner)
   bindMiniBanner() {
     const popover = document.getElementById('paste-instruction-banner');
@@ -1196,6 +1437,8 @@ class App {
 
     const list = storage.data[this.currentTab] || [];
     const rawQuery = (this.searchQuery || '').trim().toLowerCase();
+    const activeFilter = this.tabFilters[this.currentTab] || 'all';
+    this.updateTabFilterIndicators();
 
     const TAB_TITLES = {
       merchants: 'Торговцы',
@@ -1207,6 +1450,8 @@ class App {
 
     // Filter items
     const filtered = list.filter(card => {
+      if (activeFilter === 'open' && !this.isCardOpened(card, this.currentTab)) return false;
+      if (activeFilter === 'closed' && this.isCardOpened(card, this.currentTab)) return false;
       if (!rawQuery) return true;
 
       const isArenaSearch = /^(?:арена|arena)\b/i.test(rawQuery);
@@ -1293,18 +1538,40 @@ class App {
 
     const countEl = document.getElementById('toolbar-section-count');
     if (countEl) {
-      countEl.textContent = rawQuery ? `${filtered.length} из ${list.length}` : `${list.length}`;
+      countEl.textContent = (rawQuery || activeFilter !== 'all') ? `${filtered.length} из ${list.length}` : `${list.length}`;
     }
 
     if (filtered.length === 0) {
-      container.innerHTML = `
-        <div class="empty-state">
-          <img src="./assets/images/empty_search_hollow.png" alt="" class="empty-state-img">
-          <h3 class="empty-state-title">Ничего не найдено</h3>
-          <p class="empty-state-desc">По запросу «${query}» в текущей вкладке ничего нет.</p>
-          <button class="bighat-btn btn-secondary" onclick="document.getElementById('search-clear').click()">Сбросить поиск</button>
-        </div>
-      `;
+      detachShopTiles();
+      if (!rawQuery && activeFilter !== 'all') {
+        const emptyTitle = activeFilter === 'open' ? 'Нет открытых карточек' : 'Нет закрытых карточек';
+        const emptyDesc = activeFilter === 'open'
+          ? 'В этом разделе пока нет ни одной открытой карточки.'
+          : 'Все карточки в этом разделе уже открыты.';
+        container.innerHTML = `
+          <div class="empty-state">
+            <img src="./assets/images/empty_search_hollow.png" alt="" class="empty-state-img">
+            <h3 class="empty-state-title">${emptyTitle}</h3>
+            <p class="empty-state-desc">${emptyDesc}</p>
+            <button type="button" class="bighat-btn btn-secondary btn-reset-tab-filter">Показать все</button>
+          </div>
+        `;
+        container.querySelector('.btn-reset-tab-filter')?.addEventListener('click', () => {
+          this.tabFilters[this.currentTab] = 'all';
+          this.renderCurrentTab();
+        });
+      } else {
+        container.innerHTML = `
+          <div class="empty-state">
+            <img src="./assets/images/empty_search_hollow.png" alt="" class="empty-state-img">
+            <h3 class="empty-state-title">Ничего не найдено</h3>
+            <p class="empty-state-desc"></p>
+            <button type="button" class="bighat-btn btn-secondary" onclick="document.getElementById('search-clear').click()">Сбросить поиск</button>
+          </div>
+        `;
+        const descEl = container.querySelector('.empty-state-desc');
+        if (descEl) descEl.textContent = `По запросу «${rawQuery}» в текущей вкладке ничего нет.`;
+      }
       return;
     }
 

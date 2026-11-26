@@ -60,6 +60,7 @@
               <path d="M22 7v3a2 2 0 0 1-2 2a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7"></path>
             </svg>
             <span class="nav-item-label">Торговцы</span>
+            <span class="tab-filter-dot" aria-hidden="true"></span>
           </button>
           <button type="button" class="tab-button" data-tab="bosses" id="tab-btn-bosses" data-tooltip="Боссы" aria-label="Боссы">
             <svg class="nav-svg-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -73,6 +74,7 @@
               <line x1="3" y1="19" x2="5" y2="21"></line>
             </svg>
             <span class="nav-item-label">Боссы</span>
+            <span class="tab-filter-dot" aria-hidden="true"></span>
           </button>
           <button type="button" class="tab-button" data-tab="locations" id="tab-btn-locations" data-tooltip="Локации" aria-label="Локации">
             <svg class="nav-svg-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -80,7 +82,9 @@
               <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
             </svg>
             <span class="nav-item-label">Локации</span>
+            <span class="tab-filter-dot" aria-hidden="true"></span>
           </button>
+          <div class="tab-filter-menu dropdown-hidden" id="tab-filter-menu" role="menu" aria-label="Сортировка раздела"></div>
         </nav>
       </div>
 
@@ -125,6 +129,7 @@
           <div class="toolbar-left">
             <h1 class="toolbar-section-title" id="toolbar-section-title">Торговцы</h1>
             <span class="toolbar-section-count" id="toolbar-section-count"></span>
+            <button type="button" class="toolbar-filter-badge" id="toolbar-filter-badge" style="display:none;" title="Нажмите, чтобы показать все"></button>
           </div>
 
           <div class="toolbar-center">

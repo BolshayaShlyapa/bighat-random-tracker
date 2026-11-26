@@ -113,6 +113,7 @@
 }
 
 .sidebar-nav {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -274,6 +275,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 8px;
   width: 100%;
   padding: 0 1px;
   flex-shrink: 0;
@@ -295,6 +297,177 @@
 
 .toolbar-section-count:empty {
   display: none;
+}
+
+.toolbar-filter-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 8px;
+  background: color-mix(in srgb, var(--bg-control) 75%, rgba(var(--accent-rgb), 0.16));
+  border: 1px solid rgba(var(--accent-rgb), 0.38);
+  border-radius: 999px;
+  color: var(--gold-light);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.toolbar-filter-badge:hover {
+  background: color-mix(in srgb, var(--bg-control) 60%, rgba(var(--accent-rgb), 0.28));
+  border-color: var(--gold-border);
+}
+
+/* Sidebar Tab Active Filter Indicator & Hold-RMB Dropdown Menu */
+.tab-filter-dot {
+  display: none;
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold-primary);
+  box-shadow: 0 0 6px rgba(var(--accent-rgb), 0.55);
+  pointer-events: none;
+}
+
+.sidebar-nav .tab-button.has-active-filter .tab-filter-dot {
+  display: block;
+}
+
+.sidebar-nav .tab-button.is-filter-menu-target {
+  background: var(--bg-elevated);
+  border-color: rgba(var(--accent-rgb), 0.35);
+  color: var(--gold-light);
+}
+
+:root.tab-filter-menu-open .app-sidebar [data-tooltip]::after {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+@keyframes tab-filter-pop {
+  from {
+    opacity: 0;
+    transform: translateX(-5px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+.tab-filter-menu {
+  position: absolute;
+  z-index: 600;
+  min-width: 158px;
+  padding: 4px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-main);
+  border-radius: 10px;
+  box-shadow: var(--shadow-elevated);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  user-select: none;
+  overflow: visible;
+  transform-origin: left center;
+  animation: tab-filter-pop 110ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.tab-filter-menu::before {
+  content: '';
+  position: absolute;
+  left: -5px;
+  top: var(--caret-top, 50%);
+  width: 9px;
+  height: 9px;
+  background: var(--bg-elevated);
+  border-left: 1px solid var(--border-main);
+  border-bottom: 1px solid var(--border-main);
+  transform: translateY(-50%) rotate(45deg);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.tab-filter-menu.dropdown-hidden {
+  display: none !important;
+}
+
+.tab-filter-option {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 9px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 60ms ease, border-color 60ms ease, color 60ms ease;
+}
+
+.tab-filter-option.is-hovered,
+.tab-filter-option:hover {
+  background: var(--bg-control);
+  border-color: rgba(var(--accent-rgb), 0.25);
+  color: var(--text-main);
+}
+
+.tab-filter-option.is-selected {
+  background: color-mix(in srgb, var(--bg-control) 75%, rgba(var(--accent-rgb), 0.18));
+  border-color: rgba(var(--accent-rgb), 0.35);
+  color: var(--gold-light);
+}
+
+.tab-filter-option.is-selected.is-hovered {
+  background: color-mix(in srgb, var(--bg-control) 65%, rgba(var(--accent-rgb), 0.28));
+  border-color: rgba(var(--accent-rgb), 0.55);
+}
+
+.tab-filter-option-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.tab-filter-count {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.tab-filter-option.is-selected .tab-filter-count,
+.tab-filter-option.is-hovered .tab-filter-count {
+  color: var(--text-muted);
+}
+
+.tab-filter-check {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  color: var(--gold-primary);
+  opacity: 0;
+}
+
+.tab-filter-option.is-selected .tab-filter-check {
+  opacity: 1;
 }
 
 /* Raycast-Inspired Search Channel + Tierlist Quick Action */

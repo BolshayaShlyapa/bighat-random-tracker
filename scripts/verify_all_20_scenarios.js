@@ -484,6 +484,92 @@ try {
   assert.equal(await melentiaCard.locator('.rz-tile').count(), 27, 'Autofill after reset without new files must reuse previous generation');
   console.log('[PASS] New Run without new generation files resets run without auto-saving and preserves previous generation for autofill');
 
+  // Verify hold-RMB sidebar tab filter menu (Все / Открытые / Закрытые) on Merchants, Bosses, Locations
+  const holdRmbSelectFilter = async (tab, filterKey) => {
+    const tabBtn = page.locator(`#tab-btn-${tab}`);
+    const box = await tabBtn.boundingBox();
+    assert.ok(box, `Missing boundingBox for #tab-btn-${tab}`);
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down({ button: 'right' });
+    const menu = page.locator('#tab-filter-menu');
+    await menu.waitFor({ state: 'visible' });
+    await page.waitForTimeout(140);
+    const menuBox = await menu.boundingBox();
+    assert.ok(menuBox, `Missing boundingBox for #tab-filter-menu`);
+    assert.ok(
+      Math.abs((menuBox.y + menuBox.height / 2) - (box.y + box.height / 2)) <= 4,
+      `Menu vertical center mismatch for ${tab}: menu=${menuBox.y + menuBox.height / 2}, btn=${box.y + box.height / 2}`
+    );
+    assert.ok(
+      menuBox.x - (box.x + box.width) >= 0 && menuBox.x - (box.x + box.width) <= 20,
+      `Menu horizontal offset mismatch for ${tab}: gap=${menuBox.x - (box.x + box.width)}`
+    );
+    const opt = menu.locator(`.tab-filter-option[data-filter="${filterKey}"]`);
+    const optBox = await opt.boundingBox();
+    assert.ok(optBox, `Missing boundingBox for filter option ${filterKey}`);
+    await page.mouse.move(optBox.x + optBox.width / 2, optBox.y + optBox.height / 2);
+    await page.waitForFunction((f) => {
+      const el = document.querySelector(`#tab-filter-menu .tab-filter-option[data-filter="${f}"]`);
+      return Boolean(el && el.classList.contains('is-hovered'));
+    }, filterKey);
+    await page.mouse.up({ button: 'right' });
+    await menu.waitFor({ state: 'hidden' });
+  };
+
+  // Merchants: Melentia opened, rest closed (also verify alignment at zoom 1.25)
+  const totalMerchants = await page.locator('.tracker-card').count();
+  await page.evaluate(() => window.bigHatApp.applyUiScale('1.25', false));
+  await holdRmbSelectFilter('merchants', 'open');
+  await page.evaluate(() => window.bigHatApp.applyUiScale('1', false));
+  assert.equal(await page.locator('.tracker-card').count(), 1);
+  assert.equal(await page.locator('.tracker-card').first().getAttribute('data-card-id'), melentiaId);
+  await holdRmbSelectFilter('merchants', 'closed');
+  assert.equal(await page.locator('.tracker-card').count(), totalMerchants - 1);
+  await holdRmbSelectFilter('merchants', 'all');
+  assert.equal(await page.locator('.tracker-card').count(), totalMerchants);
+
+  // Bosses: spawnedBoss selected => Открытые === 1, Закрытые === total - 1
+  await page.locator('#tab-btn-bosses').click();
+  const totalBosses = await page.locator('.tracker-card').count();
+  const firstBossId = await page.locator('.tracker-card').first().getAttribute('data-card-id');
+  await page.evaluate(async (bossCardId) => {
+    const { storage } = await import('/js/storage.js');
+    storage.setSpawnedBoss(bossCardId, { id: 'last_giant', name: 'Последний гигант', category: 'Обычный' });
+  }, firstBossId);
+  await holdRmbSelectFilter('bosses', 'open');
+  assert.equal(await page.locator('.tracker-card').count(), 1);
+  assert.equal(await page.locator('.tracker-card').first().getAttribute('data-card-id'), firstBossId);
+  await holdRmbSelectFilter('bosses', 'closed');
+  assert.equal(await page.locator('.tracker-card').count(), totalBosses - 1);
+  await holdRmbSelectFilter('bosses', 'all');
+  assert.equal(await page.locator('.tracker-card').count(), totalBosses);
+  await page.evaluate(async (bossCardId) => {
+    const { storage } = await import('/js/storage.js');
+    storage.setSpawnedBoss(bossCardId, null);
+  }, firstBossId);
+
+  // Locations: screenshot inserted => Открытые === 1, Закрытые === total - 1
+  await page.locator('#tab-btn-locations').click();
+  const totalLocations = await page.locator('.tracker-card').count();
+  const firstLocId = await page.locator('.tracker-card').first().getAttribute('data-card-id');
+  await page.evaluate(async (locId) => {
+    const { storage } = await import('/js/storage.js');
+    storage.setSlotImage('locations', locId, 's1', 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
+  }, firstLocId);
+  await holdRmbSelectFilter('locations', 'open');
+  assert.equal(await page.locator('.tracker-card').count(), 1);
+  assert.equal(await page.locator('.tracker-card').first().getAttribute('data-card-id'), firstLocId);
+  await holdRmbSelectFilter('locations', 'closed');
+  assert.equal(await page.locator('.tracker-card').count(), totalLocations - 1);
+  await holdRmbSelectFilter('locations', 'all');
+  assert.equal(await page.locator('.tracker-card').count(), totalLocations);
+  await page.evaluate(async (locId) => {
+    const { storage } = await import('/js/storage.js');
+    storage.setSlotImage('locations', locId, 's1', null);
+  }, firstLocId);
+  await page.locator('#tab-btn-merchants').click();
+  console.log('[PASS] Hold-RMB sidebar filter menu (Все / Открытые / Закрытые) verified on all 3 tabs');
+
   const legacyReload = await page.evaluate(async data => (await import('/js/storage.js')).storage.loadRun(data), legacyRun);
   assert.ok(legacyReload.success);
   const restoredMelentia = await page.evaluate(async id => (await import('/js/storage.js')).storage.data.merchants.find(m => m.id === id), melentiaId);
