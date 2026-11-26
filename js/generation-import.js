@@ -212,11 +212,43 @@ export async function attachGenerationToCurrentRun() {
   return snapshot;
 }
 
-export async function startGeneration() {
+export async function loadNewerGenerationIfAvailable() {
+  if (!hasConfiguredGenerationFolders()) return null;
+  try {
+    const { time, sources } = await discover();
+    const seeds = await Promise.all([sources[0], sources[3]].map(async source => {
+      const header = await (await read(source, true)).text();
+      return header.match(/^#SEED[ \t]+(\d+)\s*$/m)?.[1] || 'не найден';
+    }));
+    const current = storage.data.randomizer;
+    let hasNewer = false;
+    if (current) {
+      const currentTime = new Date(current.generatedAt).getTime();
+      hasNewer = Boolean(
+        sources[0]?.name !== current.file ||
+        sources[3]?.name !== current.enemy ||
+        seeds[0] !== current.itemSeed ||
+        seeds[1] !== current.enemySeed ||
+        (Number.isFinite(currentTime) && time > currentTime)
+      );
+    } else {
+      hasNewer = !(storage.data.generationHistory || []).some(
+        h => h.itemSeed === seeds[0] && h.enemySeed === seeds[1]
+      );
+    }
+    if (!hasNewer) return null;
+    const { snapshot } = await loadGenerationSnapshot();
+    return snapshot;
+  } catch {
+    return null;
+  }
+}
+
+export async function startGeneration({ archive = false } = {}) {
   const {snapshot, history}=await loadGenerationSnapshot();
   if(history.some(h=>h.itemSeed===snapshot.itemSeed && h.enemySeed===snapshot.enemySeed))
     throw new Error('Эта генерация уже импортирована. Нового забега нет.');
-  await storage.startRun(snapshot);
+  await storage.startRun(snapshot, { archive });
   clearGenerationOutdated();
 }
 
@@ -257,7 +289,7 @@ export function bindGenerationSettings() {
     startGenBtn.disabled=true;
     busy?.showModal();
     try {
-      await startGeneration();
+      await startGeneration({ archive: true });
       el('rz-status').textContent='';
       el('settings-modal').classList.add('modal-hidden');
       window.dispatchEvent(new CustomEvent('bighat:generation-started'));

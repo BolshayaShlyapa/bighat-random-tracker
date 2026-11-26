@@ -442,6 +442,31 @@ try {
   await page.waitForSelector('.rz-tile');
   console.log('[PASS] Scenarios 13 & 14: Saved run reloaded with tiles');
 
+  await page.locator('.btn-close-help:visible').click({ timeout: 1000 }).catch(() => {});
+  const archivesBeforeReset = await page.evaluate(async () => (await import('/js/idb-storage.js')).idbStorage.runArchives());
+  await page.locator('#btn-new-run').click();
+  await page.waitForSelector('#confirm-modal:not(.modal-hidden)');
+  await page.locator('#confirm-btn-ok').click();
+  await page.waitForSelector('#confirm-modal.modal-hidden');
+  await page.waitForFunction(() => !document.querySelector('#btn-new-run')?.disabled && document.querySelectorAll('.rz-tile').length === 0);
+  const resetState = await page.evaluate(async () => {
+    const { storage } = await import('/js/storage.js');
+    const { idbStorage } = await import('/js/idb-storage.js');
+    return {
+      archives: (await idbStorage.runArchives()).length,
+      itemSeed: storage.data.randomizer?.itemSeed || '',
+      tiles: document.querySelectorAll('.rz-tile').length
+    };
+  });
+  assert.equal(resetState.archives, archivesBeforeReset.length, '#btn-new-run must not auto-save to archives');
+  assert.equal(resetState.itemSeed, '461494255511659', '#btn-new-run without new files must keep previous generation');
+  assert.equal(resetState.tiles, 0, 'All opened shop tiles must reset on New Run');
+  await melentiaCard.locator('.rz-build').click();
+  await melentiaCard.locator('.rz-tile').first().waitFor();
+  assert.equal(await page.locator('#settings-modal').evaluate(el => el.classList.contains('modal-hidden')), true, 'Autofill after reset without new files must NOT open Settings');
+  assert.equal(await melentiaCard.locator('.rz-tile').count(), 27, 'Autofill after reset without new files must reuse previous generation');
+  console.log('[PASS] New Run without new generation files resets run without auto-saving and preserves previous generation for autofill');
+
   const legacyReload = await page.evaluate(async data => (await import('/js/storage.js')).storage.loadRun(data), legacyRun);
   assert.ok(legacyReload.success);
   const restoredMelentia = await page.evaluate(async id => (await import('/js/storage.js')).storage.data.merchants.find(m => m.id === id), melentiaId);

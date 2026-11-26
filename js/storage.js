@@ -225,8 +225,8 @@ class StorageService {
     return initial;
   }
 
-  async startRun(snapshot) {
-    const backup=await this.prepareFullRunExport(true);
+  async startRun(snapshot, { archive = false } = {}) {
+    const backup = archive ? await this.prepareFullRunExport(true) : null;
     const next=this.freshRun();
     const history=[...(this.data.generationHistory || [])];
     for (const source of [this.data.randomizer,snapshot]) {
@@ -238,10 +238,12 @@ class StorageService {
     next.randomizer=snapshot;
     next.seeds={items:snapshot?.itemSeed || '',enemies:snapshot?.enemySeed || ''};
     const serialized=JSON.stringify(next);
-    // Archive first. The current run has a single localStorage commit point.
-    await idbStorage.cacheRandomizer([['run/'+backup.savedAt+'/'+crypto.randomUUID(),backup]]);
-    await idbStorage.pruneRunArchives(10);
-    if (next.randomizer?.locations) {
+    if (backup) {
+      // Archive first. The current run has a single localStorage commit point.
+      await idbStorage.cacheRandomizer([['run/'+backup.savedAt+'/'+crypto.randomUUID(),backup]]);
+      await idbStorage.pruneRunArchives(10);
+    }
+    if (next.randomizer?.locations?.length) {
       await idbStorage.cacheRandomizer([['active-randomizer-locations', next.randomizer.locations]]);
     }
     this.saveData(next);
@@ -259,6 +261,11 @@ class StorageService {
   async attachRandomizer(snapshot) {
     this.data.randomizer = snapshot;
     this.data.seeds = { items: snapshot?.itemSeed || '', enemies: snapshot?.enemySeed || '' };
+    const history = [...(this.data.generationHistory || [])];
+    if (snapshot && !history.some(h => h.itemSeed === snapshot.itemSeed && h.enemySeed === snapshot.enemySeed)) {
+      history.push({ itemSeed: snapshot.itemSeed, enemySeed: snapshot.enemySeed, hashes: snapshot.hashes });
+    }
+    this.data.generationHistory = history;
     const mode = localStorage.getItem('bighat_randomizer_mode') || 'discovery';
     const nextGen = snapshot?.hashes?.[0];
     if (mode === 'discovery' && nextGen && Array.isArray(this.data.merchants)) {

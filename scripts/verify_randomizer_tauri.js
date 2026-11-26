@@ -249,6 +249,14 @@ async function verifyNextGeneration(page,source) {
   await writeFile(ambiguous,enemy);
   await attempt(/однозначной/);
   await rename(ambiguous,ambiguous+'.inactive');
+  const beforeNewRun = await page.evaluate(async () => {
+    const { storage } = await import('/js/storage.js');
+    const { idbStorage } = await import('/js/idb-storage.js');
+    return {
+      backup: await storage.prepareFullRunExport(),
+      archives: (await idbStorage.runArchives()).length
+    };
+  });
   await page.locator('#gen-status-block').click();
   await page.waitForFunction(() => document.getElementById('gen-status-block')?.dataset.genState === 'outdated');
   assert.equal(await page.locator('#btn-new-run').evaluate(el => el.classList.contains('btn-new-run-glow')), true);
@@ -258,14 +266,32 @@ async function verifyNextGeneration(page,source) {
   await page.waitForFunction(()=>document.querySelector('#seed-items').value==='461494255511660');
   await page.waitForFunction(() => !document.querySelector('#btn-new-run')?.disabled && document.getElementById('gen-status-block')?.dataset.genState === 'idle');
   assert.equal(await page.locator('#btn-new-run').evaluate(el => el.classList.contains('btn-new-run-glow')), false);
-  const result=await page.evaluate(async()=>{
-    const {storage}=await import('/js/storage.js'),{idbStorage}=await import('/js/idb-storage.js');
+
+  const afterFreshNewRun = await page.evaluate(async () => {
+    const { idbStorage } = await import('/js/idb-storage.js');
+    return (await idbStorage.runArchives()).length;
+  });
+  assert.equal(afterFreshNewRun, beforeNewRun.archives, '#btn-new-run must NOT auto-save to archives');
+
+  // Click New Run again WITHOUT generating new files -> keeps seed 461494255511660 and allows autofill without opening settings
+  await page.locator('#btn-new-run').click();
+  await page.waitForSelector('#confirm-modal:not(.modal-hidden)');
+  await page.locator('#confirm-btn-ok').click();
+  await page.waitForSelector('#confirm-modal.modal-hidden');
+  await page.waitForFunction(() => !document.querySelector('#btn-new-run')?.disabled && document.querySelector('#seed-items').value === '461494255511660');
+  const melentiaCard = page.locator('.tracker-card[data-card-id="m_staraya_torgovka_melentiya"]');
+  await melentiaCard.locator('.rz-build').click();
+  await melentiaCard.locator('.rz-tile').first().waitFor();
+  assert.equal(await page.locator('#settings-modal').evaluate(el => el.classList.contains('modal-hidden')), true);
+  assert.equal(await melentiaCard.locator('.rz-tile').count(), 27);
+
+  const result=await page.evaluate(async backup=>{
+    const {storage}=await import('/js/storage.js');
     const s=storage.data.randomizer,ring=s.shops['Merchant Hag Melentia'].find(e=>e.rowId===75400300);
-    const backup=await idbStorage.getRandomizer((await idbStorage.runArchives())[0]);
     const loaded=await storage.loadRun(backup);
     return {quantity:ring.quantity,price:ring.price,loaded:loaded.success,seed:storage.data.randomizer.itemSeed,
       tiles:storage.data.merchants.reduce((n,c)=>n+(c.shopItems?.length || 0),0)};
-  });
+  }, beforeNewRun.backup);
   assert.deepEqual(result,{quantity:2,price:5240,loaded:true,seed:'461494255511659',tiles:81});
   console.log('Restart, duplicate, new paired seed, ambiguous enemies, corrupt/stale/conflicting PARAM, archive restoration passed.');
 }

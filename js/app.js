@@ -3,7 +3,7 @@
  * Dark Souls 2: Scholar of the First Sin Randomizer
  */
 import { storage } from './storage.js';
-import { startGeneration, checkGenerationFreshness, isGenerationOutdated, clearGenerationOutdated } from './generation-import.js';
+import { startGeneration, checkGenerationFreshness, isGenerationOutdated, clearGenerationOutdated, hasConfiguredGenerationFolders, loadNewerGenerationIfAvailable } from './generation-import.js';
 import {initIntegration, supportsShop, previewShop, attachShopTiles, detachShopTiles, itemDescription, syncThumbTierStar} from './shop-integration.js';
 import {drawCard} from './shop-cards.js';
 import { getTierlistGroups, getActiveTierlistId, getActiveTierlist, setActiveTierlistId, subscribeTierlist } from './tierlists.js';
@@ -619,7 +619,7 @@ class App {
       });
     }
 
-    // New Run Button (imports newer detected generation when glowing, or resets run progress with confirmation)
+    // New Run Button (imports newer detected generation when available, or resets progress while keeping current generation)
     const newRunBtn = document.getElementById('btn-new-run');
     if (newRunBtn) {
       newRunBtn.addEventListener('click', async () => {
@@ -628,14 +628,14 @@ class App {
         const ok = await confirmDialog.confirm(hasFreshGen ? {
           title: 'НОВЫЙ ЗАБЕГ',
           message: 'Начать новый забег с новой генерацией?',
-          details: 'Текущий прогресс будет сброшен (и сохранён в архив), а в трекер сразу загрузятся актуальные файлы items и enemies.',
+          details: 'Все статусы, теги, заметки, скриншоты и открытые магазины будут сброшены, а в трекер загрузятся новые файлы items и enemies.',
           confirmText: 'Начать с новой генерацией',
           cancelText: 'Отмена',
           isDanger: false
         } : {
           title: 'НОВЫЙ ЗАБЕГ',
           message: 'Вы уверены, что хотите сбросить текущий забег?',
-          details: 'Все статусы, теги, заметки, скриншоты, магазины и сиды будут очищены. Предыдущий прогресс сохранится в архиве настроек.',
+          details: 'Все статусы, теги, заметки, скриншоты и открытые магазины будут сброшены. Если текущий прогресс нужен — сохраните его заранее кнопкой «Сохранить».',
           confirmText: 'Да, сбросить всё',
           cancelText: 'Отмена',
           isDanger: true
@@ -644,12 +644,18 @@ class App {
 
         const busy = document.getElementById('rz-busy');
         newRunBtn.disabled = true;
-        busy?.showModal();
+        const checkFolders = hasFreshGen || hasConfiguredGenerationFolders();
+        if (checkFolders) busy?.showModal();
+        let startedFresh = false;
+        const previousRandomizer = storage.data.randomizer || null;
         try {
           if (hasFreshGen) {
-            await startGeneration();
+            await startGeneration({ archive: false });
+            startedFresh = true;
           } else {
-            await storage.startRun(null);
+            const newerSnapshot = checkFolders ? await loadNewerGenerationIfAvailable() : null;
+            startedFresh = Boolean(newerSnapshot);
+            await storage.startRun(newerSnapshot || previousRandomizer, { archive: false });
             clearGenerationOutdated();
           }
         } catch (err) {
@@ -662,7 +668,11 @@ class App {
         }
         clearUiAfterRunReset();
         pasteHandler.showToast(
-          hasFreshGen ? 'Новый забег начат с актуальной генерацией.' : 'Прогресс сброшен. Новый забег готов.',
+          startedFresh
+            ? 'Новый забег начат с актуальной генерацией.'
+            : previousRandomizer
+              ? 'Прогресс сброшен. Текущая генерация оставлена для автозаполнения.'
+              : 'Прогресс сброшен. Новый забег готов.',
           'success'
         );
       });
