@@ -115,7 +115,12 @@ class ConfirmDialogService {
     const windowEl = this.modalEl.querySelector('.confirm-modal-window');
 
     if (titleEl) titleEl.textContent = title;
-    if (iconEl) iconEl.textContent = icon;
+    if (iconEl) {
+      iconEl.style.color = isDanger ? 'var(--status-danger)' : 'var(--gold-primary)';
+      iconEl.innerHTML = isDanger
+        ? `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>`
+        : `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="m9 12 2 2 4-4"></path></svg>`;
+    }
     if (msgEl) msgEl.textContent = message;
 
     if (detailsEl) {

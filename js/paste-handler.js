@@ -349,6 +349,7 @@ class PasteHandler {
     const toast = document.createElement('div');
     toast.className = `tracker-toast toast-${type}`;
     toast.innerHTML = `
+      <span class="toast-dot" aria-hidden="true"></span>
       <span class="toast-msg">${message}</span>
     `;
 

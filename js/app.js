@@ -613,8 +613,7 @@ class App {
             <div class="saved-run-info">
               <div class="saved-run-name" title="${run.filename}">${run.filename}</div>
               <div class="saved-run-meta">
-                ${dateStr ? `<span>📅 ${dateStr}</span>` : ''}
-                <span>📦 ${sizeStr}</span>
+                ${dateStr ? `<span>${dateStr}</span><span>·</span>` : ''}<span>${sizeStr}</span>
               </div>
             </div>
             <button type="button" class="bighat-btn btn-gold btn-run-item-load" title="Загрузить этот забег">Загрузить</button>
@@ -669,6 +668,12 @@ class App {
       if (backdrop) {
         backdrop.addEventListener('click', () => loadRunModal.classList.add('modal-hidden'));
       }
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !loadRunModal.classList.contains('modal-hidden')) {
+          loadRunModal.classList.add('modal-hidden');
+        }
+      });
 
       if (loadRunRefreshBtn) {
         loadRunRefreshBtn.addEventListener('click', () => refreshSavedRunsList());
@@ -1211,6 +1216,12 @@ class App {
       addCardModal.querySelector('.modal-close-btn').addEventListener('click', () => addCardModal.classList.add('modal-hidden'));
       addCardModal.querySelector('.btn-cancel-add-card').addEventListener('click', () => addCardModal.classList.add('modal-hidden'));
 
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !addCardModal.classList.contains('modal-hidden')) {
+          addCardModal.classList.add('modal-hidden');
+        }
+      });
+
       const form = document.getElementById('add-card-form');
       form.addEventListener('submit', (e) => {
         e.preventDefault();
@@ -1488,19 +1499,11 @@ class App {
         <circle cx="12" cy="10" r="3"></circle>
       </svg>`;
 
-    const lockClosedSvg = `
-      <svg class="status-lock-svg" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-      </svg>`;
-
-    const lockOpenSvg = `
-      <svg class="status-lock-svg lock-open" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <polyline points="20 6 9 17 4 12"></polyline>
-      </svg>`;
+    const makeLockGlyphSvg = (opened) => opened
+      ? `<svg class="status-glyph-svg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 9.6-2"></path></svg>`
+      : `<svg class="status-glyph-svg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>`;
 
     let isStateFound = false;
-    let foundLabelText = 'Найден';
     let foundTooltip = '';
     let statusControlsHtml = '';
 
@@ -1508,15 +1511,12 @@ class App {
       const s = card.status || {};
       isStateFound = this.isCardOpened(card, 'merchants');
       foundTooltip = isStateFound ? 'Торговец найден (есть данные или скриншот)' : 'Торговец не найден (загрузите скриншот или заполните ассортимент)';
-      const merchantFoundIconSvg = isStateFound
-        ? `<svg class="status-glyph-svg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 9.6-2"></path></svg>`
-        : `<svg class="status-glyph-svg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>`;
 
       statusControlsHtml = `
         <div class="status-indicators merchant-status-indicators">
           <div class="status-box status-control-row status-box-found ${isStateFound ? 'is-found active' : 'not-found'}" role="status" aria-label="${foundTooltip}" title="${foundTooltip}">
             <span class="status-control-left">
-              ${merchantFoundIconSvg}
+              ${makeLockGlyphSvg(isStateFound)}
               <span class="status-control-label">Найден</span>
             </span>
             <span class="status-checkbox-ui">${isStateFound ? checkSvg : ''}</span>
@@ -1539,7 +1539,6 @@ class App {
     } else if (tab === 'bosses') {
       const s = card.status || {};
       isStateFound = (card.slots || []).some(slot => Boolean(slot.image));
-      foundLabelText = 'Повержен';
       foundTooltip = isStateFound ? 'Босс повержен (скриншот загружен)' : 'Босс ещё не повержен (загрузите скриншот в карточку)';
 
       const asceticCount = typeof s.asceticCount === 'number' ? s.asceticCount : 0;
@@ -1547,6 +1546,13 @@ class App {
 
       statusControlsHtml = `
         <div class="status-indicators boss-status-indicators">
+          <div class="status-box status-control-row status-box-found ${isStateFound ? 'is-found active' : 'not-found'}" role="status" aria-label="${foundTooltip}" title="${foundTooltip}">
+            <span class="status-control-left">
+              ${makeLockGlyphSvg(isStateFound)}
+              <span class="status-control-label">Повержен</span>
+            </span>
+            <span class="status-checkbox-ui">${isStateFound ? checkSvg : ''}</span>
+          </div>
           <button type="button" class="status-box status-control-row status-ascetic ${isAsceticActive ? 'active' : ''}" aria-pressed="${isAsceticActive}" title="Уголь Вражды (+1 при нажатии, до +8, далее сброс)" data-status-key="asceticCount">
             <span class="status-control-left">
               ${flameSvg}
@@ -1565,11 +1571,17 @@ class App {
     } else {
       const s = card.status || {};
       isStateFound = (card.slots || []).some(slot => Boolean(slot.image));
-      foundLabelText = 'Жаждет угли';
       foundTooltip = isStateFound ? 'Жаждет угли (скриншот загружен)' : 'Жаждет угли (загрузите скриншот в карточку)';
 
       statusControlsHtml = `
         <div class="status-indicators location-status-indicators">
+          <div class="status-box status-control-row status-box-found ${isStateFound ? 'is-found active' : 'not-found'}" role="status" aria-label="${foundTooltip}" title="${foundTooltip}">
+            <span class="status-control-left">
+              ${makeLockGlyphSvg(isStateFound)}
+              <span class="status-control-label">Жаждет угли</span>
+            </span>
+            <span class="status-checkbox-ui">${isStateFound ? checkSvg : ''}</span>
+          </div>
           <button type="button" class="status-box status-control-row status-box-explored ${s.explored ? 'active' : ''}" role="checkbox" aria-checked="${Boolean(s.explored)}" title="Локация исследована (нажмите для отметки)" data-status-key="explored">
             <span class="status-control-left">
               ${mapPinSvg}
@@ -1587,13 +1599,6 @@ class App {
       `;
     }
 
-    const foundBadgeHtml = `
-      <div class="status-box status-found-badge ${isStateFound ? 'is-found active' : 'not-found'}" title="${foundTooltip}">
-        <span class="status-lock-icon">${isStateFound ? lockOpenSvg : lockClosedSvg}</span>
-        <span class="status-lock-text">${foundLabelText}</span>
-      </div>
-    `;
-
     // Right Column: Boss spawn selector row (specifically for Tab 2 Bosses wireframe)
     let bossSpawnRowHtml = '';
     if (tab === 'bosses') {
@@ -1601,14 +1606,14 @@ class App {
       const isKnown = b.id && b.id !== 'unknown';
       const isImg = b.icon && (b.icon.includes('/') || b.icon.endsWith('.jpg') || b.icon.endsWith('.png'));
       const unknownBossSvg = `
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="9"></circle>
           <path d="M9.5 9a2.5 2.5 0 0 1 4.9.8c0 1.6-2.4 2.1-2.4 3.6"></path>
           <circle cx="12" cy="17" r="0.6" fill="currentColor"></circle>
         </svg>`;
 
-      bossSpawnRowHtml = `
-        <div class="boss-spawn-banner ${isKnown ? 'has-spawned-boss' : ''}" data-card-id="${card.id}" title="${isKnown ? 'Нажмите, чтобы изменить заспавнившегося босса' : 'Нажмите, чтобы выбрать заспавнившегося босса'}">
+      bossSpawnRowHtml = isKnown ? `
+        <div class="boss-spawn-banner has-spawned-boss" data-card-id="${card.id}" title="Нажмите, чтобы изменить заспавнившегося босса">
           <div class="boss-spawn-left">
             <div class="boss-spawn-avatar">
               ${isImg ? `<img src="${b.icon}" alt="${b.name}" class="boss-spawn-avatar-img" />` : unknownBossSvg}
@@ -1616,17 +1621,28 @@ class App {
             <div class="boss-spawn-info">
               <span class="boss-spawn-label">Заспавнившийся босс</span>
               <strong class="boss-spawn-name">${b.name}</strong>
-              ${isKnown && b.resistances ? renderResistancesHtml(b.resistances) : `<span class="boss-spawn-cat">${b.category || ''}</span>`}
+              ${b.resistances ? renderResistancesHtml(b.resistances) : `<span class="boss-spawn-cat">${b.category || ''}</span>`}
             </div>
           </div>
-          ${isKnown ? `
-            <button type="button" class="btn-clear-spawned-boss" data-card-id="${card.id}" title="Сбросить босса (оставить область не исследованной)">
-              <svg class="clear-boss-cross-svg" viewBox="0 0 10 10" width="10" height="10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none">
-                <line x1="1.5" y1="1.5" x2="8.5" y2="8.5"></line>
-                <line x1="8.5" y1="1.5" x2="1.5" y2="8.5"></line>
-              </svg>
-            </button>
-          ` : ''}
+          <button type="button" class="btn-clear-spawned-boss" data-card-id="${card.id}" title="Сбросить босса (оставить область не исследованной)">
+            <svg class="clear-boss-cross-svg" viewBox="0 0 10 10" width="10" height="10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none">
+              <line x1="1.5" y1="1.5" x2="8.5" y2="8.5"></line>
+              <line x1="8.5" y1="1.5" x2="1.5" y2="8.5"></line>
+            </svg>
+          </button>
+        </div>
+      ` : `
+        <div class="boss-spawn-banner is-unexplored" data-card-id="${card.id}" title="Нажмите, чтобы выбрать заспавнившегося босса">
+          <div class="boss-spawn-left">
+            <div class="boss-spawn-avatar">
+              ${unknownBossSvg}
+            </div>
+            <div class="boss-spawn-info">
+              <span class="boss-spawn-title">Выбрать заспавнившегося босса</span>
+              <span class="boss-spawn-cat">Арена не исследована — нажмите для выбора</span>
+            </div>
+          </div>
+          <span class="boss-spawn-action-pill">Выбрать</span>
         </div>
       `;
     }
@@ -1764,11 +1780,6 @@ class App {
           <div class="char-portrait-stage">
             <img src="${card.avatar}" alt="${card.name}" class="card-avatar-img" onerror="this.src='./assets/images/bighat_logo.jpg'" />
             <div class="char-portrait-scrim" aria-hidden="true"></div>
-            ${tab !== 'merchants' ? `
-              <div class="char-portrait-top">
-                ${foundBadgeHtml}
-              </div>
-            ` : ''}
             <div class="char-portrait-overlay">
               <h4 class="card-entity-name" title="${card.name}">${card.name}</h4>
               <div class="char-role-meta" title="${roleMetaParts.join(' · ')}">${roleMetaParts.join(' · ')}</div>
@@ -1851,17 +1862,29 @@ class App {
             <!-- Next-Level Paste Target Drop Zone -->
             <div class="assembly-paste-zone ${assemblyBlocks.length === 0 ? 'is-empty-zone' : ''}" data-card-id="${card.id}" data-tab="${tab}">
               <div class="assembly-paste-zone-inner">
+                <div class="slot-empty-icon">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7"></path>
+                    <line x1="16" y1="5" x2="22" y2="5"></line>
+                    <line x1="19" y1="2" x2="19" y2="8"></line>
+                    <circle cx="9" cy="9" r="1.6"></circle>
+                    <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path>
+                  </svg>
+                </div>
                 <div class="assembly-paste-zone-info">
-                  <span class="assembly-paste-zone-title">
-                    Скопируйте вкладку магазина (<span class="kbd-badge">Win + Shift + S</span>) и нажмите <span class="kbd-badge">Ctrl + V</span> - скриншот добавится ниже
-                  </span>
+                  <span class="assembly-paste-zone-title">Добавить вкладку магазина</span>
                   <span class="assembly-paste-zone-sub">
-                    Нажмите сюда для активации или перетащите файл
+                    Скопируйте область (<span class="kbd-badge">Win + Shift + S</span>) и нажмите <span class="kbd-badge">Ctrl + V</span>
                   </span>
                 </div>
                 <div class="assembly-paste-zone-actions">
-                  <button type="button" class="bighat-btn btn-xs btn-outline-gold btn-assembly-upload-file" title="Загрузить скриншот из файла">
-                    Загрузить файл
+                  <button type="button" class="bighat-btn btn-upload-slot btn-assembly-upload-file" title="Загрузить скриншот из файла">
+                    <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M8 10V2.5"></path>
+                      <path d="M5 5.5 8 2.5l3 3"></path>
+                      <path d="M2.5 10.5v2a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-2"></path>
+                    </svg>
+                    Загрузить
                   </button>
                 </div>
               </div>

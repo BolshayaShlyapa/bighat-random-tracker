@@ -15,8 +15,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans+SC:wght@500;700&family=Cinzel:wght@600;700&family=Forum&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <!-- Stylesheets -->
-  <link rel="stylesheet" href="./css/dark-souls-theme.css?v=5">
-  <link rel="stylesheet" href="./css/components.css?v=87">
+  <link rel="stylesheet" href="./css/dark-souls-theme.css?v=6">
+  <link rel="stylesheet" href="./css/components.css?v=88">
 
   <!-- Restore persisted UI scale & sidebar state immediately to prevent flash -->
   <script>
@@ -450,14 +450,14 @@
                 <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
               </svg>
             </div>
-            <h3 class="modal-title">НАСТРОЙКИ</h3>
+            <h3 class="modal-title">Настройки</h3>
           </div>
           <button type="button" class="modal-close-btn" id="btn-close-settings-x" title="Закрыть">&times;</button>
         </div>
 
         <div class="settings-modal-body">
           <section class="rz-settings">
-            <h3>Randomizer Integration</h3>
+            <h3>Интеграция с рандомайзером</h3>
             <div>Cheatsheets <button id="rz-sheets" class="bighat-btn btn-xs">Выбрать папку…</button></div>
             <output id="rz-sheets-path"></output>
             <div>Параметры игры <button id="rz-params" class="bighat-btn btn-xs">Выбрать папку…</button></div>
@@ -578,8 +578,8 @@
       <div class="modal-window confirm-modal-window">
         <div class="modal-header">
           <div class="modal-title-group">
-            <span class="modal-rune" id="confirm-modal-rune">💀</span>
-            <h3 class="modal-title" id="confirm-modal-title">ПОДТВЕРЖДЕНИЕ</h3>
+            <span class="modal-rune" id="confirm-modal-rune" aria-hidden="true"></span>
+            <h3 class="modal-title" id="confirm-modal-title">Подтверждение</h3>
           </div>
           <button type="button" class="modal-close-btn" id="btn-close-confirm-x" title="Закрыть">&times;</button>
         </div>
@@ -606,6 +606,6 @@
     <button class="bighat-btn">Отмена</button>
     <button type="button" class="bighat-btn btn-gold" id="rz-apply">Применить</button></form></dialog>
   <dialog id="rz-busy" aria-label="Импорт генерации" oncancel="event.preventDefault()">Загрузка файлов генерации…</dialog>
-  <script type="module" src="./js/app.js?v=30"></script>
+  <script type="module" src="./js/app.js?v=31"></script>
 </body>
 </html>

@@ -300,7 +300,12 @@ class TagPicker {
         row.className = `tag-quick-custom-action ${this.focusedIndex === idx ? 'is-focused' : ''}`;
         row.dataset.itemIndex = idx;
         row.innerHTML = `
-          <span class="tag-quick-custom-icon">➕</span>
+          <span class="tag-quick-custom-icon" aria-hidden="true">
+            <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="8" y1="3" x2="8" y2="13"></line>
+              <line x1="3" y1="8" x2="13" y2="8"></line>
+            </svg>
+          </span>
           <span class="tag-quick-custom-label">Создать тег: <strong>«${this.escapeHtml(item.text)}»</strong></span>
           <span class="tag-quick-enter-hint">Enter</span>
         `;

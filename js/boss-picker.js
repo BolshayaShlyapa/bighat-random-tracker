@@ -21,14 +21,30 @@ class BossPicker {
       <div class="modal-window boss-picker-window">
         <div class="modal-header">
           <div class="modal-title-group">
-            <span class="modal-rune">❓</span>
-            <h3 class="modal-title">ВЫБЕРИТЕ ЗАСПАВНИВШЕГОСЯ БОССА</h3>
+            <span class="modal-rune" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"></polyline>
+                <line x1="13" y1="19" x2="19" y2="13"></line>
+                <line x1="16" y1="16" x2="20" y2="20"></line>
+                <line x1="19" y1="21" x2="21" y2="19"></line>
+                <polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"></polyline>
+                <line x1="5" y1="14" x2="9" y2="18"></line>
+                <line x1="7" y1="17" x2="4" y2="20"></line>
+                <line x1="3" y1="19" x2="5" y2="21"></line>
+              </svg>
+            </span>
+            <h3 class="modal-title">Выберите заспавнившегося босса</h3>
           </div>
           <button class="modal-close-btn" title="Закрыть">&times;</button>
         </div>
 
         <div class="boss-search-bar">
-          <span class="search-icon">&#128269;</span>
+          <span class="search-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </span>
           <input type="text" id="boss-filter-input" placeholder="Поиск босса (Дымный, Преследователь, Грешница...)" autocomplete="off">
           <button id="boss-filter-clear" class="btn-clear" style="display:none">&times;</button>
         </div>
@@ -84,7 +100,7 @@ class BossPicker {
     const card = storage.getCard('bosses', cardId);
     if (!card) return;
 
-    this.modalEl.querySelector('.modal-title').textContent = `КТО ЗАСПАВНИЛСЯ: ${card.name.toUpperCase()}`;
+    this.modalEl.querySelector('.modal-title').textContent = `Кто заспавнился: ${card.name}`;
     const filterInput = this.modalEl.querySelector('#boss-filter-input');
     filterInput.value = '';
     this.modalEl.querySelector('#boss-filter-clear').style.display = 'none';
