@@ -1447,6 +1447,29 @@
   color: var(--bg-deep);
 }
 
+.status-box.status-box-found {
+  cursor: default;
+}
+
+.status-box.status-box-found:hover {
+  background: var(--bg-elevated);
+  border-color: var(--border-subtle);
+  color: var(--text-muted);
+}
+
+.status-box.status-box-found.active,
+.status-box.status-box-found.active:hover {
+  background: rgba(131, 168, 139, 0.12);
+  border-color: rgba(131, 168, 139, 0.42);
+  color: #C3DEC8;
+}
+
+.status-box.status-box-found.active .status-checkbox-ui {
+  background: var(--status-success);
+  border-color: var(--status-success);
+  color: var(--bg-deep);
+}
+
 .status-toggle-pill,
 .status-counter-badge {
   display: inline-flex;

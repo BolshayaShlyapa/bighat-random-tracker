@@ -1667,11 +1667,21 @@ class App {
 
     if (tab === 'merchants') {
       const s = card.status || {};
-      isStateFound = (card.slots || []).some(slot => Boolean(slot.image)) || Boolean(card.isAutoShop && card.shopItems?.length);
+      isStateFound = this.isCardOpened(card, 'merchants');
       foundTooltip = isStateFound ? 'Торговец найден (есть данные или скриншот)' : 'Торговец не найден (загрузите скриншот или заполните ассортимент)';
+      const merchantFoundIconSvg = isStateFound
+        ? `<svg class="status-glyph-svg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 9.6-2"></path></svg>`
+        : `<svg class="status-glyph-svg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>`;
 
       statusControlsHtml = `
         <div class="status-indicators merchant-status-indicators">
+          <div class="status-box status-control-row status-box-found ${isStateFound ? 'is-found active' : 'not-found'}" role="status" aria-label="${foundTooltip}" title="${foundTooltip}">
+            <span class="status-control-left">
+              ${merchantFoundIconSvg}
+              <span class="status-control-label">Найден</span>
+            </span>
+            <span class="status-checkbox-ui">${isStateFound ? checkSvg : ''}</span>
+          </div>
           <button type="button" class="status-box status-control-row status-box-gift ${s.hasGift ? 'active' : ''}" role="checkbox" aria-checked="${Boolean(s.hasGift)}" title="Подарок получен от НПС (нажмите для отметки)" data-status-key="hasGift">
             <span class="status-control-left">
               ${giftSvg}
@@ -1908,9 +1918,11 @@ class App {
           <div class="char-portrait-stage">
             <img src="${card.avatar}" alt="${card.name}" class="card-avatar-img" onerror="this.src='./assets/images/bighat_logo.jpg'" />
             <div class="char-portrait-scrim" aria-hidden="true"></div>
-            <div class="char-portrait-top">
-              ${foundBadgeHtml}
-            </div>
+            ${tab !== 'merchants' ? `
+              <div class="char-portrait-top">
+                ${foundBadgeHtml}
+              </div>
+            ` : ''}
             <div class="char-portrait-overlay">
               <h4 class="card-entity-name" title="${card.name}">${card.name}</h4>
               <div class="char-role-meta" title="${roleMetaParts.join(' · ')}">${roleMetaParts.join(' · ')}</div>
