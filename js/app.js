@@ -14,6 +14,7 @@ import { bossPicker } from './boss-picker.js';
 import { lightbox } from './lightbox.js';
 import { confirmDialog } from './confirm-dialog.js';
 import { stitchAssemblyBlocks, downloadStitchedAssembly } from './assembly-stitcher.js';
+import { hasNpcGiftInfo, getNpcGiftData } from './npc-gifts.js';
 
 class App {
   constructor() {
@@ -1967,15 +1968,282 @@ class App {
     window.__TAURI__.core.invoke('set_cursor_position', { x, y }).catch(() => {});
   }
 
+  ensureGiftInfoPopover() {
+    if (this.giftInfoPopoverEl && document.body.contains(this.giftInfoPopoverEl)) {
+      return this.giftInfoPopoverEl;
+    }
+    const existing = document.getElementById('gift-info-popover');
+    if (existing) {
+      this.giftInfoPopoverEl = existing;
+      return existing;
+    }
+    const pop = document.createElement('div');
+    pop.id = 'gift-info-popover';
+    pop.className = 'gift-info-popover dropdown-hidden';
+    pop.setAttribute('role', 'tooltip');
+    pop.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(pop);
+    this.giftInfoPopoverEl = pop;
+    return pop;
+  }
+
+  positionGiftInfoPopover(triggerEl) {
+    const pop = this.ensureGiftInfoPopover();
+    if (!triggerEl || !pop || pop.classList.contains('dropdown-hidden')) return;
+
+    const zoom = parseFloat(document.documentElement.style.zoom) || parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
+    const rect = triggerEl.getBoundingClientRect();
+    const btnLeft = rect.left / zoom;
+    const btnTop = rect.top / zoom;
+    const btnBottom = rect.bottom / zoom;
+    const viewportW = window.innerWidth / zoom;
+    const viewportH = window.innerHeight / zoom;
+
+    const popW = pop.offsetWidth || 260;
+    const popH = pop.offsetHeight || 120;
+
+    let left = Math.max(12, Math.min(btnLeft, viewportW - popW - 12));
+    let top = btnBottom + 6;
+    if (top + popH > viewportH - 12 && btnTop - popH - 6 >= 12) {
+      top = btnTop - popH - 6;
+      pop.classList.add('open-upwards');
+    } else {
+      pop.classList.remove('open-upwards');
+      top = Math.max(12, Math.min(top, viewportH - popH - 12));
+    }
+
+    pop.style.left = `${Math.round(left)}px`;
+    pop.style.top = `${Math.round(top)}px`;
+  }
+
+  showGiftInfoPopover(triggerEl, cardId) {
+    const data = getNpcGiftData(cardId, storage.data.randomizer);
+    if (!data) return;
+
+    const pop = this.ensureGiftInfoPopover();
+    pop.replaceChildren();
+
+    const condSection = document.createElement('div');
+    condSection.className = 'gift-popover-section';
+    const condLabel = document.createElement('div');
+    condLabel.className = 'gift-popover-label';
+    condLabel.textContent = 'Условие получения';
+    const condText = document.createElement('div');
+    condText.className = 'gift-popover-condition';
+    condText.textContent = data.condition;
+    condSection.append(condLabel, condText);
+
+    const divider = document.createElement('div');
+    divider.className = 'gift-popover-divider';
+
+    const itemsSection = document.createElement('div');
+    itemsSection.className = 'gift-popover-section';
+    const itemsLabel = document.createElement('div');
+    itemsLabel.className = 'gift-popover-label';
+    itemsLabel.textContent = data.isMultiQuest ? 'Награды за квесты' : 'Подарок';
+    itemsSection.appendChild(itemsLabel);
+
+    if (data.groups.length > 0) {
+      const list = document.createElement('div');
+      list.className = 'gift-popover-items';
+
+      for (const group of data.groups) {
+        const container = group.label ? document.createElement('div') : list;
+        if (group.label) {
+          container.className = 'gift-popover-quest-group';
+          const qLabel = document.createElement('div');
+          qLabel.className = 'gift-popover-quest-label';
+          qLabel.textContent = group.label;
+          container.appendChild(qLabel);
+        }
+
+        for (const item of group.items) {
+          const row = document.createElement('div');
+          row.className = 'gift-popover-item';
+          const nameSpan = document.createElement('span');
+          nameSpan.className = 'gift-popover-item-name';
+          nameSpan.textContent = item.name;
+          const qtySpan = document.createElement('span');
+          qtySpan.className = 'gift-popover-item-qty';
+          qtySpan.textContent = `x${item.quantity}`;
+          row.append(nameSpan, qtySpan);
+          container.appendChild(row);
+        }
+
+        if (group.label) list.appendChild(container);
+      }
+
+      itemsSection.appendChild(list);
+    } else {
+      const empty = document.createElement('div');
+      empty.className = 'gift-popover-empty';
+      empty.textContent = data.hasGeneration
+        ? 'Данные о подарке не найдены в этой генерации'
+        : 'Импортируйте генерацию, чтобы увидеть предметы';
+      itemsSection.appendChild(empty);
+    }
+
+    pop.append(condSection, divider, itemsSection);
+    pop.style.visibility = 'hidden';
+    pop.classList.remove('dropdown-hidden');
+    pop.setAttribute('aria-hidden', 'false');
+    this.positionGiftInfoPopover(triggerEl);
+    pop.style.visibility = '';
+  }
+
+  hideGiftInfoPopover() {
+    if (!this.giftInfoPopoverEl) return;
+    this.giftInfoPopoverEl.classList.add('dropdown-hidden');
+    this.giftInfoPopoverEl.classList.remove('open-upwards');
+    this.giftInfoPopoverEl.setAttribute('aria-hidden', 'true');
+  }
+
   attachCardEventListeners(cardEl, card, tab) {
+    const canPeekGift = tab === 'merchants' && hasNpcGiftInfo(card.id);
+
     // Status checkboxes click
     cardEl.querySelectorAll('.status-box').forEach(box => {
       box.addEventListener('click', () => {
         const key = box.dataset.statusKey;
-        if (!key || key === 'isImportant') return;
+        if (!key || key === 'isImportant' || (key === 'hasGift' && canPeekGift)) return;
         storage.toggleStatus(tab, card.id, key);
       });
     });
+
+    // Gift button for the 17 specified NPCs: quick click toggles checkbox; hold LMB shows gift info popover & hides cursor
+    if (canPeekGift) {
+      const giftBtn = cardEl.querySelector('.status-box-gift');
+      if (giftBtn) {
+        const HOLD_DELAY_MS = 180;
+        let suppressNextClick = false;
+
+        giftBtn.addEventListener('mousedown', (e) => {
+          if (e.button !== 0) return;
+          e.preventDefault();
+          pasteHandler.clearActiveTarget();
+          document.documentElement.classList.add('is-gift-pressing');
+
+          let sessionActive = true;
+          let isPeeking = false;
+          let wasLocked = false;
+          let lockRequested = false;
+          let holdTimer = null;
+
+          const releaseLock = () => {
+            if (document.pointerLockElement) {
+              try {
+                document.exitPointerLock?.();
+              } catch (_) {}
+            }
+          };
+
+          const requestLock = () => {
+            if (!sessionActive || lockRequested || typeof giftBtn.requestPointerLock !== 'function') return;
+            lockRequested = true;
+            try {
+              const res = giftBtn.requestPointerLock();
+              if (res && typeof res.then === 'function') {
+                res.then(() => {
+                  if (!sessionActive && document.pointerLockElement === giftBtn) {
+                    releaseLock();
+                  }
+                }).catch(() => {
+                  lockRequested = false;
+                });
+              }
+            } catch (_) {
+              lockRequested = false;
+            }
+          };
+
+          const cleanup = () => {
+            sessionActive = false;
+            if (holdTimer) {
+              clearTimeout(holdTimer);
+              holdTimer = null;
+            }
+            document.documentElement.classList.remove('is-gift-pressing', 'is-gift-peeking');
+            giftBtn.classList.remove('is-gift-peeking');
+            this.hideGiftInfoPopover();
+            window.removeEventListener('mouseup', onMouseUp, true);
+            window.removeEventListener('keydown', onKeyDown, true);
+            window.removeEventListener('blur', onBlur);
+            window.removeEventListener('scroll', onScroll, true);
+            document.removeEventListener('pointerlockchange', onPointerLockChange);
+            releaseLock();
+          };
+
+          const enterPeekMode = () => {
+            if (!sessionActive || isPeeking) return;
+            isPeeking = true;
+            document.documentElement.classList.add('is-gift-peeking');
+            giftBtn.classList.add('is-gift-peeking');
+            this.showGiftInfoPopover(giftBtn, card.id);
+            requestLock();
+          };
+
+          const onPointerLockChange = () => {
+            if (document.pointerLockElement === giftBtn) {
+              wasLocked = true;
+              if (!sessionActive) {
+                releaseLock();
+              }
+            } else if (wasLocked && sessionActive) {
+              wasLocked = false;
+              cleanup();
+              suppressNextClick = true;
+              setTimeout(() => { suppressNextClick = false; }, 120);
+            }
+          };
+
+          const onMouseUp = (ev) => {
+            if (ev.button !== 0 || !sessionActive) return;
+            const wasPeeking = isPeeking;
+            cleanup();
+            suppressNextClick = true;
+            setTimeout(() => { suppressNextClick = false; }, 120);
+            if (!wasPeeking && giftBtn.contains(ev.target)) {
+              storage.toggleStatus(tab, card.id, 'hasGift');
+            }
+          };
+
+          const onKeyDown = (ev) => {
+            if (ev.key === 'Escape' && sessionActive) {
+              ev.preventDefault();
+              ev.stopPropagation();
+              cleanup();
+              suppressNextClick = true;
+              setTimeout(() => { suppressNextClick = false; }, 120);
+            }
+          };
+
+          const onBlur = () => {
+            if (sessionActive) cleanup();
+          };
+
+          const onScroll = () => {
+            if (sessionActive && isPeeking) {
+              this.positionGiftInfoPopover(giftBtn);
+            }
+          };
+
+          holdTimer = setTimeout(enterPeekMode, HOLD_DELAY_MS);
+          window.addEventListener('mouseup', onMouseUp, true);
+          window.addEventListener('keydown', onKeyDown, true);
+          window.addEventListener('blur', onBlur);
+          window.addEventListener('scroll', onScroll, true);
+          document.addEventListener('pointerlockchange', onPointerLockChange);
+        });
+
+        giftBtn.addEventListener('click', () => {
+          if (suppressNextClick) {
+            suppressNextClick = false;
+            return;
+          }
+          storage.toggleStatus(tab, card.id, 'hasGift');
+        });
+      }
+    }
 
     // Important button: quick click toggles plain Важный; hold & drag L/R picks tier (A-D)
     const importantBtn = cardEl.querySelector('.status-box-important');

@@ -53,9 +53,10 @@ self.onmessage = async ({data}) => {
     const locations=[];
     const lines=sheet.split(/\r?\n/);
     for(let i=1;i<lines.length-1;i++) {
-      const place=lines[i].match(/^\[([^\]]+)\]\s*(.*)$/), product=lines[i-1].match(/^(.+) x(\d+)$/);
-      if(place && product && lines[i+1].startsWith('Replaces ')) locations.push({
-        location:place[1],description:place[2].trim(),name:product[1],quantity:Number(product[2]),original:lines[i+1].slice(9)
+      const rawPrev=lines[i-1].trim(), rawCur=lines[i].trim(), rawNext=lines[i+1].trim();
+      const place=rawCur.match(/^\[([^\]]+)\]\s*(.*)$/), product=rawPrev.match(/^(.+?)\s+x(\d+)$/);
+      if(place && product && rawNext.startsWith('Replaces ')) locations.push({
+        location:place[1].trim(),description:place[2].trim(),name:product[1].trim(),quantity:Number(product[2]),original:rawNext.slice(9).trim()
       });
     }
     Object.assign(result, {file:file.name, enemy:enemy.name, itemSeed,enemySeed,bosses,locations,

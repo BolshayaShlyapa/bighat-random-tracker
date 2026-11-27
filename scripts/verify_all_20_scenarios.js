@@ -307,6 +307,76 @@ try {
   assert.equal(maughlinTiles, 54, `Expected 54 accurate Maughlin tiles, got ${maughlinTiles}`);
   assert.equal(await page.locator('.rz-tier-star').count(), 0, 'Default tierlist "Нет" must not show any stars');
 
+  // Verify Hold-LMB Gift Popover (condition + English randomized gifts) for the 17 specified NPCs and exclusion for others
+  const holdGiftAndInspect = async (cardId) => {
+    const giftBtn = page.locator(`.tracker-card[data-card-id="${cardId}"] .status-box-gift`);
+    await giftBtn.scrollIntoViewIfNeeded();
+    const box = await giftBtn.boundingBox();
+    assert.ok(box, `Missing boundingBox for .status-box-gift on ${cardId}`);
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down({ button: 'left' });
+    await page.waitForTimeout(250);
+    const duringHold = await page.evaluate(() => {
+      const pop = document.getElementById('gift-info-popover');
+      return {
+        peeking: document.documentElement.classList.contains('is-gift-peeking'),
+        visible: Boolean(pop && !pop.classList.contains('dropdown-hidden')),
+        text: pop ? pop.innerText : ''
+      };
+    });
+    await page.mouse.up({ button: 'left' });
+    await page.waitForTimeout(40);
+    const afterUp = await page.evaluate((id) => {
+      const pop = document.getElementById('gift-info-popover');
+      const card = document.querySelector(`.tracker-card[data-card-id="${id}"] .status-box-gift`);
+      return {
+        peeking: document.documentElement.classList.contains('is-gift-peeking'),
+        visible: Boolean(pop && !pop.classList.contains('dropdown-hidden')),
+        hasGiftActive: Boolean(card && card.classList.contains('active'))
+      };
+    }, cardId);
+    return { duringHold, afterUp };
+  };
+
+  const maughlinGift = await holdGiftAndInspect(maughlinId);
+  assert.equal(maughlinGift.duringHold.peeking, true, 'Holding Gift on Maughlin must hide cursor via is-gift-peeking');
+  assert.equal(maughlinGift.duringHold.visible, true, 'Holding Gift on Maughlin must show #gift-info-popover');
+  assert.match(maughlinGift.duringHold.text, /Потратить 15к душ, и быть без душ/);
+  assert.match(maughlinGift.duringHold.text, /Skeptic's Spice/);
+  assert.match(maughlinGift.duringHold.text, /x2/);
+  assert.equal(maughlinGift.afterUp.peeking, false, 'Releasing Gift must restore cursor');
+  assert.equal(maughlinGift.afterUp.visible, false, 'Releasing Gift must hide #gift-info-popover');
+  assert.equal(maughlinGift.afterUp.hasGiftActive, false, 'Hold-peek Gift must NOT toggle hasGift');
+
+  // Quick click toggles hasGift without opening #gift-info-popover
+  await maughlinCard.locator('.status-box-gift').click();
+  assert.equal(await maughlinCard.locator('.status-box-gift').evaluate(el => el.classList.contains('active')), true, 'Quick click must activate hasGift');
+  assert.equal(await page.evaluate(() => !document.getElementById('gift-info-popover')?.classList.contains('dropdown-hidden')), false);
+  await maughlinCard.locator('.status-box-gift').click();
+  assert.equal(await maughlinCard.locator('.status-box-gift').evaluate(el => el.classList.contains('active')), false, 'Second quick click must deactivate hasGift');
+
+  const melentiaGift = await holdGiftAndInspect(melentiaId);
+  assert.equal(melentiaGift.duringHold.visible, true);
+  assert.match(melentiaGift.duringHold.text, /Потратить 10к душ/);
+  assert.match(melentiaGift.duringHold.text, /Iron Greatarrow/);
+  assert.match(melentiaGift.duringHold.text, /x10/);
+  assert.match(melentiaGift.duringHold.text, /Dragon Charm/);
+  assert.match(melentiaGift.duringHold.text, /x3/);
+
+  const navlaanGift = await holdGiftAndInspect('m_korolevskiy_mag_navlaan');
+  assert.equal(navlaanGift.duringHold.visible, true);
+  assert.match(navlaanGift.duringHold.text, /Выполнить квесты с добычей предметов/);
+  assert.match(navlaanGift.duringHold.text, /1\. Лестница Гиллигана/);
+  assert.match(navlaanGift.duringHold.text, /Финальная награда/);
+  assert.match(navlaanGift.duringHold.text, /Old Ironclad Gauntlets/);
+  assert.match(navlaanGift.duringHold.text, /Flame Quartz Ring\+2/);
+  assert.match(navlaanGift.duringHold.text, /Lightning Bolt/);
+
+  const mcduffGift = await holdGiftAndInspect('m_makdaff_tverdaya_ruka');
+  assert.equal(mcduffGift.duringHold.peeking, false, 'Excluded NPC (McDuff) must NOT trigger is-gift-peeking');
+  assert.equal(mcduffGift.duringHold.visible, false, 'Excluded NPC (McDuff) must NOT open #gift-info-popover');
+  console.log('[PASS] Hold-LMB Gift Popover verified for specified NPCs (Maughlin, Melentia, Navlaan) and excluded for others (McDuff)');
+
   // Verify tierlist dropdown (Нет / Медийные личности -> BigHat / Комьюнити -> Community) and glowing Pickaxe star
   await page.locator('#btn-tierlist').click();
   await page.waitForSelector('#tierlist-dropdown-menu:not(.dropdown-hidden)');
