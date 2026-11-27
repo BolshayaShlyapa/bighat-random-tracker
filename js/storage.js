@@ -406,14 +406,14 @@ class StorageService {
 
           // 4. Сброс всех статусов
           if (tab === 'merchants') {
-            card.status = { hasGift: false, isImportant: false };
+            card.status = { hasGift: false, isImportant: false, importantTier: null };
           } else if (tab === 'bosses') {
-            card.status = { asceticCount: 0, isImportant: false };
+            card.status = { asceticCount: 0, isImportant: false, importantTier: null };
             card.spawnedBoss = { id: "unknown", name: "Не исследован (Нажмите для выбора)", icon: "❓", category: "Неизвестно" };
           } else if (tab === 'locations') {
-            card.status = { explored: false, isImportant: false };
+            card.status = { explored: false, isImportant: false, importantTier: null };
           } else {
-            card.status = { isImportant: false };
+            card.status = { isImportant: false, importantTier: null };
           }
         });
       }
@@ -765,6 +765,7 @@ class StorageService {
     if (statusKey === 'isImportant') {
       const nextVal = !card.status.isImportant;
       card.status.isImportant = nextVal;
+      card.status.importantTier = null;
       card.status.importantAt = nextVal ? Date.now() : 0;
     } else if (statusKey === 'asceticCount') {
       const current = typeof card.status.asceticCount === 'number' ? card.status.asceticCount : 0;
@@ -776,6 +777,24 @@ class StorageService {
     } else {
       card.status[statusKey] = true;
     }
+    this.notify();
+    return true;
+  }
+
+  // Set importance tier ('A' | 'B' | 'C' | 'D' | null) cleanly
+  setImportantTier(tab, cardId, tier) {
+    const card = this.getCard(tab, cardId);
+    if (!card) return false;
+    if (!card.status) card.status = {};
+
+    const normalized = ['A', 'B', 'C', 'D'].includes(tier) ? tier : null;
+    if (card.status.isImportant === true && (card.status.importantTier || null) === normalized) {
+      return false;
+    }
+
+    card.status.isImportant = true;
+    card.status.importantTier = normalized;
+    card.status.importantAt = Date.now();
     this.notify();
     return true;
   }

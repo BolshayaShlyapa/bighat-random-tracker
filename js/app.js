@@ -1375,14 +1375,18 @@ class App {
       }
     });
 
-    // Sort merchants, bosses, and locations: important items to the very top
+    // Sort merchants, bosses, and locations: A -> B -> C -> D -> plain Важный -> regular
     if (this.currentTab === 'merchants' || this.currentTab === 'bosses' || this.currentTab === 'locations') {
+      const TIER_ORDER = { A: 1, B: 2, C: 3, D: 4 };
+      const getPriorityRank = (c) => {
+        if (!c?.status?.isImportant) return 6;
+        return TIER_ORDER[c.status.importantTier] || 5;
+      };
       filtered.sort((a, b) => {
-        const aImp = Boolean(a.status?.isImportant);
-        const bImp = Boolean(b.status?.isImportant);
-        if (aImp && !bImp) return -1;
-        if (!aImp && bImp) return 1;
-        if (aImp && bImp) {
+        const rankA = getPriorityRank(a);
+        const rankB = getPriorityRank(b);
+        if (rankA !== rankB) return rankA - rankB;
+        if (rankA <= 5) {
           return (b.status?.importantAt || 0) - (a.status?.importantAt || 0);
         }
         return 0;
@@ -1503,6 +1507,24 @@ class App {
       ? `<svg class="status-glyph-svg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 9.6-2"></path></svg>`
       : `<svg class="status-glyph-svg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>`;
 
+    const renderImportantControlHtml = (statusObj, label) => {
+      const isImp = Boolean(statusObj?.isImportant);
+      const tier = isImp && ['A', 'B', 'C', 'D'].includes(statusObj?.importantTier) ? statusObj.importantTier : null;
+      const stripClass = isImp ? (tier ? 'has-tier' : 'is-enabled') : 'is-disabled';
+      const cellsHtml = ['A', 'B', 'C', 'D'].map(letter =>
+        `<span class="important-tier-cell ${tier === letter ? 'is-selected' : ''}" data-tier="${letter}">${letter}</span>`
+      ).join('');
+      return `
+        <button type="button" class="status-box status-control-row status-box-important ${isImp ? 'active' : ''}" aria-pressed="${isImp}" title="Клик — важный; зажмите и двигайте мышь влево/вправо для выбора тира (A–D)" data-status-key="isImportant" data-important-tier="${tier || ''}">
+          <span class="status-control-left">
+            ${starSvg}
+            <span class="status-control-label">${label}</span>
+          </span>
+          <span class="important-tier-strip ${stripClass}" aria-hidden="true">${cellsHtml}</span>
+        </button>
+      `;
+    };
+
     let isStateFound = false;
     let foundTooltip = '';
     let statusControlsHtml = '';
@@ -1528,12 +1550,7 @@ class App {
             </span>
             <span class="status-checkbox-ui">${s.hasGift ? checkSvg : ''}</span>
           </button>
-          <button type="button" class="status-box status-control-row status-box-important ${s.isImportant ? 'active' : ''}" aria-pressed="${Boolean(s.isImportant)}" title="Важный торговец (поднимает карточку вверх)" data-status-key="isImportant">
-            <span class="status-control-left">
-              ${starSvg}
-              <span class="status-control-label">Важный</span>
-            </span>
-          </button>
+          ${renderImportantControlHtml(s, 'Важный')}
         </div>
       `;
     } else if (tab === 'bosses') {
@@ -1560,12 +1577,7 @@ class App {
             </span>
             <span class="status-counter-badge">${isAsceticActive ? `+${asceticCount}` : '0'}</span>
           </button>
-          <button type="button" class="status-box status-control-row status-box-important ${s.isImportant ? 'active' : ''}" aria-pressed="${Boolean(s.isImportant)}" title="Важный дроп (поднимает арену вверх)" data-status-key="isImportant">
-            <span class="status-control-left">
-              ${starSvg}
-              <span class="status-control-label">Важный дроп</span>
-            </span>
-          </button>
+          ${renderImportantControlHtml(s, 'Важный дроп')}
         </div>
       `;
     } else {
@@ -1589,12 +1601,7 @@ class App {
             </span>
             <span class="status-checkbox-ui">${s.explored ? checkSvg : ''}</span>
           </button>
-          <button type="button" class="status-box status-control-row status-box-important ${s.isImportant ? 'active' : ''}" aria-pressed="${Boolean(s.isImportant)}" title="Важный лут (поднимает локацию вверх)" data-status-key="isImportant">
-            <span class="status-control-left">
-              ${starSvg}
-              <span class="status-control-label">Важный лут</span>
-            </span>
-          </button>
+          ${renderImportantControlHtml(s, 'Важный лут')}
         </div>
       `;
     }
@@ -1967,10 +1974,145 @@ class App {
     cardEl.querySelectorAll('.status-box').forEach(box => {
       box.addEventListener('click', () => {
         const key = box.dataset.statusKey;
-        if (!key) return;
+        if (!key || key === 'isImportant') return;
         storage.toggleStatus(tab, card.id, key);
       });
     });
+
+    // Important button: quick click toggles plain Важный; hold & drag L/R picks tier (A-D)
+    const importantBtn = cardEl.querySelector('.status-box-important');
+    if (importantBtn) {
+      const TIER_STEPS = [null, 'A', 'B', 'C', 'D'];
+      const HOLD_DELAY_MS = 180;
+      const DRAG_THRESHOLD_PX = 8;
+      const STEP_PX = 24;
+      let suppressNextClick = false;
+
+      const applyTierPreview = (tier) => {
+        importantBtn.classList.add('active', 'is-tier-scrubbing');
+        const strip = importantBtn.querySelector('.important-tier-strip');
+        if (!strip) return;
+        strip.classList.remove('is-disabled', 'is-enabled', 'has-tier');
+        strip.classList.add(tier ? 'has-tier' : 'is-enabled');
+        strip.querySelectorAll('.important-tier-cell').forEach(cell => {
+          cell.classList.toggle('is-selected', cell.dataset.tier === tier);
+        });
+      };
+
+      importantBtn.addEventListener('mousedown', (e) => {
+        if (e.button !== 0) return;
+        if (e.target.closest('.important-tier-strip')) {
+          e.preventDefault();
+          e.stopPropagation();
+          return;
+        }
+        e.preventDefault();
+
+        const wasImportant = Boolean(card.status?.isImportant);
+        const initialTier = wasImportant && ['A', 'B', 'C', 'D'].includes(card.status?.importantTier)
+          ? card.status.importantTier
+          : null;
+        const startIndex = Math.max(0, TIER_STEPS.indexOf(initialTier));
+        const startX = e.clientX;
+        const zoom = parseFloat(document.documentElement.style.zoom) || 1;
+
+        let isScrubbing = false;
+        let previewIndex = startIndex;
+        let holdTimer = null;
+
+        const enterScrubMode = () => {
+          if (isScrubbing) return;
+          isScrubbing = true;
+          document.documentElement.classList.add('is-important-tier-scrubbing');
+          applyTierPreview(TIER_STEPS[previewIndex]);
+        };
+
+        const cleanup = () => {
+          if (holdTimer) {
+            clearTimeout(holdTimer);
+            holdTimer = null;
+          }
+          document.documentElement.classList.remove('is-important-tier-scrubbing');
+          window.removeEventListener('mousemove', onMouseMove, true);
+          window.removeEventListener('mouseup', onMouseUp, true);
+          window.removeEventListener('keydown', onKeyDown, true);
+          window.removeEventListener('blur', onBlur);
+        };
+
+        const onMouseMove = (ev) => {
+          const dxCss = (ev.clientX - startX) / zoom;
+          if (!isScrubbing && Math.abs(dxCss) >= DRAG_THRESHOLD_PX) {
+            if (holdTimer) {
+              clearTimeout(holdTimer);
+              holdTimer = null;
+            }
+            enterScrubMode();
+          }
+          if (!isScrubbing) return;
+          const nextIndex = Math.max(0, Math.min(TIER_STEPS.length - 1, startIndex + Math.round(dxCss / STEP_PX)));
+          if (nextIndex !== previewIndex) {
+            previewIndex = nextIndex;
+            applyTierPreview(TIER_STEPS[previewIndex]);
+          }
+        };
+
+        const onMouseUp = (ev) => {
+          if (ev.button !== 0) return;
+          cleanup();
+          suppressNextClick = true;
+          setTimeout(() => { suppressNextClick = false; }, 120);
+
+          if (!isScrubbing) {
+            storage.toggleStatus(tab, card.id, 'isImportant');
+            this.scrollCardToTop(card.id);
+          } else {
+            const changed = storage.setImportantTier(tab, card.id, TIER_STEPS[previewIndex]);
+            if (changed) {
+              this.scrollCardToTop(card.id);
+            } else {
+              importantBtn.classList.remove('is-tier-scrubbing');
+              if (!wasImportant) this.renderCurrentTab();
+            }
+          }
+        };
+
+        const onKeyDown = (ev) => {
+          if (ev.key === 'Escape') {
+            ev.preventDefault();
+            ev.stopPropagation();
+            cleanup();
+            suppressNextClick = true;
+            setTimeout(() => { suppressNextClick = false; }, 120);
+            this.renderCurrentTab();
+          }
+        };
+
+        const onBlur = () => {
+          cleanup();
+          this.renderCurrentTab();
+        };
+
+        holdTimer = setTimeout(enterScrubMode, HOLD_DELAY_MS);
+        window.addEventListener('mousemove', onMouseMove, true);
+        window.addEventListener('mouseup', onMouseUp, true);
+        window.addEventListener('keydown', onKeyDown, true);
+        window.addEventListener('blur', onBlur);
+      });
+
+      importantBtn.addEventListener('click', (e) => {
+        if (e.target.closest('.important-tier-strip')) {
+          e.preventDefault();
+          e.stopPropagation();
+          return;
+        }
+        if (suppressNextClick) {
+          suppressNextClick = false;
+          return;
+        }
+        storage.toggleStatus(tab, card.id, 'isImportant');
+        this.scrollCardToTop(card.id);
+      });
+    }
 
     // Boss selector banner click (Wireframe 2)
     const bossBanner = cardEl.querySelector('.boss-spawn-banner');
