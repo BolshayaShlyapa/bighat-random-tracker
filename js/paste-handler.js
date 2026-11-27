@@ -44,7 +44,7 @@ class PasteHandler {
     document.querySelectorAll('.slot-active-target:not(.instruction-demo-slot)').forEach(el => {
       el.classList.remove('slot-active-target');
       const hint = el.querySelector('.slot-paste-hint');
-      if (hint) hint.innerHTML = 'Нажмите для выбора этого слота, а затем <span class="kbd-badge">Ctrl + V</span>';
+      if (hint) hint.innerHTML = 'Выберите слот и нажмите <span class="kbd-badge">Ctrl + V</span>';
     });
     document.querySelectorAll('.assembly-active-target').forEach(el => {
       el.classList.remove('assembly-active-target');

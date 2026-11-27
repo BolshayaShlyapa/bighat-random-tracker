@@ -1970,7 +1970,7 @@ class App {
   }
 
   moveCursorToImportantTarget(cardId, tier) {
-    if (!cardId || !['A', 'B', 'C', 'D'].includes(tier) || !document.hasFocus()) return;
+    if (!cardId || !document.hasFocus()) return;
     if (!window.__TAURI_INTERNALS__ || !window.__TAURI__?.core?.invoke) return;
     const escapedId = typeof CSS !== 'undefined' && typeof CSS.escape === 'function'
       ? CSS.escape(cardId)
@@ -1978,7 +1978,9 @@ class App {
     const cardEl = document.querySelector(`.tracker-card[data-card-id="${escapedId}"]`);
     if (!cardEl) return;
 
-    const targetEl = cardEl.querySelector(`.status-box-important .important-tier-cell[data-tier="${tier}"]`);
+    const targetEl = ['A', 'B', 'C', 'D'].includes(tier)
+      ? cardEl.querySelector(`.status-box-important .important-tier-cell[data-tier="${tier}"]`)
+      : cardEl.querySelector('.status-box-important .status-control-left');
     if (!targetEl) return;
 
     const rect = targetEl.getBoundingClientRect();
@@ -2027,6 +2029,8 @@ class App {
           return;
         }
         e.preventDefault();
+        pasteHandler.clearActiveTarget();
+        document.documentElement.classList.add('is-important-pressing');
 
         const wasImportant = Boolean(card.status?.isImportant);
         const initialTier = wasImportant && ['A', 'B', 'C', 'D'].includes(card.status?.importantTier)
@@ -2089,7 +2093,7 @@ class App {
             clearTimeout(holdTimer);
             holdTimer = null;
           }
-          document.documentElement.classList.remove('is-important-tier-scrubbing');
+          document.documentElement.classList.remove('is-important-pressing', 'is-important-tier-scrubbing');
           window.removeEventListener('mousemove', onMouseMove, true);
           window.removeEventListener('mouseup', onMouseUp, true);
           window.removeEventListener('keydown', onKeyDown, true);
@@ -2172,6 +2176,7 @@ class App {
           if (!wasScrubbing) {
             storage.toggleStatus(tab, card.id, 'isImportant');
             this.scrollCardToTop(card.id);
+            requestAnimationFrame(() => this.moveCursorToImportantTarget(card.id, null));
           } else {
             const chosenTier = TIER_STEPS[previewIndex];
             const changed = storage.setImportantTier(tab, card.id, chosenTier);
@@ -2182,46 +2187,44 @@ class App {
               if (!wasImportant) this.renderCurrentTab();
             }
 
-            if (['A', 'B', 'C', 'D'].includes(chosenTier)) {
-              const placeCursorAfterUnlock = () => {
-                const applyMove = () => this.moveCursorToImportantTarget(card.id, chosenTier);
-                const runMove = () => {
-                  requestAnimationFrame(() => {
-                    applyMove();
-                    let confirmTimer = null;
-                    const cancelConfirm = () => {
-                      if (confirmTimer) {
-                        clearTimeout(confirmTimer);
-                        confirmTimer = null;
-                      }
-                      window.removeEventListener('mousedown', cancelConfirm, true);
-                      window.removeEventListener('blur', cancelConfirm);
-                    };
-                    confirmTimer = setTimeout(() => {
-                      cancelConfirm();
-                      applyMove();
-                    }, 45);
-                    window.addEventListener('mousedown', cancelConfirm, true);
-                    window.addEventListener('blur', cancelConfirm);
-                  });
-                };
-                if (hadPointerLock && document.pointerLockElement) {
-                  let moved = false;
-                  const done = () => {
-                    if (moved) return;
-                    moved = true;
-                    document.removeEventListener('pointerlockchange', done);
-                    clearTimeout(fallbackTimer);
-                    runMove();
+            const placeCursorAfterUnlock = () => {
+              const applyMove = () => this.moveCursorToImportantTarget(card.id, chosenTier);
+              const runMove = () => {
+                requestAnimationFrame(() => {
+                  applyMove();
+                  let confirmTimer = null;
+                  const cancelConfirm = () => {
+                    if (confirmTimer) {
+                      clearTimeout(confirmTimer);
+                      confirmTimer = null;
+                    }
+                    window.removeEventListener('mousedown', cancelConfirm, true);
+                    window.removeEventListener('blur', cancelConfirm);
                   };
-                  const fallbackTimer = setTimeout(done, 60);
-                  document.addEventListener('pointerlockchange', done);
-                } else {
-                  runMove();
-                }
+                  confirmTimer = setTimeout(() => {
+                    cancelConfirm();
+                    applyMove();
+                  }, 45);
+                  window.addEventListener('mousedown', cancelConfirm, true);
+                  window.addEventListener('blur', cancelConfirm);
+                });
               };
-              placeCursorAfterUnlock();
-            }
+              if (hadPointerLock && document.pointerLockElement) {
+                let moved = false;
+                const done = () => {
+                  if (moved) return;
+                  moved = true;
+                  document.removeEventListener('pointerlockchange', done);
+                  clearTimeout(fallbackTimer);
+                  runMove();
+                };
+                const fallbackTimer = setTimeout(done, 60);
+                document.addEventListener('pointerlockchange', done);
+              } else {
+                runMove();
+              }
+            };
+            placeCursorAfterUnlock();
           }
         };
 

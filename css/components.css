@@ -1598,6 +1598,48 @@ html.is-important-tier-scrubbing * {
   cursor: none !important;
 }
 
+html.is-important-pressing .card-right-column,
+html.is-important-pressing .screenshot-slot,
+html.is-important-pressing .boss-spawn-banner,
+html.is-important-pressing .assembly-paste-zone,
+html.is-important-tier-scrubbing .card-right-column,
+html.is-important-tier-scrubbing .screenshot-slot,
+html.is-important-tier-scrubbing .boss-spawn-banner,
+html.is-important-tier-scrubbing .assembly-paste-zone {
+  pointer-events: none !important;
+}
+
+html.is-important-pressing .screenshot-slot:hover,
+html.is-important-tier-scrubbing .screenshot-slot:hover {
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--border-main) 88%, var(--text-dim) 12%);
+  background: var(--bg-slot);
+  box-shadow: none;
+}
+
+html.is-important-pressing .screenshot-slot.has-image:hover,
+html.is-important-tier-scrubbing .screenshot-slot.has-image:hover {
+  border-style: solid;
+  border-color: var(--border-strong);
+  background: var(--bg-deep);
+  box-shadow: none;
+}
+
+html.is-important-pressing .boss-spawn-banner.is-unexplored:hover,
+html.is-important-tier-scrubbing .boss-spawn-banner.is-unexplored:hover,
+html.is-important-pressing .assembly-paste-zone:hover,
+html.is-important-tier-scrubbing .assembly-paste-zone:hover {
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--border-main) 88%, var(--text-dim) 12%);
+  background: var(--bg-slot);
+}
+
+html.is-important-pressing .boss-spawn-banner.has-spawned-boss:hover,
+html.is-important-tier-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
+  border-color: rgba(var(--accent-rgb), 0.34);
+  background: linear-gradient(180deg, #1D1B18 0%, #161615 100%);
+}
+
 .status-box.status-box-important.active {
   background: linear-gradient(
     180deg,
