@@ -1,6 +1,27 @@
-use tauri::{LogicalSize, Manager};
+use tauri::{LogicalPosition, LogicalSize, Manager};
 mod generation;
 mod saves;
+
+#[tauri::command]
+fn set_cursor_position(window: tauri::WebviewWindow, x: f64, y: f64) -> Result<(), String> {
+    if !x.is_finite() || !y.is_finite() {
+        return Ok(());
+    }
+
+    let (max_w, max_h) = match (window.inner_size(), window.scale_factor()) {
+        (Ok(inner), Ok(scale)) => {
+            let s = scale.max(1.0);
+            ((inner.width as f64 / s).max(2.0), (inner.height as f64 / s).max(2.0))
+        }
+        (Err(e), _) | (_, Err(e)) => return Err(e.to_string()),
+    };
+
+    let clamped_x = x.clamp(1.0, (max_w - 1.0).max(1.0));
+    let clamped_y = y.clamp(1.0, (max_h - 1.0).max(1.0));
+    window
+        .set_cursor_position(LogicalPosition::new(clamped_x, clamped_y))
+        .map_err(|e| e.to_string())
+}
 
 #[tauri::command]
 fn set_window_min_size(window: tauri::WebviewWindow, width: f64, height: f64) {
@@ -34,7 +55,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             generation::choose_generation_directory, generation::list_generation_files, generation::read_generation_file,
             saves::save_run_file, saves::list_saved_runs, saves::read_saved_run,
-            set_window_min_size
+            set_window_min_size, set_cursor_position
         ])
         .plugin(tauri_plugin_single_instance::init(|app, _argv, _cwd| {
             // When another instance is launched, bring the existing window to the front

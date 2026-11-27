@@ -1969,6 +1969,26 @@ class App {
     targetCard.scrollIntoView({ block: 'start', behavior: 'instant' });
   }
 
+  moveCursorToImportantTarget(cardId, tier) {
+    if (!cardId || !['A', 'B', 'C', 'D'].includes(tier) || !document.hasFocus()) return;
+    if (!window.__TAURI_INTERNALS__ || !window.__TAURI__?.core?.invoke) return;
+    const escapedId = typeof CSS !== 'undefined' && typeof CSS.escape === 'function'
+      ? CSS.escape(cardId)
+      : String(cardId).replace(/"/g, '\\"');
+    const cardEl = document.querySelector(`.tracker-card[data-card-id="${escapedId}"]`);
+    if (!cardEl) return;
+
+    const targetEl = cardEl.querySelector(`.status-box-important .important-tier-cell[data-tier="${tier}"]`);
+    if (!targetEl) return;
+
+    const rect = targetEl.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+
+    const x = Math.round(rect.left + rect.width / 2);
+    const y = Math.round(rect.top + rect.height / 2);
+    window.__TAURI__.core.invoke('set_cursor_position', { x, y }).catch(() => {});
+  }
+
   attachCardEventListeners(cardEl, card, tab) {
     // Status checkboxes click
     cardEl.querySelectorAll('.status-box').forEach(box => {
@@ -2144,6 +2164,7 @@ class App {
         const onMouseUp = (ev) => {
           if (ev.button !== 0 || !sessionActive) return;
           const wasScrubbing = isScrubbing;
+          const hadPointerLock = Boolean(document.pointerLockElement);
           cleanup();
           suppressNextClick = true;
           setTimeout(() => { suppressNextClick = false; }, 120);
@@ -2152,12 +2173,54 @@ class App {
             storage.toggleStatus(tab, card.id, 'isImportant');
             this.scrollCardToTop(card.id);
           } else {
-            const changed = storage.setImportantTier(tab, card.id, TIER_STEPS[previewIndex]);
+            const chosenTier = TIER_STEPS[previewIndex];
+            const changed = storage.setImportantTier(tab, card.id, chosenTier);
             if (changed) {
               this.scrollCardToTop(card.id);
             } else {
               importantBtn.classList.remove('is-tier-scrubbing');
               if (!wasImportant) this.renderCurrentTab();
+            }
+
+            if (['A', 'B', 'C', 'D'].includes(chosenTier)) {
+              const placeCursorAfterUnlock = () => {
+                const applyMove = () => this.moveCursorToImportantTarget(card.id, chosenTier);
+                const runMove = () => {
+                  requestAnimationFrame(() => {
+                    applyMove();
+                    let confirmTimer = null;
+                    const cancelConfirm = () => {
+                      if (confirmTimer) {
+                        clearTimeout(confirmTimer);
+                        confirmTimer = null;
+                      }
+                      window.removeEventListener('mousedown', cancelConfirm, true);
+                      window.removeEventListener('blur', cancelConfirm);
+                    };
+                    confirmTimer = setTimeout(() => {
+                      cancelConfirm();
+                      applyMove();
+                    }, 45);
+                    window.addEventListener('mousedown', cancelConfirm, true);
+                    window.addEventListener('blur', cancelConfirm);
+                  });
+                };
+                if (hadPointerLock && document.pointerLockElement) {
+                  let moved = false;
+                  const done = () => {
+                    if (moved) return;
+                    moved = true;
+                    document.removeEventListener('pointerlockchange', done);
+                    clearTimeout(fallbackTimer);
+                    runMove();
+                  };
+                  const fallbackTimer = setTimeout(done, 60);
+                  document.addEventListener('pointerlockchange', done);
+                } else {
+                  runMove();
+                }
+              };
+              placeCursorAfterUnlock();
             }
           }
         };
