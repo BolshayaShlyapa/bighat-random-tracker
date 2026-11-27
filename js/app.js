@@ -5,6 +5,7 @@
 import { storage } from './storage.js';
 import { startGeneration, checkGenerationFreshness, isGenerationOutdated, clearGenerationOutdated, hasConfiguredGenerationFolders, loadNewerGenerationIfAvailable } from './generation-import.js';
 import {initIntegration, supportsShop, previewShop, attachShopTiles, detachShopTiles, itemDescription, syncThumbTierStar} from './shop-integration.js';
+import { SHOP_CATEGORIES, getItemCategory } from './randomizer-data.js';
 import {drawCard} from './shop-cards.js';
 import { getTierlistGroups, getActiveTierlistId, getActiveTierlist, setActiveTierlistId, subscribeTierlist } from './tierlists.js';
 import { TAG_CATEGORIES, PRESET_TAGS, LEGACY_TAG_MAP, DS2_BOSSES, renderResistancesHtml, renderLocationBadgesHtml, stemRussianWord } from './mock-data.js';
@@ -20,6 +21,9 @@ class App {
   constructor() {
     this.currentTab = 'merchants';
     this.searchQuery = '';
+    this.shopCategoryFilter = null;
+    this._lastEscapeAt = 0;
+    this._suppressSearchFocusClick = false;
     this.tabFilters = {
       merchants: 'all',
       bosses: 'all',
@@ -323,14 +327,16 @@ class App {
 
     searchInput.addEventListener('input', (e) => {
       this.searchQuery = e.target.value.toLowerCase().trim();
-      searchClear.style.display = this.searchQuery ? 'block' : 'none';
+      this.syncSearchCategoryUi();
       this.renderCurrentTab();
     });
 
-    searchClear.addEventListener('click', () => {
+    searchClear.addEventListener('click', (e) => {
+      e.stopPropagation();
       searchInput.value = '';
       this.searchQuery = '';
-      searchClear.style.display = 'none';
+      this.shopCategoryFilter = null;
+      this.syncSearchCategoryUi();
       this.renderCurrentTab();
       searchInput.focus();
     });
@@ -338,7 +344,11 @@ class App {
     const searchWrapper = document.querySelector('.search-wrapper');
     if (searchWrapper && searchInput) {
       searchWrapper.addEventListener('click', (e) => {
-        if (e.target !== searchClear) {
+        if (this._suppressSearchFocusClick) {
+          this._suppressSearchFocusClick = false;
+          return;
+        }
+        if (!e.target.closest('#search-clear, #search-category-chip, #search-category-menu')) {
           searchInput.focus();
         }
       });
@@ -348,7 +358,7 @@ class App {
           if (searchInput.value) {
             searchInput.value = '';
             this.searchQuery = '';
-            searchClear.style.display = 'none';
+            this.syncSearchCategoryUi();
             this.renderCurrentTab();
           } else {
             searchInput.blur();
@@ -356,6 +366,7 @@ class App {
         }
       });
     }
+    this.bindSearchCategoryPicker();
 
     // Reset Demo
     const resetBtn = document.getElementById('btn-reset-demo');
@@ -424,18 +435,21 @@ class App {
 
     const clearUiAfterRunReset = () => {
       pasteHandler.clearActiveTarget();
-      const hadActiveFilter = Object.values(this.tabFilters).some(v => v !== 'all');
+      const hadActiveFilter = Object.values(this.tabFilters).some(v => v !== 'all') || Boolean(this.shopCategoryFilter);
       this.tabFilters = { merchants: 'all', bosses: 'all', locations: 'all' };
+      this.shopCategoryFilter = null;
       this.updateTabFilterIndicators();
       const searchInput = document.getElementById('search-input');
-      const searchClear = document.getElementById('search-clear');
       if (searchInput && searchInput.value) {
         searchInput.value = '';
-        if (searchClear) searchClear.style.display = 'none';
         this.searchQuery = '';
+        this.syncSearchCategoryUi();
         this.renderCurrentTab();
-      } else if (hadActiveFilter) {
-        this.renderCurrentTab();
+      } else {
+        this.syncSearchCategoryUi();
+        if (hadActiveFilter) {
+          this.renderCurrentTab();
+        }
       }
     };
 
@@ -852,7 +866,353 @@ class App {
     const tabButtons = document.querySelectorAll('.tab-button');
     tabButtons.forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
     this.currentTab = tab;
+    this.syncSearchCategoryUi();
     pasteHandler.clearActiveTarget();
+  }
+
+  cardHasShopCategory(card, catId) {
+    if (!card || !catId || !card.isAutoShop || !Array.isArray(card.shopItems)) return false;
+    return card.shopItems.some(block => block?.shopEntry && getItemCategory(block.shopEntry).id === catId);
+  }
+
+  countMerchantsWithCategory(catId) {
+    const list = Array.isArray(storage.data?.merchants) ? storage.data.merchants : [];
+    let count = 0;
+    for (const card of list) {
+      if (this.cardHasShopCategory(card, catId)) count++;
+    }
+    return count;
+  }
+
+  syncSearchCategoryUi() {
+    const chip = document.getElementById('search-category-chip');
+    const searchClear = document.getElementById('search-clear');
+    const searchWrapper = document.querySelector('.search-wrapper');
+    const activeCat = (this.currentTab === 'merchants' && this.shopCategoryFilter)
+      ? SHOP_CATEGORIES.find(c => c.id === this.shopCategoryFilter) || null
+      : null;
+
+    if (chip) {
+      if (activeCat) {
+        const iconEl = chip.querySelector('.search-category-chip-icon');
+        const labelEl = chip.querySelector('.search-category-chip-label');
+        if (iconEl) iconEl.src = activeCat.icon;
+        if (labelEl) labelEl.textContent = activeCat.label;
+        chip.style.display = 'inline-flex';
+      } else {
+        chip.style.display = 'none';
+      }
+    }
+    if (searchWrapper) {
+      searchWrapper.classList.toggle('has-category-filter', Boolean(activeCat));
+    }
+    if (searchClear) {
+      searchClear.style.display = (this.searchQuery || activeCat) ? 'block' : 'none';
+    }
+  }
+
+  setShopCategoryFilter(catId, { scrollTop = false } = {}) {
+    this.shopCategoryFilter = catId || null;
+    this.syncSearchCategoryUi();
+    this.renderCurrentTab();
+    if (scrollTop) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+  }
+
+  hasBlockingOverlayOpen() {
+    const modalIds = ['help-modal', 'settings-modal', 'add-card-modal', 'load-run-modal', 'confirm-modal'];
+    for (const id of modalIds) {
+      const m = document.getElementById(id);
+      if (m && !m.classList.contains('modal-hidden')) return true;
+    }
+    if (!document.getElementById('boss-picker-modal')?.classList.contains('boss-modal-hidden')) return true;
+    if (!document.getElementById('bighat-lightbox-modal')?.classList.contains('lightbox-modal-hidden')) return true;
+    if (!document.getElementById('tag-quick-dropdown')?.classList.contains('tag-dropdown-hidden')) return true;
+    if (!document.getElementById('tierlist-dropdown-menu')?.classList.contains('dropdown-hidden')) return true;
+    if (!document.getElementById('tab-filter-menu')?.classList.contains('dropdown-hidden')) return true;
+    if (!document.getElementById('search-category-menu')?.classList.contains('dropdown-hidden')) return true;
+    const root = document.documentElement.classList;
+    return (
+      root.contains('is-important-tier-scrubbing') ||
+      root.contains('is-gift-peeking') ||
+      root.contains('is-search-cat-scrubbing') ||
+      root.contains('tab-filter-menu-open')
+    );
+  }
+
+  bindSearchCategoryPicker() {
+    const searchWrapper = document.querySelector('.search-wrapper');
+    const searchInput = document.getElementById('search-input');
+    const chip = document.getElementById('search-category-chip');
+    const menu = document.getElementById('search-category-menu');
+
+    if (chip) {
+      chip.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.setShopCategoryFilter(null);
+      });
+    }
+
+    // Double-Escape resets the active category filter without interfering with single-Escape overlays
+    window.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') {
+        this._lastEscapeAt = 0;
+        return;
+      }
+      if (this.currentTab !== 'merchants' || !this.shopCategoryFilter) return;
+      if (this.hasBlockingOverlayOpen()) {
+        this._lastEscapeAt = 0;
+        return;
+      }
+      const now = Date.now();
+      if (now - this._lastEscapeAt <= 450) {
+        e.preventDefault();
+        this._lastEscapeAt = 0;
+        this.setShopCategoryFilter(null);
+      } else {
+        this._lastEscapeAt = now;
+      }
+    });
+
+    if (!searchWrapper || !searchInput || !menu) return;
+
+    const pluralizeMerchants = (n) => {
+      const mod10 = n % 10;
+      const mod100 = n % 100;
+      if (mod10 === 1 && mod100 !== 11) return `${n} торговец`;
+      if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${n} торговца`;
+      return `${n} торговцев`;
+    };
+
+    const HOLD_DELAY_MS = 180;
+    const STEP_PX = 34;
+    const TEXT_DRAG_CANCEL_PX = 6;
+
+    searchWrapper.addEventListener('mousedown', (e) => {
+      if (e.button !== 0 || this.currentTab !== 'merchants') return;
+      if (e.target.closest('#search-clear, #search-category-chip, #search-category-menu')) return;
+
+      const startX = e.clientX;
+      const startY = e.clientY;
+      const zoom = parseFloat(document.documentElement.style.zoom) || 1;
+
+      let sessionActive = true;
+      let isScrubbing = false;
+      let previewIndex = 0;
+      let startIndex = 0;
+      let accumulatedDx = 0;
+      let lastClientX = e.clientX;
+      let wasLocked = false;
+      let lockRequested = false;
+      let justLocked = false;
+      let holdTimer = null;
+      let optionEls = [];
+      let titleEl = null;
+      let metaEl = null;
+
+      const buildMenu = () => {
+        menu.replaceChildren();
+        const grid = document.createElement('div');
+        grid.className = 'search-cat-grid';
+        optionEls = SHOP_CATEGORIES.map((cat) => {
+          const count = this.countMerchantsWithCategory(cat.id);
+          const opt = document.createElement('div');
+          opt.className = 'search-cat-option';
+          opt.dataset.categoryId = cat.id;
+          opt.setAttribute('role', 'menuitemradio');
+          opt.setAttribute('aria-label', cat.label);
+          if (count === 0) opt.classList.add('is-empty');
+          if (this.shopCategoryFilter === cat.id) opt.classList.add('is-active');
+          const img = document.createElement('img');
+          img.src = cat.icon;
+          img.alt = cat.label;
+          opt.appendChild(img);
+          grid.appendChild(opt);
+          return opt;
+        });
+
+        const footer = document.createElement('div');
+        footer.className = 'search-cat-footer';
+        titleEl = document.createElement('span');
+        titleEl.className = 'search-cat-title';
+        metaEl = document.createElement('span');
+        metaEl.className = 'search-cat-meta';
+        footer.append(titleEl, metaEl);
+        menu.append(grid, footer);
+      };
+
+      const applyPreview = (idx) => {
+        const cat = SHOP_CATEGORIES[idx];
+        if (!cat) return;
+        optionEls.forEach((opt, i) => {
+          opt.classList.toggle('is-hovered', i === idx);
+        });
+        if (titleEl) titleEl.textContent = cat.label;
+        if (metaEl) {
+          const count = this.countMerchantsWithCategory(cat.id);
+          metaEl.textContent = count > 0 ? pluralizeMerchants(count) : 'нет в открытых магазинах';
+        }
+      };
+
+      const releaseLock = () => {
+        if (document.pointerLockElement) {
+          try {
+            document.exitPointerLock?.();
+          } catch (_) {}
+        }
+      };
+
+      const requestLock = () => {
+        if (!sessionActive || lockRequested || typeof searchWrapper.requestPointerLock !== 'function') return;
+        lockRequested = true;
+        try {
+          const res = searchWrapper.requestPointerLock();
+          if (res && typeof res.then === 'function') {
+            res.then(() => {
+              if (!sessionActive && document.pointerLockElement === searchWrapper) {
+                releaseLock();
+              }
+            }).catch(() => {
+              lockRequested = false;
+            });
+          }
+        } catch (_) {
+          lockRequested = false;
+        }
+      };
+
+      const cleanup = () => {
+        sessionActive = false;
+        if (holdTimer) {
+          clearTimeout(holdTimer);
+          holdTimer = null;
+        }
+        document.documentElement.classList.remove('is-search-cat-scrubbing');
+        menu.classList.add('dropdown-hidden');
+        window.removeEventListener('mousemove', onMouseMove, true);
+        window.removeEventListener('mouseup', onMouseUp, true);
+        window.removeEventListener('keydown', onKeyDown, true);
+        window.removeEventListener('blur', onBlur);
+        document.removeEventListener('pointerlockchange', onPointerLockChange);
+        releaseLock();
+      };
+
+      const enterScrubMode = () => {
+        if (isScrubbing || !sessionActive) return;
+        isScrubbing = true;
+        searchInput.blur();
+        window.getSelection?.()?.removeAllRanges?.();
+        pasteHandler.clearActiveTarget();
+
+        buildMenu();
+        menu.style.visibility = 'hidden';
+        menu.classList.remove('dropdown-hidden');
+
+        if (this.shopCategoryFilter) {
+          startIndex = Math.max(0, SHOP_CATEGORIES.findIndex(c => c.id === this.shopCategoryFilter));
+        } else {
+          let bestIdx = 0;
+          let bestDist = Infinity;
+          optionEls.forEach((opt, i) => {
+            const r = opt.getBoundingClientRect();
+            const d = Math.abs(startX - (r.left + r.width / 2));
+            if (d < bestDist) {
+              bestDist = d;
+              bestIdx = i;
+            }
+          });
+          startIndex = bestIdx;
+        }
+
+        previewIndex = startIndex;
+        accumulatedDx = 0;
+        applyPreview(previewIndex);
+        menu.style.visibility = '';
+
+        document.documentElement.classList.add('is-search-cat-scrubbing');
+        requestLock();
+      };
+
+      const onPointerLockChange = () => {
+        if (document.pointerLockElement === searchWrapper) {
+          wasLocked = true;
+          justLocked = true;
+          if (!sessionActive) releaseLock();
+        } else if (wasLocked && sessionActive) {
+          wasLocked = false;
+          cleanup();
+        }
+      };
+
+      const onMouseMove = (ev) => {
+        if (!sessionActive) return;
+        if (!isScrubbing) {
+          if (searchInput.value.length > 0 && Math.hypot(ev.clientX - startX, ev.clientY - startY) >= TEXT_DRAG_CANCEL_PX) {
+            cleanup();
+            return;
+          }
+          lastClientX = ev.clientX;
+          return;
+        }
+
+        if (document.pointerLockElement === searchWrapper) {
+          const mx = ev.movementX || 0;
+          if (justLocked && Math.abs(mx) > 200) {
+            justLocked = false;
+            lastClientX = ev.clientX;
+            return;
+          }
+          justLocked = false;
+          accumulatedDx += mx / zoom;
+        } else {
+          accumulatedDx += (ev.clientX - lastClientX) / zoom;
+          requestLock();
+        }
+        lastClientX = ev.clientX;
+
+        const minDx = -(startIndex + 0.45) * STEP_PX;
+        const maxDx = (SHOP_CATEGORIES.length - 1 - startIndex + 0.45) * STEP_PX;
+        accumulatedDx = Math.max(minDx, Math.min(maxDx, accumulatedDx));
+        const nextIndex = Math.max(0, Math.min(SHOP_CATEGORIES.length - 1, startIndex + Math.round(accumulatedDx / STEP_PX)));
+        if (nextIndex !== previewIndex) {
+          previewIndex = nextIndex;
+          applyPreview(previewIndex);
+        }
+      };
+
+      const onMouseUp = (ev) => {
+        if (ev.button !== 0 || !sessionActive) return;
+        const wasScrubbing = isScrubbing;
+        const chosenCat = SHOP_CATEGORIES[previewIndex]?.id || null;
+        cleanup();
+        if (wasScrubbing && chosenCat) {
+          this._suppressSearchFocusClick = true;
+          setTimeout(() => { this._suppressSearchFocusClick = false; }, 120);
+          this.setShopCategoryFilter(chosenCat, { scrollTop: true });
+        }
+      };
+
+      const onKeyDown = (ev) => {
+        if (ev.key === 'Escape' && sessionActive) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          this._lastEscapeAt = 0;
+          cleanup();
+        }
+      };
+
+      const onBlur = () => {
+        if (sessionActive) cleanup();
+      };
+
+      holdTimer = setTimeout(enterScrubMode, HOLD_DELAY_MS);
+      window.addEventListener('mousemove', onMouseMove, true);
+      window.addEventListener('mouseup', onMouseUp, true);
+      window.addEventListener('keydown', onKeyDown, true);
+      window.addEventListener('blur', onBlur);
+      document.addEventListener('pointerlockchange', onPointerLockChange);
+    });
   }
 
   isCardOpened(card, tab) {
@@ -1269,7 +1629,9 @@ class App {
     const normSearch = (s) => String(s || '').toLowerCase().replace(/ё/g, 'е');
     const rawQuery = normSearch((this.searchQuery || '').trim());
     const activeFilter = this.tabFilters[this.currentTab] || 'all';
+    const activeShopCategory = this.currentTab === 'merchants' ? this.shopCategoryFilter : null;
     this.updateTabFilterIndicators();
+    this.syncSearchCategoryUi();
 
     const TAB_TITLES = {
       merchants: 'Торговцы',
@@ -1283,6 +1645,7 @@ class App {
     const filtered = list.filter(card => {
       if (activeFilter === 'open' && !this.isCardOpened(card, this.currentTab)) return false;
       if (activeFilter === 'closed' && this.isCardOpened(card, this.currentTab)) return false;
+      if (activeShopCategory && !this.cardHasShopCategory(card, activeShopCategory)) return false;
       if (!rawQuery) return true;
 
       const isArenaSearch = /^(?:арена|arena)\b/i.test(rawQuery);
@@ -1373,12 +1736,27 @@ class App {
 
     const countEl = document.getElementById('toolbar-section-count');
     if (countEl) {
-      countEl.textContent = (rawQuery || activeFilter !== 'all') ? `${filtered.length} из ${list.length}` : `${list.length}`;
+      countEl.textContent = (rawQuery || activeFilter !== 'all' || activeShopCategory) ? `${filtered.length} из ${list.length}` : `${list.length}`;
     }
 
     if (filtered.length === 0) {
       detachShopTiles();
-      if (!rawQuery && activeFilter !== 'all') {
+      if (!rawQuery && activeShopCategory) {
+        const activeCatObj = SHOP_CATEGORIES.find(c => c.id === activeShopCategory);
+        container.innerHTML = `
+          <div class="empty-state">
+            <img src="./assets/images/empty_search_hollow.png" alt="" class="empty-state-img">
+            <h3 class="empty-state-title">Нет торговцев с этой категорией</h3>
+            <p class="empty-state-desc"></p>
+            <button type="button" class="bighat-btn btn-secondary btn-reset-shop-category">Сбросить фильтр</button>
+          </div>
+        `;
+        const descEl = container.querySelector('.empty-state-desc');
+        if (descEl) descEl.textContent = `В заполненных магазинах пока нет категории «${activeCatObj?.label || activeShopCategory}».`;
+        container.querySelector('.btn-reset-shop-category')?.addEventListener('click', () => {
+          this.setShopCategoryFilter(null);
+        });
+      } else if (!rawQuery && activeFilter !== 'all') {
         const emptyTitle = activeFilter === 'open' ? 'Нет открытых карточек' : 'Нет закрытых карточек';
         const emptyDesc = activeFilter === 'open'
           ? 'В этом разделе пока нет ни одной открытой карточки.'
@@ -1703,7 +2081,11 @@ class App {
     const isAssembly = tab === 'merchants' && !isAutoShop && Boolean(card.isAssemblyMode);
     const assemblyBlocks = Array.isArray(card.assemblyBlocks) ? card.assemblyBlocks : [];
     const shopItems = Array.isArray(card.shopItems) ? card.shopItems : [];
-    const shopItemsHtml = shopItems.map((block, index) => `
+    const activeShopCat = tab === 'merchants' ? this.shopCategoryFilter : null;
+    const visibleShopBlocks = activeShopCat
+      ? shopItems.map((block, index) => ({ block, index })).filter(({ block }) => block?.shopEntry && getItemCategory(block.shopEntry).id === activeShopCat)
+      : shopItems.map((block, index) => ({ block, index }));
+    const shopItemsHtml = visibleShopBlocks.map(({ block, index }) => `
       <div class="assembly-block-item rz-tile" data-block-id="${block.id}" data-index="${index}">
         <div class="assembly-block-content">
           <button type="button" class="assembly-thumb-container rz-thumb" aria-label="Просмотр магазина"></button>

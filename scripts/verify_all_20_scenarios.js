@@ -478,6 +478,82 @@ try {
   await page.evaluate(() => window.scrollTo(0, 0));
   console.log(`[PASS] Scenario 7: Auto-build Melentia shop (${melentiaTiles} items, ${markerCount} category markers, LMB silent, RMB gold mark + DBL purchase persisted, sticky avatar pinned @ top=${Math.round(stickyCheck.stickyRect.top)}px)`);
 
+  // Verify Hold-LMB Search Category Picker (pointer hide, category + merchant filtering, double-Escape & click reset)
+  const holdSearchAndSelectCategory = async (targetCatId) => {
+    const searchBox = await page.locator('.search-wrapper').boundingBox();
+    assert.ok(searchBox, 'Missing .search-wrapper boundingBox');
+    const startX = searchBox.x + searchBox.width / 2;
+    const startY = searchBox.y + searchBox.height / 2;
+    await page.mouse.move(startX, startY);
+    await page.mouse.down({ button: 'left' });
+    await page.waitForTimeout(240);
+    const openState = await page.evaluate(() => {
+      const menu = document.getElementById('search-category-menu');
+      const opts = Array.from(document.querySelectorAll('#search-category-menu .search-cat-option'));
+      const hovIdx = opts.findIndex(o => o.classList.contains('is-hovered'));
+      return {
+        scrubbing: document.documentElement.classList.contains('is-search-cat-scrubbing'),
+        visible: Boolean(menu && !menu.classList.contains('dropdown-hidden')),
+        optionCount: opts.length,
+        hoveredIdx: hovIdx,
+        catIds: opts.map(o => o.dataset.categoryId)
+      };
+    });
+    assert.equal(openState.scrubbing, true, 'Holding LMB on search bar must hide cursor via is-search-cat-scrubbing');
+    assert.equal(openState.visible, true, 'Holding LMB on search bar must show #search-category-menu');
+    assert.ok(openState.optionCount >= 9, `Expected >=9 category options, got ${openState.optionCount}`);
+    const targetIdx = openState.catIds.indexOf(targetCatId);
+    assert.ok(targetIdx >= 0, `Target category ${targetCatId} missing`);
+    const dx = (targetIdx - openState.hoveredIdx) * 34;
+    await page.mouse.move(startX + dx, startY, { steps: 6 });
+    await page.waitForTimeout(40);
+    await page.mouse.up({ button: 'left' });
+    await page.waitForTimeout(60);
+  };
+
+  await holdSearchAndSelectCategory('rings');
+  const afterRingFilter = await page.evaluate(() => {
+    const cards = Array.from(document.querySelectorAll('.tracker-card'));
+    const chip = document.getElementById('search-category-chip');
+    return {
+      scrubbing: document.documentElement.classList.contains('is-search-cat-scrubbing'),
+      menuVisible: !document.getElementById('search-category-menu')?.classList.contains('dropdown-hidden'),
+      chipVisible: chip ? getComputedStyle(chip).display !== 'none' : false,
+      chipLabel: chip?.querySelector('.search-category-chip-label')?.textContent?.trim(),
+      cardIds: cards.map(c => c.dataset.cardId),
+      catsPerCard: cards.map(c => Array.from(c.querySelectorAll('.rz-cat-row')).map(r => r.dataset.category))
+    };
+  });
+  assert.equal(afterRingFilter.scrubbing, false);
+  assert.equal(afterRingFilter.menuVisible, false);
+  assert.equal(afterRingFilter.chipVisible, true);
+  assert.equal(afterRingFilter.chipLabel, 'Кольца');
+  assert.deepEqual(afterRingFilter.cardIds.sort(), [melentiaId, maughlinId].sort());
+  for (const cats of afterRingFilter.catsPerCard) {
+    assert.deepEqual(cats, ['rings'], `Each filtered merchant card must only show "rings" category row, got: ${cats.join(', ')}`);
+  }
+
+  // Double Escape resets category filter and restores all 24 merchants & full shop rows
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(60);
+  await page.keyboard.press('Escape');
+  await page.waitForFunction((id) => {
+    const cards = document.querySelectorAll('.tracker-card').length;
+    const mel = document.querySelector(`.tracker-card[data-card-id="${id}"]`);
+    return cards === 24 && mel && mel.querySelectorAll('.rz-cat-row').length >= 5;
+  }, melentiaId);
+
+  // Also verify manual click reset via #search-category-chip
+  await holdSearchAndSelectCategory('rings');
+  assert.equal(await page.locator('.tracker-card').count(), 2);
+  await page.locator('#search-category-chip').click();
+  await page.waitForFunction((id) => {
+    const cards = document.querySelectorAll('.tracker-card').length;
+    const mel = document.querySelector(`.tracker-card[data-card-id="${id}"]`);
+    return cards === 24 && mel && mel.querySelectorAll('.rz-cat-row').length >= 5;
+  }, melentiaId);
+  console.log('[PASS] Hold-LMB Search Category Picker (filter merchants + single category, double-Escape & chip click reset) verified');
+
   // Verify Ornifex & Straid Russian soul trade tiles + Gavlan accurate inventory
   const gavlanCard = page.locator('.tracker-card[data-card-id="m_odinokiy_gavlan"]');
   await gavlanCard.locator('.rz-build').click();

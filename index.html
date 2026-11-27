@@ -16,7 +16,7 @@
 
   <!-- Stylesheets -->
   <link rel="stylesheet" href="./css/dark-souls-theme.css?v=6">
-  <link rel="stylesheet" href="./css/components.css?v=94">
+  <link rel="stylesheet" href="./css/components.css?v=95">
 
   <!-- Restore persisted UI scale immediately to prevent flash -->
   <script>
@@ -114,8 +114,14 @@
                 <circle cx="11" cy="11" r="7"></circle>
                 <path d="M20 20l-3.5-3.5"></path>
               </svg>
+              <button type="button" id="search-category-chip" class="search-category-chip" style="display:none;" aria-label="Сбросить фильтр категории">
+                <img class="search-category-chip-icon" src="" alt="" aria-hidden="true">
+                <span class="search-category-chip-label"></span>
+                <span class="search-category-chip-close" aria-hidden="true">&times;</span>
+              </button>
               <input type="text" id="search-input" class="search-input" placeholder="Поиск по имени или тегу..." autocomplete="off">
               <button type="button" id="search-clear" class="btn-clear" style="display:none;">&times;</button>
+              <div class="search-category-menu dropdown-hidden" id="search-category-menu" role="menu" aria-label="Фильтр по категории товаров"></div>
             </div>
             <div class="tierlist-dropdown-wrap" id="tierlist-dropdown-wrap">
               <button type="button" class="bighat-btn btn-tierlist" id="btn-tierlist" aria-label="Тирлист" aria-haspopup="menu" aria-expanded="false">
@@ -587,6 +593,6 @@
     <button class="bighat-btn">Отмена</button>
     <button type="button" class="bighat-btn btn-gold" id="rz-apply">Применить</button></form></dialog>
   <dialog id="rz-busy" aria-label="Импорт генерации" oncancel="event.preventDefault()">Загрузка файлов генерации…</dialog>
-  <script type="module" src="./js/app.js?v=49"></script>
+  <script type="module" src="./js/app.js?v=50"></script>
 </body>
 </html>
