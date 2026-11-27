@@ -1001,8 +1001,9 @@ html.is-search-cat-scrubbing .search-wrapper .search-icon {
 }
 
 .gen-status-block[data-gen-state="checking"] {
-  background: rgba(255, 255, 255, 0.04);
-  border-color: rgba(var(--accent-rgb), 0.38);
+  background: #232326;
+  border-color: #46464C;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 8px rgba(242, 242, 244, 0.08);
 }
 
 .gen-status-block[data-gen-state="outdated"] {
@@ -1027,7 +1028,7 @@ html.is-search-cat-scrubbing .search-wrapper .search-icon {
 }
 
 .gen-status-check-btn:focus-visible {
-  outline: 2px solid rgba(var(--accent-rgb), 0.75);
+  outline: 2px solid rgba(228, 228, 231, 0.45);
   outline-offset: -2px;
 }
 
@@ -1055,7 +1056,7 @@ html.is-search-cat-scrubbing .search-wrapper .search-icon {
   height: 7px;
   border-radius: 50%;
   background: var(--text-dim);
-  box-shadow: 0 0 0 1.5px rgba(232, 228, 220, 0.18);
+  box-shadow: 0 0 0 1.5px rgba(228, 228, 231, 0.16);
   flex-shrink: 0;
   transition: background-color 0.2s ease, box-shadow 0.2s ease;
 }
@@ -1072,8 +1073,8 @@ html.is-search-cat-scrubbing .search-wrapper .search-icon {
 }
 
 .gen-status-block[data-gen-state="checking"] .gen-status-dot {
-  background: var(--text-main);
-  box-shadow: 0 0 6px rgba(232, 228, 220, 0.65);
+  background: #F2F2F4;
+  box-shadow: 0 0 6px rgba(242, 242, 244, 0.65);
   animation: gen-dot-blink 0.55s ease-in-out infinite;
 }
 
