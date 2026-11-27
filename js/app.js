@@ -907,7 +907,7 @@ class App {
       searchWrapper.classList.toggle('has-category-filter', Boolean(activeCat));
     }
     if (searchClear) {
-      searchClear.style.display = (this.searchQuery || activeCat) ? 'block' : 'none';
+      searchClear.style.display = (this.searchQuery || activeCat) ? 'inline-flex' : 'none';
     }
   }
 

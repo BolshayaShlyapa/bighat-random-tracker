@@ -127,6 +127,7 @@ try {
   // Verify desktop shell interactions: Ctrl+K search focus, compact pinned sidebar, quick hints popover
   await page.keyboard.press('Control+KeyK');
   assert.equal(await page.evaluate(() => document.activeElement?.id), 'search-input', 'Ctrl+K must focus #search-input');
+  assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById('search-input')).outlineStyle), 'none', 'Focused #search-input must not show an inner rectangular outline');
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('#btn-toggle-sidebar').count(), 0, 'Sidebar expand toggle button must be removed');
   await page.evaluate(() => localStorage.setItem('bighat_sidebar_expanded', 'true'));
