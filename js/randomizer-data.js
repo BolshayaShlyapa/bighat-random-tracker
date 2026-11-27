@@ -281,15 +281,15 @@ export function generations(files) {
 
 export const SHOP_CATEGORIES = [
   { id: 'weapons', order: 0, label: 'Оружие и щиты', icon: './assets/randomizer/cat_weapons.png' },
-  { id: 'catalysts', order: 1, label: 'Катализаторы и пламя', icon: './assets/randomizer/cat_catalysts.png' },
+  { id: 'catalysts', order: 1, label: 'Катализаторы', icon: './assets/randomizer/cat_catalysts.png' },
   { id: 'bows', order: 2, label: 'Луки и арбалеты', icon: './assets/randomizer/cat_bows.png' },
   { id: 'armor', order: 3, label: 'Броня', icon: './assets/randomizer/cat_armor.png' },
   { id: 'rings', order: 4, label: 'Кольца', icon: './assets/randomizer/cat_rings.png' },
   { id: 'ammo', order: 5, label: 'Боеприпасы', icon: './assets/randomizer/cat_ammo.png' },
   { id: 'consumables', order: 6, label: 'Расходники', icon: './assets/randomizer/cat_consumables.png' },
   { id: 'spells', order: 7, label: 'Заклинания', icon: './assets/randomizer/cat_spells.png' },
-  { id: 'stones', order: 8, label: 'Камни заточки', icon: './assets/randomizer/cat_stones.png' },
-  { id: 'keys', order: 9, label: 'Ключи', icon: './assets/randomizer/cat_keys.png' }
+  { id: 'stones', order: 8, label: 'Кузнечные камни', icon: './assets/randomizer/cat_stones.png' },
+  { id: 'keys', order: 9, label: 'Ключевые предметы', icon: './assets/randomizer/cat_keys.png' }
 ];
 
 const CATEGORY_MAP = Object.fromEntries(SHOP_CATEGORIES.map(c => [c.id, c]));

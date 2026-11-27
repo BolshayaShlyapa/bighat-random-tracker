@@ -488,19 +488,27 @@ try {
     await page.mouse.down({ button: 'left' });
     await page.waitForTimeout(240);
     const openState = await page.evaluate(() => {
+      const wrap = document.querySelector('.search-wrapper');
       const menu = document.getElementById('search-category-menu');
       const opts = Array.from(document.querySelectorAll('#search-category-menu .search-cat-option'));
       const hovIdx = opts.findIndex(o => o.classList.contains('is-hovered'));
+      const wrapRect = wrap?.getBoundingClientRect();
+      const menuRect = menu?.getBoundingClientRect();
       return {
         scrubbing: document.documentElement.classList.contains('is-search-cat-scrubbing'),
         visible: Boolean(menu && !menu.classList.contains('dropdown-hidden')),
         optionCount: opts.length,
         hoveredIdx: hovIdx,
-        catIds: opts.map(o => o.dataset.categoryId)
+        catIds: opts.map(o => o.dataset.categoryId),
+        wrapRect: wrapRect ? { left: wrapRect.left, width: wrapRect.width } : null,
+        menuRect: menuRect ? { left: menuRect.left, width: menuRect.width } : null
       };
     });
     assert.equal(openState.scrubbing, true, 'Holding LMB on search bar must hide cursor via is-search-cat-scrubbing');
     assert.equal(openState.visible, true, 'Holding LMB on search bar must show #search-category-menu');
+    assert.ok(openState.wrapRect && openState.menuRect);
+    assert.ok(Math.abs(openState.menuRect.width - openState.wrapRect.width) <= 2, `Expected menu width (${openState.menuRect.width}) to match search bar (${openState.wrapRect.width})`);
+    assert.ok(Math.abs(openState.menuRect.left - openState.wrapRect.left) <= 2, `Expected menu left (${openState.menuRect.left}) to align with search bar (${openState.wrapRect.left})`);
     assert.ok(openState.optionCount >= 9, `Expected >=9 category options, got ${openState.optionCount}`);
     const targetIdx = openState.catIds.indexOf(targetCatId);
     assert.ok(targetIdx >= 0, `Target category ${targetCatId} missing`);
