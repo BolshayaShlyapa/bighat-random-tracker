@@ -192,6 +192,15 @@
    1B. TOP DESKTOP TOOLBAR (60px Height, Minimalist Linear / Raycast Toolbar)
    ========================================================================== */
 .app-header {
+  --bg-header: #131314;
+  --bg-surface: #181819;
+  --bg-elevated: #202022;
+  --bg-control: #28282B;
+  --border-main: #36363A;
+  --border-subtle: #262629;
+  --text-main: #E4E4E7;
+  --text-muted: #9E9EA6;
+  --text-dim: #71717A;
   position: sticky;
   top: 0;
   z-index: 100;
@@ -1105,25 +1114,23 @@ html.is-search-cat-scrubbing .search-wrapper .search-icon {
 .toolbar-save-group .bighat-btn.btn-save-run {
   padding: 0 15px;
   font-weight: 600;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--text-main) 96%, #FFF8EC) 0%,
-    color-mix(in srgb, var(--text-main) 88%, var(--gold-primary) 12%) 100%
-  );
-  border-color: var(--text-main);
-  color: #141210;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 1px 3px rgba(0, 0, 0, 0.48);
+  background: linear-gradient(180deg, #353539 0%, #29292C 100%);
+  border-color: #4A4A50;
+  color: #F2F2F4;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 1px 3px rgba(0, 0, 0, 0.45);
 }
 
 .toolbar-save-group .bighat-btn.btn-save-run:hover {
-  filter: brightness(1.07);
-  border-color: var(--text-main);
-  color: #141210;
+  background: linear-gradient(180deg, #3E3E43 0%, #303034 100%);
+  border-color: #5A5A62;
+  color: #FFFFFF;
+  filter: none;
 }
 
 .toolbar-save-group .bighat-btn.btn-save-run:active {
   transform: scale(0.98);
-  filter: brightness(0.96);
+  background: linear-gradient(180deg, #2E2E32 0%, #242427 100%);
+  filter: none;
 }
 
 .toolbar-save-group .bighat-btn.btn-load-run {
