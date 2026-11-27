@@ -36,7 +36,7 @@ class TagPicker {
             autocomplete="off" 
             spellcheck="false"
           />
-          <button type="button" id="tag-quick-clear-btn" class="tag-quick-clear-btn" style="display:none" title="Очистить">&times;</button>
+          <button type="button" id="tag-quick-clear-btn" class="tag-quick-clear-btn" style="display:none">&times;</button>
         </div>
       </div>
       <div class="tag-quick-list" id="tag-quick-list">

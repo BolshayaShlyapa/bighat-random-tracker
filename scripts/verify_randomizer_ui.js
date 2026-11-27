@@ -69,7 +69,7 @@ try {
   await card.locator('.rz-build').click();
   assert.equal(await page.evaluate(() => Boolean(document.querySelector('#rz-preview')?.open)), false);
   await card.locator('.rz-tile').first().waitFor();
-  const whiteThumb = card.locator('.rz-thumb[title^="White Ring"]');
+  const whiteThumb = card.locator('.rz-thumb[aria-label^="White Ring"]');
   await whiteThumb.scrollIntoViewIfNeeded();
   const whiteCanvas = whiteThumb.locator('canvas');
   await whiteCanvas.waitFor();

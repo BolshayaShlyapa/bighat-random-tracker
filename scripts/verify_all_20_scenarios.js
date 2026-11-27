@@ -308,7 +308,7 @@ try {
   await page.waitForFunction(() => document.querySelector('#btn-tierlist')?.classList.contains('has-active-tierlist'));
   await maughlinCard.locator('.rz-thumb.is-tier-fav .rz-tier-star').first().waitFor();
   assert.equal(await maughlinCard.locator('.rz-thumb.is-tier-fav').count(), 1, 'Only Pickaxe should get the BigHat star');
-  assert.match(await maughlinCard.locator('.rz-thumb.is-tier-fav').first().getAttribute('title'), /★ Фаворит тирлиста: BigHat/);
+  assert.match(await maughlinCard.locator('.rz-thumb.is-tier-fav').first().getAttribute('aria-label'), /★ Фаворит тирлиста: BigHat/);
 
   // Switch back to Нет and verify stars disappear cleanly
   await page.locator('#btn-tierlist').click();
@@ -358,7 +358,7 @@ try {
     await tCard.locator('.rz-tile').first().waitFor();
     const tCount = await tCard.locator('.rz-tile').count();
     assert.equal(tCount, expectedCount, `Expected ${expectedCount} tiles for ${mId}, got ${tCount}`);
-    const firstTradeCanvas = tCard.locator('.rz-thumb[title*="Требуется: Душа "]').first().locator('canvas');
+    const firstTradeCanvas = tCard.locator('.rz-thumb[aria-label*="Требуется: Душа "]').first().locator('canvas');
     await firstTradeCanvas.waitFor();
     const aria = await firstTradeCanvas.getAttribute('aria-label');
     assert.match(aria, /Обмен: Душа /);

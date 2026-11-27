@@ -141,7 +141,7 @@ try {
   const wide=await metrics();
   assert.ok(!wide.clipped && wide.width>=59 && wide.width<=75);
   if(id.includes('melentiya')) {
-    const whiteThumb=card.locator('.rz-thumb[title^="White Ring"]');
+    const whiteThumb=card.locator('.rz-thumb[aria-label^="White Ring"]');
     await whiteThumb.scrollIntoViewIfNeeded();
     const ring=whiteThumb.locator('canvas');
     await ring.waitFor();

@@ -34,14 +34,14 @@ class ImageLightbox {
           </div>
 
           <div class="lightbox-actions">
-            <button class="bighat-btn btn-sm btn-icon" id="lb-zoom-out" title="Уменьшить (Scroll Down)">&#8722;</button>
+            <button class="bighat-btn btn-sm btn-icon" id="lb-zoom-out">&#8722;</button>
             <span class="zoom-level" id="lb-zoom-level">100%</span>
-            <button class="bighat-btn btn-sm btn-icon" id="lb-zoom-in" title="Увеличить (Scroll Up)">&#43;</button>
-            <button class="bighat-btn btn-sm btn-secondary" id="lb-zoom-reset" title="Сбросить масштаб">1:1</button>
+            <button class="bighat-btn btn-sm btn-icon" id="lb-zoom-in">&#43;</button>
+            <button class="bighat-btn btn-sm btn-secondary" id="lb-zoom-reset">1:1</button>
             <div class="toolbar-divider"></div>
-            <button class="bighat-btn btn-sm btn-gold" id="lb-download" title="Скачать скриншот">&#128190; Скачать</button>
-            <button class="bighat-btn btn-sm btn-danger" id="lb-delete" title="Удалить скриншот">&#128465; Удалить</button>
-            <button class="modal-close-btn lb-close-btn" title="Закрыть (Esc)">&times;</button>
+            <button class="bighat-btn btn-sm btn-gold" id="lb-download">&#128190; Скачать</button>
+            <button class="bighat-btn btn-sm btn-danger" id="lb-delete">&#128465; Удалить</button>
+            <button class="modal-close-btn lb-close-btn" aria-label="Закрыть">&times;</button>
           </div>
         </div>
 

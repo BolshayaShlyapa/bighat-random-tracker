@@ -88,7 +88,6 @@ export function refreshVisibleTierlistStars() {
     if (!entry) return;
     syncThumbTierStar(thumb, entry);
     const desc = itemDescription(entry);
-    thumb.title = desc;
     thumb.setAttribute('aria-label', desc);
     const canvas = thumb.querySelector('canvas');
     if (canvas) {
@@ -203,8 +202,7 @@ export function attachShopTiles(cardEl,card) {
     tile.shopEntry=block.shopEntry;
     tile.classList.toggle('is-marked', Boolean(block.shopEntry.marked && !block.shopEntry.purchased));
     syncThumbTierStar(tile, block.shopEntry);
-    tile.title=itemDescription(block.shopEntry);
-    tile.setAttribute('aria-label',tile.title);
+    tile.setAttribute('aria-label', itemDescription(block.shopEntry));
     lazyTiles.observe(tile);
   }
   for (const {cat,items} of [...groups.values()].sort((a,b)=>a.cat.order-b.cat.order)) {
@@ -213,7 +211,7 @@ export function attachShopTiles(cardEl,card) {
     row.dataset.category=cat.id;
     const marker=document.createElement('div');
     marker.className='rz-cat-marker';
-    marker.title=cat.label;
+    marker.setAttribute('aria-label', cat.label);
     const img=document.createElement('img');
     img.src=cat.icon;
     img.alt=cat.label;

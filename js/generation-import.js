@@ -102,8 +102,8 @@ export function updateGenerationStatusBadge(fallbackTime = null) {
   } else {
     tooltip = 'Нажмите, чтобы проверить наличие новой генерации items и enemies';
   }
-  if (checkBtn) checkBtn.title = tooltip;
-  else if (block) block.title = tooltip;
+  if (checkBtn) checkBtn.setAttribute('aria-label', tooltip);
+  else if (block) block.setAttribute('aria-label', tooltip);
 }
 
 export async function checkGenerationFreshness() {

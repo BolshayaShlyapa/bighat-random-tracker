@@ -37,7 +37,7 @@
     <!-- LEFT GLOBAL NAVIGATION RAIL -->
     <aside class="app-sidebar" id="app-sidebar" aria-label="Глобальная навигация">
       <div class="sidebar-top">
-        <a href="https://www.youtube.com/@BolshayaShlyapa" target="_blank" rel="noopener noreferrer" class="sidebar-brand" title="BigHat Random Tracker — YouTube @BolshayaShlyapa">
+        <a href="https://www.youtube.com/@BolshayaShlyapa" target="_blank" rel="noopener noreferrer" class="sidebar-brand">
           <img src="./assets/images/channel_logo.jpg?v=1" alt="BigHat" class="sidebar-brand-img">
           <div class="sidebar-brand-text">
             <span class="sidebar-brand-name">BigHat</span>
@@ -124,7 +124,7 @@
           <div class="toolbar-left">
             <h1 class="toolbar-section-title" id="toolbar-section-title">Торговцы</h1>
             <span class="toolbar-section-count" id="toolbar-section-count"></span>
-            <button type="button" class="toolbar-filter-badge" id="toolbar-filter-badge" style="display:none;" title="Нажмите, чтобы показать все"></button>
+            <button type="button" class="toolbar-filter-badge" id="toolbar-filter-badge" style="display:none;"></button>
           </div>
 
           <div class="toolbar-center">
@@ -134,10 +134,10 @@
                 <path d="M20 20l-3.5-3.5"></path>
               </svg>
               <input type="text" id="search-input" class="search-input" placeholder="Поиск по имени или тегу..." autocomplete="off">
-              <button type="button" id="search-clear" class="btn-clear" style="display:none;" title="Очистить поиск">&times;</button>
+              <button type="button" id="search-clear" class="btn-clear" style="display:none;">&times;</button>
             </div>
             <div class="tierlist-dropdown-wrap" id="tierlist-dropdown-wrap">
-              <button type="button" class="bighat-btn btn-tierlist" id="btn-tierlist" title="Тирлист (Нет)" aria-label="Тирлист" aria-haspopup="menu" aria-expanded="false">
+              <button type="button" class="bighat-btn btn-tierlist" id="btn-tierlist" aria-label="Тирлист" aria-haspopup="menu" aria-expanded="false">
                 <svg class="tierlist-icon-svg" viewBox="0 0 24 22" width="22" height="20" fill="none" aria-hidden="true">
                   <rect class="tier-track" x="1" y="1" width="22" height="5.4" rx="1.7" fill="#323230"></rect>
                   <rect class="tier-badge tier-s" x="1" y="1" width="7.2" height="5.4" rx="1.7" fill="#E8E4DC"></rect>
@@ -153,7 +153,7 @@
 
           <div class="toolbar-right">
             <div class="gen-status-block" id="gen-status-block" data-gen-state="idle">
-              <button type="button" class="gen-status-check-btn" id="gen-status-check" title="Нажмите, чтобы проверить наличие новой генерации items и enemies">
+              <button type="button" class="gen-status-check-btn" id="gen-status-check">
                 <span class="gen-status-dot" id="gen-status-dot" aria-hidden="true"></span>
                 <span class="gen-status-date" id="gen-status-date">--.--.----</span>
                 <span class="gen-status-sep" aria-hidden="true">&middot;</span>
@@ -162,7 +162,7 @@
             </div>
 
             <div class="toolbar-save-group">
-              <button type="button" class="bighat-btn btn-save-run" id="btn-save-run" title="Сохранить текущий забег (Ctrl + S)">
+              <button type="button" class="bighat-btn btn-save-run" id="btn-save-run">
                 <svg class="btn-svg-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
                   <polyline points="17 21 17 13 7 13 7 21"></polyline>
@@ -170,7 +170,7 @@
                 </svg>
                 <span>Сохранить</span>
               </button>
-              <button type="button" class="bighat-btn btn-secondary btn-load-run" id="btn-load-run" title="Загрузить сохранённый забег">
+              <button type="button" class="bighat-btn btn-secondary btn-load-run" id="btn-load-run">
                 <svg class="btn-svg-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
                 </svg>
@@ -180,14 +180,14 @@
 
             <!-- Global Reset & Settings -->
             <div class="toolbar-actions">
-              <button type="button" class="bighat-btn btn-new-run" id="btn-new-run" title="Начать новый забег">
+              <button type="button" class="bighat-btn btn-new-run" id="btn-new-run">
                 <svg class="btn-svg-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
                   <path d="M3 3v5h5"></path>
                 </svg>
                 <span>Новый забег</span>
               </button>
-              <button type="button" class="bighat-btn btn-settings toolbar-settings-btn" id="btn-settings" title="Настройки" aria-label="Настройки приложения">
+              <button type="button" class="bighat-btn btn-settings toolbar-settings-btn" id="btn-settings" aria-label="Настройки приложения">
                 <svg class="btn-svg-icon gear-icon-svg" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <circle cx="12" cy="12" r="3"></circle>
                   <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
@@ -202,7 +202,7 @@
       <aside class="paste-instruction-banner quick-hints-popover banner-hidden" id="paste-instruction-banner" role="region" aria-label="Быстрые подсказки и горячие клавиши">
         <div class="quick-hints-header">
           <span class="quick-hints-title">Горячие клавиши и захват</span>
-          <button type="button" class="btn-close-banner" id="btn-close-banner" title="Закрыть подсказку">&times;</button>
+          <button type="button" class="btn-close-banner" id="btn-close-banner">&times;</button>
         </div>
         <div class="quick-hints-grid">
           <div class="quick-hint-row">
@@ -243,7 +243,7 @@
             <span class="modal-rune">&#10022;</span>
             <h3 class="modal-title">ДОБАВИТЬ НОВУЮ КАРТОЧКУ</h3>
           </div>
-          <button class="modal-close-btn" title="Закрыть">&times;</button>
+          <button class="modal-close-btn" aria-label="Закрыть">&times;</button>
         </div>
 
         <form id="add-card-form" class="modal-form-body">
@@ -286,7 +286,7 @@
             </svg>
             <h3 class="modal-title">Инструкция</h3>
           </div>
-          <button class="modal-close-btn" title="Закрыть">&times;</button>
+          <button class="modal-close-btn" aria-label="Закрыть">&times;</button>
         </div>
 
         <div class="instruction-modal-body" id="instruction-modal-body">
@@ -354,7 +354,7 @@
               <div class="instruction-step-body">
                 <div class="instruction-demo-slot-container">
                   <div class="instruction-demo-slot-caption">Наглядный пример выбранного слота (ожидает вставку изображения):</div>
-                  <div class="screenshot-slot is-empty slot-active-target instruction-demo-slot" aria-hidden="true" title="Пример активного слота (не кликабелен)">
+                  <div class="screenshot-slot is-empty slot-active-target instruction-demo-slot" aria-hidden="true">
                     <div class="slot-empty-prompt">
                       <span class="slot-empty-icon">&#128247;</span>
                       <div class="slot-empty-texts">
@@ -409,7 +409,7 @@
                       <span class="tag-pill-icon"><img src="./assets/images/ikonki_tegov/dusha.png" class="tag-pill-icon-img" alt=""></span>
                       <span class="tag-pill-label">Душа</span>
                     </div>
-                    <div class="btn-add-tag demo-add-tag" title="Пример кнопки добавления тега">
+                    <div class="btn-add-tag demo-add-tag">
                       <span class="btn-add-tag-icon">+</span>
                     </div>
                   </div>
@@ -432,7 +432,7 @@
         </div>
 
         <div class="modal-footer">
-          <button type="button" class="bighat-btn btn-sm btn-secondary" id="btn-restore-banner" style="margin-right: auto;" title="Показать окно быстрых горячих клавиш">Показать быстрые клавиши</button>
+          <button type="button" class="bighat-btn btn-sm btn-secondary" id="btn-restore-banner" style="margin-right: auto;">Показать быстрые клавиши</button>
           <button type="button" class="bighat-btn btn-gold btn-close-help">Закрыть</button>
         </div>
       </div>
@@ -444,7 +444,7 @@
       <div class="modal-window settings-modal-window">
         <div class="modal-header">
           <div class="modal-title-group">
-            <div class="settings-modal-badge" aria-hidden="true" title="Настройки">
+            <div class="settings-modal-badge" aria-hidden="true">
               <svg class="gear-icon-svg" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="3.2"></circle>
                 <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
@@ -452,7 +452,7 @@
             </div>
             <h3 class="modal-title">Настройки</h3>
           </div>
-          <button type="button" class="modal-close-btn" id="btn-close-settings-x" title="Закрыть">&times;</button>
+          <button type="button" class="modal-close-btn" id="btn-close-settings-x" aria-label="Закрыть">&times;</button>
         </div>
 
         <div class="settings-modal-body">
@@ -467,11 +467,11 @@
             <div class="rz-seeds-row">
               <label class="rz-seed-field" for="seed-items">
                 <span class="rz-seed-label">Сид предметов</span>
-                <input type="text" id="seed-items" class="seed-input" placeholder="Сид…" maxlength="15" inputmode="numeric" autocomplete="off" title="Сид зарандомленных предметов (до 15 цифр)">
+                <input type="text" id="seed-items" class="seed-input" placeholder="Сид…" maxlength="15" inputmode="numeric" autocomplete="off">
               </label>
               <label class="rz-seed-field" for="seed-enemies">
                 <span class="rz-seed-label">Сид врагов</span>
-                <input type="text" id="seed-enemies" class="seed-input" placeholder="Сид…" maxlength="15" inputmode="numeric" autocomplete="off" title="Сид зарандомленных врагов (до 15 цифр)">
+                <input type="text" id="seed-enemies" class="seed-input" placeholder="Сид…" maxlength="15" inputmode="numeric" autocomplete="off">
               </label>
             </div>
             <div class="rz-generation-actions">
@@ -506,7 +506,7 @@
                 </div>
               </div>
               <div class="settings-scale-hint-row">
-                <div class="settings-scale-hint" id="settings-scale-reset-btn" title="Аварийный сброс масштаба: нажмите Ctrl + 0">
+                <div class="settings-scale-hint" id="settings-scale-reset-btn">
                   Сброс масштаба: <span class="kbd-btn">Ctrl</span> <span class="kbd-plus">+</span> <span class="kbd-btn kbd-btn-zero">0</span>
                 </div>
               </div>
@@ -531,7 +531,7 @@
             </svg>
             <h3 class="modal-title" id="load-run-modal-title">Загрузить забег</h3>
           </div>
-          <button type="button" class="modal-close-btn" id="btn-close-load-run" title="Закрыть">&times;</button>
+          <button type="button" class="modal-close-btn" id="btn-close-load-run" aria-label="Закрыть">&times;</button>
         </div>
 
         <div class="load-run-modal-body">
@@ -539,7 +539,7 @@
           <div class="load-run-section">
             <div class="load-run-section-header">
               <span class="load-run-section-title">Сохранённые забеги в папке saves/:</span>
-              <button type="button" class="bighat-btn btn-xs btn-secondary btn-refresh-saves" id="btn-refresh-saves" title="Обновить список забегов">Обновить</button>
+              <button type="button" class="bighat-btn btn-xs btn-secondary btn-refresh-saves" id="btn-refresh-saves">Обновить</button>
             </div>
             <div class="saved-runs-list" id="saved-runs-list">
               <div class="saved-runs-loading">Поиск сохранённых забегов...</div>
@@ -553,7 +553,7 @@
 
           <!-- File Picker Section -->
           <div class="load-run-section">
-            <div class="load-run-dropzone" id="load-run-dropzone" title="Нажмите для выбора файла сохранения или перетащите его сюда">
+            <div class="load-run-dropzone" id="load-run-dropzone">
               <svg class="dropzone-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                 <polyline points="17 8 12 3 7 8"></polyline>
@@ -581,7 +581,7 @@
             <span class="modal-rune" id="confirm-modal-rune" aria-hidden="true"></span>
             <h3 class="modal-title" id="confirm-modal-title">Подтверждение</h3>
           </div>
-          <button type="button" class="modal-close-btn" id="btn-close-confirm-x" title="Закрыть">&times;</button>
+          <button type="button" class="modal-close-btn" id="btn-close-confirm-x" aria-label="Закрыть">&times;</button>
         </div>
 
         <div class="confirm-modal-body">
@@ -606,6 +606,6 @@
     <button class="bighat-btn">Отмена</button>
     <button type="button" class="bighat-btn btn-gold" id="rz-apply">Применить</button></form></dialog>
   <dialog id="rz-busy" aria-label="Импорт генерации" oncancel="event.preventDefault()">Загрузка файлов генерации…</dialog>
-  <script type="module" src="./js/app.js?v=34"></script>
+  <script type="module" src="./js/app.js?v=35"></script>
 </body>
 </html>

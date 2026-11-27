@@ -611,12 +611,12 @@ class App {
 
           item.innerHTML = `
             <div class="saved-run-info">
-              <div class="saved-run-name" title="${run.filename}">${run.filename}</div>
+              <div class="saved-run-name">${run.filename}</div>
               <div class="saved-run-meta">
                 ${dateStr ? `<span>${dateStr}</span><span>·</span>` : ''}<span>${sizeStr}</span>
               </div>
             </div>
-            <button type="button" class="bighat-btn btn-gold btn-run-item-load" title="Загрузить этот забег">Загрузить</button>
+            <button type="button" class="bighat-btn btn-gold btn-run-item-load">Загрузить</button>
           `;
 
           const loadItemBtn = item.querySelector('.btn-run-item-load');
@@ -840,7 +840,7 @@ class App {
       const activeId = getActiveTierlistId();
       const active = getActiveTierlist();
       btn.classList.toggle('has-active-tierlist', Boolean(active));
-      btn.title = active ? `Тирлист: ${active.label}` : 'Тирлист (Нет)';
+      btn.setAttribute('aria-label', active ? `Тирлист: ${active.label}` : 'Тирлист (Нет)');
       menu.querySelectorAll('.tierlist-menu-option').forEach(opt => {
         const selected = opt.dataset.tierlistId === activeId;
         opt.classList.toggle('is-selected', selected);
@@ -1279,8 +1279,8 @@ class App {
     });
 
     statsEl.innerHTML = `
-      <span class="stat-pill" title="Всего торговцев, боссов и локаций">&#128081; Карточек: <strong>${merchantsCount + bossesCount + locationsCount}</strong></span>
-      <span class="stat-pill" title="Сохраненных скриншотов">&#128248; Скринов: <strong>${totalScreens}</strong></span>
+      <span class="stat-pill">&#128081; Карточек: <strong>${merchantsCount + bossesCount + locationsCount}</strong></span>
+      <span class="stat-pill">&#128248; Скринов: <strong>${totalScreens}</strong></span>
     `;
   }
 
@@ -1462,12 +1462,12 @@ class App {
       const isImg = icon && (icon.includes('/') || icon.endsWith('.png') || icon.endsWith('.jpg') || icon.endsWith('.svg'));
       const tooltip = tag && tag.hint ? `${name} - ${tag.hint}` : name;
       return `
-        <span class="tag-pill" data-tag-id="${tagId}" title="${tooltip}">
+        <span class="tag-pill" data-tag-id="${tagId}" aria-label="${tooltip}">
           <span class="tag-pill-icon">
             ${isImg ? `<img src="${icon}" alt="${name}" class="tag-pill-icon-img" />` : icon}
           </span>
           <span class="tag-pill-label">${name}</span>
-          <button type="button" class="tag-remove-btn" title="Удалить тег" data-tag-id="${tagId}">&times;</button>
+          <button type="button" class="tag-remove-btn" data-tag-id="${tagId}">&times;</button>
         </span>
       `;
     }).join('');
@@ -1515,7 +1515,7 @@ class App {
         `<span class="important-tier-cell ${tier === letter ? 'is-selected' : ''}" data-tier="${letter}">${letter}</span>`
       ).join('');
       return `
-        <button type="button" class="status-box status-control-row status-box-important ${isImp ? 'active' : ''}" aria-pressed="${isImp}" title="Клик — важный; зажмите и двигайте мышь влево/вправо для выбора тира (A–D)" data-status-key="isImportant" data-important-tier="${tier || ''}">
+        <button type="button" class="status-box status-control-row status-box-important ${isImp ? 'active' : ''}" aria-pressed="${isImp}" data-status-key="isImportant" data-important-tier="${tier || ''}">
           <span class="status-control-left">
             ${starSvg}
             <span class="status-control-label">${label}</span>
@@ -1536,14 +1536,14 @@ class App {
 
       statusControlsHtml = `
         <div class="status-indicators merchant-status-indicators">
-          <div class="status-box status-control-row status-box-found ${isStateFound ? 'is-found active' : 'not-found'}" role="status" aria-label="${foundTooltip}" title="${foundTooltip}">
+          <div class="status-box status-control-row status-box-found ${isStateFound ? 'is-found active' : 'not-found'}" role="status" aria-label="${foundTooltip}">
             <span class="status-control-left">
               ${makeLockGlyphSvg(isStateFound)}
               <span class="status-control-label">Найден</span>
             </span>
             <span class="status-checkbox-ui">${isStateFound ? checkSvg : ''}</span>
           </div>
-          <button type="button" class="status-box status-control-row status-box-gift ${s.hasGift ? 'active' : ''}" role="checkbox" aria-checked="${Boolean(s.hasGift)}" title="Подарок получен от НПС (нажмите для отметки)" data-status-key="hasGift">
+          <button type="button" class="status-box status-control-row status-box-gift ${s.hasGift ? 'active' : ''}" role="checkbox" aria-checked="${Boolean(s.hasGift)}" data-status-key="hasGift">
             <span class="status-control-left">
               ${giftSvg}
               <span class="status-control-label">Подарок</span>
@@ -1563,14 +1563,14 @@ class App {
 
       statusControlsHtml = `
         <div class="status-indicators boss-status-indicators">
-          <div class="status-box status-control-row status-box-found ${isStateFound ? 'is-found active' : 'not-found'}" role="status" aria-label="${foundTooltip}" title="${foundTooltip}">
+          <div class="status-box status-control-row status-box-found ${isStateFound ? 'is-found active' : 'not-found'}" role="status" aria-label="${foundTooltip}">
             <span class="status-control-left">
               ${makeLockGlyphSvg(isStateFound)}
               <span class="status-control-label">Повержен</span>
             </span>
             <span class="status-checkbox-ui">${isStateFound ? checkSvg : ''}</span>
           </div>
-          <button type="button" class="status-box status-control-row status-ascetic ${isAsceticActive ? 'active' : ''}" aria-pressed="${isAsceticActive}" title="Уголь Вражды (+1 при нажатии, до +8, далее сброс)" data-status-key="asceticCount">
+          <button type="button" class="status-box status-control-row status-ascetic ${isAsceticActive ? 'active' : ''}" aria-pressed="${isAsceticActive}" data-status-key="asceticCount">
             <span class="status-control-left">
               ${flameSvg}
               <span class="status-control-label">Уголь Вражды</span>
@@ -1587,14 +1587,14 @@ class App {
 
       statusControlsHtml = `
         <div class="status-indicators location-status-indicators">
-          <div class="status-box status-control-row status-box-found ${isStateFound ? 'is-found active' : 'not-found'}" role="status" aria-label="${foundTooltip}" title="${foundTooltip}">
+          <div class="status-box status-control-row status-box-found ${isStateFound ? 'is-found active' : 'not-found'}" role="status" aria-label="${foundTooltip}">
             <span class="status-control-left">
               ${makeLockGlyphSvg(isStateFound)}
               <span class="status-control-label">Жаждет угли</span>
             </span>
             <span class="status-checkbox-ui">${isStateFound ? checkSvg : ''}</span>
           </div>
-          <button type="button" class="status-box status-control-row status-box-explored ${s.explored ? 'active' : ''}" role="checkbox" aria-checked="${Boolean(s.explored)}" title="Локация исследована (нажмите для отметки)" data-status-key="explored">
+          <button type="button" class="status-box status-control-row status-box-explored ${s.explored ? 'active' : ''}" role="checkbox" aria-checked="${Boolean(s.explored)}" data-status-key="explored">
             <span class="status-control-left">
               ${mapPinSvg}
               <span class="status-control-label">Исследовано</span>
@@ -1620,7 +1620,7 @@ class App {
         </svg>`;
 
       bossSpawnRowHtml = isKnown ? `
-        <div class="boss-spawn-banner has-spawned-boss" data-card-id="${card.id}" title="Нажмите, чтобы изменить заспавнившегося босса">
+        <div class="boss-spawn-banner has-spawned-boss" data-card-id="${card.id}">
           <div class="boss-spawn-left">
             <div class="boss-spawn-avatar">
               ${isImg ? `<img src="${b.icon}" alt="${b.name}" class="boss-spawn-avatar-img" />` : unknownBossSvg}
@@ -1631,7 +1631,7 @@ class App {
               ${b.resistances ? renderResistancesHtml(b.resistances) : `<span class="boss-spawn-cat">${b.category || ''}</span>`}
             </div>
           </div>
-          <button type="button" class="btn-clear-spawned-boss" data-card-id="${card.id}" title="Сбросить босса (оставить область не исследованной)">
+          <button type="button" class="btn-clear-spawned-boss" data-card-id="${card.id}">
             <svg class="clear-boss-cross-svg" viewBox="0 0 10 10" width="10" height="10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none">
               <line x1="1.5" y1="1.5" x2="8.5" y2="8.5"></line>
               <line x1="8.5" y1="1.5" x2="1.5" y2="8.5"></line>
@@ -1639,7 +1639,7 @@ class App {
           </button>
         </div>
       ` : `
-        <div class="boss-spawn-banner is-unexplored" data-card-id="${card.id}" title="Нажмите, чтобы выбрать заспавнившегося босса">
+        <div class="boss-spawn-banner is-unexplored" data-card-id="${card.id}">
           <div class="boss-spawn-left">
             <div class="boss-spawn-avatar">
               ${unknownBossSvg}
@@ -1668,13 +1668,13 @@ class App {
       return `
         <div class="screenshot-slot ${hasValidImage ? 'has-image' : (isPendingImage ? 'is-loading' : 'is-empty')}" data-slot-id="${slot.id}" data-card-id="${card.id}" data-tab="${tab}">
           ${hasValidImage ? `
-            <div class="slot-thumbnail-container" title="Нажмите для просмотра в полном размере (1:1)">
+            <div class="slot-thumbnail-container">
               <img src="${slot.image}" alt="Скриншот" class="slot-thumbnail" loading="lazy" onload="if(this.naturalWidth) { const s = parseFloat(document.documentElement.style.zoom) || 1; this.style.width = Math.round((this.naturalWidth / 1.5) / s) + 'px'; }" />
               <div class="slot-zoom-overlay-hint">
                 <svg class="zoom-hint-icon-svg" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"></circle><line x1="10.5" y1="10.5" x2="14" y2="14"></line></svg>
                 <span class="zoom-hint-text">Полный размер</span>
               </div>
-              <button type="button" class="btn-delete-screen-corner" title="Удалить скриншот">
+              <button type="button" class="btn-delete-screen-corner">
                 <svg class="clear-boss-cross-svg" viewBox="0 0 10 10" width="10" height="10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none">
                   <line x1="1.5" y1="1.5" x2="8.5" y2="8.5"></line>
                   <line x1="8.5" y1="1.5" x2="1.5" y2="8.5"></line>
@@ -1682,7 +1682,7 @@ class App {
               </button>
             </div>
           ` : isPendingImage ? `
-            <div class="slot-loading-container" title="Загрузка скриншота...">
+            <div class="slot-loading-container">
               <div class="slot-loading-spinner-wrap">
                 <span class="slot-loading-text">Загрузка скриншота...</span>
               </div>
@@ -1712,7 +1712,7 @@ class App {
                   Загрузить
                 </button>
                 ${index >= 3 ? `
-                  <button type="button" class="btn-delete-empty-slot" title="Удалить добавленный слот" data-slot-id="${slot.id}" data-card-id="${card.id}" data-tab="${tab}">&times;</button>
+                  <button type="button" class="btn-delete-empty-slot" data-slot-id="${slot.id}" data-card-id="${card.id}" data-tab="${tab}">&times;</button>
                 ` : ''}
               </div>
             </div>
@@ -1748,7 +1748,7 @@ class App {
           <!-- Screenshot content (scaled down by 2x in pixels, invariant to UI zoom) -->
           <div class="assembly-block-content">
             ${block.shopEntry ? '<button type="button" class="assembly-thumb-container rz-thumb" aria-label="Просмотр магазина"></button>' : hasValidImg ? `
-              <div class="assembly-thumb-container" title="Нажмите для просмотра всей сборки в Lightbox">
+              <div class="assembly-thumb-container">
                 <img src="${block.image}" alt="Скриншот" class="assembly-block-thumb" loading="lazy" onload="if(this.naturalWidth) { const s = parseFloat(document.documentElement.style.zoom) || 1; this.style.width = Math.round((this.naturalWidth / 2) / s) + 'px'; }" />
                 <div class="assembly-thumb-zoom-hint">
                   <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"></circle><line x1="10.5" y1="10.5" x2="14" y2="14"></line></svg>
@@ -1765,9 +1765,9 @@ class App {
 
           <!-- Right: Close / Delete button & Order tools -->
           <div class="assembly-block-right-actions">
-            ${index > 0 ? `<button type="button" class="btn-block-action btn-block-up" title="Переместить выше" data-block-id="${block.id}">▲</button>` : ''}
-            ${index < assemblyBlocks.length - 1 ? `<button type="button" class="btn-block-action btn-block-down" title="Переместить ниже" data-block-id="${block.id}">▼</button>` : ''}
-            <button type="button" class="btn-block-action btn-block-delete" title="Удалить этот скриншот" data-block-id="${block.id}">&times;</button>
+            ${index > 0 ? `<button type="button" class="btn-block-action btn-block-up" data-block-id="${block.id}">▲</button>` : ''}
+            ${index < assemblyBlocks.length - 1 ? `<button type="button" class="btn-block-action btn-block-down" data-block-id="${block.id}">▼</button>` : ''}
+            <button type="button" class="btn-block-action btn-block-delete" data-block-id="${block.id}">&times;</button>
           </div>
         </div>
       `;
@@ -1788,8 +1788,8 @@ class App {
             <img src="${card.avatar}" alt="${card.name}" class="card-avatar-img" onerror="this.src='./assets/images/bighat_logo.jpg'" />
             <div class="char-portrait-scrim" aria-hidden="true"></div>
             <div class="char-portrait-overlay">
-              <h4 class="card-entity-name" title="${card.name}">${card.name}</h4>
-              <div class="char-role-meta" title="${roleMetaParts.join(' · ')}">${roleMetaParts.join(' · ')}</div>
+              <h4 class="card-entity-name">${card.name}</h4>
+              <div class="char-role-meta">${roleMetaParts.join(' · ')}</div>
             </div>
           </div>
 
@@ -1822,13 +1822,13 @@ class App {
               </div>
               <div class="assembly-toolbar-actions">
                 ${shopItems.length > 0 ? `
-                  <button type="button" class="bighat-btn btn-xs btn-outline-gold btn-rz-shop-preview" title="Открыть ассортимент магазина в Lightbox">
+                  <button type="button" class="bighat-btn btn-xs btn-outline-gold btn-rz-shop-preview">
                     Просмотр
                   </button>
-                  <button type="button" class="bighat-btn btn-xs btn-outline-gold btn-rz-shop-download" title="Скачать ассортимент (.png)">
+                  <button type="button" class="bighat-btn btn-xs btn-outline-gold btn-rz-shop-download">
                     Скачать PNG
                   </button>
-                  <button type="button" class="bighat-btn btn-xs btn-outline-danger btn-rz-shop-clear" title="Очистить автоассортимент">
+                  <button type="button" class="bighat-btn btn-xs btn-outline-danger btn-rz-shop-clear">
                     Очистить
                   </button>
                 ` : ''}
@@ -1848,13 +1848,13 @@ class App {
               </div>
               <div class="assembly-toolbar-actions">
                 ${assemblyBlocks.length > 0 ? `
-                  <button type="button" class="bighat-btn btn-xs btn-outline-gold btn-assembly-preview" title="Открыть весь собранный скриншот магазина в Lightbox">
+                  <button type="button" class="bighat-btn btn-xs btn-outline-gold btn-assembly-preview">
                     Просмотр сборки
                   </button>
-                  <button type="button" class="bighat-btn btn-xs btn-outline-gold btn-assembly-download" title="Скачать объединенный скриншот (.png)">
+                  <button type="button" class="bighat-btn btn-xs btn-outline-gold btn-assembly-download">
                     Скачать PNG
                   </button>
-                  <button type="button" class="bighat-btn btn-xs btn-outline-danger btn-assembly-clear" title="Удалить все скриншоты в сборке">
+                  <button type="button" class="bighat-btn btn-xs btn-outline-danger btn-assembly-clear">
                     Очистить
                   </button>
                 ` : ''}
@@ -1885,7 +1885,7 @@ class App {
                   </span>
                 </div>
                 <div class="assembly-paste-zone-actions">
-                  <button type="button" class="bighat-btn btn-upload-slot btn-assembly-upload-file" title="Загрузить скриншот из файла">
+                  <button type="button" class="bighat-btn btn-upload-slot btn-assembly-upload-file">
                     <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                       <path d="M8 10V2.5"></path>
                       <path d="M5 5.5 8 2.5l3 3"></path>
@@ -1908,17 +1908,17 @@ class App {
           <!-- Slot & Assembly Actions Row (Side-by-side buttons) -->
           <div class="card-slot-actions-row">
             ${isAssembly ? `
-              <button type="button" class="btn-toggle-assembly-mode is-active" data-card-id="${card.id}" data-tab="${tab}" title="${card.assemblyReturnToAutoShop && shopItems.length > 0 ? 'Вернуться к ассортименту торговца' : 'Вернуться к обычным слотам'}">
+              <button type="button" class="btn-toggle-assembly-mode is-active" data-card-id="${card.id}" data-tab="${tab}">
                 Назад
               </button>
             ` : `
               ${supportsShop(card) && !(isAutoShop && shopItems.length > 0) ? '<button type="button" class="bighat-btn btn-outline-gold rz-build"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.75 9.4 5.6 13.25 7 9.4 8.4 8 12.25 6.6 8.4 2.75 7 6.6 5.6 8 1.75Z"></path><path d="M13 11.25v2.5"></path><path d="M11.75 12.5h2.5"></path></svg>Автоматически заполнить ассортимент</button>' : ''}
               ${isAutoShop ? `
-                <button type="button" class="btn-exit-auto-shop" data-card-id="${card.id}" data-tab="${tab}" title="Вернуться к обычным слотам скриншотов">
+                <button type="button" class="btn-exit-auto-shop" data-card-id="${card.id}" data-tab="${tab}">
                   В обычные слоты
                 </button>
               ` : ''}
-              <button type="button" class="btn-toggle-assembly-mode" data-card-id="${card.id}" data-tab="${tab}" title="Перейти в режим сборки всех вкладок на едином скриншоте">
+              <button type="button" class="btn-toggle-assembly-mode" data-card-id="${card.id}" data-tab="${tab}">
                 <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <rect x="2" y="2.5" width="12" height="8.5" rx="1.5"></rect>
                   <path d="M5.5 13.5h5"></path>
@@ -1934,7 +1934,7 @@ class App {
         <div class="card-tags-footer">
           <div class="tags-list">
             ${tagElements}
-            <button type="button" class="btn-add-tag" title="Открыть меню выбора тегов" data-card-id="${card.id}" data-tab="${tab}">
+            <button type="button" class="btn-add-tag" data-card-id="${card.id}" data-tab="${tab}">
               <svg class="btn-add-tag-icon" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
                 <line x1="8" y1="3" x2="8" y2="13"></line>
                 <line x1="3" y1="8" x2="13" y2="8"></line>
@@ -2350,7 +2350,6 @@ class App {
           block.shopEntry.marked = !block.shopEntry.marked;
           thumbWrap.classList.toggle('is-marked', Boolean(block.shopEntry.marked));
           const desc = itemDescription(block.shopEntry);
-          thumbWrap.title = desc;
           thumbWrap.setAttribute('aria-label', desc);
           storage.saveData(storage.data);
         });
@@ -2366,7 +2365,6 @@ class App {
           }
           storage.saveData(storage.data);
           const desc = itemDescription(block.shopEntry);
-          thumbWrap.title = desc;
           thumbWrap.setAttribute('aria-label', desc);
           const updatedCanvas = await drawCard(block.shopEntry);
           thumbWrap.replaceChildren(updatedCanvas);
@@ -2515,7 +2513,6 @@ class App {
               block.shopEntry.purchased = !block.shopEntry.purchased;
               storage.saveData(storage.data);
               const desc = itemDescription(block.shopEntry);
-              thumbWrap.title = desc;
               thumbWrap.setAttribute('aria-label', desc);
               const updatedCanvas = await drawCard(block.shopEntry);
               thumbWrap.replaceChildren(updatedCanvas);

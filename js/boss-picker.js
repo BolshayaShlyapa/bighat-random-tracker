@@ -35,7 +35,7 @@ class BossPicker {
             </span>
             <h3 class="modal-title">Выберите заспавнившегося босса</h3>
           </div>
-          <button class="modal-close-btn" title="Закрыть">&times;</button>
+          <button class="modal-close-btn" aria-label="Закрыть">&times;</button>
         </div>
 
         <div class="boss-search-bar">

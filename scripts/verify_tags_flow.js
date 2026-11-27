@@ -51,7 +51,7 @@ const assert = require('assert');
 
   // Check tag pill on card
   const pillName = await page.$eval('.tracker-card .tag-pill .tag-pill-label', el => el.textContent.trim());
-  const pillTitle = await page.$eval('.tracker-card .tag-pill', el => el.getAttribute('title'));
+  const pillTitle = await page.$eval('.tracker-card .tag-pill', el => el.getAttribute('aria-label'));
   console.log('Card pill name:', pillName, '| Title tooltip:', pillTitle);
   assert.strictEqual(pillName, 'Кольцо');
   assert.strictEqual(pillTitle, 'Кольцо - Дополнительный Урон');
