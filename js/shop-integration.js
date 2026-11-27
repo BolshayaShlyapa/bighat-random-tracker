@@ -181,8 +181,34 @@ const lazyTiles=new IntersectionObserver(entries=>{
     }).catch(()=>{target.textContent=target.shopEntry.name;});
   }
 });
+export function shopTileCacheKey(card, entry) {
+  return [
+    card?.id || '',
+    card?.shopGeneration || '',
+    entry?.line ?? '',
+    entry?.purchased ? 1 : 0,
+    entry?.quantity ?? '',
+    entry?.price ?? '',
+    entry?.iconId ?? '',
+    entry?.name ?? ''
+  ].join('|');
+}
+
+export function collectRenderedShopCanvases(rootEl) {
+  const map = new Map();
+  if (!rootEl) return map;
+  rootEl.querySelectorAll('.rz-thumb[data-rz-cache-key]').forEach(thumb => {
+    const key = thumb.dataset.rzCacheKey;
+    const canvas = thumb.querySelector(':scope > canvas');
+    if (key && canvas) {
+      map.set(key, canvas);
+    }
+  });
+  return map;
+}
+
 export function detachShopTiles() {lazyTiles.disconnect();}
-export function attachShopTiles(cardEl,card) {
+export function attachShopTiles(cardEl,card,preservedCanvases=null) {
   const list=cardEl.querySelector('.rz-shop-list');
   if (!list) return;
   const tileEls=Array.from(cardEl.querySelectorAll('.rz-thumb'));
@@ -200,10 +226,19 @@ export function attachShopTiles(cardEl,card) {
     if (!groups.has(cat.id)) groups.set(cat.id,{cat,items:[]});
     groups.get(cat.id).items.push(itemEl);
     tile.shopEntry=block.shopEntry;
+    const cacheKey = shopTileCacheKey(card, block.shopEntry);
+    tile.dataset.rzCacheKey = cacheKey;
     tile.classList.toggle('is-marked', Boolean(block.shopEntry.marked && !block.shopEntry.purchased));
-    syncThumbTierStar(tile, block.shopEntry);
     tile.setAttribute('aria-label', itemDescription(block.shopEntry));
-    lazyTiles.observe(tile);
+    const cachedCanvas = preservedCanvases?.get(cacheKey);
+    if (cachedCanvas) {
+      preservedCanvases.delete(cacheKey);
+      tile.replaceChildren(cachedCanvas);
+      syncThumbTierStar(tile, block.shopEntry);
+    } else {
+      syncThumbTierStar(tile, block.shopEntry);
+      lazyTiles.observe(tile);
+    }
   }
   for (const {cat,items} of [...groups.values()].sort((a,b)=>a.cat.order-b.cat.order)) {
     const row=document.createElement('div');
@@ -213,6 +248,7 @@ export function attachShopTiles(cardEl,card) {
     marker.className='rz-cat-marker';
     marker.setAttribute('aria-label', cat.label);
     const img=document.createElement('img');
+    img.decoding='sync';
     img.src=cat.icon;
     img.alt=cat.label;
     marker.append(img);

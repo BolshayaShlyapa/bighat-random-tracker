@@ -374,7 +374,8 @@ try {
   const maughlinGift = await holdGiftAndInspect(maughlinId);
   assert.equal(maughlinGift.duringHold.peeking, true, 'Holding Gift on Maughlin must hide cursor via is-gift-peeking');
   assert.equal(maughlinGift.duringHold.visible, true, 'Holding Gift on Maughlin must show #gift-info-popover');
-  assert.match(maughlinGift.duringHold.text, /Потратить 15к душ, и быть без душ/);
+  assert.match(maughlinGift.duringHold.text, /Условие получения:/i);
+  assert.match(maughlinGift.duringHold.text, /Потратить 15к душ, и быть без душ\./);
   assert.match(maughlinGift.duringHold.text, /Skeptic's Spice/);
   assert.match(maughlinGift.duringHold.text, /x2/);
   assert.equal(maughlinGift.afterUp.peeking, false, 'Releasing Gift must restore cursor');
@@ -390,7 +391,7 @@ try {
 
   const melentiaGift = await holdGiftAndInspect(melentiaId);
   assert.equal(melentiaGift.duringHold.visible, true);
-  assert.match(melentiaGift.duringHold.text, /Потратить 10к душ/);
+  assert.match(melentiaGift.duringHold.text, /Потратить 10к душ\./);
   assert.match(melentiaGift.duringHold.text, /Iron Greatarrow/);
   assert.match(melentiaGift.duringHold.text, /x10/);
   assert.match(melentiaGift.duringHold.text, /Dragon Charm/);
@@ -398,7 +399,7 @@ try {
 
   const navlaanGift = await holdGiftAndInspect('m_korolevskiy_mag_navlaan');
   assert.equal(navlaanGift.duringHold.visible, true);
-  assert.match(navlaanGift.duringHold.text, /Выполнить квесты с добычей предметов/);
+  assert.match(navlaanGift.duringHold.text, /Выполнить квесты с добычей предметов\./);
   assert.match(navlaanGift.duringHold.text, /1\. Лестница Гиллигана/);
   assert.match(navlaanGift.duringHold.text, /Финальная награда/);
   assert.match(navlaanGift.duringHold.text, /Old Ironclad Gauntlets/);
@@ -458,6 +459,30 @@ try {
     }
   }, maughlinId);
   await maughlinCard.locator('.rz-tile').first().waitFor();
+
+  // Verify shop canvases remain synchronously preserved without flicker on Important/Gift toggle
+  await maughlinCard.locator('.rz-thumb canvas').first().waitFor();
+  const renderedBeforeToggle = await maughlinCard.locator('.rz-thumb canvas').count();
+  assert.ok(renderedBeforeToggle > 0);
+  await page.evaluate(async id => {
+    const { storage } = await import('/js/storage.js');
+    storage.toggleStatus('merchants', id, 'hasGift');
+  }, maughlinId);
+  const canvasesImmediateAfterGift = await maughlinCard.locator('.rz-thumb canvas').count();
+  assert.equal(canvasesImmediateAfterGift, renderedBeforeToggle, 'Shop canvases must persist synchronously across hasGift toggle');
+  await page.evaluate(async id => {
+    const { storage } = await import('/js/storage.js');
+    storage.toggleStatus('merchants', id, 'hasGift');
+    storage.toggleStatus('merchants', id, 'isImportant');
+  }, maughlinId);
+  const canvasesImmediateAfterImportant = await maughlinCard.locator('.rz-thumb canvas').count();
+  assert.equal(canvasesImmediateAfterImportant, renderedBeforeToggle, 'Shop canvases must persist synchronously across isImportant toggle');
+  await page.evaluate(async id => {
+    const { storage } = await import('/js/storage.js');
+    storage.toggleStatus('merchants', id, 'isImportant');
+  }, maughlinId);
+  assert.equal(await maughlinCard.locator('.rz-thumb canvas').count(), renderedBeforeToggle);
+
   console.log(`[PASS] Scenario 8: Auto-build Maughlin shop (${maughlinTiles} items) & Tierlist dropdown/star highlight verified`);
 
   const stickyCheck = await page.evaluate(id => {

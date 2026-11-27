@@ -4,7 +4,7 @@
  */
 import { storage } from './storage.js';
 import { startGeneration, checkGenerationFreshness, isGenerationOutdated, clearGenerationOutdated, hasConfiguredGenerationFolders, loadNewerGenerationIfAvailable } from './generation-import.js';
-import {initIntegration, supportsShop, previewShop, attachShopTiles, detachShopTiles, itemDescription, syncThumbTierStar} from './shop-integration.js';
+import {initIntegration, supportsShop, previewShop, attachShopTiles, detachShopTiles, collectRenderedShopCanvases, shopTileCacheKey, itemDescription, syncThumbTierStar} from './shop-integration.js';
 import { SHOP_CATEGORIES, getItemCategory } from './randomizer-data.js';
 import {drawCard} from './shop-cards.js';
 import { getTierlistGroups, getActiveTierlistId, getActiveTierlist, setActiveTierlistId, subscribeTierlist } from './tierlists.js';
@@ -56,6 +56,16 @@ class App {
 
     // Render all tabs with fully loaded screenshot data
     this.renderAll();
+
+    // Wait for first paint before revealing desktop window and enabling transitions
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        document.documentElement.classList.remove('app-booting');
+        if (window.__TAURI_INTERNALS__ && window.__TAURI__?.core?.invoke) {
+          window.__TAURI__.core.invoke('show_main_window').catch(() => {});
+        }
+      });
+    });
 
     // Keyboard shortcut '/' to focus search
     window.addEventListener('keydown', (e) => {
@@ -116,7 +126,10 @@ class App {
 
   applyUiScale(scaleVal, persist = true) {
     const numScale = parseFloat(scaleVal) || 1;
-    document.documentElement.style.zoom = String(numScale);
+    const scaleStr = String(numScale);
+    if (document.documentElement.style.zoom !== scaleStr) {
+      document.documentElement.style.zoom = scaleStr;
+    }
 
     if (persist) {
       try {
@@ -1788,6 +1801,7 @@ class App {
       return;
     }
 
+    const preservedCanvases = collectRenderedShopCanvases(container);
     detachShopTiles();
     container.innerHTML = '';
     const cardsWrapper = document.createElement('div');
@@ -1795,7 +1809,7 @@ class App {
     cardsWrapper.className = 'cards-grid-container';
 
     filtered.forEach(card => {
-      const cardEl = this.createCardElement(card, this.currentTab);
+      const cardEl = this.createCardElement(card, this.currentTab, preservedCanvases);
       cardsWrapper.appendChild(cardEl);
     });
 
@@ -1804,7 +1818,7 @@ class App {
   }
 
   // Create Card Component (Wireframe 1, 2, 3)
-  createCardElement(card, tab) {
+  createCardElement(card, tab, preservedCanvases = null) {
     const isImportant = (tab === 'merchants' || tab === 'bosses' || tab === 'locations') && Boolean(card.status?.isImportant);
     const cardEl = document.createElement('div');
     cardEl.className = `tracker-card card-${tab} ${isImportant ? 'is-important' : ''}`;
@@ -2146,7 +2160,7 @@ class App {
       <div class="card-left-column">
         <div class="card-left-sticky">
           <div class="char-portrait-stage">
-            <img src="${card.avatar}" alt="${card.name}" class="card-avatar-img" onerror="this.src='./assets/images/bighat_logo.jpg'" />
+            <img src="${card.avatar}" alt="${card.name}" class="card-avatar-img" decoding="sync" onerror="this.src='./assets/images/bighat_logo.jpg'" />
             <div class="char-portrait-scrim" aria-hidden="true"></div>
             <div class="char-portrait-overlay">
               <h4 class="card-entity-name">${card.name}</h4>
@@ -2307,7 +2321,7 @@ class App {
     `;
 
     // Bind card interactive events
-    this.attachCardEventListeners(cardEl, card, tab);
+    this.attachCardEventListeners(cardEl, card, tab, preservedCanvases);
 
     return cardEl;
   }
@@ -2411,7 +2425,7 @@ class App {
     condSection.className = 'gift-popover-section';
     const condLabel = document.createElement('div');
     condLabel.className = 'gift-popover-label';
-    condLabel.textContent = 'Условие получения';
+    condLabel.textContent = 'Условие получения:';
     const condText = document.createElement('div');
     condText.className = 'gift-popover-condition';
     condText.textContent = data.condition;
@@ -2482,7 +2496,7 @@ class App {
     this.giftInfoPopoverEl.setAttribute('aria-hidden', 'true');
   }
 
-  attachCardEventListeners(cardEl, card, tab) {
+  attachCardEventListeners(cardEl, card, tab, preservedCanvases = null) {
     const canPeekGift = tab === 'merchants' && hasNpcGiftInfo(card.id);
 
     // Status checkboxes click
@@ -3068,7 +3082,7 @@ class App {
     const isAutoShop = tab === 'merchants' && Boolean(card.isAutoShop);
     const isAssembly = tab === 'merchants' && !isAutoShop && Boolean(card.isAssemblyMode);
     if (isAutoShop) {
-      attachShopTiles(cardEl, card);
+      attachShopTiles(cardEl, card, preservedCanvases);
       const stitchAutoShop = () => {
         const grid = cardEl.querySelector('.rz-cat-items') || cardEl.querySelector('.rz-shop-list');
         const columns = grid && getComputedStyle(grid).gridTemplateColumns.split(' ').length;
@@ -3151,6 +3165,7 @@ class App {
           const desc = itemDescription(block.shopEntry);
           thumbWrap.setAttribute('aria-label', desc);
           const updatedCanvas = await drawCard(block.shopEntry);
+          thumbWrap.dataset.rzCacheKey = shopTileCacheKey(card, block.shopEntry);
           thumbWrap.replaceChildren(updatedCanvas);
           syncThumbTierStar(thumbWrap, block.shopEntry);
         });

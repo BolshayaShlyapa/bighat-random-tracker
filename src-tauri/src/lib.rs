@@ -49,13 +49,19 @@ fn set_window_min_size(window: tauri::WebviewWindow, width: f64, height: f64) {
     }
 }
 
+#[tauri::command]
+fn show_main_window(window: tauri::WebviewWindow) {
+    let _ = window.show();
+    let _ = window.set_focus();
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![
             generation::choose_generation_directory, generation::list_generation_files, generation::read_generation_file,
             saves::save_run_file, saves::list_saved_runs, saves::read_saved_run,
-            set_window_min_size, set_cursor_position
+            set_window_min_size, set_cursor_position, show_main_window
         ])
         .plugin(tauri_plugin_single_instance::init(|app, _argv, _cwd| {
             // When another instance is launched, bring the existing window to the front
@@ -72,6 +78,13 @@ pub fn run() {
                 if let Some(icon) = app.default_window_icon() {
                     let _ = window.set_icon(icon.clone());
                 }
+                let fallback_win = window.clone();
+                std::thread::spawn(move || {
+                    std::thread::sleep(std::time::Duration::from_millis(1500));
+                    if !fallback_win.is_visible().unwrap_or(true) {
+                        let _ = fallback_win.show();
+                    }
+                });
             }
             if cfg!(debug_assertions) {
                 app.handle().plugin(

@@ -4382,8 +4382,8 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
 
 .instruction-backdrop {
   background: rgba(6, 6, 6, 0.82) !important;
-  backdrop-filter: blur(16px) !important;
-  -webkit-backdrop-filter: blur(16px) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
 /* Background blur behind the instruction modal */
@@ -4394,6 +4394,15 @@ body.instruction-open .main-content {
   -webkit-filter: blur(10px);
   pointer-events: none;
   user-select: none;
+}
+
+html.app-booting .bighat-modal,
+html.app-booting .modal-window,
+html.app-booting .app-header,
+html.app-booting .paste-instruction-banner,
+html.app-booting .main-content {
+  animation: none !important;
+  transition: none !important;
 }
 
 .app-header,
