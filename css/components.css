@@ -104,7 +104,7 @@
   font-size: 13.5px;
   font-weight: 500;
   cursor: pointer;
-  transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+  transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
   text-align: center;
 }
 
@@ -126,14 +126,20 @@
 }
 
 .sidebar-nav .tab-button.active {
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--gold-primary) 34%, var(--bg-deep)) 0%,
-    color-mix(in srgb, var(--gold-primary) 24%, var(--bg-deep)) 100%
-  );
-  color: var(--gold-bright);
-  border-color: color-mix(in srgb, var(--gold-primary) 50%, var(--bg-deep));
-  box-shadow: inset 0 1px 0 rgba(255, 232, 178, 0.15), 0 1px 3px rgba(0, 0, 0, 0.45);
+  background:
+    radial-gradient(circle at 50% 34%, rgba(230, 184, 76, 0.28) 0%, rgba(230, 184, 76, 0.09) 56%, rgba(230, 184, 76, 0.03) 100%),
+    #191610;
+  color: #F5CE6E;
+  border-color: rgba(230, 184, 76, 0.82);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 224, 130, 0.30),
+    inset 0 0 12px rgba(230, 184, 76, 0.16),
+    0 0 12px rgba(230, 184, 76, 0.30),
+    0 0 4px rgba(230, 184, 76, 0.22);
+}
+
+.sidebar-nav .tab-button.active .nav-svg-icon {
+  filter: drop-shadow(0 0 5px rgba(245, 206, 110, 0.62));
 }
 
 .sidebar-nav .tab-button.active::before {
@@ -144,7 +150,8 @@
   bottom: 8px;
   width: 3px;
   border-radius: 0 3px 3px 0;
-  background: var(--gold-primary);
+  background: #E6B84C;
+  box-shadow: 0 0 8px rgba(230, 184, 76, 0.65);
 }
 
 .sidebar-utility-btn.active {
@@ -442,9 +449,15 @@
 }
 
 .search-wrapper:focus-within {
-  border-color: #E5C98C;
-  background: var(--bg-surface);
-  box-shadow: 0 0 0 1px rgba(229, 201, 140, 0.16), 0 0 10px rgba(229, 201, 140, 0.12);
+  border-color: rgba(230, 184, 76, 0.88);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(230, 184, 76, 0.14) 0%, rgba(230, 184, 76, 0.03) 64%, transparent 100%),
+    #181611;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 224, 130, 0.26),
+    inset 0 0 10px rgba(230, 184, 76, 0.12),
+    0 0 12px rgba(230, 184, 76, 0.30),
+    0 0 4px rgba(230, 184, 76, 0.22);
 }
 
 .search-icon {
@@ -458,7 +471,20 @@
 }
 
 .search-wrapper:focus-within .search-icon {
-  color: #E5C98C;
+  color: #F5CE6E;
+  filter: drop-shadow(0 0 4px rgba(245, 206, 110, 0.58));
+}
+
+html.is-search-cat-scrubbing .search-wrapper,
+html.is-search-cat-scrubbing .search-wrapper:focus-within {
+  border-color: rgba(255, 255, 255, 0.08);
+  background: color-mix(in srgb, var(--bg-surface) 92%, #000 8%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03), 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+html.is-search-cat-scrubbing .search-wrapper .search-icon {
+  color: var(--text-dim);
+  filter: none;
 }
 
 .search-input {
@@ -468,7 +494,7 @@
   background: transparent;
   border: none;
   color: var(--text-main);
-  caret-color: #E5C98C;
+  caret-color: #E6B84C;
   font-family: var(--font-sans);
   font-size: 13px;
   font-weight: 400;
@@ -607,16 +633,23 @@
   box-sizing: border-box;
   z-index: 420;
   padding: 9px 10px 8px;
-  background: var(--bg-surface);
-  border: 1px solid color-mix(in srgb, var(--gold-border) 75%, var(--border-main));
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(230, 184, 76, 0.14) 0%, rgba(230, 184, 76, 0.03) 64%, transparent 100%),
+    #181611;
+  border: 1px solid rgba(230, 184, 76, 0.88);
   border-radius: 12px;
-  box-shadow: var(--shadow-elevated);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 224, 130, 0.26),
+    inset 0 0 12px rgba(230, 184, 76, 0.12),
+    0 0 14px rgba(230, 184, 76, 0.30),
+    0 0 4px rgba(230, 184, 76, 0.22),
+    var(--shadow-elevated);
   display: flex;
   flex-direction: column;
   gap: 8px;
   user-select: none;
   pointer-events: none;
-  animation: search-cat-menu-in 110ms cubic-bezier(0.16, 1, 0.3, 1);
+  animation: search-cat-menu-in 120ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .search-category-menu.dropdown-hidden {
@@ -671,13 +704,13 @@
 }
 
 .search-cat-option.is-active {
-  box-shadow: 0 0 0 1.5px rgba(var(--accent-rgb), 0.7);
+  box-shadow: 0 0 0 1.5px rgba(230, 184, 76, 0.72);
 }
 
 .search-cat-option.is-hovered {
   opacity: 1;
   transform: translateY(-2px) scale(1.09);
-  box-shadow: 0 0 0 2px var(--gold-primary), 0 0 14px rgba(var(--accent-rgb), 0.42);
+  box-shadow: 0 0 0 2px #E6B84C, 0 0 14px rgba(230, 184, 76, 0.52), 0 0 4px rgba(245, 206, 110, 0.38);
   z-index: 2;
 }
 
@@ -693,7 +726,7 @@
 }
 
 .search-cat-title {
-  color: var(--gold-light);
+  color: #F5CE6E;
   font-weight: 600;
 }
 
@@ -796,12 +829,20 @@
 }
 
 .bighat-btn.btn-tierlist.has-active-tierlist {
-  border-color: rgba(var(--accent-rgb), 0.55);
-  box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.16);
+  background:
+    radial-gradient(circle at 50% 34%, rgba(230, 184, 76, 0.24) 0%, rgba(230, 184, 76, 0.07) 60%, rgba(230, 184, 76, 0.02) 100%),
+    #191610;
+  border-color: rgba(230, 184, 76, 0.82);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 224, 130, 0.26),
+    inset 0 0 10px rgba(230, 184, 76, 0.14),
+    0 0 11px rgba(230, 184, 76, 0.28),
+    0 0 4px rgba(230, 184, 76, 0.20);
 }
 
 .bighat-btn.btn-tierlist.has-active-tierlist .tierlist-icon-svg .tier-s {
-  fill: var(--gold-primary);
+  fill: #F5CE6E;
+  filter: drop-shadow(0 0 4px rgba(245, 206, 110, 0.6));
 }
 
 .tierlist-dropdown-menu {
@@ -1301,8 +1342,8 @@
 
 /* Active card highlight if any of its slots is selected for paste */
 .tracker-card:has(.slot-active-target) {
-  border-color: var(--ember-amber);
-  box-shadow: 0 0 0 1px rgba(199, 163, 101, 0.3), var(--shadow-card);
+  border-color: rgba(230, 184, 76, 0.72);
+  box-shadow: 0 0 0 1px rgba(230, 184, 76, 0.26), 0 0 14px rgba(230, 184, 76, 0.20), var(--shadow-card);
 }
 
 /* --------------------------------------------------------------------------
@@ -2188,8 +2229,11 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
 
 .screenshot-slot:hover {
   border-style: solid;
-  border-color: var(--gold-border-bright);
-  background: var(--bg-slot-hover);
+  border-color: rgba(230, 184, 76, 0.72);
+  background:
+    radial-gradient(ellipse at 50% 20%, rgba(230, 184, 76, 0.11) 0%, transparent 68%),
+    var(--bg-slot-hover);
+  box-shadow: inset 0 0 10px rgba(230, 184, 76, 0.10), 0 0 10px rgba(230, 184, 76, 0.22);
 }
 
 /* Empty Slot */
@@ -2218,15 +2262,25 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
 /* Ready for paste state (Target of Ctrl+V) */
 .screenshot-slot.slot-active-target {
   border-style: solid;
-  animation: emberPulse 2s ease-in-out infinite;
-  border-color: var(--gold-primary) !important;
-  background: rgba(var(--accent-rgb), 0.04);
+  animation: emberPulse 2.2s ease-in-out infinite;
+  border-color: rgba(230, 184, 76, 0.86) !important;
+  background:
+    radial-gradient(ellipse at 50% 25%, rgba(230, 184, 76, 0.18) 0%, rgba(230, 184, 76, 0.05) 60%, rgba(230, 184, 76, 0.02) 100%),
+    #191610;
+}
+
+.screenshot-slot.slot-active-target .slot-empty-icon {
+  color: #F5CE6E;
+  border-color: rgba(230, 184, 76, 0.52);
+  background: radial-gradient(circle at 50% 35%, rgba(230, 184, 76, 0.26) 0%, rgba(230, 184, 76, 0.07) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 224, 130, 0.24), 0 0 10px rgba(230, 184, 76, 0.28);
 }
 
 .screenshot-slot.slot-active-target .kbd-badge {
-  border-color: rgba(var(--accent-rgb), 0.5);
-  box-shadow: none;
-  color: var(--gold-light);
+  border-color: rgba(230, 184, 76, 0.62);
+  background: rgba(230, 184, 76, 0.12);
+  box-shadow: 0 0 6px rgba(230, 184, 76, 0.22);
+  color: #F5CE6E;
 }
 
 /* Drag over feedback */
@@ -2458,27 +2512,31 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
   font-weight: 600;
   letter-spacing: -0.005em;
   gap: 7px;
-  background: linear-gradient(180deg, #E5CA97 0%, #CCA76C 100%);
-  border: 1px solid #DFC28C;
-  color: #16130D;
-  box-shadow: inset 0 1px 0 rgba(255, 251, 240, 0.55), 0 2px 6px rgba(0, 0, 0, 0.38);
+  background: linear-gradient(180deg, #F2DCA5 0%, #DEC185 100%);
+  border: 1px solid #F0D9A0;
+  color: #201A10;
+  box-shadow: inset 0 1px 0 rgba(255, 253, 245, 0.7), 0 0 14px rgba(242, 220, 165, 0.26), 0 2px 6px rgba(0, 0, 0, 0.35);
 }
 
 .card-slot-actions-row .rz-build svg {
-  color: #16130D;
+  color: #201A10;
   flex-shrink: 0;
   transition: color var(--transition-fast);
 }
 
 .card-slot-actions-row .rz-build:hover {
-  background: linear-gradient(180deg, #EED5A6 0%, #D6B278 100%);
-  border-color: #EAD09E;
-  color: #110E0A;
-  box-shadow: inset 0 1px 0 rgba(255, 252, 244, 0.65), 0 3px 10px rgba(216, 178, 110, 0.22);
+  background: linear-gradient(180deg, #F7E5B4 0%, #E7CC93 100%);
+  border-color: #F8E8BC;
+  color: #1A150D;
+  box-shadow: inset 0 1px 0 rgba(255, 254, 248, 0.8), 0 0 18px rgba(242, 220, 165, 0.38), 0 3px 8px rgba(0, 0, 0, 0.4);
 }
 
 .card-slot-actions-row .rz-build:hover svg {
-  color: #110E0A;
+  color: #1A150D;
+}
+
+.card-slot-actions-row .rz-build:active {
+  box-shadow: inset 0 1px 0 rgba(255, 253, 245, 0.55), 0 0 10px rgba(242, 220, 165, 0.22), 0 1px 3px rgba(0, 0, 0, 0.4);
 }
 
 .btn-toggle-assembly-mode, .btn-exit-auto-shop {
@@ -2719,8 +2777,11 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
 
 .assembly-paste-zone:hover {
   border-style: solid;
-  border-color: var(--gold-border-bright);
-  background: var(--bg-slot-hover);
+  border-color: rgba(230, 184, 76, 0.72);
+  background:
+    radial-gradient(ellipse at 50% 20%, rgba(230, 184, 76, 0.11) 0%, transparent 68%),
+    var(--bg-slot-hover);
+  box-shadow: inset 0 0 10px rgba(230, 184, 76, 0.10), 0 0 10px rgba(230, 184, 76, 0.22);
 }
 
 .assembly-paste-zone.is-empty-zone {
@@ -2731,10 +2792,12 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
 
 .assembly-paste-zone.assembly-active-target,
 .assembly-paste-zone.pulse-active {
-  border-color: var(--gold-primary) !important;
+  border-color: rgba(230, 184, 76, 0.86) !important;
   border-style: solid;
-  background: rgba(var(--accent-rgb), 0.04);
-  animation: emberPulse 2s ease-in-out infinite;
+  background:
+    radial-gradient(ellipse at 50% 25%, rgba(230, 184, 76, 0.18) 0%, rgba(230, 184, 76, 0.05) 60%, rgba(230, 184, 76, 0.02) 100%),
+    #191610;
+  animation: emberPulse 2.2s ease-in-out infinite;
 }
 
 .assembly-paste-zone.drag-over {
