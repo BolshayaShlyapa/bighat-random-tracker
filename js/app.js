@@ -1266,7 +1266,8 @@ class App {
     if (!container) return;
 
     const list = storage.data[this.currentTab] || [];
-    const rawQuery = (this.searchQuery || '').trim().toLowerCase();
+    const normSearch = (s) => String(s || '').toLowerCase().replace(/ё/g, 'е');
+    const rawQuery = normSearch((this.searchQuery || '').trim());
     const activeFilter = this.tabFilters[this.currentTab] || 'all';
     this.updateTabFilterIndicators();
 
@@ -1287,8 +1288,8 @@ class App {
       const isArenaSearch = /^(?:арена|arena)\b/i.test(rawQuery);
       const subQuery = isArenaSearch ? rawQuery.replace(/^(?:арена|arena)\s*/i, '').trim() : rawQuery;
 
-      const arenaText = `${card.name || ''} ${card.originalBossName || ''} ${card.location || ''} ${card.covenant || ''} ${card.dlc || ''}`.toLowerCase();
-      const bossText = card.spawnedBoss ? `${card.spawnedBoss.name || ''} ${card.spawnedBoss.category || ''}`.toLowerCase() : '';
+      const arenaText = normSearch(`${card.name || ''} ${card.role || ''} ${card.originalBossName || ''} ${card.location || ''} ${card.covenant || ''} ${card.dlc || ''}`);
+      const bossText = card.spawnedBoss ? normSearch(`${card.spawnedBoss.name || ''} ${card.spawnedBoss.category || ''}`) : '';
 
       if (isArenaSearch) {
         // If the user literally typed just "арена", match all arenas in bosses tab
@@ -1751,7 +1752,8 @@ class App {
     }).join('');
 
     const roleMetaParts = [];
-    if (card.covenant) roleMetaParts.push(`Ковенант «${card.covenant}»`);
+    if (card.role) roleMetaParts.push(card.role);
+    else if (card.covenant) roleMetaParts.push(`Ковенант «${card.covenant}»`);
     if (card.dlc) roleMetaParts.push(`DLC: ${card.dlc}`);
     if (!roleMetaParts.length) {
       roleMetaParts.push(tab === 'merchants' ? 'Торговец' : tab === 'bosses' ? 'Арена босса' : 'Локация');

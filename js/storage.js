@@ -36,6 +36,22 @@ function stripImagesForLocalStorage(data) {
   };
 }
 
+function syncBuiltInMerchantsMetadata(merchants) {
+  if (!Array.isArray(merchants)) return merchants;
+  const defMap = new Map(getInitialData().merchants.map(m => [m.id, m]));
+  merchants.forEach(m => {
+    if (!m) return;
+    const def = defMap.get(m.id);
+    if (def) {
+      m.name = def.name;
+      m.role = def.role || null;
+      m.location = def.location;
+      m.covenant = def.covenant || null;
+    }
+  });
+  return merchants;
+}
+
 function sanitizeStoredShops(data) {
   if (!data || typeof data !== 'object') return data;
   if (data.randomizer?.shops && typeof data.randomizer.shops === 'object') {
@@ -134,6 +150,7 @@ class StorageService {
             parsed.merchants = getInitialData().merchants;
           }
           if (Array.isArray(parsed.merchants)) {
+            syncBuiltInMerchantsMetadata(parsed.merchants);
             parsed.merchants.forEach(m => {
               if (!m.status) m.status = {};
               if (m.status.hasGift === undefined) m.status.hasGift = false;
@@ -564,6 +581,7 @@ class StorageService {
 
       if (Array.isArray(parsed.merchants)) {
         parsed.merchants = parsed.merchants.filter(m => m && !REMOVED_NON_MERCHANT_IDS.has(m.id));
+        syncBuiltInMerchantsMetadata(parsed.merchants);
       }
 
       // 1. Clear current IndexedDB screenshots

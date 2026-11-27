@@ -1544,127 +1544,150 @@ export const REMOVED_NON_MERCHANT_IDS = new Set([
 export const DS2_MERCHANTS_DATA = [
   {
     slug: "torgovets_brony_maglin",
-    name: "Торговец броней Маглин",
+    name: "Маглин",
+    role: "Торговец броней",
     location: "Маджула"
   },
   {
     slug: "staraya_torgovka_melentiya",
-    name: "Старая торговка Мелентия",
-    location: "Лес Павших Гигантов, Маджула"
+    name: "Мелентия",
+    role: "Торговка",
+    location: "Лес Павших Гигантов"
   },
   {
     slug: "torgovka_rudoy_hloenn",
-    name: "Торговка рудой Хлоэнн",
-    location: "Долина Жатвы, Маджула"
+    name: "Хлоэнн",
+    role: "Торговка рудой",
+    location: "Земляной Пик"
   },
   {
     slug: "agdeyn_khranitel_sklepa",
-    name: "Агдейн Хранитель склепа",
+    name: "Агдейн",
+    role: "Хранитель склепа",
     location: "Склеп Нежити"
   },
   {
     slug: "vozhd_vengarl",
-    name: "Вождь Венгарл",
-    location: "Темные Руины"
+    name: "Венгарл",
+    role: "Вождь",
+    location: "Темнолесье"
   },
   {
     slug: "grandal_idushchiy_vo_tme",
-    name: "Грандал идущий во Тьме",
-    location: "Темнолесье, Дальние Земли",
+    name: "Грандал",
+    role: "Ковенант «Пилигримы Тьмы»",
+    location: "Замок Дранглик",
     covenant: "Пилигримы Тьмы"
   },
   {
     slug: "kantsler_vellager",
-    name: "Канцлер Веллагер",
+    name: "Веллагер",
+    role: "Канцлер",
     location: "Замок Дранглик"
   },
   {
     slug: "karkhillion_fold",
     name: "Кархиллион Фолд",
-    location: "Безлюдная пристань, Маджула"
+    role: "Маг-торговец",
+    location: "Безлюдная Пристань"
   },
   {
     slug: "korolevskiy_mag_navlaan",
-    name: "Королевский маг Навлаан",
+    name: "Навлаан",
+    role: "Королевский маг",
     location: "Цитадель Алдии"
   },
   {
     slug: "kromvel_izbavitel",
-    name: "Кромвель Избавитель",
-    location: "Бухта Брайт-Стоун Тселдора"
+    name: "Кромвель",
+    role: "Торговец",
+    location: "Церковь в бухте"
   },
   {
     slug: "krysinyy_korol",
     name: "Крысиный Король",
-    location: "Яма Маджулы, Двери Фарроса",
-    covenant: "Орден Крысиного Короля"
+    role: "Ковенант «Орден Крыс»",
+    location: "Могила Святых",
+    covenant: "Орден Крыс"
   },
   {
     slug: "kuznets_lenigrast",
-    name: "Кузнец Лениграст",
+    name: "Лениграст",
+    role: "Кузнец",
     location: "Маджула"
   },
   {
     slug: "lestnichiy_gilligan",
-    name: "Лестничий Гиллиган",
-    location: "Земляной пик, Маджула"
+    name: "Гиллиган",
+    role: "Лестничий",
+    location: "Земляной Пик"
   },
   {
     slug: "lisiya_iz_lindelta",
-    name: "Лисия из Линдельта",
-    location: "Башня Хейда, Механизм Ротонды"
+    name: "Лисия",
+    role: "Торговец",
+    location: "Башня Хейда"
   },
   {
     slug: "magerold_iz_lanafir",
-    name: "Магеролд из Ланафира",
-    location: "Железная Цитадель",
-    covenant: "Реликвии Дракона"
+    name: "Магеролд",
+    role: "Торговец",
+    location: "Железная Цитадель"
   },
   {
     slug: "makdaff_tverdaya_ruka",
-    name: "МакДафф Твердая Рука",
+    name: "МакДафф",
+    role: "Кузнец",
     location: "Забытая Крепость"
   },
   {
     slug: "malyutka_gren",
     name: "Малютка Грен",
-    location: "Чистилище Нежити",
+    role: "Ковенант «Братство Крови»",
+    location: "Колизей Крови",
     covenant: "Братство Крови"
   },
   {
     slug: "milaya_shalkuar",
-    name: "Милая Шалкуар",
+    name: "Шалкуар",
+    role: "Торговец",
     location: "Маджула"
   },
   {
     slug: "odinokiy_gavlan",
-    name: "Одинокий Гавлан",
-    location: "Безлюдная Пристань, Дальние Земли"
+    name: "Гавлан",
+    role: "Торговец",
+    location: "Безлюдная Пристань"
   },
   {
     slug: "oruzheynik_ornifeks",
-    name: "Оружейник Орнифекс",
-    location: "Темнолесье, Бухта Брайт-Стоун Тселдора"
+    name: "Орнифекс",
+    role: "Кузнец-оружейник",
+    location: "Бухта Брайтстоун-Тселдора"
   },
   {
     slug: "rozabet_iz_melfii",
-    name: "Розабет из Мельфии",
+    name: "Розабет",
+    role: "Торговец-пиромант",
     location: "Маджула"
   },
   {
     slug: "siniy_strazh_targrey",
-    name: "Синий Страж Таргрей",
-    location: "Башня Хейда",
+    name: "Таргрей",
+    role: "Ковенант «Синие Стражи»",
+    location: "Собор Хейда",
     covenant: "Синие Стражи"
   },
   {
     slug: "streyd_iz_olafisa",
-    name: "Стрэйд из Олафиса",
+    name: "Стрэйд",
+    role: "Кузнец-оружейник",
     location: "Забытая Крепость"
   },
   {
     slug: "felkin_izgoy",
-    name: "Фелкин Изгой",
+    name: "Фелкин",
+    role: "Темный маг-торговец",
     location: "Роща Охотника"
   }
 ];
@@ -1985,6 +2008,7 @@ export function getInitialData() {
   const merchants = DS2_MERCHANTS_DATA.map(m => ({
     id: `m_${m.slug}`,
     name: m.name,
+    role: m.role || null,
     location: m.location,
     covenant: m.covenant || null,
     avatar: `./assets/images/personazhi_torgovtsy/${m.slug}.jpg`,

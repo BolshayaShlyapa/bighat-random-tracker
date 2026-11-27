@@ -96,7 +96,32 @@ try {
     return Array.from(REMOVED_NON_MERCHANT_IDS).filter(id => document.querySelector(`.tracker-card[data-card-id="${id}"]`));
   });
   assert.deepEqual(removedPresent, [], `Removed non-merchant cards must not render: ${removedPresent.join(', ')}`);
-  console.log('[PASS] Scenario 1: App loaded, 24 tracker cards rendered (16 non-merchants excluded)');
+  const merchantMetaCheck = await page.evaluate(() => {
+    const readCard = (id) => {
+      const el = document.querySelector(`.tracker-card[data-card-id="${id}"]`);
+      if (!el) return null;
+      return {
+        name: el.querySelector('.card-entity-name')?.textContent?.trim(),
+        role: el.querySelector('.char-role-meta')?.textContent?.trim(),
+        location: el.querySelector('.card-entity-locations')?.textContent?.trim()
+      };
+    };
+    return {
+      maglin: readCard('m_torgovets_brony_maglin'),
+      chloanne: readCard('m_torgovka_rudoy_hloenn'),
+      straid: readCard('m_streyd_iz_olafisa'),
+      grandahl: readCard('m_grandal_idushchiy_vo_tme'),
+      felkin: readCard('m_felkin_izgoy')
+    };
+  });
+  assert.deepEqual(merchantMetaCheck, {
+    maglin: { name: 'Маглин', role: 'Торговец броней', location: 'Маджула' },
+    chloanne: { name: 'Хлоэнн', role: 'Торговка рудой', location: 'Земляной Пик' },
+    straid: { name: 'Стрэйд', role: 'Кузнец-оружейник', location: 'Забытая Крепость' },
+    grandahl: { name: 'Грандал', role: 'Ковенант «Пилигримы Тьмы»', location: 'Замок Дранглик' },
+    felkin: { name: 'Фелкин', role: 'Темный маг-торговец', location: 'Роща Охотника' }
+  });
+  console.log('[PASS] Scenario 1: App loaded, 24 tracker cards rendered (16 non-merchants excluded, updated metadata verified)');
 
   await page.locator('.btn-close-help').click();
   // Verify desktop shell interactions: Ctrl+K search focus, compact pinned sidebar, quick hints popover
