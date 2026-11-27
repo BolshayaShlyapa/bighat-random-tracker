@@ -4,6 +4,7 @@
 
 /* App Workspace Shell */
 .app-container {
+  --sidebar-width: 60px;
   display: flex;
   flex-direction: row;
   min-height: 100vh;
@@ -17,19 +18,22 @@
 .app-shell-main {
   flex: 1;
   min-width: 0;
+  margin-left: var(--sidebar-width, 60px);
   display: flex;
   flex-direction: column;
   background: var(--bg-deep);
 }
 
 /* ==========================================================================
-   1A. LEFT GLOBAL NAVIGATION RAIL (Linear / Discord Desktop Rail)
+   1A. LEFT GLOBAL NAVIGATION RAIL (Compact Fixed Desktop Rail)
    ========================================================================== */
 .app-sidebar {
-  position: sticky;
+  position: fixed;
   top: 0;
-  height: 100vh;
-  width: 60px;
+  left: 0;
+  bottom: 0;
+  height: auto;
+  width: var(--sidebar-width, 60px);
   flex-shrink: 0;
   z-index: 120;
   background: var(--bg-sidebar);
@@ -38,12 +42,6 @@
   flex-direction: column;
   justify-content: space-between;
   padding: 12px 8px;
-  transition: width var(--transition);
-}
-
-:root.sidebar-expanded .app-sidebar {
-  width: 212px;
-  padding: 12px 10px;
 }
 
 .sidebar-top,
@@ -56,9 +54,10 @@
 .sidebar-brand {
   display: flex;
   align-items: center;
-  gap: 12px;
+  justify-content: center;
+  gap: 0;
   height: 44px;
-  padding: 0 6px;
+  padding: 0;
   margin-bottom: 12px;
   border-radius: var(--radius-md);
   text-decoration: none;
@@ -80,38 +79,6 @@
   flex-shrink: 0;
 }
 
-.sidebar-brand-text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  opacity: 0;
-  width: 0;
-  overflow: hidden;
-  transition: opacity var(--transition-fast);
-}
-
-:root.sidebar-expanded .sidebar-brand-text {
-  opacity: 1;
-  width: auto;
-}
-
-.sidebar-brand-name {
-  font-family: var(--font-display);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: var(--gold-light);
-  line-height: 1.2;
-  white-space: nowrap;
-}
-
-.sidebar-brand-sub {
-  font-size: 11px;
-  color: var(--text-dim);
-  line-height: 1.2;
-  white-space: nowrap;
-}
-
 .sidebar-nav {
   position: relative;
   display: flex;
@@ -124,10 +91,11 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: 12px;
+  justify-content: center;
+  gap: 0;
   width: 100%;
   height: 40px;
-  padding: 0 10px;
+  padding: 0;
   background: transparent;
   border: 1px solid transparent;
   border-radius: var(--radius-md);
@@ -137,12 +105,11 @@
   font-weight: 500;
   cursor: pointer;
   transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
-  text-align: left;
+  text-align: center;
 }
 
 .sidebar-utility-btn {
   height: 36px;
-  padding: 0 11px;
   font-size: 13px;
   color: var(--text-dim);
 }
@@ -150,20 +117,6 @@
 .nav-svg-icon {
   flex-shrink: 0;
   display: block;
-}
-
-.nav-item-label {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  opacity: 0;
-  width: 0;
-  transition: opacity var(--transition-fast);
-}
-
-:root.sidebar-expanded .nav-item-label {
-  opacity: 1;
-  width: auto;
 }
 
 .sidebar-nav .tab-button:hover,
@@ -194,31 +147,13 @@
   background: var(--gold-primary);
 }
 
-:root.sidebar-expanded .sidebar-nav .tab-button.active::before {
-  left: -10px;
-}
-
 .sidebar-utility-btn.active {
   background: var(--bg-elevated);
   color: var(--gold-light);
 }
 
-.sidebar-divider {
-  height: 1px;
-  background: var(--border-subtle);
-  margin: 4px 6px;
-}
-
-.sidebar-collapse-icon {
-  transition: transform var(--transition);
-}
-
-:root.sidebar-expanded .sidebar-collapse-icon {
-  transform: scaleX(-1);
-}
-
-/* Hover Tooltips for Collapsed Rail */
-:root:not(.sidebar-expanded) .app-sidebar [data-tooltip]::after {
+/* Hover Tooltips for Compact Rail */
+.app-sidebar [data-tooltip]::after {
   content: attr(data-tooltip);
   position: absolute;
   left: calc(100% + 12px);
@@ -240,8 +175,8 @@
   z-index: 500;
 }
 
-:root:not(.sidebar-expanded) .app-sidebar [data-tooltip]:hover::after,
-:root:not(.sidebar-expanded) .app-sidebar [data-tooltip]:focus-visible::after {
+.app-sidebar [data-tooltip]:hover::after,
+.app-sidebar [data-tooltip]:focus-visible::after {
   opacity: 1;
   transform: translateY(-50%) translateX(0);
 }
@@ -1057,10 +992,6 @@
   color: var(--text-main);
   text-align: left;
   transition: opacity var(--transition), transform var(--transition);
-}
-
-:root.sidebar-expanded .paste-instruction-banner.quick-hints-popover {
-  left: 224px;
 }
 
 .paste-instruction-banner.banner-hidden {
@@ -4434,12 +4365,12 @@ body.instruction-open .main-content {
 }
 
 @media (max-width: 1024px) {
-  .app-sidebar {
-    width: 52px;
-    padding: 10px 4px;
+  .app-container {
+    --sidebar-width: 52px;
   }
-  :root.sidebar-expanded .app-sidebar {
-    width: 196px;
+  .app-sidebar {
+    width: var(--sidebar-width, 52px);
+    padding: 10px 4px;
   }
   .app-header {
     height: auto;

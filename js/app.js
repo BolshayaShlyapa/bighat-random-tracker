@@ -28,7 +28,11 @@ class App {
   }
 
   async init() {
-    this.initSidebarToggle();
+    document.documentElement.classList.remove('sidebar-expanded');
+    try {
+      localStorage.removeItem('bighat_sidebar_expanded');
+    } catch (_) {}
+    this.syncWindowMinSize();
     this.initStickyHeaderOffset();
     this.initUiScale();
     this.bindProtectionAndShortcuts();
@@ -58,38 +62,10 @@ class App {
     });
   }
 
-  initSidebarToggle() {
-    const toggleBtn = document.getElementById('btn-toggle-sidebar');
-    if (!toggleBtn) return;
-
-    const syncUi = (expanded) => {
-      document.documentElement.classList.toggle('sidebar-expanded', expanded);
-      toggleBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
-      toggleBtn.setAttribute('data-tooltip', expanded ? 'Свернуть меню' : 'Развернуть меню');
-    };
-
-    let initialExpanded = false;
-    try {
-      initialExpanded = localStorage.getItem('bighat_sidebar_expanded') === 'true';
-    } catch (_) {}
-    syncUi(initialExpanded);
-    this.syncWindowMinSize();
-
-    toggleBtn.addEventListener('click', () => {
-      const next = !document.documentElement.classList.contains('sidebar-expanded');
-      syncUi(next);
-      this.syncWindowMinSize();
-      try {
-        localStorage.setItem('bighat_sidebar_expanded', String(next));
-      } catch (_) {}
-    });
-  }
-
   syncWindowMinSize(scaleOverride = null) {
     if (!window.__TAURI_INTERNALS__ || !window.__TAURI__?.core?.invoke) return;
     const scale = parseFloat(scaleOverride ?? document.documentElement.style.zoom) || 1;
-    const expanded = document.documentElement.classList.contains('sidebar-expanded');
-    const width = Math.round((expanded ? 1260 : 1160) * scale);
+    const width = Math.round(1160 * scale);
     const height = Math.round(640 * Math.min(Math.max(scale, 1), 1.35));
     window.__TAURI__.core.invoke('set_window_min_size', { width, height }).catch(() => {});
   }

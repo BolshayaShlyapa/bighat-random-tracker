@@ -92,18 +92,48 @@ try {
   console.log('[PASS] Scenario 1: App loaded, tracker cards rendered');
 
   await page.locator('.btn-close-help').click();
-  // Verify desktop shell interactions: Ctrl+K search focus, sidebar toggle persistence, quick hints popover
+  // Verify desktop shell interactions: Ctrl+K search focus, compact pinned sidebar, quick hints popover
   await page.keyboard.press('Control+KeyK');
   assert.equal(await page.evaluate(() => document.activeElement?.id), 'search-input', 'Ctrl+K must focus #search-input');
   await page.keyboard.press('Escape');
-  await page.locator('#btn-toggle-sidebar').click();
-  assert.equal(await page.evaluate(() => document.documentElement.classList.contains('sidebar-expanded')), true);
+  assert.equal(await page.locator('#btn-toggle-sidebar').count(), 0, 'Sidebar expand toggle button must be removed');
+  await page.evaluate(() => localStorage.setItem('bighat_sidebar_expanded', 'true'));
   await page.reload();
   await page.waitForSelector('.tracker-card');
   await page.locator('.btn-close-help:visible').click({ timeout: 1000 }).catch(() => {});
-  assert.equal(await page.evaluate(() => document.documentElement.classList.contains('sidebar-expanded')), true, 'Sidebar expanded state must persist across reload');
-  await page.locator('#btn-toggle-sidebar').click();
-  assert.equal(await page.evaluate(() => document.documentElement.classList.contains('sidebar-expanded')), false);
+  assert.equal(await page.evaluate(() => document.documentElement.classList.contains('sidebar-expanded')), false, 'Sidebar must remain permanently compact even if legacy storage key is set');
+
+  for (const zoomValue of [1, 1.25]) {
+    await page.evaluate((z) => {
+      document.documentElement.style.zoom = String(z);
+      window.scrollTo(0, 0);
+    }, zoomValue);
+    await page.waitForTimeout(80);
+    const topState = await page.evaluate(() => {
+      const footer = document.querySelector('.sidebar-footer').getBoundingClientRect();
+      const hints = document.getElementById('btn-quick-hints').getBoundingClientRect();
+      const help = document.getElementById('btn-help').getBoundingClientRect();
+      return { ih: window.innerHeight, footer, hints, help };
+    });
+    assert.ok(topState.footer.top >= 0 && topState.footer.bottom <= topState.ih + 1, `Sidebar footer must stay inside viewport bottom at top (zoom=${zoomValue})`);
+    assert.ok(topState.hints.bottom <= topState.ih + 1 && topState.help.bottom <= topState.ih + 1, `Sidebar utility buttons must stay visible at top (zoom=${zoomValue})`);
+
+    await page.evaluate(() => window.scrollTo(0, 1200));
+    await page.waitForTimeout(80);
+    const scrolledState = await page.evaluate(() => {
+      const footer = document.querySelector('.sidebar-footer').getBoundingClientRect();
+      const hints = document.getElementById('btn-quick-hints').getBoundingClientRect();
+      const help = document.getElementById('btn-help').getBoundingClientRect();
+      return { ih: window.innerHeight, footer, hints, help };
+    });
+    assert.ok(scrolledState.footer.top >= 0 && scrolledState.footer.bottom <= scrolledState.ih + 1, `Sidebar footer must stay pinned at viewport bottom when scrolled (zoom=${zoomValue})`);
+    assert.ok(scrolledState.hints.bottom <= scrolledState.ih + 1 && scrolledState.help.bottom <= scrolledState.ih + 1, `Sidebar utility buttons must stay visible when scrolled (zoom=${zoomValue})`);
+  }
+  await page.evaluate(() => {
+    document.documentElement.style.zoom = '1';
+    window.scrollTo(0, 0);
+  });
+
   await page.locator('#btn-quick-hints').click();
   assert.equal(await page.locator('#paste-instruction-banner').evaluate(el => !el.classList.contains('banner-hidden')), true, 'Quick hints popover should open from sidebar');
   await page.locator('#btn-close-banner').click();
