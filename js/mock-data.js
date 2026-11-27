@@ -1522,6 +1522,25 @@ export const DS2_BOSSES = [
   }
 ];
 
+export const REMOVED_NON_MERCHANT_IDS = new Set([
+  "m_lukatiel_iz_mirry",
+  "m_alsanna_nemoy_orakul",
+  "m_benhart_iz_dzhugo",
+  "m_vendrik_iz_proshlogo",
+  "m_dobrodushnyy_peyt",
+  "m_zashchitnik_kolokolni",
+  "m_izumrudnyy_vestnik",
+  "m_kapitan_drammond",
+  "m_kartograf_keyl",
+  "m_kreiton_skitalets",
+  "m_milibet",
+  "m_milfanito",
+  "m_poluskorpion_tark",
+  "m_unylyy_solden",
+  "m_nasledniki_solntsa",
+  "m_obshchestvo_chempionov"
+]);
+
 export const DS2_MERCHANTS_DATA = [
   {
     slug: "torgovets_brony_maglin",
@@ -1544,21 +1563,6 @@ export const DS2_MERCHANTS_DATA = [
     location: "Склеп Нежити"
   },
   {
-    slug: "alsanna_nemoy_orakul",
-    name: "Альсанна немой оракул",
-    location: "Храм Зимы"
-  },
-  {
-    slug: "benhart_iz_dzhugo",
-    name: "Бенхарт из Джуго",
-    location: "Маджула, Дальние Земли"
-  },
-  {
-    slug: "vendrik_iz_proshlogo",
-    name: "Вендрик из прошлого",
-    location: "Склеп Нежити"
-  },
-  {
     slug: "vozhd_vengarl",
     name: "Вождь Венгарл",
     location: "Темные Руины"
@@ -1570,35 +1574,9 @@ export const DS2_MERCHANTS_DATA = [
     covenant: "Пилигримы Тьмы"
   },
   {
-    slug: "dobrodushnyy_peyt",
-    name: "Добродушный Пэйт",
-    location: "Лес Павших Гигантов, Дальние Земли"
-  },
-  {
-    slug: "zashchitnik_kolokolni",
-    name: "Защитник Колокольни",
-    location: "Колокольня Луны, Башня Солнца",
-    covenant: "Хранители Колокола"
-  },
-  {
     slug: "kantsler_vellager",
     name: "Канцлер Веллагер",
     location: "Замок Дранглик"
-  },
-  {
-    slug: "izumrudnyy_vestnik",
-    name: "Изумрудный Вестник",
-    location: "Маджула, Гнездо Дракона"
-  },
-  {
-    slug: "kapitan_drammond",
-    name: "Капитан Драммонд",
-    location: "Память Ваммара"
-  },
-  {
-    slug: "kartograf_keyl",
-    name: "Картограф Кейл",
-    location: "Лес Павших Гигантов, Маджула"
   },
   {
     slug: "karkhillion_fold",
@@ -1609,11 +1587,6 @@ export const DS2_MERCHANTS_DATA = [
     slug: "korolevskiy_mag_navlaan",
     name: "Королевский маг Навлаан",
     location: "Цитадель Алдии"
-  },
-  {
-    slug: "kreiton_skitalets",
-    name: "Крейтон Скиталец",
-    location: "Темнолесье, Дальние Земли"
   },
   {
     slug: "kromvel_izbavitel",
@@ -1642,11 +1615,6 @@ export const DS2_MERCHANTS_DATA = [
     location: "Башня Хейда, Механизм Ротонды"
   },
   {
-    slug: "lukatiel_iz_mirry",
-    name: "Лукатиэль из Мирры",
-    location: "Забытая Крепость, Дальние Земли"
-  },
-  {
     slug: "magerold_iz_lanafir",
     name: "Магеролд из Ланафира",
     location: "Железная Цитадель",
@@ -1669,16 +1637,6 @@ export const DS2_MERCHANTS_DATA = [
     location: "Маджула"
   },
   {
-    slug: "milibet",
-    name: "Милибет",
-    location: "Междумирье"
-  },
-  {
-    slug: "milfanito",
-    name: "Мильфанито",
-    location: "Храм Аманы, Замок Дранглик"
-  },
-  {
     slug: "odinokiy_gavlan",
     name: "Одинокий Гавлан",
     location: "Безлюдная Пристань, Дальние Земли"
@@ -1687,11 +1645,6 @@ export const DS2_MERCHANTS_DATA = [
     slug: "oruzheynik_ornifeks",
     name: "Оружейник Орнифекс",
     location: "Темнолесье, Бухта Брайт-Стоун Тселдора"
-  },
-  {
-    slug: "poluskorpion_tark",
-    name: "Полускорпион Тарк",
-    location: "Темнолесье"
   },
   {
     slug: "rozabet_iz_melfii",
@@ -1710,25 +1663,9 @@ export const DS2_MERCHANTS_DATA = [
     location: "Забытая Крепость"
   },
   {
-    slug: "unylyy_solden",
-    name: "Унылый Солден",
-    location: "Маджула",
-    covenant: "Лазурный Путь"
-  },
-  {
     slug: "felkin_izgoy",
     name: "Фелкин Изгой",
     location: "Роща Охотника"
-  },
-  {
-    slug: "nasledniki_solntsa",
-    name: "Наследники Солнца",
-    location: "Разрушенная статуя, Земляной Пик"
-  },
-  {
-    slug: "obshchestvo_chempionov",
-    name: "Общество Чемпионов",
-    location: "Камень чемпионов, Маджула"
   }
 ];
 

@@ -89,7 +89,14 @@ try {
   await connectTestSource(page, path.resolve('test_generation'));
   await page.goto(origin);
   await page.waitForSelector('.tracker-card');
-  console.log('[PASS] Scenario 1: App loaded, tracker cards rendered');
+  const merchantCount = await page.locator('.tracker-card').count();
+  assert.equal(merchantCount, 24, `Expected 24 real merchant cards after removing 16 non-merchants, got ${merchantCount}`);
+  const removedPresent = await page.evaluate(async () => {
+    const { REMOVED_NON_MERCHANT_IDS } = await import('/js/mock-data.js');
+    return Array.from(REMOVED_NON_MERCHANT_IDS).filter(id => document.querySelector(`.tracker-card[data-card-id="${id}"]`));
+  });
+  assert.deepEqual(removedPresent, [], `Removed non-merchant cards must not render: ${removedPresent.join(', ')}`);
+  console.log('[PASS] Scenario 1: App loaded, 24 tracker cards rendered (16 non-merchants excluded)');
 
   await page.locator('.btn-close-help').click();
   // Verify desktop shell interactions: Ctrl+K search focus, compact pinned sidebar, quick hints popover

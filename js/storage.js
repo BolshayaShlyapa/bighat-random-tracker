@@ -1,7 +1,7 @@
 /**
  * BigHat RANDOM TRACKER - LocalStorage & State Management
  */
-import { getInitialData, TAG_CATEGORIES, DS2_BOSSES, DS2_BOSS_ARENAS_DATA, DS2_LOCATIONS_DATA } from './mock-data.js';
+import { getInitialData, TAG_CATEGORIES, DS2_BOSSES, DS2_BOSS_ARENAS_DATA, DS2_LOCATIONS_DATA, REMOVED_NON_MERCHANT_IDS } from './mock-data.js';
 import { idbStorage } from './idb-storage.js';
 import { sanitizeShopEntries } from './randomizer-data.js';
 
@@ -126,8 +126,11 @@ class StorageService {
       if (stored) {
         const parsed = JSON.parse(stored);
         if (parsed.merchants && parsed.bosses && parsed.locations) {
-          // If stored merchants list has old mock data (fewer than 40 or old test IDs)
-          if (!Array.isArray(parsed.merchants) || parsed.merchants.length < 40 || parsed.merchants.some(m => m.id === 'm_melentia')) {
+          // Strip removed non-merchant NPC cards from stored runs, and reset if stored merchants are legacy mock data
+          if (Array.isArray(parsed.merchants)) {
+            parsed.merchants = parsed.merchants.filter(m => m && !REMOVED_NON_MERCHANT_IDS.has(m.id));
+          }
+          if (!Array.isArray(parsed.merchants) || parsed.merchants.length < 24 || parsed.merchants.some(m => m.id === 'm_melentia')) {
             parsed.merchants = getInitialData().merchants;
           }
           if (Array.isArray(parsed.merchants)) {
@@ -557,6 +560,10 @@ class StorageService {
 
       if (!parsed.merchants || !parsed.bosses || !parsed.locations) {
         throw new Error('В файле сохранения отсутствуют необходимые разделы данных');
+      }
+
+      if (Array.isArray(parsed.merchants)) {
+        parsed.merchants = parsed.merchants.filter(m => m && !REMOVED_NON_MERCHANT_IDS.has(m.id));
       }
 
       // 1. Clear current IndexedDB screenshots
