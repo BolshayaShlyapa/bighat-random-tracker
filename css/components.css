@@ -127,19 +127,19 @@
 
 .sidebar-nav .tab-button.active {
   background:
-    radial-gradient(circle at 50% 34%, rgba(230, 184, 76, 0.28) 0%, rgba(230, 184, 76, 0.09) 56%, rgba(230, 184, 76, 0.03) 100%),
+    radial-gradient(circle at 50% 34%, rgba(230, 184, 76, 0.21) 0%, rgba(230, 184, 76, 0.06) 56%, rgba(230, 184, 76, 0.02) 100%),
     #191610;
   color: #F5CE6E;
-  border-color: rgba(230, 184, 76, 0.82);
+  border-color: rgba(230, 184, 76, 0.68);
   box-shadow:
-    inset 0 1px 0 rgba(255, 224, 130, 0.30),
-    inset 0 0 12px rgba(230, 184, 76, 0.16),
-    0 0 12px rgba(230, 184, 76, 0.30),
-    0 0 4px rgba(230, 184, 76, 0.22);
+    inset 0 1px 0 rgba(255, 224, 130, 0.22),
+    inset 0 0 10px rgba(230, 184, 76, 0.11),
+    0 0 9px rgba(230, 184, 76, 0.20),
+    0 0 3px rgba(230, 184, 76, 0.14);
 }
 
 .sidebar-nav .tab-button.active .nav-svg-icon {
-  filter: drop-shadow(0 0 5px rgba(245, 206, 110, 0.62));
+  filter: drop-shadow(0 0 4px rgba(245, 206, 110, 0.42));
 }
 
 .sidebar-nav .tab-button.active::before {
@@ -151,7 +151,7 @@
   width: 3px;
   border-radius: 0 3px 3px 0;
   background: #E6B84C;
-  box-shadow: 0 0 8px rgba(230, 184, 76, 0.65);
+  box-shadow: 0 0 6px rgba(230, 184, 76, 0.45);
 }
 
 .sidebar-utility-btn.active {
