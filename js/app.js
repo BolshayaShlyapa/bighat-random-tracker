@@ -2175,8 +2175,10 @@ class App {
 
           if (!wasScrubbing) {
             storage.toggleStatus(tab, card.id, 'isImportant');
-            this.scrollCardToTop(card.id);
-            requestAnimationFrame(() => this.moveCursorToImportantTarget(card.id, null));
+            if (!wasImportant) {
+              this.scrollCardToTop(card.id);
+              requestAnimationFrame(() => this.moveCursorToImportantTarget(card.id, null));
+            }
           } else {
             const chosenTier = TIER_STEPS[previewIndex];
             const changed = storage.setImportantTier(tab, card.id, chosenTier);
@@ -2260,8 +2262,11 @@ class App {
           suppressNextClick = false;
           return;
         }
+        const wasImp = Boolean(card.status?.isImportant);
         storage.toggleStatus(tab, card.id, 'isImportant');
-        this.scrollCardToTop(card.id);
+        if (!wasImp) {
+          this.scrollCardToTop(card.id);
+        }
       });
     }
 
