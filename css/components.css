@@ -1590,12 +1590,12 @@
 
 .status-box.status-box-important.is-tier-scrubbing {
   box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.55), 0 4px 12px rgba(0, 0, 0, 0.5);
-  cursor: ew-resize;
+  cursor: none;
 }
 
 html.is-important-tier-scrubbing,
 html.is-important-tier-scrubbing * {
-  cursor: ew-resize !important;
+  cursor: none !important;
 }
 
 .status-box.status-box-important.active {

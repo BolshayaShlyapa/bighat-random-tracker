@@ -2015,19 +2015,56 @@ class App {
         const startIndex = Math.max(0, TIER_STEPS.indexOf(initialTier));
         const startX = e.clientX;
         const zoom = parseFloat(document.documentElement.style.zoom) || 1;
+        const minDx = -(startIndex + 0.45) * STEP_PX;
+        const maxDx = (TIER_STEPS.length - 1 - startIndex + 0.45) * STEP_PX;
 
+        let sessionActive = true;
         let isScrubbing = false;
         let previewIndex = startIndex;
+        let accumulatedDx = 0;
+        let lastClientX = e.clientX;
+        let wasLocked = false;
+        let lockRequested = false;
+        let justLocked = false;
         let holdTimer = null;
 
+        const releaseLock = () => {
+          if (document.pointerLockElement) {
+            try {
+              document.exitPointerLock?.();
+            } catch (_) {}
+          }
+        };
+
+        const requestLock = () => {
+          if (!sessionActive || lockRequested || typeof importantBtn.requestPointerLock !== 'function') return;
+          lockRequested = true;
+          try {
+            const res = importantBtn.requestPointerLock();
+            if (res && typeof res.then === 'function') {
+              res.then(() => {
+                if (!sessionActive && document.pointerLockElement === importantBtn) {
+                  releaseLock();
+                }
+              }).catch(() => {
+                lockRequested = false;
+              });
+            }
+          } catch (_) {
+            lockRequested = false;
+          }
+        };
+
         const enterScrubMode = () => {
-          if (isScrubbing) return;
+          if (isScrubbing || !sessionActive) return;
           isScrubbing = true;
           document.documentElement.classList.add('is-important-tier-scrubbing');
           applyTierPreview(TIER_STEPS[previewIndex]);
+          requestLock();
         };
 
         const cleanup = () => {
+          sessionActive = false;
           if (holdTimer) {
             clearTimeout(holdTimer);
             holdTimer = null;
@@ -2037,19 +2074,67 @@ class App {
           window.removeEventListener('mouseup', onMouseUp, true);
           window.removeEventListener('keydown', onKeyDown, true);
           window.removeEventListener('blur', onBlur);
+          document.removeEventListener('pointerlockchange', onPointerLockChange);
+          releaseLock();
+        };
+
+        const cancelScrub = () => {
+          cleanup();
+          suppressNextClick = true;
+          setTimeout(() => { suppressNextClick = false; }, 120);
+          this.renderCurrentTab();
+        };
+
+        const onPointerLockChange = () => {
+          if (document.pointerLockElement === importantBtn) {
+            wasLocked = true;
+            justLocked = true;
+            if (!sessionActive) {
+              releaseLock();
+            }
+          } else if (wasLocked && sessionActive) {
+            wasLocked = false;
+            cancelScrub();
+          }
         };
 
         const onMouseMove = (ev) => {
-          const dxCss = (ev.clientX - startX) / zoom;
-          if (!isScrubbing && Math.abs(dxCss) >= DRAG_THRESHOLD_PX) {
-            if (holdTimer) {
-              clearTimeout(holdTimer);
-              holdTimer = null;
+          if (!sessionActive) return;
+
+          if (document.pointerLockElement === importantBtn) {
+            const mx = ev.movementX || 0;
+            if (justLocked && Math.abs(mx) > 200) {
+              justLocked = false;
+              lastClientX = ev.clientX;
+              return;
             }
-            enterScrubMode();
+            justLocked = false;
+            accumulatedDx += mx / zoom;
+          } else {
+            if (!isScrubbing) {
+              const rawDx = (ev.clientX - startX) / zoom;
+              if (Math.abs(rawDx) >= DRAG_THRESHOLD_PX) {
+                if (holdTimer) {
+                  clearTimeout(holdTimer);
+                  holdTimer = null;
+                }
+                accumulatedDx = rawDx;
+                enterScrubMode();
+              } else {
+                lastClientX = ev.clientX;
+                return;
+              }
+            } else {
+              accumulatedDx += (ev.clientX - lastClientX) / zoom;
+              requestLock();
+            }
           }
+
+          lastClientX = ev.clientX;
           if (!isScrubbing) return;
-          const nextIndex = Math.max(0, Math.min(TIER_STEPS.length - 1, startIndex + Math.round(dxCss / STEP_PX)));
+
+          accumulatedDx = Math.max(minDx, Math.min(maxDx, accumulatedDx));
+          const nextIndex = Math.max(0, Math.min(TIER_STEPS.length - 1, startIndex + Math.round(accumulatedDx / STEP_PX)));
           if (nextIndex !== previewIndex) {
             previewIndex = nextIndex;
             applyTierPreview(TIER_STEPS[previewIndex]);
@@ -2057,12 +2142,13 @@ class App {
         };
 
         const onMouseUp = (ev) => {
-          if (ev.button !== 0) return;
+          if (ev.button !== 0 || !sessionActive) return;
+          const wasScrubbing = isScrubbing;
           cleanup();
           suppressNextClick = true;
           setTimeout(() => { suppressNextClick = false; }, 120);
 
-          if (!isScrubbing) {
+          if (!wasScrubbing) {
             storage.toggleStatus(tab, card.id, 'isImportant');
             this.scrollCardToTop(card.id);
           } else {
@@ -2077,19 +2163,17 @@ class App {
         };
 
         const onKeyDown = (ev) => {
-          if (ev.key === 'Escape') {
+          if (ev.key === 'Escape' && sessionActive) {
             ev.preventDefault();
             ev.stopPropagation();
-            cleanup();
-            suppressNextClick = true;
-            setTimeout(() => { suppressNextClick = false; }, 120);
-            this.renderCurrentTab();
+            cancelScrub();
           }
         };
 
         const onBlur = () => {
-          cleanup();
-          this.renderCurrentTab();
+          if (sessionActive) {
+            cancelScrub();
+          }
         };
 
         holdTimer = setTimeout(enterScrubMode, HOLD_DELAY_MS);
@@ -2097,6 +2181,7 @@ class App {
         window.addEventListener('mouseup', onMouseUp, true);
         window.addEventListener('keydown', onKeyDown, true);
         window.addEventListener('blur', onBlur);
+        document.addEventListener('pointerlockchange', onPointerLockChange);
       });
 
       importantBtn.addEventListener('click', (e) => {
