@@ -1980,7 +1980,7 @@ class App {
 
     const targetEl = ['A', 'B', 'C', 'D'].includes(tier)
       ? cardEl.querySelector(`.status-box-important .important-tier-cell[data-tier="${tier}"]`)
-      : cardEl.querySelector('.status-box-important .status-control-left');
+      : cardEl.querySelector('.status-box-important');
     if (!targetEl) return;
 
     const rect = targetEl.getBoundingClientRect();
