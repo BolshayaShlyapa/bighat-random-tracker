@@ -1944,6 +1944,24 @@ class App {
     return cardEl;
   }
 
+  scrollCardToTop(cardId, { onlyIfAbove = false } = {}) {
+    if (!cardId) return;
+    const escapedId = typeof CSS !== 'undefined' && typeof CSS.escape === 'function'
+      ? CSS.escape(cardId)
+      : String(cardId).replace(/"/g, '\\"');
+    const targetCard = document.querySelector(`.tracker-card[data-card-id="${escapedId}"]`);
+    if (!targetCard) return;
+
+    if (onlyIfAbove) {
+      const headerBottom = document.querySelector('.app-header')?.getBoundingClientRect().bottom || 60;
+      if (targetCard.getBoundingClientRect().top >= headerBottom) {
+        return;
+      }
+    }
+
+    targetCard.scrollIntoView({ block: 'start', behavior: 'instant' });
+  }
+
   attachCardEventListeners(cardEl, card, tab) {
     // Status checkboxes click
     cardEl.querySelectorAll('.status-box').forEach(box => {
@@ -2085,6 +2103,7 @@ class App {
       exitAutoShopBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         storage.setAutoShopMode(tab, card.id, false);
+        this.scrollCardToTop(card.id);
         pasteHandler.showToast('Переключено в обычные слоты', 'info');
       });
     }
@@ -2093,6 +2112,7 @@ class App {
         e.stopPropagation();
         const nextState = storage.toggleAssemblyMode(tab, card.id);
         if (nextState) {
+          this.scrollCardToTop(card.id);
           pasteHandler.showToast('Включен режим сборки скриншота', 'info');
           // Automatically focus assembly target so user can paste immediately
           setTimeout(() => {
@@ -2103,6 +2123,7 @@ class App {
             }
           }, 40);
         } else {
+          this.scrollCardToTop(card.id, { onlyIfAbove: true });
           const updatedCard = storage.getCard(tab, card.id);
           pasteHandler.showToast(
             updatedCard?.isAutoShop ? 'Возврат к ассортименту торговца' : 'Переключено в обычные слоты',

@@ -1160,6 +1160,7 @@
   transition: border-color var(--transition), box-shadow var(--transition);
   overflow: clip;
   position: relative;
+  scroll-margin-top: calc(var(--app-header-height, 60px) + 12px);
 }
 
 .tracker-card:hover {
