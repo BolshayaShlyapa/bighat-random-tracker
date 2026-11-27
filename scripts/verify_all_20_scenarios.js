@@ -116,10 +116,10 @@ try {
   });
   assert.deepEqual(merchantMetaCheck, {
     maglin: { name: 'Маглин', role: 'Торговец броней', location: 'Маджула' },
-    chloanne: { name: 'Хлоэнн', role: 'Торговка рудой', location: 'Земляной Пик' },
-    straid: { name: 'Стрэйд', role: 'Кузнец-оружейник', location: 'Забытая Крепость' },
+    chloanne: { name: 'Хлоэнн', role: 'Торговка рудой', location: 'Земляной пик' },
+    straid: { name: 'Стрэйд', role: 'Кузнец-оружейник', location: 'Забытая крепость' },
     grandahl: { name: 'Грандал', role: 'Ковенант «Пилигримы Тьмы»', location: 'Замок Дранглик' },
-    felkin: { name: 'Фелкин', role: 'Темный маг-торговец', location: 'Роща Охотника' }
+    felkin: { name: 'Фелкин', role: 'Темный маг-торговец', location: 'Роща охотника' }
   });
   console.log('[PASS] Scenario 1: App loaded, 24 tracker cards rendered (16 non-merchants excluded, updated metadata verified)');
 

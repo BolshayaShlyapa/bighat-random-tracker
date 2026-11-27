@@ -1552,19 +1552,19 @@ export const DS2_MERCHANTS_DATA = [
     slug: "staraya_torgovka_melentiya",
     name: "Мелентия",
     role: "Торговка",
-    location: "Лес Павших Гигантов"
+    location: "Лес павших гигантов"
   },
   {
     slug: "torgovka_rudoy_hloenn",
     name: "Хлоэнн",
     role: "Торговка рудой",
-    location: "Земляной Пик"
+    location: "Земляной пик"
   },
   {
     slug: "agdeyn_khranitel_sklepa",
     name: "Агдейн",
     role: "Хранитель склепа",
-    location: "Склеп Нежити"
+    location: "Склеп нежити"
   },
   {
     slug: "vozhd_vengarl",
@@ -1589,7 +1589,7 @@ export const DS2_MERCHANTS_DATA = [
     slug: "karkhillion_fold",
     name: "Кархиллион Фолд",
     role: "Маг-торговец",
-    location: "Безлюдная Пристань"
+    location: "Безлюдная пристань"
   },
   {
     slug: "korolevskiy_mag_navlaan",
@@ -1607,7 +1607,7 @@ export const DS2_MERCHANTS_DATA = [
     slug: "krysinyy_korol",
     name: "Крысиный Король",
     role: "Ковенант «Орден Крыс»",
-    location: "Могила Святых",
+    location: "Могила святых",
     covenant: "Орден Крыс"
   },
   {
@@ -1620,7 +1620,7 @@ export const DS2_MERCHANTS_DATA = [
     slug: "lestnichiy_gilligan",
     name: "Гиллиган",
     role: "Лестничий",
-    location: "Земляной Пик"
+    location: "Земляной пик"
   },
   {
     slug: "lisiya_iz_lindelta",
@@ -1632,19 +1632,19 @@ export const DS2_MERCHANTS_DATA = [
     slug: "magerold_iz_lanafir",
     name: "Магеролд",
     role: "Торговец",
-    location: "Железная Цитадель"
+    location: "Железная цитадель"
   },
   {
     slug: "makdaff_tverdaya_ruka",
     name: "МакДафф",
     role: "Кузнец",
-    location: "Забытая Крепость"
+    location: "Забытая крепость"
   },
   {
     slug: "malyutka_gren",
     name: "Малютка Грен",
     role: "Ковенант «Братство Крови»",
-    location: "Колизей Крови",
+    location: "Колизей крови",
     covenant: "Братство Крови"
   },
   {
@@ -1657,7 +1657,7 @@ export const DS2_MERCHANTS_DATA = [
     slug: "odinokiy_gavlan",
     name: "Гавлан",
     role: "Торговец",
-    location: "Безлюдная Пристань"
+    location: "Безлюдная пристань"
   },
   {
     slug: "oruzheynik_ornifeks",
@@ -1682,13 +1682,13 @@ export const DS2_MERCHANTS_DATA = [
     slug: "streyd_iz_olafisa",
     name: "Стрэйд",
     role: "Кузнец-оружейник",
-    location: "Забытая Крепость"
+    location: "Забытая крепость"
   },
   {
     slug: "felkin_izgoy",
     name: "Фелкин",
     role: "Темный маг-торговец",
-    location: "Роща Охотника"
+    location: "Роща охотника"
   }
 ];
 
