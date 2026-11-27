@@ -136,19 +136,19 @@ export async function previewShop(card) {
         snapshot=await attachGenerationToCurrentRun();
       } catch (err) {
         showGenerationError(err);
-        return;
+        return false;
       } finally {
         busy?.close();
       }
     } else {
       showGenerationError('Для автозаполнения нужен забег с данными рандомайзера. Проверьте папки Cheatsheets и Param, затем нажмите «Импортировать в текущий забег» или «Новый забег с генерацией».');
-      return;
+      return false;
     }
   }
   const rawEntries=snapshot.shops?.[merchants[card.id]];
   if (!rawEntries?.length) throw new Error('В этой генерации для торговца нет позиций.');
   const entries=sortShopEntries(rawEntries);
-  if (snapshot!==storage.data.randomizer || !storage.data.merchants.includes(card)) return;
+  if (snapshot!==storage.data.randomizer || !storage.data.merchants.includes(card)) return false;
   const generation=snapshot.hashes[0], same=card.shopGeneration===generation;
   const existing=Array.isArray(card.shopItems) ? card.shopItems : [];
   const present=new Set(existing.filter(b=>b.shopEntry).map(b=>b.shopEntry.line));
@@ -170,6 +170,7 @@ export async function previewShop(card) {
   card.shopLines=entries.map(e=>e.line);
   card.shopGeneration=generation; card.isAutoShop=true; card.isAssemblyMode=false;
   storage.notify();
+  return true;
 }
 
 const lazyTiles=new IntersectionObserver(entries=>{

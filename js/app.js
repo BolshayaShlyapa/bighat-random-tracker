@@ -2097,7 +2097,11 @@ class App {
     const exitAutoShopBtn = cardEl.querySelector('.btn-exit-auto-shop');
     cardEl.querySelector('.rz-build')?.addEventListener('click', e=>{
       e.stopPropagation();
-      previewShop(card).catch(err=>pasteHandler.showToast(err.message,'error'));
+      previewShop(card)
+        .then((applied) => {
+          if (applied) this.scrollCardToTop(card.id);
+        })
+        .catch(err=>pasteHandler.showToast(err.message,'error'));
     });
     if (exitAutoShopBtn) {
       exitAutoShopBtn.addEventListener('click', (e) => {
