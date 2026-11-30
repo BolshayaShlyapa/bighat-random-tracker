@@ -4,7 +4,7 @@
  */
 import { storage } from './storage.js';
 import { startGeneration, checkGenerationFreshness, isGenerationOutdated, clearGenerationOutdated, hasConfiguredGenerationFolders, loadNewerGenerationIfAvailable } from './generation-import.js';
-import {initIntegration, supportsShop, previewShop, attachShopTiles, detachShopTiles, collectRenderedShopCanvases, shopTileCacheKey, itemDescription, syncThumbTierStar} from './shop-integration.js';
+import {initIntegration, supportsShop, previewShop, exploreBossArena, canAutoExploreBosspit, attachShopTiles, detachShopTiles, collectRenderedShopCanvases, shopTileCacheKey, itemDescription, syncThumbTierStar} from './shop-integration.js';
 import { SHOP_CATEGORIES, getItemCategory } from './randomizer-data.js';
 import {drawCard} from './shop-cards.js';
 import { getTierlistGroups, getActiveTierlistId, getActiveTierlist, setActiveTierlistId, subscribeTierlist } from './tierlists.js';
@@ -1665,7 +1665,12 @@ class App {
       const subQuery = isArenaSearch ? rawQuery.replace(/^(?:арена|arena)\s*/i, '').trim() : rawQuery;
 
       const arenaText = normSearch(`${card.name || ''} ${card.role || ''} ${card.originalBossName || ''} ${card.location || ''} ${card.covenant || ''} ${card.dlc || ''}`);
-      const bossText = card.spawnedBoss ? normSearch(`${card.spawnedBoss.name || ''} ${card.spawnedBoss.category || ''}`) : '';
+      const spawnedList = Array.isArray(card.spawnedBosses) && card.spawnedBosses.length
+        ? card.spawnedBosses
+        : (card.spawnedBoss && card.spawnedBoss.id && card.spawnedBoss.id !== 'unknown' ? [card.spawnedBoss] : []);
+      const bossText = spawnedList.length
+        ? normSearch(spawnedList.map(sb => `${sb.name || ''} ${sb.category || ''}`).join(' '))
+        : '';
 
       if (isArenaSearch) {
         // If the user literally typed just "арена", match all arenas in bosses tab
@@ -1976,31 +1981,51 @@ class App {
       `;
     }
 
-    // Right Column: Boss spawn selector row (specifically for Tab 2 Bosses wireframe)
+    // Right Column: Boss spawn selector / auto-explore banner (Tab 2 Bosses)
     let bossSpawnRowHtml = '';
     if (tab === 'bosses') {
-      const b = card.spawnedBoss || { id: "unknown", name: "Не исследован (Нажмите для выбора)", icon: "unknown", category: "Неизвестно" };
+      const b = card.spawnedBoss || { id: "unknown", name: "Босспит не исследован", icon: "unknown", category: "Неизвестно" };
       const isKnown = b.id && b.id !== 'unknown';
-      const isImg = b.icon && (b.icon.includes('/') || b.icon.endsWith('.jpg') || b.icon.endsWith('.png'));
+      const spawnedList = Array.isArray(card.spawnedBosses) && card.spawnedBosses.length
+        ? card.spawnedBosses
+        : (isKnown ? [b] : []);
+      const activeIdx = Math.min(Math.max(0, Number(card.activeSpawnedIndex) || 0), Math.max(0, spawnedList.length - 1));
+      const activeBoss = spawnedList[activeIdx] || b;
+      const isImg = activeBoss.icon && (activeBoss.icon.includes('/') || activeBoss.icon.endsWith('.jpg') || activeBoss.icon.endsWith('.png'));
       const unknownBossSvg = `
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="9"></circle>
-          <path d="M9.5 9a2.5 2.5 0 0 1 4.9.8c0 1.6-2.4 2.1-2.4 3.6"></path>
-          <circle cx="12" cy="17" r="0.6" fill="currentColor"></circle>
+          <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"></path>
+          <circle cx="12" cy="12" r="2.75"></circle>
         </svg>`;
+      const hasAuto = canAutoExploreBosspit();
+      const multiBarHtml = spawnedList.length > 1 ? `
+        <div class="boss-spawn-multi-bar">
+          ${spawnedList.map((sb, idx) => {
+            const sbHasImg = sb.icon && (sb.icon.includes('/') || sb.icon.endsWith('.jpg') || sb.icon.endsWith('.png'));
+            return `
+              <button type="button" class="boss-multi-pill ${idx === activeIdx ? 'is-active' : ''}" data-spawn-index="${idx}">
+                ${sbHasImg ? `<img src="${sb.icon}" alt="" class="boss-multi-pill-icon" decoding="sync" />` : ''}
+                <span class="boss-multi-pill-name">${sb.name}</span>
+                ${sb.count > 1 ? `<span class="boss-multi-pill-count">×${sb.count}</span>` : ''}
+              </button>
+            `;
+          }).join('')}
+        </div>
+      ` : '';
 
       bossSpawnRowHtml = isKnown ? `
         <div class="boss-spawn-banner has-spawned-boss" data-card-id="${card.id}">
-          <div class="boss-spawn-left">
+          <div class="boss-spawn-header">
             <div class="boss-spawn-avatar">
-              ${isImg ? `<img src="${b.icon}" alt="${b.name}" class="boss-spawn-avatar-img" />` : unknownBossSvg}
+              ${isImg ? `<img src="${activeBoss.icon}" alt="${activeBoss.name}" class="boss-spawn-avatar-img" decoding="sync" />` : unknownBossSvg}
             </div>
             <div class="boss-spawn-info">
-              <span class="boss-spawn-label">Заспавнившийся босс</span>
-              <strong class="boss-spawn-name">${b.name}</strong>
-              ${b.resistances ? renderResistancesHtml(b.resistances) : `<span class="boss-spawn-cat">${b.category || ''}</span>`}
+              <span class="boss-spawn-label">${spawnedList.length > 1 ? `Заспавнившийся босс · ${activeIdx + 1} из ${spawnedList.length}` : 'Заспавнившийся босс'}</span>
+              <strong class="boss-spawn-name">${activeBoss.name}${activeBoss.count > 1 ? `<span class="boss-spawn-count-badge">×${activeBoss.count}</span>` : ''}</strong>
             </div>
           </div>
+          ${multiBarHtml}
+          ${activeBoss.resistances ? renderResistancesHtml(activeBoss.resistances) : `<span class="boss-spawn-cat">${activeBoss.category || ''}</span>`}
           <button type="button" class="btn-clear-spawned-boss" data-card-id="${card.id}">
             <svg class="clear-boss-cross-svg" viewBox="0 0 10 10" width="10" height="10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none">
               <line x1="1.5" y1="1.5" x2="8.5" y2="8.5"></line>
@@ -2015,11 +2040,11 @@ class App {
               ${unknownBossSvg}
             </div>
             <div class="boss-spawn-info">
-              <span class="boss-spawn-title">Выбрать заспавнившегося босса</span>
-              <span class="boss-spawn-cat">Арена не исследована — нажмите для выбора</span>
+              <span class="boss-spawn-title">Босспит не исследован</span>
+              <span class="boss-spawn-cat">${hasAuto ? 'Нажмите, чтобы определить босса из файлов генерации' : 'Нажмите, чтобы выбрать босса вручную'}</span>
             </div>
           </div>
-          <span class="boss-spawn-action-pill">Выбрать</span>
+          <button type="button" class="boss-spawn-action-pill btn-explore-bosspit">Отметить босспит исследованным</button>
         </div>
       `;
     }
@@ -2912,12 +2937,26 @@ class App {
       });
     }
 
-    // Boss selector banner click (Wireframe 2)
+    // Boss selector / auto-explore banner click (Tab 2 Bosses)
     const bossBanner = cardEl.querySelector('.boss-spawn-banner');
     if (bossBanner) {
-      bossBanner.addEventListener('click', (e) => {
+      bossBanner.addEventListener('click', async (e) => {
         if (e.target.closest('.btn-clear-spawned-boss')) return;
+        const multiBtn = e.target.closest('.boss-multi-pill');
+        if (multiBtn) {
+          e.stopPropagation();
+          e.preventDefault();
+          storage.setActiveSpawnedBossIndex(card.id, Number(multiBtn.dataset.spawnIndex));
+          return;
+        }
         e.stopPropagation();
+        if (bossBanner.classList.contains('is-unexplored')) {
+          const res = await exploreBossArena(card);
+          if (res?.status === 'manual') {
+            bossPicker.open(card.id);
+          }
+          return;
+        }
         bossPicker.open(card.id);
       });
     }

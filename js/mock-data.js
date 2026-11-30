@@ -204,7 +204,7 @@ export const RESISTANCE_TYPES = [
   ...RESISTANCE_GROUPS[2].items
 ];
 
-function renderChipHtml(item, val) {
+function formatResistCell(val) {
   const rawVal = val || "0%";
   const isImmune = rawVal.toLowerCase().includes("иммун");
   const numVal = parseInt(rawVal, 10);
@@ -215,63 +215,60 @@ function renderChipHtml(item, val) {
     displayVal = "Имм.";
   } else if (!isNaN(numVal) && numVal < 0) {
     extraClass = "is-weak";
+  } else if (!isNaN(numVal) && numVal === 0) {
+    extraClass = "is-zero";
   } else if (!isNaN(numVal) && numVal >= 50) {
     extraClass = "is-high";
   }
-  return `
-    <div class="resist-chip ${extraClass}">
-      <img src="${item.icon}" alt="${item.label}" class="resist-chip-icon" />
-      <span class="resist-chip-val">${displayVal}</span>
-    </div>
-  `;
+  return { extraClass, displayVal };
 }
 
 export function renderResistancesHtml(resistances) {
   if (!resistances) return "";
-  
+
   // Support both dual mode ({ melee, ranged }) and legacy flat mode
   const meleeData = resistances.melee || resistances;
   const rangedData = resistances.ranged || resistances;
 
-  const renderGroup = (groupId, data) => {
-    const groupDef = RESISTANCE_GROUPS.find(g => g.id === groupId);
-    if (!groupDef) return "";
-    return `
-      <div class="resist-group frame-${groupId}">
-        ${groupDef.items.map(it => renderChipHtml(it, data[it.key])).join("")}
-      </div>
-    `;
-  };
+  const renderGroup = (group) => `
+    <div class="resist-matrix-group group-${group.id}">
+      ${group.items.map(item => {
+        const melee = formatResistCell(meleeData[item.key]);
+        const ranged = formatResistCell(rangedData[item.key]);
+        return `
+          <div class="resist-col" title="${item.label}">
+            <div class="resist-col-head">
+              <img src="${item.icon}" alt="${item.label}" class="resist-col-icon" decoding="sync" />
+            </div>
+            <span class="resist-val ${melee.extraClass}">${melee.displayVal}</span>
+            <span class="resist-val ${ranged.extraClass}">${ranged.displayVal}</span>
+          </div>
+        `;
+      }).join("")}
+    </div>
+  `;
 
   return `
     <div class="boss-resists-table">
-      <!-- Line 1: Melee (Ближний бой) -->
-      <div class="resists-line resists-line-melee">
-        <span class="combat-mode-badge badge-melee">
-          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <div class="resists-matrix-modes">
+        <span class="resists-mode-spacer" aria-hidden="true"></span>
+        <span class="combat-mode-icon mode-melee" title="Ближний бой">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"></polyline>
             <line x1="13" y1="19" x2="19" y2="13"></line>
             <line x1="16" y1="16" x2="20" y2="20"></line>
           </svg>
         </span>
-        ${renderGroup("magic", meleeData)}
-        ${renderGroup("phys", meleeData)}
-        ${renderGroup("status", meleeData)}
-      </div>
-      <!-- Line 2: Ranged (Дальний бой) -->
-      <div class="resists-line resists-line-ranged">
-        <span class="combat-mode-badge badge-ranged">
-          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <span class="combat-mode-icon mode-ranged" title="Дальний бой">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="9"></circle>
             <circle cx="12" cy="12" r="3"></circle>
             <line x1="12" y1="3" x2="12" y2="6"></line>
             <line x1="12" y1="18" x2="12" y2="21"></line>
           </svg>
         </span>
-        ${renderGroup("magic", rangedData)}
-        ${renderGroup("phys", rangedData)}
-        ${renderGroup("status", rangedData)}
       </div>
+      ${RESISTANCE_GROUPS.map(renderGroup).join('<div class="resist-matrix-divider" aria-hidden="true"></div>')}
     </div>
   `;
 }

@@ -56,6 +56,18 @@ function syncBuiltInBossesMetadata(bosses) {
   if (!Array.isArray(bosses)) return bosses;
   const arenaMap = new Map(DS2_BOSS_ARENAS_DATA.map(a => [`b_${a.id}`, a]));
   const bossMap = new Map(DS2_BOSSES.map(bd => [bd.id, bd]));
+  const syncSpawnedEntry = (sb) => {
+    if (!sb || !sb.id || sb.id === 'unknown') return sb;
+    const liveBoss = bossMap.get(sb.id);
+    if (!liveBoss) return sb;
+    return {
+      ...liveBoss,
+      name: sb.customName || liveBoss.name,
+      ...(sb.customName ? { customName: sb.customName } : {}),
+      ...(sb.count > 1 ? { count: sb.count } : {}),
+      ...(sb.fromRandomizer ? { fromRandomizer: true } : {})
+    };
+  };
   bosses.forEach(b => {
     if (!b) return;
     const arenaDef = arenaMap.get(b.id);
@@ -68,10 +80,10 @@ function syncBuiltInBossesMetadata(bosses) {
       }
     }
     if (b.spawnedBoss && b.spawnedBoss.id && b.spawnedBoss.id !== 'unknown') {
-      const liveBoss = bossMap.get(b.spawnedBoss.id);
-      if (liveBoss) {
-        b.spawnedBoss = { ...liveBoss };
-      }
+      b.spawnedBoss = syncSpawnedEntry(b.spawnedBoss);
+    }
+    if (Array.isArray(b.spawnedBosses)) {
+      b.spawnedBosses = b.spawnedBosses.map(syncSpawnedEntry).filter(Boolean);
     }
   });
   return bosses;
@@ -442,6 +454,8 @@ class StorageService {
           } else if (tab === 'bosses') {
             card.status = { asceticCount: 0, isImportant: false, importantTier: null };
             card.spawnedBoss = { id: "unknown", name: "Не исследован (Нажмите для выбора)", icon: "❓", category: "Неизвестно" };
+            delete card.spawnedBosses;
+            delete card.activeSpawnedIndex;
           } else if (tab === 'locations') {
             card.status = { explored: false, isImportant: false, importantTier: null };
           } else {
@@ -787,11 +801,36 @@ class StorageService {
     return true;
   }
 
-  // Set spawned boss in boss arena
-  setSpawnedBoss(cardId, boss) {
+  // Set spawned boss(es) in boss arena
+  setSpawnedBoss(cardId, bossOrList) {
     const card = this.getCard('bosses', cardId);
     if (!card) return false;
-    card.spawnedBoss = boss;
+    if (!bossOrList) {
+      card.spawnedBoss = null;
+      delete card.spawnedBosses;
+      delete card.activeSpawnedIndex;
+    } else if (Array.isArray(bossOrList)) {
+      card.spawnedBoss = bossOrList[0] || null;
+      if (bossOrList.length > 1) {
+        card.spawnedBosses = bossOrList;
+      } else {
+        delete card.spawnedBosses;
+      }
+      card.activeSpawnedIndex = 0;
+    } else {
+      card.spawnedBoss = bossOrList;
+      delete card.spawnedBosses;
+      delete card.activeSpawnedIndex;
+    }
+    this.notify();
+    return true;
+  }
+
+  setActiveSpawnedBossIndex(cardId, index) {
+    const card = this.getCard('bosses', cardId);
+    if (!card) return false;
+    const count = Array.isArray(card.spawnedBosses) ? card.spawnedBosses.length : 1;
+    card.activeSpawnedIndex = Math.max(0, Math.min(Number(index) || 0, count - 1));
     this.notify();
     return true;
   }

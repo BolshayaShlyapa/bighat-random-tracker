@@ -1881,8 +1881,8 @@ html.is-important-tier-scrubbing .boss-spawn-banner.has-spawned-boss:hover,
 html.is-gift-pressing .boss-spawn-banner.has-spawned-boss:hover,
 html.is-gift-peeking .boss-spawn-banner.has-spawned-boss:hover,
 html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
-  border-color: rgba(var(--accent-rgb), 0.34);
-  background: linear-gradient(180deg, #1D1B18 0%, #161615 100%);
+  border-color: var(--border-subtle);
+  background: linear-gradient(180deg, #191918 0%, #141414 100%);
 }
 
 .status-box.status-box-gift.is-gift-peeking,
@@ -2065,7 +2065,7 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  border-radius: 10px;
+  border-radius: 12px;
   border: 1px dashed color-mix(in srgb, var(--border-main) 88%, var(--text-dim) 12%);
   background: var(--bg-slot);
   padding: 10px 14px;
@@ -2083,15 +2083,20 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
 }
 
 .boss-spawn-banner.has-spawned-boss {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 16px;
   border-style: solid;
-  border-color: rgba(var(--accent-rgb), 0.34);
-  background: linear-gradient(180deg, #1D1B18 0%, #161615 100%);
-  padding: 12px 40px 12px 14px;
+  border-color: var(--border-subtle);
+  background: linear-gradient(180deg, #191918 0%, #141414 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  padding: 16px 42px 16px 16px;
 }
 
 .boss-spawn-banner.has-spawned-boss:hover {
-  border-color: rgba(var(--accent-rgb), 0.58);
-  background: linear-gradient(180deg, #221F1B 0%, #191918 100%);
+  border-color: color-mix(in srgb, var(--border-main) 68%, var(--gold-primary) 32%);
+  background: linear-gradient(180deg, #1E1D1C 0%, #171716 100%);
 }
 
 /* Close/Clear cross button for spawned boss & screenshot slots */
@@ -2116,10 +2121,10 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
 }
 
 .btn-clear-spawned-boss {
-  top: 8px;
-  right: 8px;
-  width: 24px;
-  height: 24px;
+  top: 12px;
+  right: 12px;
+  width: 26px;
+  height: 26px;
   border-radius: 6px;
 }
 
@@ -2147,11 +2152,16 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
   pointer-events: none;
 }
 
-.boss-spawn-left {
+.boss-spawn-left,
+.boss-spawn-header {
   display: flex;
   align-items: center;
-  gap: 13px;
+  gap: 14px;
   min-width: 0;
+}
+
+.boss-spawn-left {
+  gap: 13px;
   flex: 1;
 }
 
@@ -2174,10 +2184,10 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
   width: 52px;
   height: 52px;
   min-width: 52px;
-  border-radius: 9px;
+  border-radius: 10px;
   background: var(--bg-deep);
-  border: 1px solid rgba(var(--accent-rgb), 0.45);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
 }
 
 .boss-spawn-avatar-img {
@@ -2196,11 +2206,11 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
 
 .boss-spawn-label {
   font-family: var(--font-sans);
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 500;
-  letter-spacing: 0.02em;
-  color: var(--gold-primary);
-  line-height: 1.2;
+  letter-spacing: 0.01em;
+  color: var(--text-dim);
+  line-height: 1.25;
 }
 
 .boss-spawn-title {
@@ -2214,13 +2224,13 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
 
 .boss-spawn-name {
   font-family: var(--font-sans);
-  font-size: 15.5px;
-  font-weight: 600;
+  font-size: 19px;
+  font-weight: 700;
   text-transform: none;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
   color: var(--text-main);
-  line-height: 1.25;
-  margin-bottom: 4px;
+  line-height: 1.2;
+  margin-bottom: 0;
 }
 
 .boss-spawn-cat {
@@ -2231,15 +2241,17 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
 }
 
 .boss-spawn-action-pill {
-  height: 34px;
-  padding: 0 14px;
+  height: 36px;
+  padding: 0 15px;
   border-radius: 9px;
   background: var(--bg-elevated);
-  border: 1px solid var(--border-subtle);
-  color: var(--text-muted);
+  border: 1px solid rgba(var(--accent-rgb), 0.32);
+  color: var(--text-main);
   font-family: var(--font-sans);
   font-size: 13px;
   font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2247,10 +2259,82 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
   transition: var(--transition-fast);
 }
 
-.boss-spawn-banner.is-unexplored:hover .boss-spawn-action-pill {
+.boss-spawn-banner.is-unexplored:hover .boss-spawn-action-pill,
+.boss-spawn-action-pill:hover {
   background: var(--bg-control);
+  border-color: rgba(var(--accent-rgb), 0.65);
+  color: var(--gold-light);
+}
+
+.boss-spawn-count-badge {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  margin-left: 8px;
+  padding: 1px 7px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--gold-light);
+  background: rgba(var(--accent-rgb), 0.14);
+  border: 1px solid rgba(var(--accent-rgb), 0.34);
+}
+
+.boss-spawn-multi-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.boss-multi-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 30px;
+  padding: 0 10px 0 6px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.boss-multi-pill:hover {
+  background: rgba(255, 255, 255, 0.06);
   border-color: var(--border-main);
   color: var(--text-main);
+}
+
+.boss-multi-pill.is-active {
+  background: rgba(var(--accent-rgb), 0.14);
+  border-color: rgba(var(--accent-rgb), 0.48);
+  color: var(--text-main);
+  font-weight: 600;
+}
+
+.boss-multi-pill-icon {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  object-fit: cover;
+  display: block;
+  flex-shrink: 0;
+}
+
+.boss-multi-pill-name {
+  white-space: nowrap;
+}
+
+.boss-multi-pill-count {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--gold-light);
+  opacity: 0.9;
 }
 
 /* --------------------------------------------------------------------------
@@ -3792,174 +3876,163 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
 }
 
 /* --------------------------------------------------------------------------
-   DUAL RESISTANCES TABLE (Melee line & Ranged line with framed groups)
+   UNIFIED RESISTANCES MATRIX (Single Icon Row + Melee / Ranged Value Rows)
    -------------------------------------------------------------------------- */
 .boss-resists-table {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-top: 0;
-  width: fit-content;
+  align-items: stretch;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  user-select: none;
 }
 
-.resists-line {
-  display: flex;
+.resists-matrix-modes {
+  display: grid;
+  grid-template-rows: 26px 22px 22px;
+  row-gap: 6px;
   align-items: center;
-  gap: 8px;
-  flex-wrap: nowrap;
+  justify-items: center;
+  width: 52px;
+  min-width: 52px;
+  margin-right: 14px;
+  flex-shrink: 0;
 }
 
-.combat-mode-badge {
+.resists-mode-spacer {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.combat-mode-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 25px;
-  height: 25px;
-  min-width: 25px;
-  background: var(--bg-input);
-  border: 1px solid var(--gold-border);
-  border-radius: 5px;
-  user-select: none;
+  color: #9A948A;
+}
+
+.resist-matrix-group {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
   flex-shrink: 0;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
-  overflow: hidden;
 }
 
-.combat-mode-badge .mode-emoji {
-  display: inline-block;
-  line-height: 1;
-  font-size: 14px;
-  font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif;
-  text-align: center;
+.resist-matrix-divider {
+  width: 1px;
+  align-self: stretch;
+  margin: 2px 12px;
+  background: rgba(255, 255, 255, 0.09);
+  flex-shrink: 0;
 }
 
-.combat-mode-badge .mode-emoji-melee {
-  transform: translate(0.5px, 0px);
-}
-
-.combat-mode-badge .mode-emoji-ranged {
-  transform: translate(1px, -1px);
-}
-
-.resists-line-melee .combat-mode-badge {
-  border-color: rgba(var(--accent-rgb), 0.55);
-}
-
-.resists-line-ranged .combat-mode-badge {
-  border-color: rgba(111, 163, 184, 0.55);
-}
-
-/* Framed group boxes with fixed-width column tracks for perfect vertical alignment */
-.resist-group {
-  display: inline-grid;
+.resist-col {
+  display: grid;
+  grid-template-rows: 26px 22px 22px;
+  row-gap: 6px;
   align-items: center;
-  gap: 3.5px;
-  padding: 3px 5px;
-  border-radius: 5px;
-  box-sizing: border-box;
-  background: var(--bg-slot);
-  border: 1px solid var(--border-subtle);
-  box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.45);
+  justify-items: center;
+  min-width: 44px;
+  flex-shrink: 0;
 }
 
-/* Magic frame (4 items): subtle arcane / slate-blue tint */
-.resist-group.frame-magic {
-  grid-template-columns: repeat(4, 42px);
-  background: rgba(20, 26, 32, 0.85);
-  border-color: rgba(111, 163, 184, 0.34);
-  box-shadow: 0 0 8px rgba(111, 163, 184, 0.08);
-}
-
-/* Physical frame (3 items): subtle obsidian iron tint */
-.resist-group.frame-phys {
-  grid-template-columns: repeat(3, 42px);
-  background: var(--bg-card);
-  border-color: var(--border-strong);
-  box-shadow: 0 0 8px rgba(0, 0, 0, 0.25);
-}
-
-/* Status frame (2 items): subtle toxicity / garnet tint */
-.resist-group.frame-status {
-  grid-template-columns: repeat(2, 49px);
-  background: rgba(26, 17, 19, 0.88);
-  border-color: rgba(var(--danger-rgb), 0.36);
-  box-shadow: 0 0 8px rgba(var(--danger-rgb), 0.08);
-}
-
-/* Chips inside groups */
-.resist-chip {
+.resist-col-head {
   display: flex;
   align-items: center;
-  justify-content: flex-start;
-  gap: 2.5px;
-  width: 100%;
-  height: 23px;
-  box-sizing: border-box;
-  background: rgba(0, 0, 0, 0.45);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 5px;
-  padding: 1.5px 4px 1.5px 3.5px;
-  font-family: var(--font-sans);
-  line-height: 1;
-  transition: all 0.15s ease;
-  user-select: none;
-  overflow: hidden;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
 }
 
-.resist-chip:hover {
-  border-color: rgba(var(--accent-rgb), 0.5);
-  background: rgba(255, 255, 255, 0.1);
-}
-
-.resist-chip-icon {
-  width: 14px;
-  height: 14px;
-  min-width: 14px;
+.resist-col-icon {
+  width: 22px;
+  height: 22px;
   object-fit: contain;
   display: block;
-  flex-shrink: 0;
+  border-radius: 4px;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.55));
 }
 
-.resist-chip-val {
-  font-weight: 700;
-  color: var(--text-main);
-  font-size: 11px;
-  letter-spacing: -0.2px;
+.resist-val {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
-  flex: 1;
-  text-align: right;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--text-main);
   white-space: nowrap;
 }
 
-/* Vulnerability (negative resistance: boss takes extra damage!) */
-.resist-chip.is-weak {
-  background: rgba(34, 197, 94, 0.18);
-  border-color: rgba(34, 197, 94, 0.5);
+.resist-val.is-zero {
+  color: var(--text-dim);
+  font-weight: 500;
 }
-.resist-chip.is-weak .resist-chip-val {
-  color: #4ade80;
-  font-size: 10.5px;
-  text-shadow: 0 0 5px rgba(74, 222, 128, 0.4);
+
+/* Vulnerability (negative resistance: boss takes extra damage) */
+.resist-val.is-weak {
+  color: #7ED493;
+  font-weight: 700;
 }
 
 /* High resistance (>= 50%) */
-.resist-chip.is-high {
-  background: rgba(249, 115, 22, 0.16);
-  border-color: rgba(249, 115, 22, 0.45);
-}
-.resist-chip.is-high .resist-chip-val {
-  color: #fb923c;
+.resist-val.is-high {
+  color: #E3A363;
+  font-weight: 600;
 }
 
-/* Immunity (boss is completely immune!) */
-.resist-chip.is-immune {
-  background: rgba(239, 68, 68, 0.2);
-  border-color: rgba(239, 68, 68, 0.55);
+/* Immunity (boss is completely immune) */
+.resist-val.is-immune {
+  color: #DF7D75;
+  font-size: 12px;
+  font-weight: 700;
 }
-.resist-chip.is-immune .resist-chip-val {
-  color: #f87171;
-  font-size: 10.5px;
-  font-weight: 800;
+
+/* Compact resistance matrix variant inside Boss Picker Modal */
+.boss-select-card .resists-matrix-modes {
+  width: 22px;
+  min-width: 22px;
+  margin-right: 8px;
+  grid-template-rows: 22px 19px 19px;
+  row-gap: 4px;
+}
+
+.boss-select-card .combat-mode-icon svg {
+  width: 14px;
+  height: 14px;
+}
+
+.boss-select-card .resist-matrix-group {
+  gap: 4px;
+}
+
+.boss-select-card .resist-matrix-divider {
+  margin: 2px 8px;
+}
+
+.boss-select-card .resist-col {
+  min-width: 36px;
+  grid-template-rows: 22px 19px 19px;
+  row-gap: 4px;
+}
+
+.boss-select-card .resist-col-head {
+  width: 20px;
+  height: 20px;
+}
+
+.boss-select-card .resist-col-icon {
+  width: 19px;
+  height: 19px;
+}
+
+.boss-select-card .resist-val {
+  font-size: 11.5px;
+}
+
+.boss-select-card .resist-val.is-immune {
+  font-size: 11px;
 }
 
 /* --------------------------------------------------------------------------

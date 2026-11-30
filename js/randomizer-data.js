@@ -327,3 +327,200 @@ export function sortShopEntries(entries) {
     return (a.line ?? 0) - (b.line ?? 0);
   });
 }
+
+const normBossKey = s => String(s || '')
+  .toLowerCase()
+  .replace(/['’`,.\-/]+/g, ' ')
+  .replace(/\s+/g, ' ')
+  .trim();
+
+// Map normalized Enemy Randomizer ARENA labels (single & multi-slot arenas) to tracker card IDs
+const ARENA_NAME_TO_CARD_ID = Object.entries({
+  'last giant': 'b_last_giant',
+  'dragonrider': 'b_dragonrider',
+  'lost sinner': 'b_lost_sinner',
+  'the lost sinner': 'b_lost_sinner',
+  'scorpioness najka': 'b_scorpioness_najka',
+  'the congregation': 'b_prowling_magus',
+  'prowling magus': 'b_prowling_magus',
+  'prowling magus and congregation': 'b_prowling_magus',
+  'the dukes dear freja': 'b_freja',
+  'the duke s dear freja': 'b_freja',
+  'dukes dear freja': 'b_freja',
+  'skeleton lords 1': 'b_skeleton_lords',
+  'skeleton lords 2': 'b_skeleton_lords',
+  'skeleton lords 3': 'b_skeleton_lords',
+  'skeleton lords': 'b_skeleton_lords',
+  'covetous demon': 'b_covetous_demon',
+  'mytha the baneful queen': 'b_mytha',
+  'old iron king': 'b_old_iron_king',
+  'the rotten': 'b_rotten',
+  'twin dragonrider halberd': 'b_twin_dragonriders',
+  'twin dragonrider bow': 'b_twin_dragonriders',
+  'twin dragonriders': 'b_twin_dragonriders',
+  'looking glass knight': 'b_looking_glass_knight',
+  'demon of song': 'b_demon_of_song',
+  'velstadt the royal aegis': 'b_velstadt',
+  'guardian dragon': 'b_guardian_dragon',
+  'giant lord': 'b_giant_lord',
+  'throne defender': 'b_throne_duo',
+  'throne watcher': 'b_throne_duo',
+  'nashandra': 'b_nashandra',
+  'the pursuer': 'b_pursuer',
+  'pursuer': 'b_pursuer',
+  'old dragonslayer': 'b_old_dragonslayer',
+  'flexile sentry': 'b_flexile_sentry',
+  'ruin sentinels 1': 'b_ruin_sentinels',
+  'ruin sentinels 2': 'b_ruin_sentinels',
+  'ruin sentinels 3': 'b_ruin_sentinels',
+  'ruin sentinels': 'b_ruin_sentinels',
+  'belfry gargoyles 1': 'b_belfry_gargoyles',
+  'belfry gargoyles 2': 'b_belfry_gargoyles',
+  'belfry gargoyles 3': 'b_belfry_gargoyles',
+  'belfry gargoyles 4': 'b_belfry_gargoyles',
+  'belfry gargoyles 5': 'b_belfry_gargoyles',
+  'belfry gargoyles': 'b_belfry_gargoyles',
+  'executioner chariot': 'b_chariot',
+  'executioner s chariot': 'b_chariot',
+  'royal rat authority': 'b_royal_rat_authority',
+  'royal rat vanguard': 'b_royal_rat_vanguard',
+  'smelter demon': 'b_smelter_demon',
+  'ancient dragon': 'b_ancient_dragon',
+  'darklurker': 'b_darklurker',
+  'vendrick': 'b_vendrik',
+  'aldia scholar of the first sin': 'b_aldia',
+  'ganksquad rhoy': 'b_gank_squad',
+  'ganksquad varg': 'b_gank_squad',
+  'ganksquad graverobber': 'b_gank_squad',
+  'ganksquad cerah': 'b_gank_squad',
+  'elana the squalid queen': 'b_elana',
+  'sinh the slumbering dragon': 'b_sinh',
+  'fume knight': 'b_fume_knight',
+  'sir alonne': 'b_sir_alonne',
+  'blue smelter demon': 'b_blue_smelter_demon',
+  'aged smelter demon': 'b_blue_smelter_demon',
+  'aava the king s pet': 'b_aava',
+  'lud the king s pet': 'b_lud_and_zallen',
+  'zallen the king s pet': 'b_lud_and_zallen',
+  'lud and zallen': 'b_lud_and_zallen',
+  'burnt ivory king': 'b_burnt_ivory_king'
+}).reduce((map, [k, v]) => map.set(normBossKey(k), v), new Map());
+
+const REPLACEMENT_SPEC_LIST = [
+  ['last giant', { bossId: 'last_giant', paramIds: [3096] }],
+  ['the last giant', { bossId: 'last_giant', paramIds: [3096] }],
+  ['dragonrider', { bossId: 'dragonrider', paramIds: [6115] }],
+  ['the lost sinner', { bossId: 'lost_sinner', paramIds: [6260] }],
+  ['lost sinner', { bossId: 'lost_sinner', paramIds: [6260] }],
+  ['scorpioness najka', { bossId: 'scorpioness_najka', paramIds: [5030] }],
+  ['prowling magus', { bossId: 'prowling_magus' }],
+  ['the congregation', { bossId: 'prowling_magus' }],
+  ['prowling magus and congregation', { bossId: 'prowling_magus' }],
+  ['the duke s dear freja', { bossId: 'freja' }],
+  ['dukes dear freja', { bossId: 'freja' }],
+  ['freja', { bossId: 'freja' }],
+  ['skeleton lord', { bossId: 'skeleton_lords', paramIds: [1540], customName: 'Повелитель скелетов' }],
+  ['skeleton lords', { bossId: 'skeleton_lords' }],
+  ['covetous demon', { bossId: 'covetous_demon' }],
+  ['mytha the baneful queen', { bossId: 'mytha' }],
+  ['old iron king', { bossId: 'old_iron_king', paramIds: [6070] }],
+  ['the rotten', { bossId: 'rotten', paramIds: [3260] }],
+  ['rotten', { bossId: 'rotten', paramIds: [3260] }],
+  ['twin dragonriders', { bossId: 'twin_dragonriders' }],
+  ['looking glass knight', { bossId: 'looking_glass_knight', paramIds: [5040] }],
+  ['demon of song', { bossId: 'demon_of_song' }],
+  ['velstadt the royal aegis', { bossId: 'velstadt', paramIds: [3330] }],
+  ['guardian dragon', { bossId: 'guardian_dragon', paramIds: [2120] }],
+  ['giant lord', { bossId: 'giant_lord', paramIds: [3097] }],
+  ['throne defender', { bossId: 'throne_duo', paramIds: [3320], customName: 'Защитник трона' }],
+  ['throne watcher', { bossId: 'throne_duo', paramIds: [3340], customName: 'Смотритель трона' }],
+  ['nashandra', { bossId: 'nashandra' }],
+  ['the pursuer', { bossId: 'pursuer', paramIds: [3180] }],
+  ['pursuer', { bossId: 'pursuer', paramIds: [3180] }],
+  ['old dragonslayer', { bossId: 'old_dragonslayer', paramIds: [6250] }],
+  ['flexile sentry', { bossId: 'flexile_sentry', paramIds: [3033] }],
+  ['ruin sentinel', { bossId: 'ruin_sentinels', customName: 'Страж Руин' }],
+  ['ruin sentinels', { bossId: 'ruin_sentinels' }],
+  ['belfry gargoyle', { bossId: 'belfry_gargoyles', customName: 'Горгулья с башни' }],
+  ['belfry gargoyles', { bossId: 'belfry_gargoyles' }],
+  ['executioner chariot', { bossId: 'chariot' }],
+  ['executioner s chariot', { bossId: 'chariot' }],
+  ['royal rat authority', { bossId: 'royal_rat_authority' }],
+  ['royal rat vanguard', { bossId: 'royal_rat_vanguard' }],
+  ['smelter demon', { bossId: 'smelter_demon', paramIds: [3050] }],
+  ['ancient dragon', { bossId: 'ancient_dragon' }],
+  ['darklurker', { bossId: 'darklurker', paramIds: [5061] }],
+  ['vendrick', { bossId: 'vendrik', paramIds: [5146] }],
+  ['aldia scholar of the first sin', { bossId: 'aldia', paramIds: [6920] }],
+  ['ganksquad', { bossId: 'gank_squad' }],
+  ['elana squalid queen', { bossId: 'elana', paramIds: [6820] }],
+  ['elana the squalid queen', { bossId: 'elana', paramIds: [6820] }],
+  ['sinh the slumbering dragon', { bossId: 'sinh', paramIds: [6810] }],
+  ['fume knight', { bossId: 'fume_knight' }],
+  ['sir alonne', { bossId: 'sir_alonne', paramIds: [6800] }],
+  ['blue smelter demon', { bossId: 'blue_smelter_demon', paramIds: [3052] }],
+  ['aged smelter demon', { bossId: 'blue_smelter_demon' }],
+  ['aava the king s pet', { bossId: 'aava', paramIds: [6791] }],
+  ['lud zallen the king s pets', { bossId: 'lud_and_zallen', paramIds: [6790], customName: 'Луд и Заллен, питомцы короля' }],
+  ['lud and zallen', { bossId: 'lud_and_zallen', paramIds: [6790], customName: 'Луд и Заллен, питомцы короля' }],
+  ['lud the king s pet', { bossId: 'lud_and_zallen', customName: 'Луд, питомец короля' }],
+  ['zallen the king s pet', { bossId: 'lud_and_zallen', customName: 'Заллен, питомец короля' }],
+  ['burnt ivory king', { bossId: 'burnt_ivory_king', paramIds: [6900] }]
+];
+
+const REPLACEMENT_BY_NAME = new Map();
+const REPLACEMENT_BY_PARAM_ID = new Map();
+for (const [label, spec] of REPLACEMENT_SPEC_LIST) {
+  REPLACEMENT_BY_NAME.set(normBossKey(label), spec);
+  if (Array.isArray(spec.paramIds)) {
+    for (const pid of spec.paramIds) REPLACEMENT_BY_PARAM_ID.set(pid, spec);
+  }
+}
+
+/**
+ * Resolves all bosses spawned in an arena from parsed Enemy Randomizer cheatsheet entries.
+ */
+export function resolveArenaBosses(cardId, parsedBosses, ds2Bosses) {
+  if (!cardId || !Array.isArray(parsedBosses) || !parsedBosses.length) return [];
+  const bossById = new Map((Array.isArray(ds2Bosses) ? ds2Bosses : []).map(b => [b.id, b]));
+  const matchingEntries = parsedBosses.filter(entry => ARENA_NAME_TO_CARD_ID.get(normBossKey(entry?.arena)) === cardId);
+  if (!matchingEntries.length) return [];
+
+  const collapsed = new Map();
+  for (const entry of matchingEntries) {
+    const spec = REPLACEMENT_BY_NAME.get(normBossKey(entry.replacement)) ||
+      (Number.isInteger(entry.replacementId) ? REPLACEMENT_BY_PARAM_ID.get(entry.replacementId) : null);
+    const baseBoss = spec ? bossById.get(spec.bossId) : null;
+
+    let resolvedObj;
+    if (baseBoss) {
+      const displayName = spec.customName || baseBoss.name;
+      resolvedObj = {
+        ...baseBoss,
+        name: displayName,
+        ...(spec.customName ? { customName: spec.customName } : {}),
+        fromRandomizer: true
+      };
+    } else {
+      const fallbackName = String(entry.replacement || 'Неизвестный враг').trim();
+      resolvedObj = {
+        id: 'custom_rz_' + (entry.replacementId || normBossKey(fallbackName).replace(/\s+/g, '_')),
+        name: fallbackName,
+        icon: './assets/images/channel_logo.jpg',
+        category: 'Элитный враг (рандомайзер)',
+        resistances: null,
+        fromRandomizer: true
+      };
+    }
+
+    const dedupeKey = `${resolvedObj.id}::${resolvedObj.name}`;
+    const existing = collapsed.get(dedupeKey);
+    if (existing) {
+      existing.count = (existing.count || 1) + 1;
+    } else {
+      collapsed.set(dedupeKey, { ...resolvedObj, count: 1 });
+    }
+  }
+
+  return Array.from(collapsed.values());
+}

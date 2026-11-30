@@ -1,5 +1,6 @@
 import {attachGenerationToCurrentRun, bindGenerationSettings, hasConfiguredGenerationFolders, showGenerationError} from './generation-import.js';
-import {getItemCategory, getTradeSoulInfo, sortShopEntries} from './randomizer-data.js';
+import {getItemCategory, getTradeSoulInfo, resolveArenaBosses, sortShopEntries} from './randomizer-data.js';
+import {DS2_BOSSES} from './mock-data.js';
 import {drawCard} from './shop-cards.js';
 import {storage} from './storage.js';
 import {getActiveTierlist, isTierlistFavorite, subscribeTierlist} from './tierlists.js';
@@ -170,6 +171,37 @@ export async function previewShop(card) {
   card.shopGeneration=generation; card.isAutoShop=true; card.isAssemblyMode=false;
   storage.notify();
   return true;
+}
+
+export function canAutoExploreBosspit() {
+  return Boolean(storage.data.randomizer?.bosses?.length || hasConfiguredGenerationFolders());
+}
+
+export async function exploreBossArena(card) {
+  if (!card) return { status: 'manual' };
+  let snapshot = storage.data.randomizer;
+  if (!snapshot?.bosses?.length) {
+    if (hasConfiguredGenerationFolders()) {
+      const busy = el('rz-busy');
+      busy?.showModal();
+      try {
+        snapshot = await attachGenerationToCurrentRun();
+      } catch (err) {
+        showGenerationError(err);
+        return { status: 'error' };
+      } finally {
+        busy?.close();
+      }
+    } else {
+      return { status: 'manual' };
+    }
+  }
+  const resolved = resolveArenaBosses(card.id, snapshot?.bosses, DS2_BOSSES);
+  if (!resolved.length) {
+    return { status: 'manual' };
+  }
+  storage.setSpawnedBoss(card.id, resolved);
+  return { status: 'resolved', bosses: resolved };
 }
 
 const lazyTiles=new IntersectionObserver(entries=>{
