@@ -16,6 +16,7 @@ import { confirmDialog } from './confirm-dialog.js';
 import { stitchAssemblyBlocks, downloadStitchedAssembly } from './assembly-stitcher.js';
 import { hasNpcGiftInfo, getNpcGiftData } from './npc-gifts.js';
 import { hasBossDropInfo, getBossDropData, preloadDropIconLookup, getDropIconPathSync } from './boss-drops.js';
+import { translateLocationTag, translateLocationDescription } from './location-translations.js';
 
 const escapeHtml = (str) => String(str ?? '')
   .replace(/&/g, '&amp;')
@@ -2755,13 +2756,13 @@ class App {
     if (entry.location) {
       const locTag = document.createElement('div');
       locTag.className = 'gift-popover-loc-tag';
-      locTag.textContent = entry.location;
+      locTag.textContent = translateLocationTag(entry.location);
       locSection.appendChild(locTag);
     }
 
     const descEl = document.createElement('div');
     descEl.className = 'gift-popover-condition';
-    descEl.textContent = entry.description || 'Точное описание не указано в читшите';
+    descEl.textContent = translateLocationDescription(entry.description) || 'Точное описание не указано в читшите';
     locSection.appendChild(descEl);
     pop.append(div1, locSection);
 

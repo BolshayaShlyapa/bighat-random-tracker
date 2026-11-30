@@ -3,6 +3,7 @@ import {getItemCategory, getTradeSoulInfo, resolveArenaBosses, sortShopEntries} 
 import {DS2_BOSSES} from './mock-data.js';
 import {drawCard} from './shop-cards.js';
 import {supportsLocationItems, loadLocationItemCatalog, getLocationEntries, drawLocationCard} from './location-items.js';
+import {translateLocationDescription} from './location-translations.js';
 import {storage} from './storage.js';
 import {getActiveTierlist, isTierlistFavorite, subscribeTierlist} from './tierlists.js';
 
@@ -135,7 +136,7 @@ export function itemDescription(entry) {
       entry.name,
       activeTier ? '★ Фаворит тирлиста: ' + activeTier.label : '',
       entry.marked ? 'Отмечено как важное (ПКМ — снять)' : '',
-      entry.description ? 'Место: ' + entry.description : '',
+      entry.description ? 'Место: ' + translateLocationDescription(entry.description) : '',
       'Количество: ' + (entry.quantity ?? '?')
     ].filter(Boolean).join('\n');
   }
