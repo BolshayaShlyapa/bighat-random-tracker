@@ -52,6 +52,31 @@ function syncBuiltInMerchantsMetadata(merchants) {
   return merchants;
 }
 
+function syncBuiltInBossesMetadata(bosses) {
+  if (!Array.isArray(bosses)) return bosses;
+  const arenaMap = new Map(DS2_BOSS_ARENAS_DATA.map(a => [`b_${a.id}`, a]));
+  const bossMap = new Map(DS2_BOSSES.map(bd => [bd.id, bd]));
+  bosses.forEach(b => {
+    if (!b) return;
+    const arenaDef = arenaMap.get(b.id);
+    if (arenaDef) {
+      b.name = arenaDef.name;
+      b.originalBossName = arenaDef.originalBossName;
+      if (!b.avatar || b.avatar.includes('arena_') || b.avatar.includes('bighat_logo') || b.avatar.includes('\u00AD') || b.id === 'b_vendrik' || b.id === 'b_darklurker') {
+        const bossDef = bossMap.get(arenaDef.id);
+        if (bossDef) b.avatar = bossDef.icon;
+      }
+    }
+    if (b.spawnedBoss && b.spawnedBoss.id && b.spawnedBoss.id !== 'unknown') {
+      const liveBoss = bossMap.get(b.spawnedBoss.id);
+      if (liveBoss) {
+        b.spawnedBoss = { ...liveBoss };
+      }
+    }
+  });
+  return bosses;
+}
+
 function sanitizeStoredShops(data) {
   if (!data || typeof data !== 'object') return data;
   if (data.randomizer?.shops && typeof data.randomizer.shops === 'object') {
@@ -176,24 +201,11 @@ class StorageService {
             });
           }
           if (Array.isArray(parsed.bosses)) {
+            syncBuiltInBossesMetadata(parsed.bosses);
             parsed.bosses.forEach(b => {
               if (!b.status) b.status = {};
               if (b.status.asceticCount === undefined) b.status.asceticCount = 0;
               if (b.status.isImportant === undefined) b.status.isImportant = false;
-              const arenaDef = DS2_BOSS_ARENAS_DATA.find(a => `b_${a.id}` === b.id);
-              if (arenaDef) {
-                if (!b.originalBossName) b.originalBossName = arenaDef.originalBossName;
-                if (!b.avatar || b.avatar.includes('arena_') || b.avatar.includes('bighat_logo') || b.id === 'b_vendrik') {
-                  const bossDef = DS2_BOSSES.find(bd => bd.id === arenaDef.id);
-                  if (bossDef) b.avatar = bossDef.icon;
-                }
-              }
-              if (b.spawnedBoss && b.spawnedBoss.id && b.spawnedBoss.id !== 'unknown') {
-                const liveBoss = DS2_BOSSES.find(db => db.id === b.spawnedBoss.id);
-                if (liveBoss) {
-                  b.spawnedBoss = { ...liveBoss };
-                }
-              }
             });
           }
           // If stored locations list has old mock data (fewer than 43 or missing latest location IDs)
@@ -582,6 +594,9 @@ class StorageService {
       if (Array.isArray(parsed.merchants)) {
         parsed.merchants = parsed.merchants.filter(m => m && !REMOVED_NON_MERCHANT_IDS.has(m.id));
         syncBuiltInMerchantsMetadata(parsed.merchants);
+      }
+      if (Array.isArray(parsed.bosses)) {
+        syncBuiltInBossesMetadata(parsed.bosses);
       }
 
       // 1. Clear current IndexedDB screenshots

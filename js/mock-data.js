@@ -1163,7 +1163,7 @@ export const DS2_BOSSES = [
   {
     "id": "darklurker",
     "name": "Прячущийся во тьме",
-    "icon": "./assets/images/ikonki_bossov/pryachuschiy­sya_vo_tme.jpg",
+    "icon": "./assets/images/ikonki_bossov/pryachuschiysya_vo_tme.jpg",
     "category": "Темная Бездна Былого",
     "resistances": {
       "melee": {
@@ -1707,247 +1707,247 @@ export function stemRussianWord(word) {
 export const DS2_BOSS_ARENAS_DATA = [
   {
     id: "last_giant",
-    name: "Арена Последнего Гиганта",
+    name: "Последний гигант",
     originalBossName: "Последний гигант",
     location: "Лес Павших Гигантов"
   },
   {
     id: "dragonrider",
-    name: "Арена Драконьего Всадника",
+    name: "Драконий всадник",
     originalBossName: "Драконий всадник",
     location: "Башня Хейда"
   },
   {
     id: "lost_sinner",
-    name: "Арена Забытой Грешницы",
+    name: "Забытая Грешница",
     originalBossName: "Забытая Грешница",
     location: "Забытая Крепость"
   },
   {
     id: "scorpioness_najka",
-    name: "Арена Скорпиона Нажки",
+    name: "Скорпион Нажка",
     originalBossName: "Скорпион Нажка",
     location: "Темнолесье"
   },
   {
     id: "prowling_magus",
-    name: "Арена Странствующего Мага и Прихожан",
+    name: "Странствующий маг и прихожане",
     originalBossName: "Странствующий маг и прихожане",
     location: "Бухта Брайт-Стоун Тселдора"
   },
   {
     id: "freja",
-    name: "Арена Фреи Возлюбленной Герцога",
+    name: "Фрея, Возлюбленная Герцога",
     originalBossName: "Фрея Возлюбленная Герцога",
     location: "Бухта Брайт-Стоун Тселдора"
   },
   {
     id: "skeleton_lords",
-    name: "Арена Повелителей Скелетов",
+    name: "Повелители скелетов",
     originalBossName: "Повелители скелетов",
     location: "Роща Охотника"
   },
   {
     id: "covetous_demon",
-    name: "Арена Алчного Демона",
+    name: "Алчный Демон",
     originalBossName: "Алчный Демон",
     location: "Земляной пик"
   },
   {
     id: "mytha",
-    name: "Арена Миты Губительной Королевы",
+    name: "Мита, Губительная Королева",
     originalBossName: "Мита Губительная Королева",
     location: "Земляной пик"
   },
   {
     id: "old_iron_king",
-    name: "Арена Старого Железного Короля",
+    name: "Старый Железный Король",
     originalBossName: "Старый Железный Король",
     location: "Железная Цитадель"
   },
   {
     id: "rotten",
-    name: "Арена Гниющего",
+    name: "Гниющий",
     originalBossName: "Гниющий",
     location: "Черная Расселина"
   },
   {
     id: "twin_dragonriders",
-    name: "Арена Двух Драконьих Всадников",
+    name: "Два Драконьих всадника",
     originalBossName: "Два Драконьих всадника",
     location: "Замок Дранглик"
   },
   {
     id: "looking_glass_knight",
-    name: "Арена Зеркального Рыцаря",
+    name: "Зеркальный рыцарь",
     originalBossName: "Зеркальный рыцарь",
     location: "Замок Дранглик"
   },
   {
     id: "demon_of_song",
-    name: "Арена Демона Песни",
+    name: "Демон песни",
     originalBossName: "Демон песни",
     location: "Храм Аманы"
   },
   {
     id: "velstadt",
-    name: "Арена Вельстадта Королевского Защитника",
+    name: "Вельстадт, Королевский защитник",
     originalBossName: "Вельстадт королевский защитник",
     location: "Склеп Нежити"
   },
   {
     id: "guardian_dragon",
-    name: "Арена Дракона Стража",
+    name: "Дракон-страж",
     originalBossName: "Дракон Страж",
     location: "Храм Дракона"
   },
   {
     id: "giant_lord",
-    name: "Арена Повелителя Гигантов",
+    name: "Повелитель гигантов",
     originalBossName: "Повелитель гигантов",
     location: "Память Джейта"
   },
   {
     id: "throne_duo",
-    name: "Арена Защитника и Смотрителя Трона",
+    name: "Защитник и Смотритель трона",
     originalBossName: "Защитник трона и Смотритель трона",
     location: "Трон Желания"
   },
   {
     id: "nashandra",
-    name: "Арена Нашандры",
+    name: "Нашандра",
     originalBossName: "Нашандра",
     location: "Трон Желания"
   },
   {
     id: "pursuer",
-    name: "Арена Преследователя",
+    name: "Преследователь",
     originalBossName: "Преследователь",
     location: "Лес павших Гигантов"
   },
   {
     id: "old_dragonslayer",
-    name: "Арена Древнего Драконоборца",
+    name: "Древний Драконоборец",
     originalBossName: "Древний Драконоборец",
     location: "Башня Хейда"
   },
   {
     id: "flexile_sentry",
-    name: "Арена Гибкого Часового",
+    name: "Гибкий часовой",
     originalBossName: "Гибкий часовой",
     location: "Безлюдная Пристань"
   },
   {
     id: "ruin_sentinels",
-    name: "Арена Стражей Руин",
+    name: "Стражи Руин",
     originalBossName: "Стражи Руин",
     location: "Забытая Крепость"
   },
   {
     id: "belfry_gargoyles",
-    name: "Арена Горгулий с Башни",
+    name: "Горгульи с башни",
     originalBossName: "Горгульи с башни",
     location: "Забытая Крепость"
   },
   {
     id: "chariot",
-    name: "Арена Колесницы Палача",
+    name: "Колесница палача",
     originalBossName: "Колесница палача",
     location: "Колизей Крови"
   },
   {
     id: "royal_rat_authority",
-    name: "Арена Командира Крысиной Гвардии",
+    name: "Командир крысиной гвардии",
     originalBossName: "Командир крысиной гвардии",
     location: "Двери Фарроса"
   },
   {
     id: "royal_rat_vanguard",
-    name: "Арена Бойца Крысиной Гвардии",
+    name: "Боец крысиной гвардии",
     originalBossName: "Боец крысиной гвардии",
     location: "Могила Святых"
   },
   {
     id: "smelter_demon",
-    name: "Арена Демона из Плавильни",
+    name: "Демон из Плавильни",
     originalBossName: "Демон из Плавильни",
     location: "Железная Крепость"
   },
   {
     id: "ancient_dragon",
-    name: "Арена Древнего Дракона",
+    name: "Древний Дракон",
     originalBossName: "Древний Дракон",
     location: "Храм Дракона"
   },
   {
     id: "darklurker",
-    name: "Арена Прячущегося во Тьме",
+    name: "Прячущийся во тьме",
     originalBossName: "Прячущийся во тьме",
     location: "Бездна Былого"
   },
   {
     id: "vendrik",
-    name: "Арена Вендрика",
+    name: "Вендрик",
     originalBossName: "Вендрик",
     location: "Склеп Нежити"
   },
   {
     id: "aldia",
-    name: "Арена Алдии Ученого Первородного Греха",
+    name: "Алдия, ученый Первородного Греха",
     originalBossName: "Алдия ученый Первородного Греха",
     location: "Трон Желания"
   },
   {
     id: "gank_squad",
-    name: "Арена Варга, Цераха и Разорительницы Гробниц",
+    name: "Варг, Церах и Разорительница Гробниц",
     originalBossName: "Варг, Церах и Разорительница Гробниц",
     location: "Пещера Мертвых"
   },
   {
     id: "elana",
-    name: "Арена Скверной Королевы Эланы",
+    name: "Скверная королева Элана",
     originalBossName: "Скверная королева Элана",
     location: "Убежище Дракона"
   },
   {
     id: "sinh",
-    name: "Арена Сина Дремлющего Дракона",
+    name: "Син, Дремлющий дракон",
     originalBossName: "Син Дремлющий дракон",
     location: "Убежище Дракона"
   },
   {
     id: "fume_knight",
-    name: "Арена Дымного Рыцаря",
+    name: "Дымный рыцарь",
     originalBossName: "Дымный рыцарь",
     location: "Мглистая Башня"
   },
   {
     id: "sir_alonne",
-    name: "Арена Сэра Алонна",
+    name: "Сэр Алонн",
     originalBossName: "Сэр Алонн",
     location: "Память Старого Железного Короля"
   },
   {
     id: "blue_smelter_demon",
-    name: "Арена Старого Демона из Плавильни",
+    name: "Старый Демон из Плавильни",
     originalBossName: "Старый Демон из Плавильни",
     location: "Железный Проход"
   },
   {
     id: "aava",
-    name: "Арена Аавы Питомца Короля",
+    name: "Аава, питомец короля",
     originalBossName: "Аава питомец короля",
     location: "Ледяная Элеум Лойс"
   },
   {
     id: "lud_and_zallen",
-    name: "Арена Луда и Заллена Питомцев Короля",
+    name: "Луд и Заллен, питомцы короля",
     originalBossName: "Луд питомец короля и Заллен питомец короля",
     location: "Холодные Окраины"
   },
   {
     id: "burnt_ivory_king",
-    name: "Арена Сгоревшего Короля Слоновой Кости",
+    name: "Сгоревший Король Слоновой Кости",
     originalBossName: "Сгоревший Король Слоновой Кости",
     location: "Предвечный Хаос"
   }
@@ -2028,7 +2028,7 @@ export function getInitialData() {
       name: arena.name,
       originalBossName: arena.originalBossName,
       location: arena.location,
-      avatar: bossDef.icon || './assets/images/bighat_logo.jpg',
+      avatar: bossDef.icon || './assets/images/channel_logo.jpg',
       status: { asceticCount: 0, isImportant: false },
       spawnedBoss: null,
       slots: [

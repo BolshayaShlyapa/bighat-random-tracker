@@ -2160,7 +2160,7 @@ class App {
       <div class="card-left-column">
         <div class="card-left-sticky">
           <div class="char-portrait-stage">
-            <img src="${card.avatar}" alt="${card.name}" class="card-avatar-img" decoding="sync" onerror="this.src='./assets/images/bighat_logo.jpg'" />
+            <img src="${card.avatar}" alt="${card.name}" class="card-avatar-img" decoding="sync" onerror="this.onerror=null;this.src='./assets/images/channel_logo.jpg'" />
             <div class="char-portrait-scrim" aria-hidden="true"></div>
             <div class="char-portrait-overlay">
               <h4 class="card-entity-name">${card.name}</h4>
