@@ -320,16 +320,19 @@ class StorageService {
     this.data.generationHistory = history;
     const mode = localStorage.getItem('bighat_randomizer_mode') || 'discovery';
     const nextGen = snapshot?.hashes?.[0];
-    if (mode === 'discovery' && nextGen && Array.isArray(this.data.merchants)) {
-      this.data.merchants.forEach(card => {
-        const hasShopItems = Array.isArray(card.shopItems) && card.shopItems.length > 0;
-        if ((card.shopGeneration && card.shopGeneration !== nextGen) || (!card.shopGeneration && hasShopItems)) {
-          card.shopItems = [];
-          card.isAutoShop = false;
-          delete card.shopGeneration;
-          delete card.shopLines;
-          delete card.assemblyReturnToAutoShop;
-        }
+    if (mode === 'discovery' && nextGen) {
+      [this.data.merchants, this.data.locations].forEach(list => {
+        if (!Array.isArray(list)) return;
+        list.forEach(card => {
+          const hasShopItems = Array.isArray(card.shopItems) && card.shopItems.length > 0;
+          if ((card.shopGeneration && card.shopGeneration !== nextGen) || (!card.shopGeneration && hasShopItems)) {
+            card.shopItems = [];
+            card.isAutoShop = false;
+            delete card.shopGeneration;
+            delete card.shopLines;
+            delete card.assemblyReturnToAutoShop;
+          }
+        });
       });
     }
     for (const [kind, seed] of Object.entries(this.data.seeds)) {
@@ -960,7 +963,7 @@ class StorageService {
   }
 
   setAutoShopMode(tab, cardId, enabled) {
-    if (tab !== 'merchants') return false;
+    if (tab !== 'merchants' && tab !== 'locations') return false;
     const card = this.getCard(tab, cardId);
     if (!card) return false;
     card.isAutoShop = Boolean(enabled);
@@ -971,7 +974,7 @@ class StorageService {
   }
 
   clearAutoShop(tab, cardId) {
-    if (tab !== 'merchants') return false;
+    if (tab !== 'merchants' && tab !== 'locations') return false;
     const card = this.getCard(tab, cardId);
     if (!card) return false;
     card.shopItems = [];

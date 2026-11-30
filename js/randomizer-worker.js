@@ -71,7 +71,8 @@ self.onmessage = async ({data}) => {
         const iconId = itemParam?.iconId ?? itemId;
         const iconEntry = (iconId != null ? index.get(iconId)?.[0] : null) ?? (itemId != null ? index.get(itemId)?.[0] : null);
         locations.push({
-          location:place[1].trim(),description:place[2].trim(),name,quantity:Number(product[2]),original:rawNext.slice(9).trim(),
+          line:i,location:place[1].trim(),description:place[2].trim(),name,quantity:Number(product[2]),original:rawNext.slice(9).trim(),
+          ...(itemParam?.category != null ? { category: itemParam.category } : {}),
           ...(itemId != null ? { itemId } : {}),
           ...(iconId != null ? { iconId } : {}),
           ...(iconEntry?.path ? { iconFile: iconEntry.path } : {})

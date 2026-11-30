@@ -10,6 +10,7 @@
  * @returns {Promise<HTMLImageElement>}
  */
 import {shopRows} from './shop-cards.js';
+import {locationRows} from './location-items.js';
 
 function loadImage(src) {
   return new Promise((resolve, reject) => {
@@ -42,7 +43,11 @@ export async function stitchAssemblyBlocks(blocks, options = {}) {
   } = options;
 
   // Filter valid image blocks
-  if (blocks.some(b => b?.shopEntry)) blocks = await shopRows(blocks, options.columns);
+  if (blocks.some(b => b?.shopEntry)) {
+    blocks = blocks.some(b => b?.shopEntry?.hidePrice)
+      ? await locationRows(blocks, options.columns)
+      : await shopRows(blocks, options.columns);
+  }
   const validBlocks = blocks.filter(b => b && b.image && typeof b.image === 'string' && (
     b.image.startsWith('data:image') ||
     b.image.startsWith('http') ||

@@ -2,6 +2,7 @@ import {attachGenerationToCurrentRun, bindGenerationSettings, hasConfiguredGener
 import {getItemCategory, getTradeSoulInfo, resolveArenaBosses, sortShopEntries} from './randomizer-data.js';
 import {DS2_BOSSES} from './mock-data.js';
 import {drawCard} from './shop-cards.js';
+import {supportsLocationItems, loadLocationItemCatalog, getLocationEntries, drawLocationCard} from './location-items.js';
 import {storage} from './storage.js';
 import {getActiveTierlist, isTierlistFavorite, subscribeTierlist} from './tierlists.js';
 
@@ -19,6 +20,12 @@ const merchants = Object.fromEntries(Object.entries({
   siniy_strazh_targrey:'Blue Sentinel Targray', streyd_iz_olafisa:'Straid of Olaphis', felkin_izgoy:'Felkin the Outcast'
 }).map(([slug,name])=>['m_'+slug,name]));
 const el=id=>document.getElementById(id);
+export { supportsLocationItems };
+
+export function drawTile(entry, options = {}) {
+  return entry?.hidePrice ? drawLocationCard(entry, options) : drawCard(entry, options);
+}
+
 export function supportsShop(card) {
   return Object.hasOwn(merchants, card.id);
 }
@@ -99,7 +106,7 @@ export function refreshVisibleTierlistStars() {
       canvas.setAttribute('aria-label', [
         entry.name,
         purchased ? '0' : (entry.quantity ?? '?'),
-        purchased ? 'Выкуплено' : (tradeDesc || (entry.price ?? 'Unknown')),
+        purchased ? (entry.hidePrice ? 'Собрано' : 'Выкуплено') : (entry.hidePrice ? '' : (tradeDesc || (entry.price ?? 'Unknown'))),
         fav && active ? '★ ' + active.label : ''
       ].filter(Boolean).join(' · '));
     }
@@ -108,6 +115,13 @@ export function refreshVisibleTierlistStars() {
 
 export function itemDescription(entry) {
   if (entry.purchased) {
+    if (entry.hidePrice) {
+      return [
+        entry.name,
+        'Собрано (количество: 0)',
+        'Двойной клик ЛКМ — вернуть в список локации'
+      ].join('\n');
+    }
     return [
       entry.name,
       'Выкуплено (количество: 0)',
@@ -116,6 +130,15 @@ export function itemDescription(entry) {
   }
   const soulFull = entry.trade ? getTradeSoulInfo(entry).full : '';
   const activeTier = isTierlistFavorite(entry) ? getActiveTierlist() : null;
+  if (entry.hidePrice) {
+    return [
+      entry.name,
+      activeTier ? '★ Фаворит тирлиста: ' + activeTier.label : '',
+      entry.marked ? 'Отмечено как важное (ПКМ — снять)' : '',
+      entry.description ? 'Место: ' + entry.description : '',
+      'Количество: ' + (entry.quantity ?? '?')
+    ].filter(Boolean).join('\n');
+  }
   return [
     entry.name,
     activeTier ? '★ Фаворит тирлиста: ' + activeTier.label : '',
@@ -210,10 +233,69 @@ export async function exploreBossArena(card) {
   return { status: 'resolved', bosses: resolved };
 }
 
+/**
+ * Populates a location card with all randomized items grouped by category (without prices).
+ */
+export async function previewLocationItems(card) {
+  if (!card) return false;
+  let snapshot = storage.data.randomizer;
+  if (!snapshot) {
+    if (hasConfiguredGenerationFolders()) {
+      const busy = el('rz-busy');
+      busy?.showModal();
+      try {
+        snapshot = await attachGenerationToCurrentRun();
+      } catch (err) {
+        showGenerationError(err);
+        return false;
+      } finally {
+        busy?.close();
+      }
+    } else {
+      showGenerationError('Для отображения предметов локации нужен забег с данными рандомайзера. Проверьте папки Cheatsheets и Param, затем нажмите «Импортировать в текущий забег» или «Новый забег с генерацией».');
+      return false;
+    }
+  }
+  await loadLocationItemCatalog();
+  const entries = getLocationEntries(card.id, snapshot);
+  if (!entries.length) throw new Error('В этой генерации для локации не найдено предметов.');
+  if (snapshot !== storage.data.randomizer || !storage.data.locations.includes(card)) return false;
+
+  const generation = snapshot.hashes?.[0] || 'legacy';
+  const same = card.shopGeneration === generation;
+  const existing = Array.isArray(card.shopItems) ? card.shopItems : [];
+  const present = new Set(existing.filter(b => b.shopEntry).map(b => b.shopEntry.line));
+  const previous = new Set(card.shopLines ?? present);
+  const added = entries.filter(e => !previous.has(e.line));
+  const itemsByLine = new Map(entries.map(e => [e.line, e]));
+  const makeBlock = e => ({ id: 'rz_' + e.line, shopEntry: e });
+  const fullMode = !same || present.size === 0;
+  card.shopItems = fullMode ? entries.map(makeBlock) : [
+    ...existing.filter(b => b.shopEntry && itemsByLine.has(b.shopEntry.line)).map(b => {
+      const fresh = itemsByLine.get(b.shopEntry.line);
+      return {
+        ...b,
+        shopEntry: {
+          ...fresh,
+          ...(b.shopEntry.purchased ? { purchased: true } : {}),
+          ...(b.shopEntry.marked && !b.shopEntry.purchased ? { marked: true } : {})
+        }
+      };
+    }),
+    ...added.map(makeBlock)
+  ];
+  card.shopLines = entries.map(e => e.line);
+  card.shopGeneration = generation;
+  card.isAutoShop = true;
+  card.isAssemblyMode = false;
+  storage.notify();
+  return true;
+}
+
 const lazyTiles=new IntersectionObserver(entries=>{
   for (const {target,isIntersecting} of entries) if(isIntersecting) {
     lazyTiles.unobserve(target);
-    drawCard(target.shopEntry).then(tile=>{
+    drawTile(target.shopEntry).then(tile=>{
       target.replaceChildren(tile);
       syncThumbTierStar(target, target.shopEntry);
     }).catch(()=>{target.textContent=target.shopEntry.name;});

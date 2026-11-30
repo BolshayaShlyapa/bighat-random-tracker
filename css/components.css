@@ -5907,3 +5907,5 @@ html.app-booting .main-content {
   margin: auto;
 }
 #rz-busy::backdrop { background: var(--bg-overlay); backdrop-filter: blur(4px); }
+.rz-shop-container[data-tab="locations"] .rz-thumb { aspect-ratio: 144 / 138; }
+.rz-shop-container[data-tab="locations"] .rz-thumb::after { inset: 5.8% 6.9% 5.8% 6.9%; }

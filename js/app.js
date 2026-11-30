@@ -4,7 +4,7 @@
  */
 import { storage } from './storage.js';
 import { startGeneration, checkGenerationFreshness, isGenerationOutdated, clearGenerationOutdated, hasConfiguredGenerationFolders, loadNewerGenerationIfAvailable } from './generation-import.js';
-import {initIntegration, supportsShop, previewShop, exploreBossArena, attachShopTiles, detachShopTiles, collectRenderedShopCanvases, shopTileCacheKey, itemDescription, syncThumbTierStar} from './shop-integration.js';
+import {initIntegration, supportsShop, previewShop, supportsLocationItems, previewLocationItems, exploreBossArena, attachShopTiles, detachShopTiles, collectRenderedShopCanvases, shopTileCacheKey, itemDescription, syncThumbTierStar, drawTile} from './shop-integration.js';
 import { SHOP_CATEGORIES, getItemCategory } from './randomizer-data.js';
 import {drawCard} from './shop-cards.js';
 import { getTierlistGroups, getActiveTierlistId, getActiveTierlist, setActiveTierlistId, subscribeTierlist, isTierlistFavorite } from './tierlists.js';
@@ -2163,7 +2163,7 @@ class App {
       `;
     }).join('');
 
-    const isAutoShop = tab === 'merchants' && Boolean(card.isAutoShop);
+    const isAutoShop = (tab === 'merchants' || tab === 'locations') && Boolean(card.isAutoShop);
     const isAssembly = tab === 'merchants' && !isAutoShop && Boolean(card.isAssemblyMode);
     const assemblyBlocks = Array.isArray(card.assemblyBlocks) ? card.assemblyBlocks : [];
     const shopItems = Array.isArray(card.shopItems) ? card.shopItems : [];
@@ -2263,7 +2263,7 @@ class App {
           <div class="rz-shop-container" data-card-id="${card.id}" data-tab="${tab}">
             <div class="assembly-toolbar">
               <div class="assembly-toolbar-left">
-                <span class="assembly-mode-tag">Ассортимент торговца</span>
+                <span class="assembly-mode-tag">${tab === 'locations' ? 'Предметы в локации' : 'Ассортимент торговца'}</span>
               </div>
               <div class="assembly-toolbar-actions">
                 ${shopItems.length > 0 ? `
@@ -2388,6 +2388,27 @@ class App {
                 ${isBossExplored ? 'Вернуться к боссу' : 'Отметить босспит исследованным'}
               </button>
             `}
+          </div>
+        ` : tab === 'locations' ? `
+          <div class="card-slot-actions-row">
+            ${supportsLocationItems(card) && !(isAutoShop && shopItems.length > 0) ? `
+              <button type="button" class="bighat-btn btn-outline-gold rz-build btn-location-items" data-card-id="${card.id}" data-tab="${tab}">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M16 16h6"></path>
+                  <path d="M19 13v6"></path>
+                  <path d="M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14"></path>
+                  <path d="m7.5 4.27 9 5.15"></path>
+                  <polyline points="3.29 7 12 12 20.71 7"></polyline>
+                  <line x1="12" x2="12" y1="22" y2="12"></line>
+                </svg>
+                Отобразить все предметы
+              </button>
+            ` : ''}
+            ${isAutoShop ? `
+              <button type="button" class="btn-exit-auto-shop" data-card-id="${card.id}" data-tab="${tab}">
+                В обычные слоты
+              </button>
+            ` : ''}
           </div>
         ` : ''}
 
@@ -3301,13 +3322,21 @@ class App {
     // Auto-fill & Mode Switch Buttons
     const toggleAssemblyBtn = cardEl.querySelector('.btn-toggle-assembly-mode');
     const exitAutoShopBtn = cardEl.querySelector('.btn-exit-auto-shop:not(.btn-boss-to-slots)');
-    cardEl.querySelector('.rz-build:not(.btn-explore-bosspit)')?.addEventListener('click', e=>{
+    cardEl.querySelector('.rz-build:not(.btn-explore-bosspit):not(.btn-location-items)')?.addEventListener('click', e=>{
       e.stopPropagation();
       previewShop(card)
         .then((applied) => {
           if (applied) this.scrollCardToTop(card.id);
         })
         .catch(err=>pasteHandler.showToast(err.message,'error'));
+    });
+    cardEl.querySelector('.btn-location-items')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      previewLocationItems(card)
+        .then((applied) => {
+          if (applied) this.scrollCardToTop(card.id);
+        })
+        .catch(err => pasteHandler.showToast(err.message, 'error'));
     });
     if (exitAutoShopBtn) {
       exitAutoShopBtn.addEventListener('click', (e) => {
@@ -3345,7 +3374,7 @@ class App {
     }
 
     // Dedicated Auto-Shop Interactions (only on merchants tab when in auto-shop view)
-    const isAutoShop = tab === 'merchants' && Boolean(card.isAutoShop);
+    const isAutoShop = (tab === 'merchants' || tab === 'locations') && Boolean(card.isAutoShop);
     const isAssembly = tab === 'merchants' && !isAutoShop && Boolean(card.isAssemblyMode);
     if (isAutoShop) {
       attachShopTiles(cardEl, card, preservedCanvases);
@@ -3365,10 +3394,10 @@ class App {
               cardId: card.id,
               slotId: 'assembly',
               imageSrc: stitched,
-              title: `${card.name} - Полный магазин`
+              title: `${card.name} - ${tab === 'locations' ? 'Предметы в локации' : 'Полный магазин'}`
             });
           } else {
-            pasteHandler.showToast('Ассортимент пуст', 'warning');
+            pasteHandler.showToast(tab === 'locations' ? 'Список предметов пуст' : 'Ассортимент пуст', 'warning');
           }
         });
       }
@@ -3379,7 +3408,7 @@ class App {
           const stitched = await stitchAutoShop();
           if (stitched) {
             downloadStitchedAssembly(card.name, stitched);
-            pasteHandler.showToast('Скриншот магазина сохранён', 'success');
+            pasteHandler.showToast(tab === 'locations' ? 'Скриншот предметов сохранён' : 'Скриншот магазина сохранён', 'success');
           }
         });
       }
@@ -3388,9 +3417,13 @@ class App {
         shopClearBtn.addEventListener('click', async (e) => {
           e.stopPropagation();
           const ok = await confirmDialog.confirm({
-            title: 'ОЧИСТКА АССОРТИМЕНТА',
-            message: 'Вы уверены, что хотите очистить автозаполненный ассортимент торговца?',
-            details: 'Магазин снова можно будет заполнить кнопкой автозаполнения.',
+            title: tab === 'locations' ? 'ОЧИСТКА ПРЕДМЕТОВ' : 'ОЧИСТКА АССОРТИМЕНТА',
+            message: tab === 'locations'
+              ? 'Вы уверены, что хотите очистить загруженный список предметов локации?'
+              : 'Вы уверены, что хотите очистить автозаполненный ассортимент торговца?',
+            details: tab === 'locations'
+              ? 'Предметы снова можно будет загрузить кнопкой «Отобразить все предметы».'
+              : 'Магазин снова можно будет заполнить кнопкой автозаполнения.',
             confirmText: 'Очистить',
             cancelText: 'Отмена',
             icon: '⚔️',
@@ -3398,7 +3431,7 @@ class App {
           });
           if (ok) {
             storage.clearAutoShop(tab, card.id);
-            pasteHandler.showToast('Ассортимент очищен', 'info');
+            pasteHandler.showToast(tab === 'locations' ? 'Список предметов очищен' : 'Ассортимент очищен', 'info');
           }
         });
       }
@@ -3430,7 +3463,7 @@ class App {
           storage.saveData(storage.data);
           const desc = itemDescription(block.shopEntry);
           thumbWrap.setAttribute('aria-label', desc);
-          const updatedCanvas = await drawCard(block.shopEntry);
+          const updatedCanvas = await drawTile(block.shopEntry);
           thumbWrap.dataset.rzCacheKey = shopTileCacheKey(card, block.shopEntry);
           thumbWrap.replaceChildren(updatedCanvas);
           syncThumbTierStar(thumbWrap, block.shopEntry);
