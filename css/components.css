@@ -2084,21 +2084,13 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
   opacity: 1;
 }
 
-.status-box.status-ascetic:hover {
-  border-color: rgba(var(--danger-rgb), 0.42);
+.status-box.status-ascetic.active {
   color: var(--text-main);
 }
 
-.status-box.status-ascetic.active {
-  background: var(--bg-danger);
-  border-color: rgba(var(--danger-rgb), 0.48);
-  color: #EBC3BF;
-}
-
 .status-box.status-ascetic.active .status-counter-badge {
-  background: rgba(var(--danger-rgb), 0.2);
-  border-color: rgba(var(--danger-rgb), 0.45);
-  color: #F4DFDD;
+  color: var(--text-main);
+  border-color: var(--border-main);
 }
 
 /* --------------------------------------------------------------------------
@@ -2551,14 +2543,25 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
 }
 
 .boss-spawn-souls.is-scaled {
-  background: rgba(var(--accent-rgb), 0.10);
-  border-color: rgba(var(--accent-rgb), 0.36);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 224, 130, 0.16) 0%, rgba(230, 184, 76, 0.05) 68%, rgba(20, 18, 14, 0.92) 100%),
+    #191610;
+  border-color: rgba(245, 206, 110, 0.72);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 188, 0.28),
+    inset 0 0 12px rgba(242, 198, 86, 0.12),
+    0 0 14px rgba(238, 188, 68, 0.26);
 }
 
 .boss-spawn-souls-icon {
   color: var(--gold-primary);
   flex-shrink: 0;
   display: block;
+}
+
+.boss-spawn-souls.is-scaled .boss-spawn-souls-icon {
+  color: #FFD978;
+  filter: drop-shadow(0 0 5px rgba(255, 210, 92, 0.55));
 }
 
 .boss-spawn-souls-val {
@@ -2573,7 +2576,8 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
 }
 
 .boss-spawn-souls.is-scaled .boss-spawn-souls-val {
-  color: var(--gold-light);
+  color: #FFF0BE;
+  text-shadow: 0 0 10px rgba(245, 198, 78, 0.38);
 }
 
 .boss-spawn-souls-unit {
@@ -2584,18 +2588,24 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
   color: var(--text-dim);
 }
 
+.boss-spawn-souls.is-scaled .boss-spawn-souls-unit {
+  color: rgba(245, 220, 158, 0.72);
+}
+
 .boss-spawn-souls-mult {
   display: inline-flex;
   align-items: center;
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1;
   font-variant-numeric: tabular-nums;
-  color: var(--gold-primary);
+  color: #FFE496;
   padding: 3px 6px;
   border-radius: 5px;
-  background: rgba(var(--accent-rgb), 0.14);
-  border: 1px solid rgba(var(--accent-rgb), 0.28);
+  background: linear-gradient(180deg, rgba(255, 218, 112, 0.24) 0%, rgba(230, 178, 56, 0.14) 100%);
+  border: 1px solid rgba(255, 214, 108, 0.52);
+  box-shadow: inset 0 1px 0 rgba(255, 246, 204, 0.25), 0 0 8px rgba(242, 192, 68, 0.24);
+  text-shadow: 0 0 6px rgba(255, 210, 92, 0.4);
   margin-left: 2px;
 }
 

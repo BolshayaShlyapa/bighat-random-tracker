@@ -2039,7 +2039,7 @@ class App {
           </svg>
           <span class="boss-spawn-pill-text">
             <span class="boss-spawn-souls-val">${formatNum(soulInfo.souls)}</span>
-            <span class="boss-spawn-souls-unit">душ</span>
+            <span class="boss-spawn-souls-unit">Душ</span>
           </span>
           ${soulInfo.asceticCount > 0 && soulInfo.baseSouls > 0 ? `<span class="boss-spawn-souls-mult">×${soulInfo.multiplier}</span>` : ''}
         </div>
@@ -2077,7 +2077,7 @@ class App {
                 ${isImg ? `<img src="${activeBoss.icon}" alt="${activeBoss.name}" class="boss-spawn-avatar-img" decoding="sync" />` : unknownBossSvg}
               </div>
               <div class="boss-spawn-info">
-                <span class="boss-spawn-label">${spawnedList.length > 1 ? `Заспавнившийся босс · ${activeIdx + 1} из ${spawnedList.length}` : 'Заспавнившийся босс'}</span>
+                <span class="boss-spawn-label">${spawnedList.length > 1 ? `Заспавнившийся босс · ${activeIdx + 1} из ${spawnedList.length}:` : 'Заспавнившийся босс:'}</span>
                 <strong class="boss-spawn-name">${activeBoss.name}${activeBoss.count > 1 ? `<span class="boss-spawn-count-badge">×${activeBoss.count}</span>` : ''}</strong>
               </div>
               ${headerBadgesHtml}
