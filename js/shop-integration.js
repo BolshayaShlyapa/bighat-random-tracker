@@ -178,7 +178,7 @@ export function canAutoExploreBosspit() {
 }
 
 export async function exploreBossArena(card) {
-  if (!card) return { status: 'manual' };
+  if (!card) return { status: 'error' };
   let snapshot = storage.data.randomizer;
   if (!snapshot?.bosses?.length) {
     if (hasConfiguredGenerationFolders()) {
@@ -193,12 +193,14 @@ export async function exploreBossArena(card) {
         busy?.close();
       }
     } else {
-      return { status: 'manual' };
+      showGenerationError('Для определения босса нужен забег с данными рандомайзера. Проверьте папки Cheatsheets и Param, затем нажмите «Импортировать в текущий забег» или «Новый забег с генерацией».');
+      return { status: 'error' };
     }
   }
   const resolved = resolveArenaBosses(card.id, snapshot?.bosses, DS2_BOSSES);
   if (!resolved.length) {
-    return { status: 'manual' };
+    showGenerationError('В текущей генерации не найдена запись для этого босспита.');
+    return { status: 'error' };
   }
   storage.setSpawnedBoss(card.id, resolved);
   return { status: 'resolved', bosses: resolved };

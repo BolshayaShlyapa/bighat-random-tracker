@@ -4,14 +4,13 @@
  */
 import { storage } from './storage.js';
 import { startGeneration, checkGenerationFreshness, isGenerationOutdated, clearGenerationOutdated, hasConfiguredGenerationFolders, loadNewerGenerationIfAvailable } from './generation-import.js';
-import {initIntegration, supportsShop, previewShop, exploreBossArena, canAutoExploreBosspit, attachShopTiles, detachShopTiles, collectRenderedShopCanvases, shopTileCacheKey, itemDescription, syncThumbTierStar} from './shop-integration.js';
+import {initIntegration, supportsShop, previewShop, exploreBossArena, attachShopTiles, detachShopTiles, collectRenderedShopCanvases, shopTileCacheKey, itemDescription, syncThumbTierStar} from './shop-integration.js';
 import { SHOP_CATEGORIES, getItemCategory } from './randomizer-data.js';
 import {drawCard} from './shop-cards.js';
 import { getTierlistGroups, getActiveTierlistId, getActiveTierlist, setActiveTierlistId, subscribeTierlist } from './tierlists.js';
 import { TAG_CATEGORIES, PRESET_TAGS, LEGACY_TAG_MAP, DS2_BOSSES, renderResistancesHtml, renderLocationBadgesHtml, stemRussianWord, getBossArenaSouls } from './mock-data.js';
 import { pasteHandler } from './paste-handler.js';
 import { tagPicker } from './tag-picker.js';
-import { bossPicker } from './boss-picker.js';
 import { lightbox } from './lightbox.js';
 import { confirmDialog } from './confirm-dialog.js';
 import { stitchAssemblyBlocks, downloadStitchedAssembly } from './assembly-stitcher.js';
@@ -940,7 +939,6 @@ class App {
       const m = document.getElementById(id);
       if (m && !m.classList.contains('modal-hidden')) return true;
     }
-    if (!document.getElementById('boss-picker-modal')?.classList.contains('boss-modal-hidden')) return true;
     if (!document.getElementById('bighat-lightbox-modal')?.classList.contains('lightbox-modal-hidden')) return true;
     if (!document.getElementById('tag-quick-dropdown')?.classList.contains('tag-dropdown-hidden')) return true;
     if (!document.getElementById('tierlist-dropdown-menu')?.classList.contains('dropdown-hidden')) return true;
@@ -1587,7 +1585,7 @@ class App {
           location: location || 'Дранглик',
           avatar: tab === 'merchants' ? './assets/images/merchant_melentia.jpg' : tab === 'bosses' ? './assets/images/arena_last_giant.jpg' : './assets/images/location_majula.jpg',
           status: tab === 'bosses' ? { defeated: false, asceticCount: 0, isImportant: false } : tab === 'merchants' ? { hasGift: false, isImportant: false } : { explored: false, isImportant: false },
-          spawnedBoss: tab === 'bosses' ? { id: "unknown", name: "Не исследован (Нажмите для выбора)", icon: "❓", category: "Неизвестно" } : null
+          spawnedBoss: tab === 'bosses' ? { id: "unknown", name: "Босспит не исследован", icon: "❓", category: "Неизвестно" } : null
         });
 
         form.reset();
@@ -1997,15 +1995,17 @@ class App {
           <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"></path>
           <circle cx="12" cy="12" r="2.75"></circle>
         </svg>`;
-      const hasAuto = canAutoExploreBosspit();
       const asceticCount = typeof card.status?.asceticCount === 'number' ? card.status.asceticCount : 0;
       const soulInfo = getBossArenaSouls(card.id, asceticCount);
       const formatSouls = (n) => Number(n || 0).toLocaleString('ru-RU');
       const soulsBadgeHtml = soulInfo !== null ? `
-        <div class="boss-spawn-souls ${soulInfo.asceticCount > 0 && soulInfo.baseSouls > 0 ? 'is-scaled' : ''}" title="${soulInfo.asceticCount > 0 ? `Души за босспит (NG+${soulInfo.asceticCount}, ×${soulInfo.multiplier}): ${formatSouls(soulInfo.souls)} · база: ${formatSouls(soulInfo.baseSouls)}` : `Души за босспит (NG): ${formatSouls(soulInfo.souls)}`}">
-          <svg class="boss-spawn-souls-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 2.5c3.5 3.6 5.5 6.8 5.5 10.2a5.5 5.5 0 1 1-11 0c0-3.4 2-6.6 5.5-10.2z"></path>
-            <circle cx="12" cy="13.5" r="2" fill="currentColor" stroke="none"></circle>
+        <div class="boss-spawn-souls ${soulInfo.asceticCount > 0 && soulInfo.baseSouls > 0 ? 'is-scaled' : ''}">
+          <svg class="boss-spawn-souls-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17"></path>
+            <path d="m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9"></path>
+            <path d="m2 16 6 6"></path>
+            <circle cx="16" cy="9" r="2.9"></circle>
+            <circle cx="6" cy="5" r="3"></circle>
           </svg>
           <span class="boss-spawn-souls-val">${formatSouls(soulInfo.souls)}</span>
           <span class="boss-spawn-souls-unit">душ</span>
@@ -2056,7 +2056,7 @@ class App {
             </div>
             <div class="boss-spawn-info">
               <span class="boss-spawn-title">Босспит не исследован</span>
-              <span class="boss-spawn-cat">${hasAuto ? 'Нажмите, чтобы определить босса из файлов генерации' : 'Нажмите, чтобы выбрать босса вручную'}</span>
+              <span class="boss-spawn-cat">Нажмите, чтобы определить босса из файлов генерации</span>
             </div>
           </div>
           <button type="button" class="boss-spawn-action-pill btn-explore-bosspit">Отметить босспит исследованным</button>
@@ -2756,6 +2756,16 @@ class App {
       });
     }
 
+    // Bonfire Ascetic button: RMB decrements down to 0
+    const asceticBtn = cardEl.querySelector('.status-ascetic');
+    if (asceticBtn) {
+      asceticBtn.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        storage.toggleStatus(tab, card.id, 'asceticCount', -1);
+      });
+    }
+
     // Important button: quick click toggles plain Важный; hold & drag L/R picks tier (A-D)
     const importantBtn = cardEl.querySelector('.status-box-important');
     if (importantBtn) {
@@ -3025,7 +3035,7 @@ class App {
       });
     }
 
-    // Boss selector / auto-explore banner click (Tab 2 Bosses)
+    // Boss auto-explore banner click (Tab 2 Bosses)
     const bossBanner = cardEl.querySelector('.boss-spawn-banner');
     if (bossBanner) {
       bossBanner.addEventListener('click', async (e) => {
@@ -3039,13 +3049,8 @@ class App {
         }
         e.stopPropagation();
         if (bossBanner.classList.contains('is-unexplored')) {
-          const res = await exploreBossArena(card);
-          if (res?.status === 'manual') {
-            bossPicker.open(card.id);
-          }
-          return;
+          await exploreBossArena(card);
         }
-        bossPicker.open(card.id);
       });
     }
 

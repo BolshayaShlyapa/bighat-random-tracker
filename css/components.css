@@ -2104,11 +2104,12 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
   background: linear-gradient(180deg, #191918 0%, #141414 100%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
   padding: 16px 42px 16px 16px;
+  cursor: default;
 }
 
 .boss-spawn-banner.has-spawned-boss:hover {
-  border-color: color-mix(in srgb, var(--border-main) 68%, var(--gold-primary) 32%);
-  background: linear-gradient(180deg, #1E1D1C 0%, #171716 100%);
+  border-color: var(--border-subtle);
+  background: linear-gradient(180deg, #191918 0%, #141414 100%);
 }
 
 /* Close/Clear cross button for spawned boss & screenshot slots */
@@ -2308,6 +2309,7 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
   border-radius: 9px;
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid var(--border-subtle);
+  line-height: 1;
   flex-shrink: 0;
   transition: var(--transition-fast);
 }
@@ -2324,9 +2326,12 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
 }
 
 .boss-spawn-souls-val {
+  display: inline-flex;
+  align-items: center;
   font-family: var(--font-sans);
   font-size: 14px;
   font-weight: 700;
+  line-height: 1;
   font-variant-numeric: tabular-nums;
   color: var(--text-main);
   letter-spacing: -0.01em;
@@ -2337,17 +2342,23 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
 }
 
 .boss-spawn-souls-unit {
+  display: inline-flex;
+  align-items: center;
   font-size: 12px;
   font-weight: 500;
+  line-height: 1;
   color: var(--text-dim);
 }
 
 .boss-spawn-souls-mult {
+  display: inline-flex;
+  align-items: center;
   font-size: 11px;
   font-weight: 600;
+  line-height: 1;
   font-variant-numeric: tabular-nums;
   color: var(--gold-primary);
-  padding: 1px 6px;
+  padding: 3px 6px;
   border-radius: 5px;
   background: rgba(var(--accent-rgb), 0.14);
   border: 1px solid rgba(var(--accent-rgb), 0.28);

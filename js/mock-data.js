@@ -236,7 +236,7 @@ export function renderResistancesHtml(resistances) {
         const melee = formatResistCell(meleeData[item.key]);
         const ranged = formatResistCell(rangedData[item.key]);
         return `
-          <div class="resist-col" title="${item.label}">
+          <div class="resist-col">
             <div class="resist-col-head">
               <img src="${item.icon}" alt="${item.label}" class="resist-col-icon" decoding="sync" />
             </div>
@@ -252,14 +252,14 @@ export function renderResistancesHtml(resistances) {
     <div class="boss-resists-table">
       <div class="resists-matrix-modes">
         <span class="resists-mode-spacer" aria-hidden="true"></span>
-        <span class="combat-mode-icon mode-melee" title="Ближний бой">
+        <span class="combat-mode-icon mode-melee">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"></polyline>
             <line x1="13" y1="19" x2="19" y2="13"></line>
             <line x1="16" y1="16" x2="20" y2="20"></line>
           </svg>
         </span>
-        <span class="combat-mode-icon mode-ranged" title="Дальний бой">
+        <span class="combat-mode-icon mode-ranged">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 3.5c-1.1.4-1.5 1.3-1 2.2 2.4 1.8 4 4 4 6.3s-1.6 4.5-4 6.3c-.5.9-.1 1.8 1 2.2"></path>
             <polyline points="11 5.5 5 12 11 18.5"></polyline>

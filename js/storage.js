@@ -454,7 +454,7 @@ class StorageService {
             card.status = { hasGift: false, isImportant: false, importantTier: null };
           } else if (tab === 'bosses') {
             card.status = { defeated: false, asceticCount: 0, isImportant: false, importantTier: null };
-            card.spawnedBoss = { id: "unknown", name: "Не исследован (Нажмите для выбора)", icon: "❓", category: "Неизвестно" };
+            card.spawnedBoss = { id: "unknown", name: "Босспит не исследован", icon: "❓", category: "Неизвестно" };
             delete card.spawnedBosses;
             delete card.activeSpawnedIndex;
           } else if (tab === 'locations') {
@@ -837,7 +837,7 @@ class StorageService {
   }
 
   // Toggle status indicator (e.g. checkbox in card)
-  toggleStatus(tab, cardId, statusKey) {
+  toggleStatus(tab, cardId, statusKey, delta = 1) {
     const card = this.getCard(tab, cardId);
     if (!card) return false;
     if (!card.status) card.status = {};
@@ -849,7 +849,12 @@ class StorageService {
       card.status.importantAt = nextVal ? Date.now() : 0;
     } else if (statusKey === 'asceticCount') {
       const current = typeof card.status.asceticCount === 'number' ? card.status.asceticCount : 0;
-      card.status.asceticCount = current >= 8 ? 0 : current + 1;
+      if (delta < 0) {
+        if (current <= 0) return false;
+        card.status.asceticCount = current - 1;
+      } else {
+        card.status.asceticCount = current >= 8 ? 0 : current + 1;
+      }
     } else if (statusKey === 'defeated') {
       card.status.defeated = !card.status.defeated;
     } else if (typeof card.status[statusKey] === 'boolean') {
