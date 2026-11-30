@@ -2730,6 +2730,120 @@ class App {
     pop.style.visibility = '';
   }
 
+  /**
+   * Shows Hold-LMB popover detailing where a randomized location pickup is found and what it replaced.
+   */
+  showLocationItemPopover(triggerEl, entry) {
+    if (!entry) return;
+    const pop = this.ensureGiftInfoPopover();
+    pop.replaceChildren();
+
+    const itemSection = document.createElement('div');
+    itemSection.className = 'gift-popover-section';
+    itemSection.appendChild(this.createPopoverItemRow(entry));
+    pop.appendChild(itemSection);
+
+    const div1 = document.createElement('div');
+    div1.className = 'gift-popover-divider';
+    const locSection = document.createElement('div');
+    locSection.className = 'gift-popover-section';
+    const locLabel = document.createElement('div');
+    locLabel.className = 'gift-popover-label';
+    locLabel.textContent = 'Где лежит:';
+    locSection.appendChild(locLabel);
+
+    if (entry.location) {
+      const locTag = document.createElement('div');
+      locTag.className = 'gift-popover-loc-tag';
+      locTag.textContent = entry.location;
+      locSection.appendChild(locTag);
+    }
+
+    const descEl = document.createElement('div');
+    descEl.className = 'gift-popover-condition';
+    descEl.textContent = entry.description || 'Точное описание не указано в читшите';
+    locSection.appendChild(descEl);
+    pop.append(div1, locSection);
+
+    if (entry.original) {
+      const div2 = document.createElement('div');
+      div2.className = 'gift-popover-divider';
+      const origSection = document.createElement('div');
+      origSection.className = 'gift-popover-section';
+      const origLabel = document.createElement('div');
+      origLabel.className = 'gift-popover-label';
+      origLabel.textContent = 'В оригинале на этом месте:';
+      origSection.appendChild(origLabel);
+
+      const origList = document.createElement('div');
+      origList.className = 'gift-popover-items';
+      const parsedOrigItems = [];
+      if (/^x3$/i.test(entry.original.trim()) && /wooden chest in the cathedral of blue/i.test(entry.description || '')) {
+        parsedOrigItems.push({ name: 'Cracked Blue Eye Orb', qty: '3' });
+      } else {
+        for (const rawPart of entry.original.split(/\s*,\s*/).map(s => s.trim()).filter(Boolean)) {
+          const orphanQty = rawPart.match(/^x(\d+)$/i);
+          if (orphanQty && parsedOrigItems.length && !parsedOrigItems[parsedOrigItems.length - 1].qty) {
+            parsedOrigItems[parsedOrigItems.length - 1].qty = orphanQty[1];
+            continue;
+          }
+          const m = rawPart.match(/^(.+?)(?:\s+x(\d+))?$/i);
+          if (m) parsedOrigItems.push({ name: m[1].trim(), qty: m[2] || null });
+        }
+      }
+      for (const origItem of parsedOrigItems) {
+        const origIconPath = getDropIconPathSync({ name: origItem.name });
+        const origRow = document.createElement('div');
+        origRow.className = 'gift-popover-original-row';
+        const thumb = document.createElement('div');
+        thumb.className = `gift-popover-item-thumb${origIconPath ? '' : ' is-fallback'}`;
+        if (origIconPath) {
+          const img = document.createElement('img');
+          img.className = 'gift-popover-item-icon';
+          img.src = `./Icons_ds2/${origIconPath}`;
+          img.alt = '';
+          img.decoding = 'sync';
+          thumb.appendChild(img);
+        } else {
+          thumb.innerHTML = `
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path>
+              <path d="m3.3 7 8.7 5 8.7-5"></path>
+              <path d="M12 22V12"></path>
+            </svg>`;
+        }
+        const origText = document.createElement('span');
+        origText.className = 'gift-popover-original-name';
+        origText.textContent = origItem.name;
+        origRow.append(thumb, origText);
+        if (origItem.qty) {
+          const qtySpan = document.createElement('span');
+          qtySpan.className = 'gift-popover-original-qty';
+          qtySpan.textContent = `x${origItem.qty}`;
+          origRow.appendChild(qtySpan);
+        }
+        origList.appendChild(origRow);
+      }
+      origSection.appendChild(origList);
+      pop.append(div2, origSection);
+    }
+
+    if (entry.purchased) {
+      const div3 = document.createElement('div');
+      div3.className = 'gift-popover-divider';
+      const noteEl = document.createElement('div');
+      noteEl.className = 'gift-popover-note';
+      noteEl.textContent = 'Отмечено как собранное (двойной клик ЛКМ — вернуть)';
+      pop.append(div3, noteEl);
+    }
+
+    pop.style.visibility = 'hidden';
+    pop.classList.remove('dropdown-hidden');
+    pop.setAttribute('aria-hidden', 'false');
+    this.positionGiftInfoPopover(triggerEl);
+    pop.style.visibility = '';
+  }
+
   hideGiftInfoPopover() {
     if (!this.giftInfoPopoverEl) return;
     this.giftInfoPopoverEl.classList.add('dropdown-hidden');
@@ -2742,11 +2856,15 @@ class App {
     const HOLD_DELAY_MS = 180;
     let suppressNextClick = false;
 
+    const isInRightColumn = Boolean(btn.closest('.card-right-column'));
+
     btn.addEventListener('mousedown', (e) => {
       if (e.button !== 0) return;
       e.preventDefault();
       pasteHandler.clearActiveTarget();
-      document.documentElement.classList.add('is-gift-pressing');
+      if (!isInRightColumn) {
+        document.documentElement.classList.add('is-gift-pressing');
+      }
 
       let sessionActive = true;
       let isPeeking = false;
@@ -2828,7 +2946,7 @@ class App {
         suppressNextClick = true;
         setTimeout(() => { suppressNextClick = false; }, 120);
         if (!wasPeeking && btn.contains(ev.target)) {
-          onQuickToggle();
+          if (typeof onQuickToggle === 'function') onQuickToggle();
         }
       };
 
@@ -2865,7 +2983,7 @@ class App {
         suppressNextClick = false;
         return;
       }
-      onQuickToggle();
+      if (typeof onQuickToggle === 'function') onQuickToggle();
     });
   }
 
@@ -3468,6 +3586,15 @@ class App {
           thumbWrap.replaceChildren(updatedCanvas);
           syncThumbTierStar(thumbWrap, block.shopEntry);
         });
+        if (tab === 'locations') {
+          this.bindHoldPeekCheckbox(thumbWrap, {
+            onQuickToggle: null,
+            onShowPopover: (el) => {
+              const blk = card.shopItems?.[Number(tileEl.dataset.index)];
+              if (blk?.shopEntry) this.showLocationItemPopover(el, blk.shopEntry);
+            }
+          });
+        }
       });
     }
 

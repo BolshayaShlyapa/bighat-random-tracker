@@ -216,6 +216,10 @@ export function preloadDropIconLookup() {
   return dropIconLookupPromise;
 }
 
+const DROP_NAME_ALIASES = new Map([
+  ['white sing soapstone', 'white sign soapstone']
+]);
+
 /**
  * Synchronously resolves a relative Icons_ds2 PNG path for a randomized drop item.
  */
@@ -223,9 +227,17 @@ export function getDropIconPathSync(item) {
   if (!item) return null;
   if (item.iconFile) return String(item.iconFile);
   if (!dropIconByName) return null;
-  const key = normDropItemName(item.name);
-  if (!key) return null;
-  return dropIconByName.get(key) || dropIconByName.get(key.replace(/\s*\+\d+$/, '')) || null;
+  const rawKey = normDropItemName(item.name);
+  if (!rawKey) return null;
+  const key = DROP_NAME_ALIASES.get(rawKey) || rawKey;
+  const base = key.replace(/\s*\+\d+$/, '');
+  const uninfused = base.replace(/^(?:fire|dark|poison|lightning|magic|enchanted|raw|bleed|mundane)\s*/, '');
+  return (
+    dropIconByName.get(key) ||
+    dropIconByName.get(base) ||
+    (uninfused && dropIconByName.get(uninfused)) ||
+    null
+  );
 }
 
 export function hasBossDropInfo(cardId) {
