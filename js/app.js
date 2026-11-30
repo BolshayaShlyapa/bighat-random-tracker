@@ -8,7 +8,7 @@ import {initIntegration, supportsShop, previewShop, exploreBossArena, attachShop
 import { SHOP_CATEGORIES, getItemCategory } from './randomizer-data.js';
 import {drawCard} from './shop-cards.js';
 import { getTierlistGroups, getActiveTierlistId, getActiveTierlist, setActiveTierlistId, subscribeTierlist, isTierlistFavorite } from './tierlists.js';
-import { TAG_CATEGORIES, PRESET_TAGS, LEGACY_TAG_MAP, DS2_BOSSES, renderResistancesHtml, renderLocationBadgesHtml, stemRussianWord, getBossArenaSouls } from './mock-data.js';
+import { TAG_CATEGORIES, PRESET_TAGS, LEGACY_TAG_MAP, DS2_BOSSES, renderResistancesHtml, renderLocationBadgesHtml, stemRussianWord, getBossArenaSouls, getBossHp } from './mock-data.js';
 import { pasteHandler } from './paste-handler.js';
 import { tagPicker } from './tag-picker.js';
 import { lightbox } from './lightbox.js';
@@ -2015,7 +2015,19 @@ class App {
         </svg>`;
       const asceticCount = typeof card.status?.asceticCount === 'number' ? card.status.asceticCount : 0;
       const soulInfo = getBossArenaSouls(card.id, asceticCount);
-      const formatSouls = (n) => Number(n || 0).toLocaleString('ru-RU');
+      const hpValue = getBossHp(activeBoss);
+      const formatNum = (n) => Number(n || 0).toLocaleString('ru-RU');
+      const hpBadgeHtml = hpValue !== null ? `
+        <div class="boss-spawn-hp">
+          <svg class="boss-spawn-hp-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
+          </svg>
+          <span class="boss-spawn-pill-text">
+            <span class="boss-spawn-hp-val">${formatNum(hpValue)}</span>
+            <span class="boss-spawn-hp-unit">HP</span>
+          </span>
+        </div>
+      ` : '';
       const soulsBadgeHtml = soulInfo !== null ? `
         <div class="boss-spawn-souls ${soulInfo.asceticCount > 0 && soulInfo.baseSouls > 0 ? 'is-scaled' : ''}">
           <svg class="boss-spawn-souls-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -2025,9 +2037,17 @@ class App {
             <circle cx="16" cy="9" r="2.9"></circle>
             <circle cx="6" cy="5" r="3"></circle>
           </svg>
-          <span class="boss-spawn-souls-val">${formatSouls(soulInfo.souls)}</span>
-          <span class="boss-spawn-souls-unit">душ</span>
+          <span class="boss-spawn-pill-text">
+            <span class="boss-spawn-souls-val">${formatNum(soulInfo.souls)}</span>
+            <span class="boss-spawn-souls-unit">душ</span>
+          </span>
           ${soulInfo.asceticCount > 0 && soulInfo.baseSouls > 0 ? `<span class="boss-spawn-souls-mult">×${soulInfo.multiplier}</span>` : ''}
+        </div>
+      ` : '';
+      const headerBadgesHtml = (hpBadgeHtml || soulsBadgeHtml) ? `
+        <div class="boss-spawn-header-badges">
+          ${hpBadgeHtml}
+          ${soulsBadgeHtml}
         </div>
       ` : '';
       const multiBarHtml = spawnedList.length > 1 ? `
@@ -2060,7 +2080,7 @@ class App {
                 <span class="boss-spawn-label">${spawnedList.length > 1 ? `Заспавнившийся босс · ${activeIdx + 1} из ${spawnedList.length}` : 'Заспавнившийся босс'}</span>
                 <strong class="boss-spawn-name">${activeBoss.name}${activeBoss.count > 1 ? `<span class="boss-spawn-count-badge">×${activeBoss.count}</span>` : ''}</strong>
               </div>
-              ${soulsBadgeHtml}
+              ${headerBadgesHtml}
             </div>
             ${multiBarHtml}
             ${activeBoss.resistances ? renderResistancesHtml(activeBoss.resistances) : `<span class="boss-spawn-cat">${activeBoss.category || ''}</span>`}
@@ -3280,8 +3300,8 @@ class App {
 
     // Auto-fill & Mode Switch Buttons
     const toggleAssemblyBtn = cardEl.querySelector('.btn-toggle-assembly-mode');
-    const exitAutoShopBtn = cardEl.querySelector('.btn-exit-auto-shop');
-    cardEl.querySelector('.rz-build')?.addEventListener('click', e=>{
+    const exitAutoShopBtn = cardEl.querySelector('.btn-exit-auto-shop:not(.btn-boss-to-slots)');
+    cardEl.querySelector('.rz-build:not(.btn-explore-bosspit)')?.addEventListener('click', e=>{
       e.stopPropagation();
       previewShop(card)
         .then((applied) => {

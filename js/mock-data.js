@@ -1993,6 +1993,75 @@ export const DS2_BOSS_ARENAS_DATA = [
   }
 ];
 
+export const DS2_BOSS_HP = {
+  last_giant: 2530,
+  dragonrider: 3050,
+  lost_sinner: 3560,
+  scorpioness_najka: 5741,
+  prowling_magus: 5200,
+  freja: 4220,
+  skeleton_lords: 2080,
+  covetous_demon: 4440,
+  mytha: 3570,
+  old_iron_king: 6070,
+  rotten: 7080,
+  twin_dragonriders: 5140,
+  looking_glass_knight: 6540,
+  demon_of_song: 6180,
+  velstadt: 6290,
+  guardian_dragon: 5270,
+  giant_lord: 5970,
+  throne_duo: 6670,
+  nashandra: 8770,
+  pursuer: 3110,
+  old_dragonslayer: 2880,
+  flexile_sentry: 3150,
+  ruin_sentinels: 6990,
+  belfry_gargoyles: 7000,
+  chariot: 4140,
+  royal_rat_authority: 4330,
+  royal_rat_vanguard: 1410,
+  smelter_demon: 5970,
+  ancient_dragon: 19840,
+  darklurker: 5770,
+  vendrik: 11500,
+  aldia: 6800,
+  gank_squad: 3110,
+  elana: 9280,
+  sinh: 10030,
+  fume_knight: 10100,
+  sir_alonne: 10140,
+  blue_smelter_demon: 9260,
+  aava: 8930,
+  lud_and_zallen: 10140,
+  burnt_ivory_king: 8040
+};
+
+export const DS2_CUSTOM_BOSS_HP = {
+  'Защитник трона': 3910,
+  'Смотритель трона': 2760,
+  'Повелитель скелетов': 780,
+  'Страж Руин': 2330,
+  'Горгулья с башни': 1400,
+  'Луд, питомец короля': 5070,
+  'Заллен, питомец короля': 5070
+};
+
+/**
+ * Returns base NG HP for a boss or specific replacement enemy.
+ */
+export function getBossHp(bossObj) {
+  if (!bossObj) return null;
+  const customKey = bossObj.customName || bossObj.name;
+  if (customKey && Object.hasOwn(DS2_CUSTOM_BOSS_HP, customKey)) {
+    return DS2_CUSTOM_BOSS_HP[customKey];
+  }
+  if (bossObj.id && Object.hasOwn(DS2_BOSS_HP, bossObj.id)) {
+    return DS2_BOSS_HP[bossObj.id];
+  }
+  return null;
+}
+
 /**
  * Computes soul reward for a built-in boss arena scaled by Bonfire Ascetic level (0..8).
  */

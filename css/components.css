@@ -2166,6 +2166,66 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
   flex: 1 1 auto;
 }
 
+.boss-spawn-header-badges {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: 8px;
+}
+
+.boss-spawn-header-badges .boss-spawn-souls {
+  margin-left: 0;
+}
+
+.boss-spawn-hp {
+  margin-left: 0;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-subtle);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.boss-spawn-hp-icon {
+  color: #DF7D75;
+  flex-shrink: 0;
+  display: block;
+  transform: translateY(0.5px);
+}
+
+.boss-spawn-pill-text {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  line-height: 1;
+  transform: translateY(0.5px);
+}
+
+.boss-spawn-hp-val {
+  display: inline;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-main);
+  letter-spacing: -0.01em;
+}
+
+.boss-spawn-hp-unit {
+  display: inline;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--text-dim);
+}
+
 .boss-drops-panel {
   display: flex;
   flex-direction: column;
@@ -2479,7 +2539,7 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
   margin-left: 8px;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   height: 32px;
   padding: 0 12px;
   border-radius: 9px;
@@ -2502,8 +2562,7 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
 }
 
 .boss-spawn-souls-val {
-  display: inline-flex;
-  align-items: center;
+  display: inline;
   font-family: var(--font-sans);
   font-size: 14px;
   font-weight: 700;
@@ -2518,8 +2577,7 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
 }
 
 .boss-spawn-souls-unit {
-  display: inline-flex;
-  align-items: center;
+  display: inline;
   font-size: 12px;
   font-weight: 500;
   line-height: 1;
