@@ -101,7 +101,10 @@ export function getNpcGiftData(cardId, randomizerSnapshot) {
     .map(entry => ({
       name: String(entry.name || '').trim(),
       quantity: entry.quantity ?? 1,
-      original: String(entry.original || '').trim()
+      original: String(entry.original || '').trim(),
+      ...(entry.itemId != null ? { itemId: entry.itemId } : {}),
+      ...(entry.iconId != null ? { iconId: entry.iconId } : {}),
+      ...(entry.iconFile ? { iconFile: entry.iconFile } : {})
     }));
 
   if (Array.isArray(cfg.questGroups)) {

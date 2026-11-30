@@ -7,7 +7,7 @@ import { startGeneration, checkGenerationFreshness, isGenerationOutdated, clearG
 import {initIntegration, supportsShop, previewShop, exploreBossArena, attachShopTiles, detachShopTiles, collectRenderedShopCanvases, shopTileCacheKey, itemDescription, syncThumbTierStar} from './shop-integration.js';
 import { SHOP_CATEGORIES, getItemCategory } from './randomizer-data.js';
 import {drawCard} from './shop-cards.js';
-import { getTierlistGroups, getActiveTierlistId, getActiveTierlist, setActiveTierlistId, subscribeTierlist } from './tierlists.js';
+import { getTierlistGroups, getActiveTierlistId, getActiveTierlist, setActiveTierlistId, subscribeTierlist, isTierlistFavorite } from './tierlists.js';
 import { TAG_CATEGORIES, PRESET_TAGS, LEGACY_TAG_MAP, DS2_BOSSES, renderResistancesHtml, renderLocationBadgesHtml, stemRussianWord, getBossArenaSouls } from './mock-data.js';
 import { pasteHandler } from './paste-handler.js';
 import { tagPicker } from './tag-picker.js';
@@ -15,7 +15,13 @@ import { lightbox } from './lightbox.js';
 import { confirmDialog } from './confirm-dialog.js';
 import { stitchAssemblyBlocks, downloadStitchedAssembly } from './assembly-stitcher.js';
 import { hasNpcGiftInfo, getNpcGiftData } from './npc-gifts.js';
-import { hasBossDropInfo, getBossDropData } from './boss-drops.js';
+import { hasBossDropInfo, getBossDropData, preloadDropIconLookup, getDropIconPathSync } from './boss-drops.js';
+
+const escapeHtml = (str) => String(str ?? '')
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;');
 
 class App {
   constructor() {
@@ -50,6 +56,14 @@ class App {
       this.renderCurrentTab();
       this.updateStats();
     });
+    subscribeTierlist(() => {
+      if (this.currentTab === 'bosses') this.renderCurrentTab();
+    });
+    preloadDropIconLookup().then((loaded) => {
+      if (loaded && this.currentTab === 'bosses') {
+        this.renderCurrentTab();
+      }
+    }).catch(() => {});
 
     // Load and sync IndexedDB screenshots into memory before rendering
     await storage.initIdbSync();
@@ -2031,20 +2045,27 @@ class App {
         </div>
       ` : '';
 
+      const isDefeated = Boolean(card.status?.defeated);
+      const dropData = (showBossBanner && isDefeated) ? getBossDropData(card.id, storage.data.randomizer) : null;
+      const dropsPanelHtml = dropData ? this.renderBossDropsPanelHtml(dropData) : '';
+
       bossSpawnRowHtml = showBossBanner ? `
-        <div class="boss-spawn-banner has-spawned-boss" data-card-id="${card.id}">
-          <div class="boss-spawn-header">
-            <div class="boss-spawn-avatar">
-              ${isImg ? `<img src="${activeBoss.icon}" alt="${activeBoss.name}" class="boss-spawn-avatar-img" decoding="sync" />` : unknownBossSvg}
+        <div class="boss-spawn-banner has-spawned-boss${dropsPanelHtml ? ' has-drops-panel' : ''}" data-card-id="${card.id}">
+          <div class="boss-spawn-main">
+            <div class="boss-spawn-header">
+              <div class="boss-spawn-avatar">
+                ${isImg ? `<img src="${activeBoss.icon}" alt="${activeBoss.name}" class="boss-spawn-avatar-img" decoding="sync" />` : unknownBossSvg}
+              </div>
+              <div class="boss-spawn-info">
+                <span class="boss-spawn-label">${spawnedList.length > 1 ? `Заспавнившийся босс · ${activeIdx + 1} из ${spawnedList.length}` : 'Заспавнившийся босс'}</span>
+                <strong class="boss-spawn-name">${activeBoss.name}${activeBoss.count > 1 ? `<span class="boss-spawn-count-badge">×${activeBoss.count}</span>` : ''}</strong>
+              </div>
+              ${soulsBadgeHtml}
             </div>
-            <div class="boss-spawn-info">
-              <span class="boss-spawn-label">${spawnedList.length > 1 ? `Заспавнившийся босс · ${activeIdx + 1} из ${spawnedList.length}` : 'Заспавнившийся босс'}</span>
-              <strong class="boss-spawn-name">${activeBoss.name}${activeBoss.count > 1 ? `<span class="boss-spawn-count-badge">×${activeBoss.count}</span>` : ''}</strong>
-            </div>
-            ${soulsBadgeHtml}
+            ${multiBarHtml}
+            ${activeBoss.resistances ? renderResistancesHtml(activeBoss.resistances) : `<span class="boss-spawn-cat">${activeBoss.category || ''}</span>`}
           </div>
-          ${multiBarHtml}
-          ${activeBoss.resistances ? renderResistancesHtml(activeBoss.resistances) : `<span class="boss-spawn-cat">${activeBoss.category || ''}</span>`}
+          ${dropsPanelHtml}
           <button type="button" class="btn-clear-spawned-boss" data-card-id="${card.id}">
             <svg class="clear-boss-cross-svg" viewBox="0 0 10 10" width="10" height="10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none">
               <line x1="1.5" y1="1.5" x2="8.5" y2="8.5"></line>
@@ -2459,6 +2480,52 @@ class App {
     pop.style.top = `${Math.round(top)}px`;
   }
 
+  createPopoverItemRow(item) {
+    const iconPath = getDropIconPathSync(item);
+    const isFav = isTierlistFavorite({ name: item.name, itemId: item.itemId });
+    const row = document.createElement('div');
+    row.className = `gift-popover-item${isFav ? ' is-tier-fav' : ''}`;
+
+    const thumb = document.createElement('div');
+    thumb.className = `gift-popover-item-thumb${iconPath ? '' : ' is-fallback'}`;
+    if (iconPath) {
+      const img = document.createElement('img');
+      img.className = 'gift-popover-item-icon';
+      img.src = `./Icons_ds2/${iconPath}`;
+      img.alt = '';
+      img.decoding = 'sync';
+      thumb.appendChild(img);
+    } else {
+      thumb.innerHTML = `
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path>
+          <path d="m3.3 7 8.7 5 8.7-5"></path>
+          <path d="M12 22V12"></path>
+        </svg>`;
+    }
+
+    const nameSpan = document.createElement('span');
+    nameSpan.className = 'gift-popover-item-name';
+    nameSpan.textContent = item.name;
+
+    const children = [thumb, nameSpan];
+    if (isFav) {
+      const starSpan = document.createElement('span');
+      starSpan.className = 'gift-popover-fav-star';
+      starSpan.setAttribute('aria-label', 'В тир-листе');
+      starSpan.innerHTML = `<svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>`;
+      children.push(starSpan);
+    }
+
+    const qtySpan = document.createElement('span');
+    qtySpan.className = 'gift-popover-item-qty';
+    qtySpan.textContent = `x${item.quantity}`;
+    children.push(qtySpan);
+
+    row.append(...children);
+    return row;
+  }
+
   showGiftInfoPopover(triggerEl, cardId) {
     const data = getNpcGiftData(cardId, storage.data.randomizer);
     if (!data) return;
@@ -2501,16 +2568,7 @@ class App {
         }
 
         for (const item of group.items) {
-          const row = document.createElement('div');
-          row.className = 'gift-popover-item';
-          const nameSpan = document.createElement('span');
-          nameSpan.className = 'gift-popover-item-name';
-          nameSpan.textContent = item.name;
-          const qtySpan = document.createElement('span');
-          qtySpan.className = 'gift-popover-item-qty';
-          qtySpan.textContent = `x${item.quantity}`;
-          row.append(nameSpan, qtySpan);
-          container.appendChild(row);
+          container.appendChild(this.createPopoverItemRow(item));
         }
 
         if (group.label) list.appendChild(container);
@@ -2534,6 +2592,55 @@ class App {
     pop.style.visibility = '';
   }
 
+  renderBossDropsPanelHtml(dropData) {
+    if (!dropData) return '';
+    const fallbackIconSvg = `
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path>
+        <path d="m3.3 7 8.7 5 8.7-5"></path>
+        <path d="M12 22V12"></path>
+      </svg>`;
+    const starSvg = `<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>`;
+
+    let bodyHtml = '';
+    if (dropData.items.length > 0) {
+      const rowsHtml = dropData.items.map(item => {
+        const iconPath = getDropIconPathSync(item);
+        const isFav = isTierlistFavorite({ name: item.name, itemId: item.itemId });
+        const thumbHtml = iconPath
+          ? `<div class="boss-drop-item-thumb"><img src="./Icons_ds2/${escapeHtml(iconPath)}" alt="" class="boss-drop-item-icon" loading="lazy" /></div>`
+          : `<div class="boss-drop-item-thumb is-fallback">${fallbackIconSvg}</div>`;
+        const favHtml = isFav ? `<span class="boss-drop-fav-star" aria-label="В тир-листе">${starSvg}</span>` : '';
+        return `
+          <div class="boss-drop-item-row${isFav ? ' is-tier-fav' : ''}">
+            ${thumbHtml}
+            <span class="boss-drop-item-name">${escapeHtml(item.name)}</span>
+            ${favHtml}
+            <span class="boss-drop-item-qty">×${escapeHtml(item.quantity)}</span>
+          </div>
+        `;
+      }).join('');
+      bodyHtml = `<div class="boss-drops-list">${rowsHtml}</div>`;
+    } else {
+      const emptyText = dropData.hasGeneration
+        ? (dropData.emptyNote || 'Данные о дропе не найдены в этой генерации')
+        : 'Импортируйте генерацию, чтобы увидеть дроп с босса';
+      bodyHtml = `<div class="boss-drops-empty">${escapeHtml(emptyText)}</div>`;
+    }
+
+    const noteHtml = dropData.note
+      ? `<div class="boss-drops-note">${escapeHtml(dropData.note)}</div>`
+      : '';
+
+    return `
+      <div class="boss-drops-panel">
+        <div class="boss-drops-panel-label">Дроп с босса</div>
+        ${bodyHtml}
+        ${noteHtml}
+      </div>
+    `;
+  }
+
   showBossDropPopover(triggerEl, cardId) {
     const data = getBossDropData(cardId, storage.data.randomizer);
     if (!data) return;
@@ -2552,16 +2659,7 @@ class App {
       const list = document.createElement('div');
       list.className = 'gift-popover-items';
       for (const item of data.items) {
-        const row = document.createElement('div');
-        row.className = 'gift-popover-item';
-        const nameSpan = document.createElement('span');
-        nameSpan.className = 'gift-popover-item-name';
-        nameSpan.textContent = item.name;
-        const qtySpan = document.createElement('span');
-        qtySpan.className = 'gift-popover-item-qty';
-        qtySpan.textContent = `x${item.quantity}`;
-        row.append(nameSpan, qtySpan);
-        list.appendChild(row);
+        list.appendChild(this.createPopoverItemRow(item));
       }
       itemsSection.appendChild(list);
     } else {

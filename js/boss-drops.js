@@ -1,3 +1,5 @@
+import { bundledIcons } from './bundled-icons.js';
+
 /**
  * Boss arena drop keys in DS2: SotFS Item Randomizer cheatsheet (`items*.txt`).
  * In DS2 Item Randomizer, boss drops are tied to each bosspit/arena (`[Boss - ...]`),
@@ -142,6 +144,90 @@ export const BOSS_DROP_INFO = {
 /**
  * Returns true if the given card ID belongs to a boss arena with drop-peek metadata.
  */
+const normDropItemName = s => String(s || '').replaceAll(',', '').replace(/\s+/g, ' ').trim().toLowerCase();
+
+const ITEM_ID_TO_ICON_ID_ALIAS = new Map([
+  [1831000, 1830000],
+  [1911000, 1910000],
+  [53300000, 64250000],
+  [60405010, 60405000],
+  [60406010, 60406000],
+  [64210000, 64060000],
+  [64240000, 64060000],
+  [64580000, 64060000],
+  [64260000, 64200000],
+  [64270000, 64200000],
+  [64510000, 64200000],
+  [64530000, 64250000],
+  [64540000, 64250000],
+  [64550000, 64250000]
+]);
+
+function resolveFallbackIconId(itemId, iconIdx) {
+  if (!Number.isInteger(itemId) || !iconIdx) return null;
+  if (iconIdx[itemId]) return itemId;
+  const aliased = ITEM_ID_TO_ICON_ID_ALIAS.get(itemId);
+  if (aliased != null && iconIdx[aliased]) return aliased;
+  if (itemId >= 40000000 && itemId < 41000000) {
+    const baseRingId = itemId - (itemId % 10);
+    if (iconIdx[baseRingId]) return baseRingId;
+  }
+  if (itemId >= 64000000 && itemId < 64700000 && iconIdx[64000000]) {
+    return 64000000;
+  }
+  return null;
+}
+
+let dropIconByName = null;
+let dropIconLookupPromise = null;
+
+/**
+ * Preloads ItemParam.txt + bundled icon index for fallback drop icon resolution
+ * when a saved generation snapshot predates stored iconFile metadata.
+ */
+export function preloadDropIconLookup() {
+  if (dropIconByName) return Promise.resolve(true);
+  if (dropIconLookupPromise) return dropIconLookupPromise;
+  dropIconLookupPromise = Promise.all([
+    fetch(new URL('../assets/randomizer/ItemParam.txt', import.meta.url)).then(r => {
+      if (!r.ok) throw new Error('ItemParam.txt HTTP ' + r.status);
+      return r.text();
+    }),
+    bundledIcons()
+  ]).then(([paramText, iconIdx]) => {
+    const map = new Map();
+    for (const line of paramText.trim().split(/\r?\n/)) {
+      const m = line.match(/^(\d+)\s+(.+)$/);
+      if (!m) continue;
+      const id = Number(m[1]);
+      const iconId = resolveFallbackIconId(id, iconIdx);
+      const iconPath = iconId != null ? iconIdx[iconId]?.path : null;
+      const key = normDropItemName(m[2]);
+      if (key && iconPath && !map.has(key)) {
+        map.set(key, iconPath);
+      }
+    }
+    dropIconByName = map;
+    return true;
+  }).catch(() => {
+    dropIconLookupPromise = null;
+    return false;
+  });
+  return dropIconLookupPromise;
+}
+
+/**
+ * Synchronously resolves a relative Icons_ds2 PNG path for a randomized drop item.
+ */
+export function getDropIconPathSync(item) {
+  if (!item) return null;
+  if (item.iconFile) return String(item.iconFile);
+  if (!dropIconByName) return null;
+  const key = normDropItemName(item.name);
+  if (!key) return null;
+  return dropIconByName.get(key) || dropIconByName.get(key.replace(/\s*\+\d+$/, '')) || null;
+}
+
 export function hasBossDropInfo(cardId) {
   return Boolean(cardId && Object.hasOwn(BOSS_DROP_INFO, cardId));
 }
@@ -150,7 +236,10 @@ function toDropItem(entry) {
   return {
     name: String(entry.name || '').trim(),
     quantity: entry.quantity ?? 1,
-    original: String(entry.original || '').trim()
+    original: String(entry.original || '').trim(),
+    ...(entry.itemId != null ? { itemId: entry.itemId } : {}),
+    ...(entry.iconId != null ? { iconId: entry.iconId } : {}),
+    ...(entry.iconFile ? { iconFile: entry.iconFile } : {})
   };
 }
 

@@ -1914,8 +1914,8 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
   position: fixed;
   z-index: 650;
   pointer-events: none;
-  min-width: 244px;
-  max-width: 308px;
+  min-width: 264px;
+  max-width: 348px;
   padding: 11px 13px;
   background: var(--bg-surface);
   border: 1px solid color-mix(in srgb, var(--gold-border) 75%, var(--border-main));
@@ -1962,14 +1962,14 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
 .gift-popover-items {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
 }
 
 .gift-popover-quest-group {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  margin-top: 4px;
+  gap: 4px;
+  margin-top: 6px;
 }
 
 .gift-popover-quest-group:first-child {
@@ -1984,15 +1984,56 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
 
 .gift-popover-item {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 8px 3px 4px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.055);
   font-size: 12.5px;
-  line-height: 1.35;
+  line-height: 1.3;
+  min-width: 0;
+}
+
+.gift-popover-item.is-tier-fav {
+  border-color: rgba(212, 175, 114, 0.34);
+  background: rgba(212, 175, 114, 0.06);
+}
+
+.gift-popover-item-thumb {
+  width: 26px;
+  height: 28px;
+  border-radius: 5px;
+  background: rgba(0, 0, 0, 0.34);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+  color: var(--text-dim);
+}
+
+.gift-popover-item-icon {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform: scale(1.22);
+  display: block;
 }
 
 .gift-popover-item-name {
+  flex: 1 1 auto;
+  min-width: 0;
   color: var(--gold-light);
+}
+
+.gift-popover-fav-star {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #e4ba6a;
+  flex-shrink: 0;
 }
 
 .gift-popover-item-qty {
@@ -2105,6 +2146,141 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
   padding: 16px 42px 16px 16px;
   cursor: default;
+}
+
+.boss-spawn-banner.has-spawned-boss.has-drops-panel {
+  flex-direction: row;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 16px 46px 16px 16px;
+}
+
+.boss-spawn-main {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 16px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.boss-drops-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 8px;
+  flex: 1 1 320px;
+  max-width: 440px;
+  min-width: 240px;
+  padding-left: 20px;
+  border-left: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.boss-drops-panel-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.boss-drops-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.boss-drop-item-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 4px 10px 4px 6px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.055);
+  min-width: 0;
+}
+
+.boss-drop-item-row.is-tier-fav {
+  border-color: rgba(212, 175, 114, 0.34);
+  background: rgba(212, 175, 114, 0.06);
+}
+
+.boss-drop-item-thumb {
+  width: 30px;
+  height: 32px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.32);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+  color: var(--text-dim);
+}
+
+.boss-drop-item-icon {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform: scale(1.22);
+  display: block;
+}
+
+.boss-drop-item-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-main);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.boss-drop-fav-star {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #e4ba6a;
+  flex-shrink: 0;
+}
+
+.boss-drop-item-qty {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.boss-drops-note,
+.boss-drops-empty {
+  font-size: 12px;
+  color: var(--text-dim);
+  line-height: 1.4;
+}
+
+@media (max-width: 1120px) {
+  .boss-spawn-banner.has-spawned-boss.has-drops-panel {
+    flex-direction: column;
+    gap: 16px;
+    padding-right: 42px;
+  }
+
+  .boss-drops-panel {
+    flex: none;
+    max-width: none;
+    min-width: 0;
+    padding-left: 0;
+    padding-top: 14px;
+    border-left: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+  }
 }
 
 .boss-spawn-banner.has-spawned-boss:hover {

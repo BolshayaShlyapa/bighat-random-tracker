@@ -50,14 +50,33 @@ self.onmessage = async ({data}) => {
     });
     if(!itemSeed || !enemySeed || !bosses.length || !enemySheet.includes('---BOSS CHEATSHEET---') ||
        !sheet.includes('---ITEM CHEATSHEET---')) throw new Error('Неполный Cheatsheet или отсутствует seed');
+    const normItemKey = s => String(s || '').replaceAll(',', '').replace(/\s+/g, ' ').trim().toLowerCase();
+    const itemNameToId = new Map();
+    for (const line of refs[1].trim().split(/\r?\n/)) {
+      const m = line.match(/^(\d+)\s+(.+)$/);
+      if (!m) continue;
+      const key = normItemKey(m[2]);
+      if (key && !itemNameToId.has(key)) itemNameToId.set(key, Number(m[1]));
+    }
     const locations=[];
     const lines=sheet.split(/\r?\n/);
     for(let i=1;i<lines.length-1;i++) {
       const rawPrev=lines[i-1].trim(), rawCur=lines[i].trim(), rawNext=lines[i+1].trim();
       const place=rawCur.match(/^\[([^\]]+)\]\s*(.*)$/), product=rawPrev.match(/^(.+?)\s+x(\d+)$/);
-      if(place && product && rawNext.startsWith('Replaces ')) locations.push({
-        location:place[1].trim(),description:place[2].trim(),name:product[1].trim(),quantity:Number(product[2]),original:rawNext.slice(9).trim()
-      });
+      if(place && product && rawNext.startsWith('Replaces ')) {
+        const name = product[1].trim();
+        const normKey = normItemKey(name);
+        const itemId = itemNameToId.get(normKey) ?? itemNameToId.get(normKey.replace(/\s*\+\d+$/, '')) ?? null;
+        const itemParam = itemId != null ? items.get(itemId) : null;
+        const iconId = itemParam?.iconId ?? itemId;
+        const iconEntry = (iconId != null ? index.get(iconId)?.[0] : null) ?? (itemId != null ? index.get(itemId)?.[0] : null);
+        locations.push({
+          location:place[1].trim(),description:place[2].trim(),name,quantity:Number(product[2]),original:rawNext.slice(9).trim(),
+          ...(itemId != null ? { itemId } : {}),
+          ...(iconId != null ? { iconId } : {}),
+          ...(iconEntry?.path ? { iconFile: iconEntry.path } : {})
+        });
+      }
     }
     Object.assign(result, {file:file.name, enemy:enemy.name, itemSeed,enemySeed,bosses,locations,
       generatedAt:new Date(time).toISOString(),sources:sources.map((f,i)=>({name:f.name,modified:f.lastModified,sha256:hashes[i]})),
