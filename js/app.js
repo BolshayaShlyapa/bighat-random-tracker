@@ -8,7 +8,7 @@ import {initIntegration, supportsShop, previewShop, exploreBossArena, canAutoExp
 import { SHOP_CATEGORIES, getItemCategory } from './randomizer-data.js';
 import {drawCard} from './shop-cards.js';
 import { getTierlistGroups, getActiveTierlistId, getActiveTierlist, setActiveTierlistId, subscribeTierlist } from './tierlists.js';
-import { TAG_CATEGORIES, PRESET_TAGS, LEGACY_TAG_MAP, DS2_BOSSES, renderResistancesHtml, renderLocationBadgesHtml, stemRussianWord } from './mock-data.js';
+import { TAG_CATEGORIES, PRESET_TAGS, LEGACY_TAG_MAP, DS2_BOSSES, renderResistancesHtml, renderLocationBadgesHtml, stemRussianWord, getBossArenaSouls } from './mock-data.js';
 import { pasteHandler } from './paste-handler.js';
 import { tagPicker } from './tag-picker.js';
 import { bossPicker } from './boss-picker.js';
@@ -16,6 +16,7 @@ import { lightbox } from './lightbox.js';
 import { confirmDialog } from './confirm-dialog.js';
 import { stitchAssemblyBlocks, downloadStitchedAssembly } from './assembly-stitcher.js';
 import { hasNpcGiftInfo, getNpcGiftData } from './npc-gifts.js';
+import { hasBossDropInfo, getBossDropData } from './boss-drops.js';
 
 class App {
   constructor() {
@@ -1237,7 +1238,7 @@ class App {
       return hasSlotImg || hasAssemblyImg || hasAutoShopItems;
     }
     if (tab === 'bosses') {
-      return Boolean(card.spawnedBoss && card.spawnedBoss.id && card.spawnedBoss.id !== 'unknown');
+      return Boolean((card.spawnedBoss && card.spawnedBoss.id && card.spawnedBoss.id !== 'unknown') || card.status?.defeated);
     }
     if (tab === 'locations') {
       return (card.slots || []).some(slot => Boolean(slot.image));
@@ -1585,7 +1586,7 @@ class App {
           name,
           location: location || 'Дранглик',
           avatar: tab === 'merchants' ? './assets/images/merchant_melentia.jpg' : tab === 'bosses' ? './assets/images/arena_last_giant.jpg' : './assets/images/location_majula.jpg',
-          status: tab === 'bosses' ? { asceticCount: 0, isImportant: false } : tab === 'merchants' ? { hasGift: false, isImportant: false } : { explored: false, isImportant: false },
+          status: tab === 'bosses' ? { defeated: false, asceticCount: 0, isImportant: false } : tab === 'merchants' ? { hasGift: false, isImportant: false } : { explored: false, isImportant: false },
           spawnedBoss: tab === 'bosses' ? { id: "unknown", name: "Не исследован (Нажмите для выбора)", icon: "❓", category: "Неизвестно" } : null
         });
 
@@ -1930,21 +1931,20 @@ class App {
       `;
     } else if (tab === 'bosses') {
       const s = card.status || {};
-      isStateFound = (card.slots || []).some(slot => Boolean(slot.image));
-      foundTooltip = isStateFound ? 'Босс повержен (скриншот загружен)' : 'Босс ещё не повержен (загрузите скриншот в карточку)';
+      const isDefeated = Boolean(s.defeated);
 
       const asceticCount = typeof s.asceticCount === 'number' ? s.asceticCount : 0;
       const isAsceticActive = asceticCount > 0;
 
       statusControlsHtml = `
         <div class="status-indicators boss-status-indicators">
-          <div class="status-box status-control-row status-box-found ${isStateFound ? 'is-found active' : 'not-found'}" role="status" aria-label="${foundTooltip}">
+          <button type="button" class="status-box status-control-row status-box-defeated ${isDefeated ? 'active' : ''}" role="checkbox" aria-checked="${isDefeated}" data-status-key="defeated">
             <span class="status-control-left">
-              ${makeLockGlyphSvg(isStateFound)}
+              ${makeLockGlyphSvg(isDefeated)}
               <span class="status-control-label">Повержен</span>
             </span>
-            <span class="status-checkbox-ui">${isStateFound ? checkSvg : ''}</span>
-          </div>
+            <span class="status-checkbox-ui">${isDefeated ? checkSvg : ''}</span>
+          </button>
           <button type="button" class="status-box status-control-row status-ascetic ${isAsceticActive ? 'active' : ''}" aria-pressed="${isAsceticActive}" data-status-key="asceticCount">
             <span class="status-control-left">
               ${flameSvg}
@@ -1998,6 +1998,20 @@ class App {
           <circle cx="12" cy="12" r="2.75"></circle>
         </svg>`;
       const hasAuto = canAutoExploreBosspit();
+      const asceticCount = typeof card.status?.asceticCount === 'number' ? card.status.asceticCount : 0;
+      const soulInfo = getBossArenaSouls(card.id, asceticCount);
+      const formatSouls = (n) => Number(n || 0).toLocaleString('ru-RU');
+      const soulsBadgeHtml = soulInfo !== null ? `
+        <div class="boss-spawn-souls ${soulInfo.asceticCount > 0 && soulInfo.baseSouls > 0 ? 'is-scaled' : ''}" title="${soulInfo.asceticCount > 0 ? `Души за босспит (NG+${soulInfo.asceticCount}, ×${soulInfo.multiplier}): ${formatSouls(soulInfo.souls)} · база: ${formatSouls(soulInfo.baseSouls)}` : `Души за босспит (NG): ${formatSouls(soulInfo.souls)}`}">
+          <svg class="boss-spawn-souls-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2.5c3.5 3.6 5.5 6.8 5.5 10.2a5.5 5.5 0 1 1-11 0c0-3.4 2-6.6 5.5-10.2z"></path>
+            <circle cx="12" cy="13.5" r="2" fill="currentColor" stroke="none"></circle>
+          </svg>
+          <span class="boss-spawn-souls-val">${formatSouls(soulInfo.souls)}</span>
+          <span class="boss-spawn-souls-unit">душ</span>
+          ${soulInfo.asceticCount > 0 && soulInfo.baseSouls > 0 ? `<span class="boss-spawn-souls-mult">×${soulInfo.multiplier}</span>` : ''}
+        </div>
+      ` : '';
       const multiBarHtml = spawnedList.length > 1 ? `
         <div class="boss-spawn-multi-bar">
           ${spawnedList.map((sb, idx) => {
@@ -2023,6 +2037,7 @@ class App {
               <span class="boss-spawn-label">${spawnedList.length > 1 ? `Заспавнившийся босс · ${activeIdx + 1} из ${spawnedList.length}` : 'Заспавнившийся босс'}</span>
               <strong class="boss-spawn-name">${activeBoss.name}${activeBoss.count > 1 ? `<span class="boss-spawn-count-badge">×${activeBoss.count}</span>` : ''}</strong>
             </div>
+            ${soulsBadgeHtml}
           </div>
           ${multiBarHtml}
           ${activeBoss.resistances ? renderResistancesHtml(activeBoss.resistances) : `<span class="boss-spawn-cat">${activeBoss.category || ''}</span>`}
@@ -2514,6 +2529,63 @@ class App {
     pop.style.visibility = '';
   }
 
+  showBossDropPopover(triggerEl, cardId) {
+    const data = getBossDropData(cardId, storage.data.randomizer);
+    if (!data) return;
+
+    const pop = this.ensureGiftInfoPopover();
+    pop.replaceChildren();
+
+    const itemsSection = document.createElement('div');
+    itemsSection.className = 'gift-popover-section';
+    const itemsLabel = document.createElement('div');
+    itemsLabel.className = 'gift-popover-label';
+    itemsLabel.textContent = 'Дроп с босспита:';
+    itemsSection.appendChild(itemsLabel);
+
+    if (data.items.length > 0) {
+      const list = document.createElement('div');
+      list.className = 'gift-popover-items';
+      for (const item of data.items) {
+        const row = document.createElement('div');
+        row.className = 'gift-popover-item';
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'gift-popover-item-name';
+        nameSpan.textContent = item.name;
+        const qtySpan = document.createElement('span');
+        qtySpan.className = 'gift-popover-item-qty';
+        qtySpan.textContent = `x${item.quantity}`;
+        row.append(nameSpan, qtySpan);
+        list.appendChild(row);
+      }
+      itemsSection.appendChild(list);
+    } else {
+      const empty = document.createElement('div');
+      empty.className = 'gift-popover-empty';
+      empty.textContent = data.hasGeneration
+        ? (data.emptyNote || 'Данные о дропе не найдены в этой генерации')
+        : 'Импортируйте генерацию, чтобы увидеть дроп с босспита';
+      itemsSection.appendChild(empty);
+    }
+
+    pop.appendChild(itemsSection);
+
+    if (data.note) {
+      const divider = document.createElement('div');
+      divider.className = 'gift-popover-divider';
+      const noteEl = document.createElement('div');
+      noteEl.className = 'gift-popover-note';
+      noteEl.textContent = data.note;
+      pop.append(divider, noteEl);
+    }
+
+    pop.style.visibility = 'hidden';
+    pop.classList.remove('dropdown-hidden');
+    pop.setAttribute('aria-hidden', 'false');
+    this.positionGiftInfoPopover(triggerEl);
+    pop.style.visibility = '';
+  }
+
   hideGiftInfoPopover() {
     if (!this.giftInfoPopoverEl) return;
     this.giftInfoPopoverEl.classList.add('dropdown-hidden');
@@ -2521,14 +2593,147 @@ class App {
     this.giftInfoPopoverEl.setAttribute('aria-hidden', 'true');
   }
 
+  bindHoldPeekCheckbox(btn, { onQuickToggle, onShowPopover }) {
+    if (!btn) return;
+    const HOLD_DELAY_MS = 180;
+    let suppressNextClick = false;
+
+    btn.addEventListener('mousedown', (e) => {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      pasteHandler.clearActiveTarget();
+      document.documentElement.classList.add('is-gift-pressing');
+
+      let sessionActive = true;
+      let isPeeking = false;
+      let wasLocked = false;
+      let lockRequested = false;
+      let holdTimer = null;
+
+      const releaseLock = () => {
+        if (document.pointerLockElement) {
+          try {
+            document.exitPointerLock?.();
+          } catch (_) {}
+        }
+      };
+
+      const requestLock = () => {
+        if (!sessionActive || lockRequested || typeof btn.requestPointerLock !== 'function') return;
+        lockRequested = true;
+        try {
+          const res = btn.requestPointerLock();
+          if (res && typeof res.then === 'function') {
+            res.then(() => {
+              if (!sessionActive && document.pointerLockElement === btn) {
+                releaseLock();
+              }
+            }).catch(() => {
+              lockRequested = false;
+            });
+          }
+        } catch (_) {
+          lockRequested = false;
+        }
+      };
+
+      const cleanup = () => {
+        sessionActive = false;
+        if (holdTimer) {
+          clearTimeout(holdTimer);
+          holdTimer = null;
+        }
+        document.documentElement.classList.remove('is-gift-pressing', 'is-gift-peeking');
+        btn.classList.remove('is-gift-peeking');
+        this.hideGiftInfoPopover();
+        window.removeEventListener('mouseup', onMouseUp, true);
+        window.removeEventListener('keydown', onKeyDown, true);
+        window.removeEventListener('blur', onBlur);
+        window.removeEventListener('scroll', onScroll, true);
+        document.removeEventListener('pointerlockchange', onPointerLockChange);
+        releaseLock();
+      };
+
+      const enterPeekMode = () => {
+        if (!sessionActive || isPeeking) return;
+        isPeeking = true;
+        document.documentElement.classList.add('is-gift-peeking');
+        btn.classList.add('is-gift-peeking');
+        onShowPopover(btn);
+        requestLock();
+      };
+
+      const onPointerLockChange = () => {
+        if (document.pointerLockElement === btn) {
+          wasLocked = true;
+          if (!sessionActive) {
+            releaseLock();
+          }
+        } else if (wasLocked && sessionActive) {
+          wasLocked = false;
+          cleanup();
+          suppressNextClick = true;
+          setTimeout(() => { suppressNextClick = false; }, 120);
+        }
+      };
+
+      const onMouseUp = (ev) => {
+        if (ev.button !== 0 || !sessionActive) return;
+        const wasPeeking = isPeeking;
+        cleanup();
+        suppressNextClick = true;
+        setTimeout(() => { suppressNextClick = false; }, 120);
+        if (!wasPeeking && btn.contains(ev.target)) {
+          onQuickToggle();
+        }
+      };
+
+      const onKeyDown = (ev) => {
+        if (ev.key === 'Escape' && sessionActive) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          cleanup();
+          suppressNextClick = true;
+          setTimeout(() => { suppressNextClick = false; }, 120);
+        }
+      };
+
+      const onBlur = () => {
+        if (sessionActive) cleanup();
+      };
+
+      const onScroll = () => {
+        if (sessionActive && isPeeking) {
+          this.positionGiftInfoPopover(btn);
+        }
+      };
+
+      holdTimer = setTimeout(enterPeekMode, HOLD_DELAY_MS);
+      window.addEventListener('mouseup', onMouseUp, true);
+      window.addEventListener('keydown', onKeyDown, true);
+      window.addEventListener('blur', onBlur);
+      window.addEventListener('scroll', onScroll, true);
+      document.addEventListener('pointerlockchange', onPointerLockChange);
+    });
+
+    btn.addEventListener('click', () => {
+      if (suppressNextClick) {
+        suppressNextClick = false;
+        return;
+      }
+      onQuickToggle();
+    });
+  }
+
   attachCardEventListeners(cardEl, card, tab, preservedCanvases = null) {
     const canPeekGift = tab === 'merchants' && hasNpcGiftInfo(card.id);
+    const canPeekBossDrop = tab === 'bosses' && hasBossDropInfo(card.id);
 
     // Status checkboxes click
     cardEl.querySelectorAll('.status-box').forEach(box => {
       box.addEventListener('click', () => {
         const key = box.dataset.statusKey;
-        if (!key || key === 'isImportant' || (key === 'hasGift' && canPeekGift)) return;
+        if (!key || key === 'isImportant' || (key === 'hasGift' && canPeekGift) || (key === 'defeated' && canPeekBossDrop)) return;
         storage.toggleStatus(tab, card.id, key);
       });
     });
@@ -2536,136 +2741,19 @@ class App {
     // Gift button for the 17 specified NPCs: quick click toggles checkbox; hold LMB shows gift info popover & hides cursor
     if (canPeekGift) {
       const giftBtn = cardEl.querySelector('.status-box-gift');
-      if (giftBtn) {
-        const HOLD_DELAY_MS = 180;
-        let suppressNextClick = false;
+      this.bindHoldPeekCheckbox(giftBtn, {
+        onQuickToggle: () => storage.toggleStatus(tab, card.id, 'hasGift'),
+        onShowPopover: (btn) => this.showGiftInfoPopover(btn, card.id)
+      });
+    }
 
-        giftBtn.addEventListener('mousedown', (e) => {
-          if (e.button !== 0) return;
-          e.preventDefault();
-          pasteHandler.clearActiveTarget();
-          document.documentElement.classList.add('is-gift-pressing');
-
-          let sessionActive = true;
-          let isPeeking = false;
-          let wasLocked = false;
-          let lockRequested = false;
-          let holdTimer = null;
-
-          const releaseLock = () => {
-            if (document.pointerLockElement) {
-              try {
-                document.exitPointerLock?.();
-              } catch (_) {}
-            }
-          };
-
-          const requestLock = () => {
-            if (!sessionActive || lockRequested || typeof giftBtn.requestPointerLock !== 'function') return;
-            lockRequested = true;
-            try {
-              const res = giftBtn.requestPointerLock();
-              if (res && typeof res.then === 'function') {
-                res.then(() => {
-                  if (!sessionActive && document.pointerLockElement === giftBtn) {
-                    releaseLock();
-                  }
-                }).catch(() => {
-                  lockRequested = false;
-                });
-              }
-            } catch (_) {
-              lockRequested = false;
-            }
-          };
-
-          const cleanup = () => {
-            sessionActive = false;
-            if (holdTimer) {
-              clearTimeout(holdTimer);
-              holdTimer = null;
-            }
-            document.documentElement.classList.remove('is-gift-pressing', 'is-gift-peeking');
-            giftBtn.classList.remove('is-gift-peeking');
-            this.hideGiftInfoPopover();
-            window.removeEventListener('mouseup', onMouseUp, true);
-            window.removeEventListener('keydown', onKeyDown, true);
-            window.removeEventListener('blur', onBlur);
-            window.removeEventListener('scroll', onScroll, true);
-            document.removeEventListener('pointerlockchange', onPointerLockChange);
-            releaseLock();
-          };
-
-          const enterPeekMode = () => {
-            if (!sessionActive || isPeeking) return;
-            isPeeking = true;
-            document.documentElement.classList.add('is-gift-peeking');
-            giftBtn.classList.add('is-gift-peeking');
-            this.showGiftInfoPopover(giftBtn, card.id);
-            requestLock();
-          };
-
-          const onPointerLockChange = () => {
-            if (document.pointerLockElement === giftBtn) {
-              wasLocked = true;
-              if (!sessionActive) {
-                releaseLock();
-              }
-            } else if (wasLocked && sessionActive) {
-              wasLocked = false;
-              cleanup();
-              suppressNextClick = true;
-              setTimeout(() => { suppressNextClick = false; }, 120);
-            }
-          };
-
-          const onMouseUp = (ev) => {
-            if (ev.button !== 0 || !sessionActive) return;
-            const wasPeeking = isPeeking;
-            cleanup();
-            suppressNextClick = true;
-            setTimeout(() => { suppressNextClick = false; }, 120);
-            if (!wasPeeking && giftBtn.contains(ev.target)) {
-              storage.toggleStatus(tab, card.id, 'hasGift');
-            }
-          };
-
-          const onKeyDown = (ev) => {
-            if (ev.key === 'Escape' && sessionActive) {
-              ev.preventDefault();
-              ev.stopPropagation();
-              cleanup();
-              suppressNextClick = true;
-              setTimeout(() => { suppressNextClick = false; }, 120);
-            }
-          };
-
-          const onBlur = () => {
-            if (sessionActive) cleanup();
-          };
-
-          const onScroll = () => {
-            if (sessionActive && isPeeking) {
-              this.positionGiftInfoPopover(giftBtn);
-            }
-          };
-
-          holdTimer = setTimeout(enterPeekMode, HOLD_DELAY_MS);
-          window.addEventListener('mouseup', onMouseUp, true);
-          window.addEventListener('keydown', onKeyDown, true);
-          window.addEventListener('blur', onBlur);
-          window.addEventListener('scroll', onScroll, true);
-          document.addEventListener('pointerlockchange', onPointerLockChange);
-        });
-
-        giftBtn.addEventListener('click', () => {
-          if (suppressNextClick) {
-            suppressNextClick = false;
-            return;
-          }
-          storage.toggleStatus(tab, card.id, 'hasGift');
-        });
-      }
+    // Defeated button for built-in boss arenas: quick click toggles defeated; hold LMB shows bosspit drop popover
+    if (canPeekBossDrop) {
+      const defeatedBtn = cardEl.querySelector('.status-box-defeated');
+      this.bindHoldPeekCheckbox(defeatedBtn, {
+        onQuickToggle: () => storage.toggleStatus(tab, card.id, 'defeated'),
+        onShowPopover: (btn) => this.showBossDropPopover(btn, card.id)
+      });
     }
 
     // Important button: quick click toggles plain Важный; hold & drag L/R picks tier (A-D)

@@ -216,6 +216,7 @@ class StorageService {
             syncBuiltInBossesMetadata(parsed.bosses);
             parsed.bosses.forEach(b => {
               if (!b.status) b.status = {};
+              if (b.status.defeated === undefined) b.status.defeated = false;
               if (b.status.asceticCount === undefined) b.status.asceticCount = 0;
               if (b.status.isImportant === undefined) b.status.isImportant = false;
             });
@@ -452,7 +453,7 @@ class StorageService {
           if (tab === 'merchants') {
             card.status = { hasGift: false, isImportant: false, importantTier: null };
           } else if (tab === 'bosses') {
-            card.status = { asceticCount: 0, isImportant: false, importantTier: null };
+            card.status = { defeated: false, asceticCount: 0, isImportant: false, importantTier: null };
             card.spawnedBoss = { id: "unknown", name: "Не исследован (Нажмите для выбора)", icon: "❓", category: "Неизвестно" };
             delete card.spawnedBosses;
             delete card.activeSpawnedIndex;
@@ -849,6 +850,8 @@ class StorageService {
     } else if (statusKey === 'asceticCount') {
       const current = typeof card.status.asceticCount === 'number' ? card.status.asceticCount : 0;
       card.status.asceticCount = current >= 8 ? 0 : current + 1;
+    } else if (statusKey === 'defeated') {
+      card.status.defeated = !card.status.defeated;
     } else if (typeof card.status[statusKey] === 'boolean') {
       card.status[statusKey] = !card.status[statusKey];
     } else if (typeof card.status[statusKey] === 'number') {

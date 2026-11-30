@@ -1669,6 +1669,7 @@ html.is-search-cat-scrubbing .search-wrapper .search-icon {
 }
 
 .status-box.status-box-gift.active,
+.status-box.status-box-defeated.active,
 .status-box.status-box-explored.active,
 .status-box.status-box-found.active,
 .status-box.status-box-found.active:hover {
@@ -1678,6 +1679,7 @@ html.is-search-cat-scrubbing .search-wrapper .search-icon {
 }
 
 .status-box.status-box-gift.active:hover,
+.status-box.status-box-defeated.active:hover,
 .status-box.status-box-explored.active:hover {
   background: var(--bg-hover);
   border-color: color-mix(in srgb, var(--border-main) 60%, var(--text-main) 40%);
@@ -1685,6 +1687,7 @@ html.is-search-cat-scrubbing .search-wrapper .search-icon {
 }
 
 .status-box.status-box-gift.active .status-glyph-svg,
+.status-box.status-box-defeated.active .status-glyph-svg,
 .status-box.status-box-found.active .status-glyph-svg,
 .status-box.status-box-explored.active .status-glyph-svg {
   color: var(--text-main);
@@ -1692,6 +1695,7 @@ html.is-search-cat-scrubbing .search-wrapper .search-icon {
 }
 
 .status-box.status-box-gift.active .status-checkbox-ui,
+.status-box.status-box-defeated.active .status-checkbox-ui,
 .status-box.status-box-explored.active .status-checkbox-ui,
 .status-box.status-box-found.active .status-checkbox-ui {
   background: color-mix(in srgb, var(--text-main) 92%, var(--gold-primary) 8%);
@@ -1886,7 +1890,9 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
 }
 
 .status-box.status-box-gift.is-gift-peeking,
-.status-box.status-box-gift.is-gift-peeking:hover {
+.status-box.status-box-gift.is-gift-peeking:hover,
+.status-box.status-box-defeated.is-gift-peeking,
+.status-box.status-box-defeated.is-gift-peeking:hover {
   border-color: var(--gold-border-bright);
   background: var(--bg-hover);
   color: var(--text-main);
@@ -1998,6 +2004,12 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
 
 .gift-popover-empty {
   font-size: 12px;
+  line-height: 1.35;
+  color: var(--text-dim);
+}
+
+.gift-popover-note {
+  font-size: 11.5px;
   line-height: 1.35;
   color: var(--text-dim);
 }
@@ -2160,6 +2172,11 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
   min-width: 0;
 }
 
+.boss-spawn-header {
+  flex-wrap: wrap;
+  row-gap: 10px;
+}
+
 .boss-spawn-left {
   gap: 13px;
   flex: 1;
@@ -2279,6 +2296,62 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
   color: var(--gold-light);
   background: rgba(var(--accent-rgb), 0.14);
   border: 1px solid rgba(var(--accent-rgb), 0.34);
+}
+
+.boss-spawn-souls {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+  transition: var(--transition-fast);
+}
+
+.boss-spawn-souls.is-scaled {
+  background: rgba(var(--accent-rgb), 0.10);
+  border-color: rgba(var(--accent-rgb), 0.36);
+}
+
+.boss-spawn-souls-icon {
+  color: var(--gold-primary);
+  flex-shrink: 0;
+  display: block;
+}
+
+.boss-spawn-souls-val {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-main);
+  letter-spacing: -0.01em;
+}
+
+.boss-spawn-souls.is-scaled .boss-spawn-souls-val {
+  color: var(--gold-light);
+}
+
+.boss-spawn-souls-unit {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-dim);
+}
+
+.boss-spawn-souls-mult {
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--gold-primary);
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: rgba(var(--accent-rgb), 0.14);
+  border: 1px solid rgba(var(--accent-rgb), 0.28);
+  margin-left: 2px;
 }
 
 .boss-spawn-multi-bar {

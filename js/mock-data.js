@@ -1700,255 +1700,314 @@ export function stemRussianWord(word) {
   return word.replace(/ь$/, '');
 }
 
-// Dark Souls 2 Boss Arenas Database (41 Arenas with locations and bosspit metadata)
+// Dark Souls 2 Boss Arenas Database (41 Arenas with locations, base NG solo souls, and bosspit metadata)
+export const DS2_ASCETIC_SOUL_MULTIPLIERS = [1, 2, 2.5, 2.75, 3, 3.25, 3.5, 4, 4];
+
 export const DS2_BOSS_ARENAS_DATA = [
   {
     id: "last_giant",
     name: "Последний гигант",
     originalBossName: "Последний гигант",
-    location: "Лес Павших Гигантов"
+    location: "Лес Павших Гигантов",
+    baseSouls: 10000
   },
   {
     id: "dragonrider",
     name: "Драконий всадник",
     originalBossName: "Драконий всадник",
-    location: "Башня Хейда"
+    location: "Башня Хейда",
+    baseSouls: 12000
   },
   {
     id: "lost_sinner",
     name: "Забытая Грешница",
     originalBossName: "Забытая Грешница",
-    location: "Забытая Крепость"
+    location: "Забытая Крепость",
+    baseSouls: 40000
   },
   {
     id: "scorpioness_najka",
     name: "Скорпион Нажка",
     originalBossName: "Скорпион Нажка",
-    location: "Темнолесье"
+    location: "Темнолесье",
+    baseSouls: 23000
   },
   {
     id: "prowling_magus",
     name: "Странствующий маг и прихожане",
     originalBossName: "Странствующий маг и прихожане",
-    location: "Бухта Брайт-Стоун Тселдора"
+    location: "Бухта Брайт-Стоун Тселдора",
+    baseSouls: 7000
   },
   {
     id: "freja",
     name: "Фрея, Возлюбленная Герцога",
     originalBossName: "Фрея Возлюбленная Герцога",
-    location: "Бухта Брайт-Стоун Тселдора"
+    location: "Бухта Брайт-Стоун Тселдора",
+    baseSouls: 42000
   },
   {
     id: "skeleton_lords",
     name: "Повелители скелетов",
     originalBossName: "Повелители скелетов",
-    location: "Роща Охотника"
+    location: "Роща Охотника",
+    baseSouls: 15000
   },
   {
     id: "covetous_demon",
     name: "Алчный Демон",
     originalBossName: "Алчный Демон",
-    location: "Земляной пик"
+    location: "Земляной пик",
+    baseSouls: 13000
   },
   {
     id: "mytha",
     name: "Мита, Губительная Королева",
     originalBossName: "Мита Губительная Королева",
-    location: "Земляной пик"
+    location: "Земляной пик",
+    baseSouls: 20000
   },
   {
     id: "old_iron_king",
     name: "Старый Железный Король",
     originalBossName: "Старый Железный Король",
-    location: "Железная Цитадель"
+    location: "Железная Цитадель",
+    baseSouls: 48000
   },
   {
     id: "rotten",
     name: "Гниющий",
     originalBossName: "Гниющий",
-    location: "Черная Расселина"
+    location: "Черная Расселина",
+    baseSouls: 47000
   },
   {
     id: "twin_dragonriders",
     name: "Два Драконьих всадника",
     originalBossName: "Два Драконьих всадника",
-    location: "Замок Дранглик"
+    location: "Замок Дранглик",
+    baseSouls: 26000
   },
   {
     id: "looking_glass_knight",
     name: "Зеркальный рыцарь",
     originalBossName: "Зеркальный рыцарь",
-    location: "Замок Дранглик"
+    location: "Замок Дранглик",
+    baseSouls: 34000
   },
   {
     id: "demon_of_song",
     name: "Демон песни",
     originalBossName: "Демон песни",
-    location: "Храм Аманы"
+    location: "Храм Аманы",
+    baseSouls: 26000
   },
   {
     id: "velstadt",
     name: "Вельстадт, Королевский защитник",
     originalBossName: "Вельстадт королевский защитник",
-    location: "Склеп Нежити"
+    location: "Склеп Нежити",
+    baseSouls: 50000
   },
   {
     id: "guardian_dragon",
     name: "Дракон-страж",
     originalBossName: "Дракон Страж",
-    location: "Храм Дракона"
+    location: "Храм Дракона",
+    baseSouls: 37000
   },
   {
     id: "giant_lord",
     name: "Повелитель гигантов",
     originalBossName: "Повелитель гигантов",
-    location: "Память Джейта"
+    location: "Память Джейта",
+    baseSouls: 75000
   },
   {
     id: "throne_duo",
     name: "Защитник и Смотритель трона",
     originalBossName: "Защитник трона и Смотритель трона",
-    location: "Трон Желания"
+    location: "Трон Желания",
+    baseSouls: 68000
   },
   {
     id: "nashandra",
     name: "Нашандра",
     originalBossName: "Нашандра",
-    location: "Трон Желания"
+    location: "Трон Желания",
+    baseSouls: 90000
   },
   {
     id: "pursuer",
     name: "Преследователь",
     originalBossName: "Преследователь",
-    location: "Лес павших Гигантов"
+    location: "Лес павших Гигантов",
+    baseSouls: 17000
   },
   {
     id: "old_dragonslayer",
     name: "Древний Драконоборец",
     originalBossName: "Древний Драконоборец",
-    location: "Башня Хейда"
+    location: "Башня Хейда",
+    baseSouls: 20000
   },
   {
     id: "flexile_sentry",
     name: "Гибкий часовой",
     originalBossName: "Гибкий часовой",
-    location: "Безлюдная Пристань"
+    location: "Безлюдная Пристань",
+    baseSouls: 14000
   },
   {
     id: "ruin_sentinels",
     name: "Стражи Руин",
     originalBossName: "Стражи Руин",
-    location: "Забытая Крепость"
+    location: "Забытая Крепость",
+    baseSouls: 33000
   },
   {
     id: "belfry_gargoyles",
     name: "Горгульи с башни",
     originalBossName: "Горгульи с башни",
-    location: "Забытая Крепость"
+    location: "Забытая Крепость",
+    baseSouls: 25000
   },
   {
     id: "chariot",
     name: "Колесница палача",
     originalBossName: "Колесница палача",
-    location: "Колизей Крови"
+    location: "Колизей Крови",
+    baseSouls: 19000
   },
   {
     id: "royal_rat_authority",
     name: "Командир крысиной гвардии",
     originalBossName: "Командир крысиной гвардии",
-    location: "Двери Фарроса"
+    location: "Двери Фарроса",
+    baseSouls: 14000
   },
   {
     id: "royal_rat_vanguard",
     name: "Боец крысиной гвардии",
     originalBossName: "Боец крысиной гвардии",
-    location: "Могила Святых"
+    location: "Могила Святых",
+    baseSouls: 11000
   },
   {
     id: "smelter_demon",
     name: "Демон из Плавильни",
     originalBossName: "Демон из Плавильни",
-    location: "Железная Крепость"
+    location: "Железная Крепость",
+    baseSouls: 32000
   },
   {
     id: "ancient_dragon",
     name: "Древний Дракон",
     originalBossName: "Древний Дракон",
-    location: "Храм Дракона"
+    location: "Храм Дракона",
+    baseSouls: 120000
   },
   {
     id: "darklurker",
     name: "Прячущийся во тьме",
     originalBossName: "Прячущийся во тьме",
-    location: "Бездна Былого"
+    location: "Бездна Былого",
+    baseSouls: 22000
   },
   {
     id: "vendrik",
     name: "Вендрик",
     originalBossName: "Вендрик",
-    location: "Склеп Нежити"
+    location: "Склеп Нежити",
+    baseSouls: 90000
   },
   {
     id: "aldia",
     name: "Алдия, ученый Первородного Греха",
     originalBossName: "Алдия ученый Первородного Греха",
-    location: "Трон Желания"
+    location: "Трон Желания",
+    baseSouls: 0
   },
   {
     id: "gank_squad",
     name: "Варг, Церах и Разорительница Гробниц",
     originalBossName: "Варг, Церах и Разорительница Гробниц",
-    location: "Пещера Мертвых"
+    location: "Пещера Мертвых",
+    baseSouls: 45000
   },
   {
     id: "elana",
     name: "Скверная королева Элана",
     originalBossName: "Скверная королева Элана",
-    location: "Убежище Дракона"
+    location: "Убежище Дракона",
+    baseSouls: 72000
   },
   {
     id: "sinh",
     name: "Син, Дремлющий дракон",
     originalBossName: "Син Дремлющий дракон",
-    location: "Убежище Дракона"
+    location: "Убежище Дракона",
+    baseSouls: 96000
   },
   {
     id: "fume_knight",
     name: "Дымный рыцарь",
     originalBossName: "Дымный рыцарь",
-    location: "Мглистая Башня"
+    location: "Мглистая Башня",
+    baseSouls: 84000
   },
   {
     id: "sir_alonne",
     name: "Сэр Алонн",
     originalBossName: "Сэр Алонн",
-    location: "Память Старого Железного Короля"
+    location: "Память Старого Железного Короля",
+    baseSouls: 80000
   },
   {
     id: "blue_smelter_demon",
     name: "Старый Демон из Плавильни",
     originalBossName: "Старый Демон из Плавильни",
-    location: "Железный Проход"
+    location: "Железный Проход",
+    baseSouls: 75000
   },
   {
     id: "aava",
     name: "Аава, питомец короля",
     originalBossName: "Аава питомец короля",
-    location: "Ледяная Элеум Лойс"
+    location: "Ледяная Элеум Лойс",
+    baseSouls: 78000
   },
   {
     id: "lud_and_zallen",
     name: "Луд и Заллен, питомцы короля",
     originalBossName: "Луд питомец короля и Заллен питомец короля",
-    location: "Холодные Окраины"
+    location: "Холодные Окраины",
+    baseSouls: 56000
   },
   {
     id: "burnt_ivory_king",
     name: "Сгоревший Король Слоновой Кости",
     originalBossName: "Сгоревший Король Слоновой Кости",
-    location: "Предвечный Хаос"
+    location: "Предвечный Хаос",
+    baseSouls: 92000
   }
 ];
+
+/**
+ * Computes soul reward for a built-in boss arena scaled by Bonfire Ascetic level (0..8).
+ */
+export function getBossArenaSouls(cardId, asceticCount = 0) {
+  const arenaDef = DS2_BOSS_ARENAS_DATA.find(a => `b_${a.id}` === cardId);
+  if (!arenaDef || typeof arenaDef.baseSouls !== 'number') return null;
+  const level = Math.max(0, Math.min(Math.trunc(Number(asceticCount) || 0), DS2_ASCETIC_SOUL_MULTIPLIERS.length - 1));
+  const multiplier = DS2_ASCETIC_SOUL_MULTIPLIERS[level];
+  return {
+    baseSouls: arenaDef.baseSouls,
+    asceticCount: level,
+    multiplier,
+    souls: Math.round(arenaDef.baseSouls * multiplier)
+  };
+}
 
 // Dark Souls 2 Locations Database (43 Locations)
 export const DS2_LOCATIONS_DATA = [
@@ -2026,7 +2085,7 @@ export function getInitialData() {
       originalBossName: arena.originalBossName,
       location: arena.location,
       avatar: bossDef.icon || './assets/images/channel_logo.jpg',
-      status: { asceticCount: 0, isImportant: false },
+      status: { defeated: false, asceticCount: 0, isImportant: false },
       spawnedBoss: null,
       slots: [
         { id: "s1", label: "Слот 1", image: null }
