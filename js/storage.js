@@ -85,6 +85,13 @@ function syncBuiltInBossesMetadata(bosses) {
     if (Array.isArray(b.spawnedBosses)) {
       b.spawnedBosses = b.spawnedBosses.map(syncSpawnedEntry).filter(Boolean);
     }
+    if (!Array.isArray(b.slots)) b.slots = [];
+    for (let i = 1; i <= 3; i++) {
+      const slotId = `s${i}`;
+      if (!b.slots.some(s => s && s.id === slotId)) {
+        b.slots.push({ id: slotId, label: `Слот ${i}`, image: null });
+      }
+    }
   });
   return bosses;
 }
@@ -427,18 +434,12 @@ class StorageService {
           // 1. Сброс всех тегов
           card.tags = [];
 
-          // 2. Сброс слотов к стартовым значениям (1 слот для боссов, 3 слота для торговцев и локаций)
-          if (tab === 'bosses') {
-            card.slots = [
-              { id: "s1", label: "Слот 1", image: null }
-            ];
-          } else {
-            card.slots = [
-              { id: "s1", label: "Слот 1", image: null },
-              { id: "s2", label: "Слот 2", image: null },
-              { id: "s3", label: "Слот 3", image: null }
-            ];
-          }
+          // 2. Сброс слотов к стартовым значениям (3 слота)
+          card.slots = [
+            { id: "s1", label: "Слот 1", image: null },
+            { id: "s2", label: "Слот 2", image: null },
+            { id: "s3", label: "Слот 3", image: null }
+          ];
 
           // 3. Сброс сборки скриншотов и автомагазина
           card.assemblyBlocks = [];
@@ -457,6 +458,7 @@ class StorageService {
             card.spawnedBoss = { id: "unknown", name: "Босспит не исследован", icon: "❓", category: "Неизвестно" };
             delete card.spawnedBosses;
             delete card.activeSpawnedIndex;
+            delete card.isBossSlotsMode;
           } else if (tab === 'locations') {
             card.status = { explored: false, isImportant: false, importantTier: null };
           } else {
@@ -806,6 +808,7 @@ class StorageService {
   setSpawnedBoss(cardId, bossOrList) {
     const card = this.getCard('bosses', cardId);
     if (!card) return false;
+    delete card.isBossSlotsMode;
     if (!bossOrList) {
       card.spawnedBoss = null;
       delete card.spawnedBosses;
@@ -823,6 +826,14 @@ class StorageService {
       delete card.spawnedBosses;
       delete card.activeSpawnedIndex;
     }
+    this.notify();
+    return true;
+  }
+
+  setBossSlotsMode(cardId, enabled) {
+    const card = this.getCard('bosses', cardId);
+    if (!card) return false;
+    card.isBossSlotsMode = Boolean(enabled);
     this.notify();
     return true;
   }
@@ -889,13 +900,11 @@ class StorageService {
   // Add custom card
   addCard(tab, cardData) {
     if (!this.data[tab]) return false;
-    const starterSlots = tab === 'bosses'
-      ? [{ id: "s1", label: "Слот 1", image: null }]
-      : [
-          { id: "s1", label: "Слот 1", image: null },
-          { id: "s2", label: "Слот 2", image: null },
-          { id: "s3", label: "Слот 3", image: null }
-        ];
+    const starterSlots = [
+      { id: "s1", label: "Слот 1", image: null },
+      { id: "s2", label: "Слот 2", image: null },
+      { id: "s3", label: "Слот 3", image: null }
+    ];
 
     const newCard = {
       id: `${tab[0]}_${Date.now()}`,

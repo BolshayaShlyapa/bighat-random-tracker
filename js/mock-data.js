@@ -2088,7 +2088,9 @@ export function getInitialData() {
       status: { defeated: false, asceticCount: 0, isImportant: false },
       spawnedBoss: null,
       slots: [
-        { id: "s1", label: "Слот 1", image: null }
+        { id: "s1", label: "Слот 1", image: null },
+        { id: "s2", label: "Слот 2", image: null },
+        { id: "s3", label: "Слот 3", image: null }
       ],
       tags: []
     };

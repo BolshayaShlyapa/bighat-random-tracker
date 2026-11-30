@@ -179,6 +179,10 @@ export function canAutoExploreBosspit() {
 
 export async function exploreBossArena(card) {
   if (!card) return { status: 'error' };
+  if (card.spawnedBoss && card.spawnedBoss.id && card.spawnedBoss.id !== 'unknown' && card.isBossSlotsMode) {
+    storage.setBossSlotsMode(card.id, false);
+    return { status: 'resolved' };
+  }
   let snapshot = storage.data.randomizer;
   if (!snapshot?.bosses?.length) {
     if (hasConfiguredGenerationFolders()) {

@@ -1979,11 +1979,15 @@ class App {
       `;
     }
 
-    // Right Column: Boss spawn selector / auto-explore banner (Tab 2 Bosses)
+    // Right Column: Boss spawn banner (Tab 2 Bosses — shown instead of screenshot slots once explored)
+    let isBossExplored = false;
+    let showBossBanner = false;
     let bossSpawnRowHtml = '';
     if (tab === 'bosses') {
       const b = card.spawnedBoss || { id: "unknown", name: "Босспит не исследован", icon: "unknown", category: "Неизвестно" };
-      const isKnown = b.id && b.id !== 'unknown';
+      const isKnown = Boolean(b.id && b.id !== 'unknown');
+      isBossExplored = isKnown;
+      showBossBanner = isKnown && !card.isBossSlotsMode;
       const spawnedList = Array.isArray(card.spawnedBosses) && card.spawnedBosses.length
         ? card.spawnedBosses
         : (isKnown ? [b] : []);
@@ -2027,7 +2031,7 @@ class App {
         </div>
       ` : '';
 
-      bossSpawnRowHtml = isKnown ? `
+      bossSpawnRowHtml = showBossBanner ? `
         <div class="boss-spawn-banner has-spawned-boss" data-card-id="${card.id}">
           <div class="boss-spawn-header">
             <div class="boss-spawn-avatar">
@@ -2048,20 +2052,7 @@ class App {
             </svg>
           </button>
         </div>
-      ` : `
-        <div class="boss-spawn-banner is-unexplored" data-card-id="${card.id}">
-          <div class="boss-spawn-left">
-            <div class="boss-spawn-avatar">
-              ${unknownBossSvg}
-            </div>
-            <div class="boss-spawn-info">
-              <span class="boss-spawn-title">Босспит не исследован</span>
-              <span class="boss-spawn-cat">Нажмите, чтобы определить босса из файлов генерации</span>
-            </div>
-          </div>
-          <button type="button" class="boss-spawn-action-pill btn-explore-bosspit">Отметить босспит исследованным</button>
-        </div>
-      `;
+      ` : '';
     }
 
     // Right Column: Screenshot Slots
@@ -2224,11 +2215,9 @@ class App {
         </div>
       </div>
 
-      <!-- RIGHT COLUMN (Screenshot slots / Assembly + tags) -->
+      <!-- RIGHT COLUMN (Screenshot slots / Assembly / Boss View + tags) -->
       <div class="card-right-column">
-        ${bossSpawnRowHtml}
-
-        ${isAutoShop ? `
+        ${showBossBanner ? bossSpawnRowHtml : isAutoShop ? `
           <!-- Dedicated Auto Shop Container -->
           <div class="rz-shop-container" data-card-id="${card.id}" data-tab="${tab}">
             <div class="assembly-toolbar">
@@ -2340,6 +2329,22 @@ class App {
                   <path d="M8 11v2.5"></path>
                 </svg>
                 В режим сборки скриншота
+              </button>
+            `}
+          </div>
+        ` : tab === 'bosses' ? `
+          <div class="card-slot-actions-row">
+            ${showBossBanner ? `
+              <button type="button" class="btn-exit-auto-shop btn-boss-to-slots" data-card-id="${card.id}" data-tab="${tab}">
+                В обычные слоты
+              </button>
+            ` : `
+              <button type="button" class="bighat-btn btn-outline-gold rz-build btn-explore-bosspit" data-card-id="${card.id}" data-tab="${tab}">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7.5"></circle>
+                  <path d="m20.5 20.5-4.3-4.3"></path>
+                </svg>
+                ${isBossExplored ? 'Вернуться к боссу' : 'Отметить босспит исследованным'}
               </button>
             `}
           </div>
@@ -3035,21 +3040,32 @@ class App {
       });
     }
 
-    // Boss auto-explore banner click (Tab 2 Bosses)
+    // Boss auto-explore / multi-boss / back-to-slots actions (Tab 2 Bosses)
+    const exploreBossBtn = cardEl.querySelector('.btn-explore-bosspit');
+    if (exploreBossBtn) {
+      exploreBossBtn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        await exploreBossArena(card);
+      });
+    }
+
+    const bossToSlotsBtn = cardEl.querySelector('.btn-boss-to-slots');
+    if (bossToSlotsBtn) {
+      bossToSlotsBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        storage.setBossSlotsMode(card.id, true);
+      });
+    }
+
     const bossBanner = cardEl.querySelector('.boss-spawn-banner');
     if (bossBanner) {
-      bossBanner.addEventListener('click', async (e) => {
+      bossBanner.addEventListener('click', (e) => {
         if (e.target.closest('.btn-clear-spawned-boss')) return;
         const multiBtn = e.target.closest('.boss-multi-pill');
         if (multiBtn) {
           e.stopPropagation();
           e.preventDefault();
           storage.setActiveSpawnedBossIndex(card.id, Number(multiBtn.dataset.spawnIndex));
-          return;
-        }
-        e.stopPropagation();
-        if (bossBanner.classList.contains('is-unexplored')) {
-          await exploreBossArena(card);
         }
       });
     }
