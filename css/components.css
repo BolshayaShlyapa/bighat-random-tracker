@@ -762,7 +762,11 @@ html.is-search-cat-scrubbing .search-wrapper .search-icon {
   font-weight: 600;
   line-height: 1;
   color: color-mix(in srgb, var(--text-main) 88%, var(--text-muted));
-  vertical-align: middle;
+  vertical-align: baseline;
+}
+
+.kbd-badge {
+  margin: 0 2px;
 }
 
 /* Toolbar Right: Tierlist, Generation Freshness, Save/Load, Reset & Settings */
@@ -2377,7 +2381,7 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
   font-size: 12.5px;
   color: var(--text-dim);
   margin-top: 2px;
-  line-height: 1.3;
+  line-height: 1.45;
 }
 
 .screenshot-slot .kbd-badge {
@@ -2389,7 +2393,8 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
   font-size: 12px;
   font-weight: 500;
   color: var(--text-muted);
-  margin-left: 3px;
+  margin: 0 3px;
+  vertical-align: baseline;
 }
 
 .slot-paste-hint strong {
@@ -2884,7 +2889,7 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
   font-family: var(--font-sans);
   font-size: 12.5px;
   color: var(--text-dim);
-  line-height: 1.3;
+  line-height: 1.45;
 }
 
 .assembly-paste-zone.assembly-active-target .assembly-paste-zone-sub {
@@ -2900,12 +2905,15 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
   font-size: 12px;
   font-weight: 500;
   color: var(--text-muted);
+  margin: 0 3px;
+  vertical-align: baseline;
 }
 
 .assembly-paste-zone.assembly-active-target .kbd-badge {
-  border-color: rgba(var(--accent-rgb), 0.5);
-  box-shadow: none;
-  color: var(--gold-light);
+  border-color: rgba(230, 184, 76, 0.62);
+  background: rgba(230, 184, 76, 0.12);
+  box-shadow: 0 0 6px rgba(230, 184, 76, 0.22);
+  color: #F5CE6E;
 }
 
 .assembly-paste-zone-actions {
@@ -3003,31 +3011,35 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
   height: 28px;
   box-sizing: border-box;
   border-radius: 7px;
-  background: var(--bg-elevated);
-  border: 1px solid var(--border-subtle);
-  color: var(--text-muted);
+  border: 1px solid #2E2E2E;
+  background: #202020;
+  color: #A0A0A6;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+  transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast);
   padding: 0;
   flex-shrink: 0;
 }
 
-.btn-add-tag:hover {
-  background: var(--bg-active);
-  border-color: var(--gold-primary);
-  color: var(--gold-light);
+.btn-add-tag:hover,
+.btn-add-tag:focus-visible {
+  outline: none;
+  background: linear-gradient(180deg, #3C3C3C 0%, #272727 100%);
+  border-color: #484848;
+  color: #FFFFFF;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 2px 6px rgba(0, 0, 0, 0.35);
 }
 
 .btn-add-tag:active {
-  transform: translateY(0);
+  transform: scale(0.95);
 }
 
 .btn-add-tag-icon {
   display: block;
   pointer-events: none;
+  stroke-width: 1.85;
 }
 
 /* ==========================================================================
@@ -3234,8 +3246,8 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
   z-index: 9999;
   width: 330px;
   max-width: calc(100% - 24px);
-  background: var(--bg-surface);
-  border: 1px solid var(--border-main);
+  background: #161616;
+  border: 1px solid #2C2C2B;
   border-radius: 12px;
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.03);
   display: flex;
@@ -3285,22 +3297,30 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
 .tag-quick-input {
   width: 100%;
   height: 32px;
-  background: var(--bg-main);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid #2B2B2B;
+  background: #1B1B1B;
   border-radius: 8px;
   padding: 0 28px 0 10px;
-  color: var(--text-main);
+  color: #F2F2F4;
+  caret-color: #E4E4E7;
   font-family: var(--font-sans);
   font-size: 13px;
   outline: none;
-  transition: border-color var(--transition-fast);
+  transition: background var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
   box-sizing: border-box;
 }
 
-.tag-quick-input:focus {
-  border-color: rgba(var(--accent-rgb), 0.55);
-  box-shadow: none;
-  background: var(--bg-main);
+.tag-quick-input:hover {
+  background: linear-gradient(180deg, #272727 0%, #1F1F1F 100%);
+  border-color: #383838;
+}
+
+.tag-quick-input:focus,
+.tag-quick-input:focus-visible {
+  outline: none;
+  background: linear-gradient(180deg, #343434 0%, #242424 100%);
+  border-color: #464646;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 2px 6px rgba(0, 0, 0, 0.30);
 }
 
 .tag-quick-input::placeholder {
@@ -3345,10 +3365,10 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
   align-items: center;
   gap: 8px;
   padding: 7px 10px;
-  background: rgba(var(--accent-rgb), 0.08);
-  border: 1px dashed rgba(var(--accent-rgb), 0.42);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px dashed rgba(255, 255, 255, 0.22);
   border-radius: 8px;
-  color: var(--gold-light);
+  color: #D4D4D8;
   font-size: 12.5px;
   cursor: pointer;
   transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
@@ -3359,9 +3379,9 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
 
 .tag-quick-custom-action:hover,
 .tag-quick-custom-action.is-focused {
-  background: rgba(var(--accent-rgb), 0.16);
-  border-color: var(--gold-primary);
-  color: var(--text-main);
+  background: #282828;
+  border-color: rgba(255, 255, 255, 0.45);
+  color: #FFFFFF;
   transform: none;
 }
 
@@ -3369,7 +3389,7 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: var(--gold-primary);
+  color: #E4E4E7;
 }
 
 .tag-quick-custom-label {
@@ -3380,7 +3400,7 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
 }
 
 .tag-quick-custom-label strong {
-  color: var(--gold-bright);
+  color: #FFFFFF;
 }
 
 .tag-quick-enter-hint {
@@ -3418,8 +3438,8 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
 }
 
 .tag-quick-item.is-active-on-card {
-  background: rgba(var(--accent-rgb), 0.10);
-  border-color: rgba(var(--accent-rgb), 0.30);
+  background: #242423;
+  border-color: #3A3A38;
 }
 
 .tag-quick-item-img {
@@ -3458,8 +3478,15 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
 .tag-quick-item-status {
   font-size: 13px;
   font-weight: bold;
-  color: var(--gold-primary);
+  color: #8E8E96;
   flex-shrink: 0;
+  transition: color var(--transition-fast);
+}
+
+.tag-quick-item:hover .tag-quick-item-status,
+.tag-quick-item.is-focused .tag-quick-item-status,
+.tag-quick-item.is-active-on-card .tag-quick-item-status {
+  color: #F2F2F4;
 }
 
 /* Empty state in dropdown */
