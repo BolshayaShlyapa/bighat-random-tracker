@@ -2299,7 +2299,7 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
 }
 
 .boss-spawn-souls {
-  margin-left: auto;
+  margin-left: 8px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -3965,10 +3965,10 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
   grid-template-rows: 26px 22px 22px;
   row-gap: 6px;
   align-items: center;
-  justify-items: center;
+  justify-items: end;
   width: 52px;
   min-width: 52px;
-  margin-right: 14px;
+  margin-right: 10px;
   flex-shrink: 0;
 }
 
@@ -4064,6 +4064,7 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
 
 /* Compact resistance matrix variant inside Boss Picker Modal */
 .boss-select-card .resists-matrix-modes {
+  justify-items: center;
   width: 22px;
   min-width: 22px;
   margin-right: 8px;

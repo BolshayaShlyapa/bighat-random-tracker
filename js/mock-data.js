@@ -260,11 +260,11 @@ export function renderResistancesHtml(resistances) {
           </svg>
         </span>
         <span class="combat-mode-icon mode-ranged" title="Дальний бой">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="9"></circle>
-            <circle cx="12" cy="12" r="3"></circle>
-            <line x1="12" y1="3" x2="12" y2="6"></line>
-            <line x1="12" y1="18" x2="12" y2="21"></line>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3.5c-1.1.4-1.5 1.3-1 2.2 2.4 1.8 4 4 4 6.3s-1.6 4.5-4 6.3c-.5.9-.1 1.8 1 2.2"></path>
+            <polyline points="11 5.5 5 12 11 18.5"></polyline>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <polyline points="17.5 8.5 21 12 17.5 15.5"></polyline>
           </svg>
         </span>
       </div>
