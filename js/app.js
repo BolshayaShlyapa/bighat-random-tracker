@@ -4482,13 +4482,22 @@ class App {
     return cardEl;
   }
 
-  _highlightCodexTarget(cardId, entryLine, isNpcGiftBtn = false) {
+  _clearCodexSpotlight() {
     if (Array.isArray(this._codexHighlightTimers)) {
       this._codexHighlightTimers.forEach(t => clearTimeout(t));
       this._codexHighlightTimers = [];
     }
+    if (this._codexDismissHandler) {
+      document.removeEventListener('pointerdown', this._codexDismissHandler, true);
+      this._codexDismissHandler = null;
+    }
     document.querySelectorAll('.is-codex-card-highlighted').forEach(el => el.classList.remove('is-codex-card-highlighted'));
     document.querySelectorAll('.is-codex-tile-highlighted').forEach(el => el.classList.remove('is-codex-tile-highlighted'));
+    document.querySelectorAll('.has-codex-spotlight').forEach(el => el.classList.remove('has-codex-spotlight'));
+  }
+
+  _highlightCodexTarget(cardId, entryLine, { isNpcGiftBtn = false, itemName = '', rawDescription = '', tab = null } = {}) {
+    this._clearCodexSpotlight();
 
     const applyHighlight = () => {
       const escapedCardId = typeof CSS !== 'undefined' && typeof CSS.escape === 'function'
@@ -4497,30 +4506,62 @@ class App {
       const cardEl = document.querySelector(`.tracker-card[data-card-id="${escapedCardId}"]`);
       if (!cardEl) return;
 
-      cardEl.scrollIntoView({ behavior: 'instant', block: 'center' });
-      cardEl.classList.add('is-codex-card-highlighted');
-
       let targetHighlightEl = null;
       if (isNpcGiftBtn) {
         targetHighlightEl = cardEl.querySelector('.btn-gift-info');
-      } else if (entryLine != null) {
-        targetHighlightEl = cardEl.querySelector(`.rz-tile[data-block-id="rz_${entryLine}"]`);
+      } else {
+        if (entryLine != null) {
+          targetHighlightEl = cardEl.querySelector(`.rz-tile[data-block-id="rz_${entryLine}"]`);
+        }
+        if (!targetHighlightEl && itemName) {
+          const targetName = String(itemName).trim().toLowerCase();
+          const targetDesc = String(rawDescription || '').trim().toLowerCase();
+          const targetTab = tab || this.currentTab;
+          const cardObj = storage.data?.[targetTab]?.find(c => c.id === cardId);
+          const tiles = Array.from(cardEl.querySelectorAll('.rz-tile'));
+          let fallbackByName = null;
+          for (const tileEl of tiles) {
+            const se = cardObj?.shopItems?.[Number(tileEl.dataset.index)]?.shopEntry;
+            if (!se || String(se.name || '').trim().toLowerCase() !== targetName) continue;
+            if (!fallbackByName) fallbackByName = tileEl;
+            if (!targetDesc || String(se.description || '').trim().toLowerCase() === targetDesc) {
+              targetHighlightEl = tileEl;
+              break;
+            }
+          }
+          if (!targetHighlightEl) targetHighlightEl = fallbackByName;
+        }
       }
 
       if (targetHighlightEl) {
+        targetHighlightEl.scrollIntoView({ behavior: 'instant', block: 'center', inline: 'nearest' });
         targetHighlightEl.classList.add('is-codex-tile-highlighted');
-        setTimeout(() => {
-          targetHighlightEl.scrollIntoView({ behavior: 'instant', block: 'center', inline: 'nearest' });
-        }, 40);
-      }
 
-      this._codexHighlightTimers.push(setTimeout(() => {
-        cardEl.classList.remove('is-codex-card-highlighted');
-      }, 3600));
-      if (targetHighlightEl) {
+        const shopList = targetHighlightEl.closest('.rz-shop-list');
+        if (shopList) shopList.classList.add('has-codex-spotlight');
+
+        setTimeout(() => {
+          if (document.body.contains(targetHighlightEl)) {
+            targetHighlightEl.scrollIntoView({ behavior: 'instant', block: 'center', inline: 'nearest' });
+          }
+        }, 40);
+
         this._codexHighlightTimers.push(setTimeout(() => {
-          targetHighlightEl.classList.remove('is-codex-tile-highlighted');
-        }, 4800));
+          this._clearCodexSpotlight();
+        }, 5500));
+
+        this._codexHighlightTimers.push(setTimeout(() => {
+          this._codexDismissHandler = () => {
+            this._clearCodexSpotlight();
+          };
+          document.addEventListener('pointerdown', this._codexDismissHandler, true);
+        }, 200));
+      } else {
+        cardEl.scrollIntoView({ behavior: 'instant', block: 'center' });
+        cardEl.classList.add('is-codex-card-highlighted');
+        this._codexHighlightTimers.push(setTimeout(() => {
+          this._clearCodexSpotlight();
+        }, 3600));
       }
     };
 
@@ -4529,7 +4570,7 @@ class App {
 
   /**
    * Navigates directly from Global Item Search to the matching merchant, location, or boss card
-   * and visually highlights both the card and exact item tile.
+   * and spotlights the exact item tile (or boss/NPC card when there is no shop tile).
    */
   async jumpToCodexSource(source) {
     if (!source || !source.cardId) return;
@@ -4554,7 +4595,10 @@ class App {
       }
       this.setActiveTab('merchants');
       this.renderCurrentTab();
-      this._highlightCodexTarget(card.id, source.entryLine, false);
+      this._highlightCodexTarget(card.id, source.entryLine, {
+        itemName: source.itemName || '',
+        tab: 'merchants'
+      });
       return;
     }
 
@@ -4574,7 +4618,11 @@ class App {
       }
       this.setActiveTab('locations');
       this.renderCurrentTab();
-      this._highlightCodexTarget(card.id, source.entryLine, false);
+      this._highlightCodexTarget(card.id, source.entryLine, {
+        itemName: source.itemName || '',
+        rawDescription: source.rawDescription || '',
+        tab: 'locations'
+      });
       return;
     }
 
@@ -4585,7 +4633,7 @@ class App {
       this.tabCategoryFilters.merchants = null;
       this.setActiveTab('merchants');
       this.renderCurrentTab();
-      this._highlightCodexTarget(card.id, null, true);
+      this._highlightCodexTarget(card.id, null, { isNpcGiftBtn: true, tab: 'merchants' });
       return;
     }
 
@@ -4595,7 +4643,7 @@ class App {
       this.tabFilters.bosses = 'all';
       this.setActiveTab('bosses');
       this.renderCurrentTab();
-      this._highlightCodexTarget(card.id, null, false);
+      this._highlightCodexTarget(card.id, null, { tab: 'bosses' });
     }
   }
 

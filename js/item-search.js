@@ -343,6 +343,7 @@ export function buildGlobalItemIndex(snapshot, storageData) {
         cardName: card?.name || merchantEng,
         cardLocation: card?.location || '',
         avatar: card?.avatar || '',
+        itemName: String(entry.name || '').trim(),
         entryLine: entry.line ?? null,
         quantity: entry.quantity ?? 1,
         price: entry.price ?? null,
@@ -359,7 +360,9 @@ export function buildGlobalItemIndex(snapshot, storageData) {
   }
 
   // 2. Index all world pickups, boss drops, NPC gifts, covenants, and events
-  for (const entry of snapshot.locations || []) {
+  const locEntries = Array.isArray(snapshot.locations) ? snapshot.locations : [];
+  for (let idx = 0; idx < locEntries.length; idx++) {
+    const entry = locEntries[idx];
     if (!entry || !entry.name) continue;
     const rawLoc = String(entry.location || '').trim();
     const rawDesc = String(entry.description || '').trim();
@@ -461,11 +464,12 @@ export function buildGlobalItemIndex(snapshot, storageData) {
       cardId,
       cardName: card?.name || translateLocationTag(root),
       avatar: card?.avatar || '',
+      itemName: String(entry.name || '').trim(),
       locationTagRu: translateLocationTag(rawLoc),
       descriptionRu: rawDesc ? translateLocationDescription(rawDesc) : 'Точное описание не указано в читшите',
       rawLocation: rawLoc,
       rawDescription: rawDesc,
-      entryLine: entry.line ?? null,
+      entryLine: entry.line ?? (100000 + idx),
       quantity: entry.quantity ?? 1,
       original: String(entry.original || '').trim(),
       purchased: Boolean(liveState?.purchased),
