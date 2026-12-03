@@ -17,7 +17,7 @@
 
   <!-- Stylesheets -->
   <link rel="stylesheet" href="./css/dark-souls-theme.css?v=13">
-  <link rel="stylesheet" href="./css/components.css?v=148">
+  <link rel="stylesheet" href="./css/components.css?v=149">
 
   <!-- Restore persisted UI scale and language immediately to prevent flash -->
   <script>
@@ -451,79 +451,178 @@
 
         <div class="settings-modal-body">
           <section class="rz-settings">
-            <h3 data-i18n="settings.rzHeading">Randomizer Integration</h3>
-            <div><span data-i18n="settings.sheetsLabel">Cheatsheets</span> <button id="rz-sheets" class="bighat-btn btn-xs" data-i18n="settings.chooseFolder">Choose folder…</button></div>
-            <output id="rz-sheets-path"></output>
-            <div><span data-i18n="settings.paramsLabel">Game Parameters</span> <button id="rz-params" class="bighat-btn btn-xs" data-i18n="settings.chooseFolder">Choose folder…</button></div>
-            <output id="rz-params-path"></output>
-            <strong data-i18n="settings.latestGen">Latest detected generation</strong>
-            <output id="rz-latest"></output><output id="rz-status" aria-live="polite"></output>
-            <div class="rz-seeds-row">
-              <label class="rz-seed-field" for="seed-items">
-                <span class="rz-seed-label" data-i18n="settings.seedItems">Item seed</span>
-                <input type="text" id="seed-items" class="seed-input" placeholder="Seed…" data-i18n-placeholder="settings.seedPlaceholder" maxlength="15" inputmode="numeric" autocomplete="off">
-              </label>
-              <label class="rz-seed-field" for="seed-enemies">
-                <span class="rz-seed-label" data-i18n="settings.seedEnemies">Enemy seed</span>
-                <input type="text" id="seed-enemies" class="seed-input" placeholder="Seed…" data-i18n-placeholder="settings.seedPlaceholder" maxlength="15" inputmode="numeric" autocomplete="off">
-              </label>
+            <!-- Card 1: Randomizer Connection & Seeds -->
+            <div class="settings-card settings-card-rz">
+              <div class="settings-card-header">
+                <div class="settings-card-title-group">
+                  <svg class="settings-card-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 2v4"></path>
+                    <path d="m16.2 7.8 2.9-2.9"></path>
+                    <path d="M18 12h4"></path>
+                    <path d="m16.2 16.2 2.9 2.9"></path>
+                    <path d="M12 18v4"></path>
+                    <path d="m4.9 19.1 2.9-2.9"></path>
+                    <path d="M2 12h4"></path>
+                    <path d="m4.9 4.9 2.9 2.9"></path>
+                  </svg>
+                  <h4 class="settings-card-title" data-i18n="settings.sectionRandomizer">Randomizer</h4>
+                </div>
+                <span id="rz-connection-badge" class="settings-status-pill" data-state="empty" data-i18n="settings.statusSetup">Setup required</span>
+              </div>
+
+              <div class="settings-folder-list">
+                <div class="settings-folder-row">
+                  <div class="settings-folder-meta">
+                    <span class="settings-row-title" data-i18n="settings.sheetsLabel">Cheatsheets</span>
+                    <output id="rz-sheets-path" class="settings-path-output"></output>
+                  </div>
+                  <button type="button" id="rz-sheets" class="bighat-btn btn-xs settings-folder-btn" data-i18n="settings.chooseFolder">Choose folder…</button>
+                </div>
+
+                <div class="settings-folder-row">
+                  <div class="settings-folder-meta">
+                    <span class="settings-row-title" data-i18n="settings.paramsLabel">Game Parameters</span>
+                    <output id="rz-params-path" class="settings-path-output"></output>
+                  </div>
+                  <button type="button" id="rz-params" class="bighat-btn btn-xs settings-folder-btn" data-i18n="settings.chooseFolder">Choose folder…</button>
+                </div>
+              </div>
+
+              <div class="settings-gen-panel">
+                <div class="settings-gen-meta">
+                  <span class="settings-sub-label" data-i18n="settings.latestGen">Latest detected generation</span>
+                  <output id="rz-latest" class="settings-latest-output"></output>
+                </div>
+                <output id="rz-status" class="settings-status-banner" aria-live="polite"></output>
+                <div class="rz-seeds-row">
+                  <label class="rz-seed-field" for="seed-items">
+                    <span class="rz-seed-label" data-i18n="settings.seedItems">Item seed</span>
+                    <input type="text" id="seed-items" class="seed-input" placeholder="Seed…" data-i18n-placeholder="settings.seedPlaceholder" maxlength="15" inputmode="numeric" autocomplete="off">
+                  </label>
+                  <label class="rz-seed-field" for="seed-enemies">
+                    <span class="rz-seed-label" data-i18n="settings.seedEnemies">Enemy seed</span>
+                    <input type="text" id="seed-enemies" class="seed-input" placeholder="Seed…" data-i18n-placeholder="settings.seedPlaceholder" maxlength="15" inputmode="numeric" autocomplete="off">
+                  </label>
+                </div>
+                <div class="rz-generation-actions">
+                  <button type="button" id="rz-start-generation" class="bighat-btn btn-xs btn-gold" data-i18n="settings.startGen">New Run with Generation</button>
+                  <button type="button" id="rz-import-current" class="bighat-btn btn-xs" data-i18n="settings.importCurrent">Import into Current Run</button>
+                </div>
+              </div>
             </div>
-            <div class="rz-generation-actions">
-              <button type="button" id="rz-start-generation" class="bighat-btn btn-xs btn-gold" data-i18n="settings.startGen">New Run with Generation</button>
-              <button type="button" id="rz-import-current" class="bighat-btn btn-xs" data-i18n="settings.importCurrent">Import into Current Run</button>
+
+            <!-- Card 2: Interface & Display Preferences -->
+            <div class="settings-card settings-card-display">
+              <div class="settings-card-header">
+                <div class="settings-card-title-group">
+                  <svg class="settings-card-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                    <line x1="8" y1="21" x2="16" y2="21"></line>
+                    <line x1="12" y1="17" x2="12" y2="21"></line>
+                  </svg>
+                  <h4 class="settings-card-title" data-i18n="settings.sectionInterface">Interface &amp; Display</h4>
+                </div>
+              </div>
+
+              <div class="settings-rows-list">
+                <div class="settings-pref-row">
+                  <div class="settings-pref-info">
+                    <label for="select-ui-lang" class="settings-row-title settings-lang-label">
+                      <svg class="settings-lang-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="2" y1="12" x2="22" y2="12"></line>
+                        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                      </svg>
+                      <span data-i18n="settings.language">Language</span>
+                    </label>
+                    <span class="settings-row-desc" data-i18n="settings.languageDesc">Interface and Dark Souls 2 entity names</span>
+                  </div>
+                  <div class="settings-pref-control">
+                    <select id="select-ui-lang" class="settings-select" aria-label="Application language" data-i18n-aria="settings.languageAria">
+                      <option value="en" selected>English</option>
+                      <option value="ru">Русский</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="settings-pref-row">
+                  <div class="settings-pref-info">
+                    <label for="select-ui-scale" class="settings-row-title" data-i18n="settings.uiScaleLabel">Interface scale</label>
+                    <div class="settings-scale-hint" id="settings-scale-reset-btn" data-i18n-html="settings.resetScaleHint">
+                      Reset scale: <span class="kbd-btn">Ctrl</span> <span class="kbd-plus">+</span> <span class="kbd-btn kbd-btn-zero">0</span>
+                    </div>
+                  </div>
+                  <div class="settings-pref-control">
+                    <select id="select-ui-scale" class="settings-select">
+                      <option value="1" selected data-i18n="settings.scaleDefault">100% (Default)</option>
+                      <option value="1.1">110%</option>
+                      <option value="1.2">120%</option>
+                      <option value="1.25">125%</option>
+                      <option value="1.35">135%</option>
+                      <option value="1.5">150%</option>
+                      <option value="1.75">175%</option>
+                      <option value="2">200%</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="settings-pref-row">
+                  <div class="settings-pref-info">
+                    <label for="rz-mode" class="settings-row-title" data-i18n="settings.displayMode">Inventory mode</label>
+                    <span class="settings-row-desc" data-i18n="settings.displayModeDesc">Hide or show full spoiler diagnostics</span>
+                  </div>
+                  <div class="settings-pref-control">
+                    <select id="rz-mode" class="settings-select">
+                      <option value="discovery">Discovery Mode</option>
+                      <option value="spoiler">Spoiler Mode</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="settings-pref-row">
+                  <div class="settings-pref-info">
+                    <label for="rz-scale" class="settings-row-title" data-i18n="settings.shopScale">Shop icon size</label>
+                    <span class="settings-row-desc" data-i18n="settings.shopScaleDesc">Tile size inside merchant grids</span>
+                  </div>
+                  <div class="settings-pref-control">
+                    <div class="rz-scale-row">
+                      <input id="rz-scale" type="range" min="48" max="100" step="2" value="64">
+                      <span id="rz-scale-value" class="rz-scale-val">64px</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
-            <label><span data-i18n="settings.displayMode">Inventory display</span> <select id="rz-mode" class="settings-select"><option value="discovery">Discovery Mode</option><option value="spoiler">Spoiler Mode</option></select></label>
-            <div class="rz-scale-row"><label for="rz-scale" data-i18n="settings.shopScale">Shop grid scale</label><input id="rz-scale" type="range" min="48" max="100" step="2" value="64"><span id="rz-scale-value" class="rz-scale-val">64px</span></div>
-            <details><summary data-i18n="settings.diagnostics">Diagnostics &amp; backups</summary>
-              <button id="rz-rescan" class="bighat-btn btn-xs" data-i18n="settings.rescan">Check folders</button>
-              <pre id="rz-stats"></pre><pre id="rz-report" hidden></pre>
-              <label><span data-i18n="settings.archives">Saved archives</span> <select id="rz-archives"></select></label>
-              <div><button id="rz-restore-archive" class="bighat-btn btn-xs btn-gold" disabled data-i18n="settings.restoreArchive">Restore Run</button>
-                <button id="rz-backup" class="bighat-btn btn-xs" data-i18n="settings.backupJson">Download Run JSON</button></div>
+
+            <!-- Card 3: Diagnostics & Archives -->
+            <details class="settings-details">
+              <summary class="settings-details-summary">
+                <span class="settings-details-title-group">
+                  <svg class="settings-card-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                  </svg>
+                  <span data-i18n="settings.diagnostics">Diagnostics &amp; backups</span>
+                </span>
+              </summary>
+              <div class="settings-details-body">
+                <div class="settings-details-toolbar">
+                  <button type="button" id="rz-rescan" class="bighat-btn btn-xs" data-i18n="settings.rescan">Check folders</button>
+                </div>
+                <pre id="rz-stats"></pre>
+                <pre id="rz-report" hidden></pre>
+                <div class="settings-archives-block">
+                  <label for="rz-archives" class="settings-sub-label" data-i18n="settings.archives">Saved archives</label>
+                  <div class="settings-archives-controls">
+                    <select id="rz-archives" class="settings-select settings-select-full"></select>
+                    <div class="settings-archives-actions">
+                      <button type="button" id="rz-restore-archive" class="bighat-btn btn-xs btn-gold" disabled data-i18n="settings.restoreArchive">Restore Run</button>
+                      <button type="button" id="rz-backup" class="bighat-btn btn-xs" data-i18n="settings.backupJson">Download Run JSON</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </details>
           </section>
-          <div class="settings-section">
-            <div class="settings-scale-card settings-lang-card">
-              <div class="settings-scale-row">
-                <label for="select-ui-lang" class="settings-scale-label settings-lang-label">
-                  <svg class="settings-lang-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <line x1="2" y1="12" x2="22" y2="12"></line>
-                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
-                  </svg>
-                  <span data-i18n="settings.language">Language:</span>
-                </label>
-                <div class="settings-item-control">
-                  <select id="select-ui-lang" class="settings-select" aria-label="Application language" data-i18n-aria="settings.languageAria">
-                    <option value="en" selected>English</option>
-                    <option value="ru">Русский</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-            <div class="settings-scale-card">
-              <div class="settings-scale-row">
-                <label for="select-ui-scale" class="settings-scale-label" data-i18n="settings.uiScaleLabel">Interface zoom scale:</label>
-                <div class="settings-item-control">
-                  <select id="select-ui-scale" class="settings-select">
-                    <option value="1" selected data-i18n="settings.scaleDefault">100% (Default)</option>
-                    <option value="1.1">110%</option>
-                    <option value="1.2">120%</option>
-                    <option value="1.25">125%</option>
-                    <option value="1.35">135%</option>
-                    <option value="1.5">150%</option>
-                    <option value="1.75">175%</option>
-                    <option value="2">200%</option>
-                  </select>
-                </div>
-              </div>
-              <div class="settings-scale-hint-row">
-                <div class="settings-scale-hint" id="settings-scale-reset-btn" data-i18n-html="settings.resetScaleHint">
-                  Reset scale: <span class="kbd-btn">Ctrl</span> <span class="kbd-plus">+</span> <span class="kbd-btn kbd-btn-zero">0</span>
-                </div>
-              </div>
-            </div>
-          </div>
         </div>
 
         <div class="modal-footer">
@@ -618,6 +717,6 @@
     <button class="bighat-btn" data-i18n="common.cancel">Cancel</button>
     <button type="button" class="bighat-btn btn-gold" id="rz-apply" data-i18n="common.apply">Apply</button></form></dialog>
   <dialog id="rz-busy" aria-label="Generation import" data-i18n-aria="rz.busyLabel" data-i18n="rz.busyText" oncancel="event.preventDefault()">Loading generation files…</dialog>
-  <script type="module" src="./js/app.js?v=93"></script>
+  <script type="module" src="./js/app.js?v=94"></script>
 </body>
 </html>

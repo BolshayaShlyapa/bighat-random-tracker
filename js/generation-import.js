@@ -8,6 +8,25 @@ const el=id=>document.getElementById(id);
 const paramNames=['ShopLineupParam.param','ItemParam.param'];
 const pathFor=kind=>localStorage.getItem('bighat_generation_'+kind);
 const getDirectoryLabel = kind => kind === 'sheets' ? t('settings.sheetsLabel') : t('settings.paramsLabel');
+
+function setGenerationStatus(message = '', tone = 'info') {
+  const statusEl = el('rz-status');
+  if (!statusEl) return;
+  const text = message ? String(message) : '';
+  statusEl.textContent = text;
+  if (text) statusEl.dataset.tone = tone;
+  else delete statusEl.dataset.tone;
+}
+
+function syncConnectionBadge(state) {
+  const badge = el('rz-connection-badge');
+  if (!badge) return;
+  badge.dataset.state = state;
+  if (state === 'ready') badge.textContent = t('settings.statusConnected');
+  else if (state === 'error') badge.textContent = t('settings.statusError');
+  else badge.textContent = t('settings.statusSetup');
+}
+
 function invoke(command,args) {
   if (!window.__TAURI__?.core) throw new Error(t('rz.desktopOnly'));
   return window.__TAURI__.core.invoke(command,args);
@@ -21,12 +40,18 @@ async function inspect(kind) {
     const missing=kind==='params' ? paramNames.filter(n=>!files.some(f=>f.name===n)) :
       ['items','enemies'].filter(prefix=>!files.some(f=>f.name.startsWith(prefix))).map(prefix=>prefix+'*.txt');
     if(missing.length) throw new Error(t('rz.missingFiles', { files: missing.join(', ') }));
-    if (status) status.textContent=root+' · '+t('rz.filesReady');
+    if (status) {
+      status.textContent=root+' · '+t('rz.filesReady');
+      status.dataset.state = 'ready';
+    }
     return files;
   } catch(err) {
     const localizedErr = localizeBackendError(err?.message || err);
     const message=(root ? root+' — ' : '')+localizedErr;
-    if (status) status.textContent=message;
+    if (status) {
+      status.textContent=message;
+      status.dataset.state = root ? 'error' : 'empty';
+    }
     throw new Error(message);
   }
 }
@@ -160,14 +185,30 @@ async function refreshPaths() {
       return header.match(/^#SEED[ \t]+(\d+)\s*$/m)?.[1] || t('rz.seedNotFound');
     }));
     if(current===revision) {
-      el('rz-latest').textContent=formatDateTime(time)+
-        ' · Item seed '+seeds[0]+' · Enemy seed '+seeds[1];
+      const latestEl = el('rz-latest');
+      if (latestEl) {
+        latestEl.textContent=formatDateTime(time)+
+          ' · Item seed '+seeds[0]+' · Enemy seed '+seeds[1];
+        latestEl.dataset.state = 'ready';
+      }
+      syncConnectionBadge('ready');
       updateGenerationStatusBadge(time);
     }
   } catch(err) {
     if(current===revision) {
       lastDiscoveredTime = null;
-      el('rz-latest').textContent=localizeBackendError(err?.message || err);
+      const latestEl = el('rz-latest');
+      const hasBothFolders = Boolean(pathFor('sheets') && pathFor('params'));
+      if (latestEl) {
+        if (!hasBothFolders) {
+          latestEl.textContent = t('rz.latestSetupHint');
+          latestEl.dataset.state = 'empty';
+        } else {
+          latestEl.textContent = localizeBackendError(err?.message || err);
+          latestEl.dataset.state = 'error';
+        }
+      }
+      syncConnectionBadge(hasBothFolders ? 'error' : 'empty');
       updateGenerationStatusBadge();
     }
   }
@@ -193,7 +234,7 @@ async function loadGenerationSnapshot() {
   try {
     snapshot=await readImport({file:files[0],shop:files[1],item:files[2],enemy:files[3],time:before.time,
       history:history.map(h=>h.hashes).filter(Array.isArray)});
-  } catch(err) {throw new Error(before.sources.map(s=>s.name).join(' + ')+' — '+err.message);}
+  } catch(err) {throw err;}
   const after=await discover();
   if(JSON.stringify(before)!==JSON.stringify(after)) throw new Error(t('rz.filesChangedMidRead'));
   snapshot.shops=Object.groupBy(snapshot.entries,e=>e.merchant);
@@ -215,7 +256,7 @@ async function loadGenerationSnapshot() {
 export async function attachGenerationToCurrentRun() {
   const {snapshot}=await loadGenerationSnapshot();
   await storage.attachRandomizer(snapshot);
-  el('rz-status').textContent=t('rz.importedToCurrent');
+  setGenerationStatus(t('rz.importedToCurrent'), 'success');
   clearGenerationOutdated();
   return snapshot;
 }
@@ -262,7 +303,7 @@ export async function startGeneration({ archive = false } = {}) {
 
 export function showGenerationError(error) {
   el('settings-modal').classList.remove('modal-hidden');
-  el('rz-status').textContent=localizeBackendError(error?.message || error);
+  setGenerationStatus(localizeBackendError(error?.message || error), 'error');
   void refreshPaths();
   void archives();
 }
@@ -283,13 +324,13 @@ export function bindGenerationSettings() {
       const root=await invoke('choose_generation_directory');
       if(root) {
         localStorage.setItem('bighat_generation_'+kind,root);
-        el('rz-status').textContent='';
+        setGenerationStatus('');
         await refreshPaths();
       }
     } catch(err) {showGenerationError(err);}
   };
   el('rz-rescan').onclick=refreshPaths;
-  el('btn-settings').addEventListener('click',()=>{void refreshPaths();void archives();});
+  el('btn-settings').addEventListener('click',()=>{setGenerationStatus('');void refreshPaths();void archives();});
   const startGenBtn=el('rz-start-generation');
   if (startGenBtn) startGenBtn.onclick=async()=>{
     if (startGenBtn.disabled) return;
@@ -298,7 +339,7 @@ export function bindGenerationSettings() {
     busy?.showModal();
     try {
       await startGeneration({ archive: true });
-      el('rz-status').textContent='';
+      setGenerationStatus('');
       el('settings-modal').classList.add('modal-hidden');
       window.dispatchEvent(new CustomEvent('bighat:generation-started'));
     } catch(err) {
@@ -340,7 +381,7 @@ export function bindGenerationSettings() {
     })) return;
     const res = await storage.loadRun(backup);
     if (res.success) {
-      el('rz-status').textContent = t('rz.restoreSuccess');
+      setGenerationStatus(t('rz.restoreSuccess'), 'success');
       el('settings-modal').classList.add('modal-hidden');
     } else {
       showGenerationError(res.error || t('rz.restoreFailed'));

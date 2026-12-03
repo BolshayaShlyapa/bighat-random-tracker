@@ -28,7 +28,7 @@ self.onmessage = async ({data}) => {
     const fingerprints=[control,...history];
     const prior = fingerprints.find(h=>h[0]===hashes[0]);
     const known = prior && prior[1]===hashes[1] && prior[2]===hashes[2];
-    if (prior && !known) throw new Error(ru ? 'Для этого items-файла ранее зафиксированы другие хеши PARAM' : 'Different PARAM hashes were previously recorded for this items file');
+    if (prior && !known) throw new Error(ru ? 'Файлы PARAM не совпадают с этим cheatsheet. Сгенерируйте новый забег или проверьте папку «Параметры игры».' : 'PARAM files do not match this cheatsheet. Generate a new seed or verify the Game Parameters folder.');
     const nearGeneration=f=>Math.abs(f.lastModified-time)<=5*60*1000;
     const coherentTimes=[file,enemy,shop].every(nearGeneration);
     const sheet = new TextDecoder().decode(buffers[0]);
