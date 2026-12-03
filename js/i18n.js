@@ -69,7 +69,7 @@ export function formatDateTime(value) {
 
 const DICT = {
   en: {
-    'app.title': 'BigHat RANDOM TRACKER - Dark Souls 2: SotFS Randomizer',
+    'app.title': "BigHat's RandomTracker",
     'app.metaDesc': 'Desktop tracker for Dark Souls 2: Scholar of the First Sin Randomizer — track merchants, boss arenas, locations, and search all randomized items.',
     'nav.globalAria': 'Global navigation',
     'nav.sectionsAria': 'Tracker sections',
@@ -511,7 +511,7 @@ const DICT = {
     'storage.tabDefault': 'Tab {n}'
   },
   ru: {
-    'app.title': 'BigHat RANDOM TRACKER - Dark Souls 2: SotFS Randomizer',
+    'app.title': "BigHat's RandomTracker",
     'app.metaDesc': 'Десктопный трекер товаров торговцев, наград боссов и локаций для Dark Souls 2 Scholar of the First Sin Randomizer со скриншотами через Ctrl+V и тегами.',
     'nav.globalAria': 'Глобальная навигация',
     'nav.sectionsAria': 'Разделы трекера',

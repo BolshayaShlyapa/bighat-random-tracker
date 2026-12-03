@@ -49,8 +49,102 @@ fn set_window_min_size(window: tauri::WebviewWindow, width: f64, height: f64) {
     }
 }
 
+#[inline]
+const fn colorref(r: u8, g: u8, b: u8) -> u32 {
+    (r as u32) | ((g as u32) << 8) | ((b as u32) << 16)
+}
+
+#[cfg(windows)]
+fn apply_windows_titlebar_theme(window: &tauri::WebviewWindow) {
+    use std::ffi::c_void;
+    use std::mem::size_of;
+    use windows::Win32::Foundation::HWND;
+    use windows::Win32::Graphics::Dwm::{
+        DwmSetWindowAttribute, DWMWINDOWATTRIBUTE, DWMWA_BORDER_COLOR, DWMWA_CAPTION_COLOR,
+        DWMWA_TEXT_COLOR, DWMWA_USE_IMMERSIVE_DARK_MODE,
+    };
+    use windows::Win32::UI::Controls::{
+        SetWindowThemeAttribute, WTA_NONCLIENT, WTA_OPTIONS, WTNCA_NODRAWCAPTION, WTNCA_NODRAWICON,
+        WTNCA_NOSYSMENU,
+    };
+    use windows::Win32::UI::WindowsAndMessaging::{
+        SetWindowPos, SWP_FRAMECHANGED, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER,
+    };
+
+    let Ok(raw_hwnd) = window.hwnd() else {
+        return;
+    };
+    let hwnd = HWND(raw_hwnd.0 as _);
+
+    let dark_mode: i32 = 1;
+    let caption_color: u32 = colorref(0x11, 0x11, 0x11);
+    let border_color: u32 = colorref(0x2A, 0x2A, 0x29);
+    let wta_flags: u32 = WTNCA_NODRAWCAPTION | WTNCA_NODRAWICON | WTNCA_NOSYSMENU;
+    let wta = WTA_OPTIONS {
+        dwFlags: wta_flags,
+        dwMask: wta_flags,
+    };
+
+    unsafe {
+        if DwmSetWindowAttribute(
+            hwnd,
+            DWMWA_USE_IMMERSIVE_DARK_MODE,
+            (&dark_mode as *const i32).cast::<c_void>(),
+            size_of::<i32>() as u32,
+        )
+        .is_err()
+        {
+            // Fallback attribute ID (19) for Windows 10 1809–1909 builds
+            let _ = DwmSetWindowAttribute(
+                hwnd,
+                DWMWINDOWATTRIBUTE(19),
+                (&dark_mode as *const i32).cast::<c_void>(),
+                size_of::<i32>() as u32,
+            );
+        }
+
+        let _ = DwmSetWindowAttribute(
+            hwnd,
+            DWMWA_CAPTION_COLOR,
+            (&caption_color as *const u32).cast::<c_void>(),
+            size_of::<u32>() as u32,
+        );
+        let _ = DwmSetWindowAttribute(
+            hwnd,
+            DWMWA_TEXT_COLOR,
+            (&caption_color as *const u32).cast::<c_void>(),
+            size_of::<u32>() as u32,
+        );
+        let _ = DwmSetWindowAttribute(
+            hwnd,
+            DWMWA_BORDER_COLOR,
+            (&border_color as *const u32).cast::<c_void>(),
+            size_of::<u32>() as u32,
+        );
+        let _ = SetWindowThemeAttribute(
+            hwnd,
+            WTA_NONCLIENT,
+            (&wta as *const WTA_OPTIONS).cast::<c_void>(),
+            size_of::<WTA_OPTIONS>() as u32,
+        );
+        let _ = SetWindowPos(
+            hwnd,
+            None,
+            0,
+            0,
+            0,
+            0,
+            SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_FRAMECHANGED,
+        );
+    }
+}
+
+#[cfg(not(windows))]
+fn apply_windows_titlebar_theme(_window: &tauri::WebviewWindow) {}
+
 #[tauri::command]
 fn show_main_window(window: tauri::WebviewWindow) {
+    apply_windows_titlebar_theme(&window);
     let _ = window.show();
     let _ = window.set_focus();
 }
@@ -128,6 +222,7 @@ pub fn run() {
         .setup(|app| {
             // Enforce minimum desktop window dimensions and apply bundled app icon
             if let Some(window) = app.get_webview_window("main") {
+                apply_windows_titlebar_theme(&window);
                 let _ = window.set_min_size(Some(LogicalSize::new(1160.0, 640.0)));
                 if let Some(icon) = app.default_window_icon() {
                     let _ = window.set_icon(icon.clone());
@@ -155,7 +250,13 @@ pub fn run() {
 
 #[cfg(test)]
 mod tests {
-    use super::open_external_url;
+    use super::{colorref, open_external_url};
+
+    #[test]
+    fn encodes_win32_colorref_bgr() {
+        assert_eq!(colorref(0x11, 0x11, 0x11), 0x0011_1111);
+        assert_eq!(colorref(0xB8, 0xB5, 0xAE), 0x00AE_B5B8);
+    }
 
     #[test]
     fn rejects_invalid_external_urls() {

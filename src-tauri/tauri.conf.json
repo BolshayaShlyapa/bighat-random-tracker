@@ -13,7 +13,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "Dark Souls 2 Randomizer Tracker",
+        "title": "BigHat's RandomTracker",
         "width": 1360,
         "height": 840,
         "minWidth": 1160,
@@ -22,6 +22,7 @@
         "resizable": true,
         "fullscreen": false,
         "visible": false,
+        "theme": "Dark",
         "backgroundColor": "#0C0C0D"
       }
     ],
