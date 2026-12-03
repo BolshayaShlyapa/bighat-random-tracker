@@ -5988,9 +5988,9 @@ html.app-booting .main-content {
   width: 72px;
   height: 72px;
   border-radius: 16px;
-  background: rgba(216, 178, 110, 0.08);
-  border: 1px solid rgba(216, 178, 110, 0.25);
-  color: var(--gold-primary);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  color: #C8C8D0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -6002,8 +6002,8 @@ html.app-booting .main-content {
 }
 
 .codex-search-hero {
-  background: linear-gradient(180deg, rgba(28, 25, 20, 0.88) 0%, rgba(20, 20, 19, 0.96) 100%);
-  border: 1px solid var(--border-main);
+  background: #141416;
+  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: var(--radius-lg);
   padding: 18px 20px 20px;
   box-shadow: var(--shadow-card);
@@ -6024,13 +6024,13 @@ html.app-booting .main-content {
   font-family: var(--font-display);
   font-size: 18px;
   font-weight: 700;
-  color: var(--gold-light);
+  color: #F0F0F4;
   letter-spacing: 0.02em;
 }
 
 .codex-hero-sub {
   font-size: 12.5px;
-  color: var(--text-muted);
+  color: #8E8E98;
 }
 
 .codex-search-box {
@@ -6042,32 +6042,54 @@ html.app-booting .main-content {
 .codex-search-icon {
   position: absolute;
   left: 14px;
-  color: var(--gold-primary);
+  color: var(--text-dim);
   pointer-events: none;
   z-index: 2;
+  transition: color 0.16s ease, filter 0.16s ease;
+}
+
+.codex-search-box:focus-within .codex-search-icon {
+  color: #F5CE6E;
+  filter: drop-shadow(0 0 4px rgba(245, 206, 110, 0.58));
 }
 
 .codex-search-input {
   width: 100%;
   height: 44px;
   padding: 0 42px 0 42px;
-  background: var(--bg-input);
-  border: 1px solid var(--border-main);
-  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--bg-surface) 92%, #000 8%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
   color: var(--text-main);
+  caret-color: #E6B84C;
   font-family: var(--font-sans);
   font-size: 14.5px;
   outline: none;
-  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03), 0 1px 2px rgba(0, 0, 0, 0.25);
+  transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
 }
 
 .codex-search-input::placeholder {
   color: var(--text-dim);
 }
 
-.codex-search-input:focus {
-  border-color: var(--gold-border-bright);
-  box-shadow: 0 0 0 2px rgba(216, 178, 110, 0.18);
+.codex-search-input:hover {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: color-mix(in srgb, var(--bg-elevated) 88%, var(--bg-surface));
+}
+
+.codex-search-input:focus,
+.codex-search-input:focus-visible {
+  outline: none !important;
+  border-color: rgba(230, 184, 76, 0.88);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(230, 184, 76, 0.14) 0%, rgba(230, 184, 76, 0.03) 64%, transparent 100%),
+    #181611;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 224, 130, 0.26),
+    inset 0 0 10px rgba(230, 184, 76, 0.12),
+    0 0 12px rgba(230, 184, 76, 0.30),
+    0 0 4px rgba(230, 184, 76, 0.22);
 }
 
 .codex-search-clear {
@@ -6104,8 +6126,8 @@ html.app-booting .main-content {
   right: 0;
   max-height: 390px;
   overflow-y: auto;
-  background: #141413;
-  border: 1px solid var(--gold-border);
+  background: #141416;
+  border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-elevated);
   padding: 6px;
@@ -6128,7 +6150,7 @@ html.app-booting .main-content {
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--text-main);
+  color: #ECECF0;
   text-align: left;
   cursor: pointer;
   transition: background-color var(--transition-fast), border-color var(--transition-fast);
@@ -6136,18 +6158,18 @@ html.app-booting .main-content {
 
 .codex-suggestion-item.is-active,
 .codex-suggestion-item:hover {
-  background: #232018;
-  border-color: rgba(216, 178, 110, 0.35);
+  background: #202024;
+  border-color: rgba(255, 255, 255, 0.14);
 }
 
 .codex-suggestion-item.is-selected {
-  background: rgba(216, 178, 110, 0.12);
+  background: rgba(255, 255, 255, 0.08);
 }
 
 .codex-item-thumb {
   flex-shrink: 0;
   border-radius: 6px;
-  background: #0d0d0c;
+  background: #0d0d0f;
   border: 1px solid rgba(255, 255, 255, 0.08);
   display: flex;
   align-items: center;
@@ -6178,20 +6200,20 @@ html.app-booting .main-content {
 .codex-suggestion-name {
   font-size: 13.5px;
   font-weight: 600;
-  color: var(--text-main);
+  color: #ECECF0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .codex-fav-star {
-  color: #ffe48a;
+  color: #D8D8E2;
   margin-right: 5px;
 }
 
 .codex-match-mark {
-  background: rgba(230, 184, 76, 0.28);
-  color: #ffe694;
+  background: rgba(255, 255, 255, 0.16);
+  color: #FFFFFF;
   border-radius: 2px;
   padding: 0 1px;
 }
@@ -6209,50 +6231,50 @@ html.app-booting .main-content {
   padding: 1px 6px;
   border-radius: 4px;
   background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  color: var(--text-muted);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  color: #B8B8C2;
 }
 
 .codex-mini-badge.is-merchant {
-  color: #f5d47a;
-  background: rgba(230, 184, 76, 0.12);
-  border-color: rgba(230, 184, 76, 0.28);
+  color: #DCDCE4;
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.14);
 }
 
 .codex-mini-badge.is-location {
-  color: #96c7dc;
-  background: rgba(118, 162, 181, 0.13);
-  border-color: rgba(118, 162, 181, 0.28);
+  color: #A6C2D1;
+  background: rgba(118, 162, 181, 0.10);
+  border-color: rgba(118, 162, 181, 0.22);
 }
 
 .codex-mini-badge.is-boss {
-  color: #e3958d;
-  background: rgba(201, 120, 112, 0.13);
-  border-color: rgba(201, 120, 112, 0.28);
+  color: #D1A6A2;
+  background: rgba(201, 120, 112, 0.10);
+  border-color: rgba(201, 120, 112, 0.22);
 }
 
 .codex-mini-badge.is-other {
-  color: #b5cdb9;
-  background: rgba(131, 168, 139, 0.12);
-  border-color: rgba(131, 168, 139, 0.26);
+  color: #A8BDB0;
+  background: rgba(131, 168, 139, 0.09);
+  border-color: rgba(131, 168, 139, 0.20);
 }
 
 .codex-suggestion-qty {
   flex-shrink: 0;
   font-size: 12px;
   font-weight: 600;
-  color: var(--gold-light);
+  color: #D4D4DC;
   padding: 2px 7px;
   border-radius: 4px;
-  background: rgba(216, 178, 110, 0.1);
-  border: 1px solid rgba(216, 178, 110, 0.22);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.10);
 }
 
 .codex-suggestion-empty,
 .codex-suggestion-more {
   padding: 10px 12px;
   font-size: 12.5px;
-  color: var(--text-dim);
+  color: #8E8E98;
   text-align: center;
 }
 
@@ -6274,12 +6296,12 @@ html.app-booting .main-content {
 .codex-shelf-title {
   font-size: 14px;
   font-weight: 600;
-  color: var(--text-gold);
+  color: #E4E4EA;
 }
 
 .codex-shelf-hint {
   font-size: 12px;
-  color: var(--text-dim);
+  color: #8E8E98;
 }
 
 .codex-quick-grid {
@@ -6293,18 +6315,18 @@ html.app-booting .main-content {
   align-items: center;
   gap: 11px;
   padding: 9px 12px;
-  background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
+  background: #141416;
+  border: 1px solid rgba(255, 255, 255, 0.07);
   border-radius: var(--radius-md);
-  color: var(--text-main);
+  color: #ECECF0;
   text-align: left;
   cursor: pointer;
   transition: border-color var(--transition-fast), background-color var(--transition-fast), transform var(--transition-fast);
 }
 
 .codex-quick-chip:hover {
-  background: var(--bg-elevated);
-  border-color: var(--gold-border);
+  background: #1C1C20;
+  border-color: rgba(255, 255, 255, 0.18);
   transform: translateY(-1px);
 }
 
@@ -6316,7 +6338,7 @@ html.app-booting .main-content {
 .codex-quick-name {
   font-size: 13px;
   font-weight: 600;
-  color: var(--text-main);
+  color: #ECECF0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -6324,7 +6346,7 @@ html.app-booting .main-content {
 
 .codex-quick-hint {
   font-size: 11.5px;
-  color: var(--text-muted);
+  color: #8E8E98;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -6334,10 +6356,11 @@ html.app-booting .main-content {
   flex-shrink: 0;
   font-size: 11.5px;
   font-weight: 600;
-  color: var(--gold-primary);
+  color: #D4D4DC;
   padding: 2px 6px;
   border-radius: 4px;
-  background: rgba(216, 178, 110, 0.08);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.10);
 }
 
 /* Selected Item Results Panel */
@@ -6354,8 +6377,8 @@ html.app-booting .main-content {
   gap: 16px;
   flex-wrap: wrap;
   padding: 14px 18px;
-  background: var(--bg-card);
-  border: 1px solid var(--gold-border);
+  background: #141416;
+  border: 1px solid rgba(255, 255, 255, 0.11);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
 }
@@ -6385,20 +6408,20 @@ html.app-booting .main-content {
   font-family: var(--font-display);
   font-size: 19px;
   font-weight: 700;
-  color: var(--gold-bright);
+  color: #F5F5F8;
 }
 
 .codex-selected-total {
   font-size: 12.5px;
-  color: var(--text-muted);
+  color: #9A9AA4;
 }
 
 .codex-selected-tier {
   font-size: 11.5px;
   font-weight: 600;
-  color: #ffe694;
-  background: rgba(230, 184, 76, 0.14);
-  border: 1px solid rgba(230, 184, 76, 0.38);
+  color: #E4E4EC;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 4px;
   padding: 1px 7px;
 }
@@ -6414,7 +6437,7 @@ html.app-booting .main-content {
   align-items: center;
   gap: 8px;
   padding-bottom: 6px;
-  border-bottom: 1px solid var(--border-subtle);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 }
 
 .codex-group-title {
@@ -6422,15 +6445,15 @@ html.app-booting .main-content {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: var(--text-gold);
+  color: #C8C8D2;
 }
 
 .codex-group-count {
   font-size: 11.5px;
   font-weight: 600;
-  color: var(--text-muted);
-  background: var(--bg-elevated);
-  border: 1px solid var(--border-main);
+  color: #B8B8C2;
+  background: #1D1D21;
+  border: 1px solid rgba(255, 255, 255, 0.09);
   padding: 1px 7px;
   border-radius: 999px;
 }
@@ -6446,15 +6469,15 @@ html.app-booting .main-content {
   align-items: center;
   gap: 14px;
   padding: 12px 14px;
-  background: var(--bg-card);
-  border: 1px solid var(--border-main);
+  background: #141416;
+  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: var(--radius-md);
   transition: border-color var(--transition-fast), background-color var(--transition-fast);
 }
 
 .codex-source-card:hover {
-  border-color: var(--gold-border);
-  background: #1b1a18;
+  border-color: rgba(255, 255, 255, 0.18);
+  background: #1A1A1E;
 }
 
 .codex-source-card.is-collected {
@@ -6468,7 +6491,7 @@ html.app-booting .main-content {
   border-radius: var(--radius-sm);
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.1);
-  background: #101010;
+  background: #0e0e10;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -6506,25 +6529,25 @@ html.app-booting .main-content {
 .codex-source-title {
   font-size: 14.5px;
   font-weight: 600;
-  color: var(--text-main);
+  color: #ECECF0;
 }
 
 .codex-source-area {
   font-size: 12px;
-  color: var(--text-muted);
+  color: #9A9AA4;
   padding: 1px 7px;
   background: rgba(255, 255, 255, 0.04);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 4px;
 }
 
 .codex-source-qty {
   font-size: 12px;
   font-weight: 700;
-  color: var(--gold-light);
+  color: #D4D4DC;
   padding: 1px 7px;
-  background: rgba(216, 178, 110, 0.12);
-  border: 1px solid rgba(216, 178, 110, 0.28);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.10);
   border-radius: 4px;
 }
 
@@ -6537,14 +6560,14 @@ html.app-booting .main-content {
 
 .codex-status-pill.is-done {
   color: #a8cfb0;
-  background: rgba(131, 168, 139, 0.16);
-  border: 1px solid rgba(131, 168, 139, 0.34);
+  background: rgba(131, 168, 139, 0.14);
+  border: 1px solid rgba(131, 168, 139, 0.30);
 }
 
 .codex-status-pill.is-marked {
-  color: #ffe694;
-  background: rgba(230, 184, 76, 0.18);
-  border: 1px solid rgba(230, 184, 76, 0.42);
+  color: #DCDCE6;
+  background: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.22);
 }
 
 .codex-merchant-offer {
@@ -6553,48 +6576,48 @@ html.app-booting .main-content {
   align-items: center;
   gap: 8px;
   padding: 6px 9px;
-  background: rgba(12, 12, 11, 0.72);
-  border: 1px solid rgba(216, 178, 110, 0.22);
+  background: #0F0F11;
+  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: var(--radius-sm);
 }
 
 .codex-merchant-item-name {
   font-size: 12.5px;
   font-weight: 600;
-  color: var(--text-main);
+  color: #ECECF0;
 }
 
 .codex-price-pill {
   font-size: 12px;
   font-weight: 700;
-  color: #ffe48a;
-  background: rgba(216, 178, 110, 0.14);
-  border: 1px solid rgba(216, 178, 110, 0.32);
+  color: #ECECF2;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
   border-radius: 4px;
   padding: 1px 8px;
 }
 
 .codex-price-pill.is-trade {
-  color: #a6d5eb;
-  background: rgba(118, 162, 181, 0.14);
-  border-color: rgba(118, 162, 181, 0.34);
+  color: #B4D2E2;
+  background: rgba(118, 162, 181, 0.12);
+  border-color: rgba(118, 162, 181, 0.25);
 }
 
 .codex-cond-pill {
   font-size: 11.5px;
-  color: var(--text-muted);
+  color: #9A9AA4;
 }
 
 .codex-loc-tag {
   font-size: 12.5px;
   font-weight: 600;
-  color: var(--gold-primary);
+  color: #B4B4C0;
 }
 
 .codex-loc-desc {
   font-size: 13px;
   line-height: 1.42;
-  color: var(--text-main);
+  color: #ECECF0;
 }
 
 .codex-orig-strip {
@@ -6607,7 +6630,7 @@ html.app-booting .main-content {
 
 .codex-orig-label {
   font-size: 11.5px;
-  color: var(--text-dim);
+  color: #8E8E98;
 }
 
 .codex-orig-pill {
@@ -6617,9 +6640,9 @@ html.app-booting .main-content {
   padding: 2px 7px;
   border-radius: 4px;
   background: rgba(255, 255, 255, 0.04);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   font-size: 11.5px;
-  color: var(--text-muted);
+  color: #A4A4AE;
 }
 
 .codex-orig-icon {
@@ -6635,6 +6658,15 @@ html.app-booting .main-content {
 
 .codex-btn-jump {
   white-space: nowrap;
+  background: #222226;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  color: #EAEAF0;
+}
+
+.codex-btn-jump:hover {
+  background: #2C2C32;
+  border-color: rgba(255, 255, 255, 0.24);
+  color: #FFFFFF;
 }
 
 /* Jump-to-Source Highlight Pulses */

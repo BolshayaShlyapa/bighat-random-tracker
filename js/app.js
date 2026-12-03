@@ -3886,8 +3886,8 @@ class App {
             <p class="empty-state-desc">Чтобы искать точное расположение предметов по всем торговцам, локациям и боссам, импортируйте файлы генерации рандомайзера.</p>
             <div class="codex-empty-actions">
               ${hasFolders
-                ? '<button type="button" class="bighat-btn btn-gold" id="codex-btn-attach-gen">Импортировать в текущий забег</button>'
-                : '<button type="button" class="bighat-btn btn-gold" id="codex-btn-open-settings">Открыть настройки генерации</button>'
+                ? '<button type="button" class="bighat-btn btn-secondary" id="codex-btn-attach-gen">Импортировать в текущий забег</button>'
+                : '<button type="button" class="bighat-btn btn-secondary" id="codex-btn-open-settings">Открыть настройки генерации</button>'
               }
             </div>
           </div>
@@ -4457,7 +4457,7 @@ class App {
       actionWrap.className = 'codex-source-actions';
       const jumpBtn = document.createElement('button');
       jumpBtn.type = 'button';
-      jumpBtn.className = 'bighat-btn btn-gold btn-sm codex-btn-jump';
+      jumpBtn.className = 'bighat-btn btn-secondary btn-sm codex-btn-jump';
       jumpBtn.textContent = src.sourceType === 'merchant' || src.sourceType === 'npc'
         ? 'Показать у торговца →'
         : src.sourceType === 'location'
