@@ -1,5 +1,6 @@
 import { bundledIcons, iconBlob } from './bundled-icons.js';
 import { sortShopEntries } from './randomizer-data.js';
+import { drawSpriteOnPedestal, prepareIconSprite } from './shop-cards.js';
 import { getActiveTierlist, isTierlistFavorite } from './tierlists.js';
 import { t } from './i18n.js';
 
@@ -414,15 +415,7 @@ async function loadLocationSprite(id, hint, fallbackIds) {
       URL.revokeObjectURL(url);
     }
   }
-  if (!canvas.width || !canvas.height) return null;
-  const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
-  let left = canvas.width, top = canvas.height, right = -1, bottom = -1;
-  for (let y = 0; y < canvas.height; y++) for (let x = 0; x < canvas.width; x++) {
-    if (data[(y * canvas.width + x) * 4 + 3] < 5) continue;
-    left = Math.min(left, x); right = Math.max(right, x);
-    top = Math.min(top, y); bottom = Math.max(bottom, y);
-  }
-  return right < left ? null : { canvas, left, top, w: right - left + 1, h: bottom - top + 1 };
+  return prepareIconSprite(canvas);
 }
 
 /**
@@ -457,9 +450,7 @@ export async function drawLocationCard(entry, options = {}) {
   if (purchased) ctx.filter = 'grayscale(1) brightness(0.55)';
   ctx.drawImage(pedestal, 21, 83, 102, 46);
   if (icon) {
-    const scale = Math.min(100 / icon.w, 102 / icon.h);
-    const w = icon.w * scale, h = icon.h * scale;
-    ctx.drawImage(icon.canvas, icon.left, icon.top, icon.w, icon.h, (locTileWidth - w) / 2, 113 - h, w, h);
+    drawSpriteOnPedestal(ctx, icon, locTileWidth);
   } else {
     ctx.font = '40px Georgia';
     ctx.fillStyle = '#a9a192';

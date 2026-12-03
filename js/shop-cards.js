@@ -6,6 +6,11 @@ import {t} from './i18n.js';
 // Render at twice the normal display density so PNG export keeps text and sprites sharp.
 export const tileWidth = 144, tileHeight = 168;
 
+const DS2_ICON_FRAME_W = 82;
+const DS2_ICON_BASELINE_NORM_Y = 100 / 128; // 0.78125 universal DS2 saucer shadow baseline
+const DS2_ICON_BASELINE_Y = 115;            // lands squarely on pedestal surface (y=83..129)
+const DS2_CELL_CLIP = { x: 10, y: 8, w: 124, h: 122 };
+
 const icons = new Map();
 let textures, adaptedCellTile, adaptedCardBg;
 export function invalidateIcons() { icons.clear(); adaptedCellTile = null; adaptedCardBg = null; }
@@ -91,10 +96,53 @@ function getAdaptedCell(cell) {
   adaptedCellTile = tileC;
   return adaptedCellTile;
 }
+/**
+ * Extracts rendering metrics from a decoded icon canvas, keeping the raw uncropped
+ * 1:2 Dark Souls II frame intact while trimming only non-1:2 portraits/custom sprites.
+ */
+export function prepareIconSprite(canvas) {
+  if (!canvas.width || !canvas.height) return null;
+  if (canvas.height > canvas.width * 1.5) {
+    return { canvas, width: canvas.width, height: canvas.height };
+  }
+  const ctx = canvas.getContext('2d');
+  const {data} = ctx.getImageData(0,0,canvas.width,canvas.height);
+  let left=canvas.width, top=canvas.height, right=-1, bottom=-1;
+  for (let y=0; y<canvas.height; y++) for (let x=0; x<canvas.width; x++) {
+    if (data[(y*canvas.width+x)*4+3] < 5) continue;
+    left=Math.min(left,x); right=Math.max(right,x); top=Math.min(top,y); bottom=Math.max(bottom,y);
+  }
+  return right < left ? null : {canvas, width: canvas.width, height: canvas.height, left, top, w:right-left+1, h:bottom-top+1};
+}
+
+/**
+ * Draws a prepared DS2 item sprite onto the card pedestal, preserving native relative
+ * scale, saucer shadow baseline, and cell bounds clipping.
+ */
+export function drawSpriteOnPedestal(ctx, icon, destTileWidth) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(DS2_CELL_CLIP.x, DS2_CELL_CLIP.y, DS2_CELL_CLIP.w, DS2_CELL_CLIP.h);
+  ctx.clip();
+  const isDs2Frame = icon.height > icon.width * 1.5;
+  if (isDs2Frame) {
+    const destW = DS2_ICON_FRAME_W;
+    const destH = destW * (icon.height / icon.width);
+    const dx = (destTileWidth - destW) / 2;
+    const dy = DS2_ICON_BASELINE_Y - destH * DS2_ICON_BASELINE_NORM_Y;
+    ctx.drawImage(icon.canvas, 0, 0, icon.width, icon.height, dx, dy, destW, destH);
+  } else {
+    const scale = Math.min(92 / icon.w, 92 / icon.h);
+    const w = icon.w * scale;
+    const h = icon.h * scale;
+    ctx.drawImage(icon.canvas, icon.left, icon.top, icon.w, icon.h, (destTileWidth - w) / 2, 113 - h, w, h);
+  }
+  ctx.restore();
+}
+
 async function localIcon(id, hint, fallbackIds) {
   const file = await iconBlob(id, hint, fallbackIds);
   if (!file) return null;
-  // Exported sprites have category-dependent transparent margins. Anchor the visible pixels.
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d');
   try {
@@ -115,14 +163,7 @@ async function localIcon(id, hint, fallbackIds) {
       URL.revokeObjectURL(url);
     }
   }
-  if (!canvas.width || !canvas.height) return null;
-  const {data} = ctx.getImageData(0,0,canvas.width,canvas.height);
-  let left=canvas.width, top=canvas.height, right=-1, bottom=-1;
-  for (let y=0; y<canvas.height; y++) for (let x=0; x<canvas.width; x++) {
-    if (data[(y*canvas.width+x)*4+3] < 5) continue;
-    left=Math.min(left,x); right=Math.max(right,x); top=Math.min(top,y); bottom=Math.max(bottom,y);
-  }
-  return right < left ? null : {canvas,left,top,w:right-left+1,h:bottom-top+1};
+  return prepareIconSprite(canvas);
 }
 export async function drawCard(entry, options = {}) {
   textures ??= Promise.all(['item_card_bg','cell','pedestal','infinity_4'].map(n => load('./assets/randomizer/' + n + '.png')));
@@ -150,9 +191,7 @@ export async function drawCard(entry, options = {}) {
   if (purchased) ctx.filter = 'grayscale(1) brightness(0.55)';
   ctx.drawImage(pedestal,21,83,102,46);
   if (icon) {
-    const scale=Math.min(100/icon.w,102/icon.h);
-    const w=icon.w*scale,h=icon.h*scale;
-    ctx.drawImage(icon.canvas,icon.left,icon.top,icon.w,icon.h,(tileWidth-w)/2,113-h,w,h);
+    drawSpriteOnPedestal(ctx, icon, tileWidth);
   } else {
     ctx.font='40px Georgia'; ctx.fillStyle='#a9a192'; ctx.textAlign='center'; ctx.fillText('◇',72,83);
   }
