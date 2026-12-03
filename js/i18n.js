@@ -1092,20 +1092,20 @@ export const BOSS_EN = {
   dragonrider: { name: 'Dragonrider', location: "Heide's Tower of Flame" },
   lost_sinner: { name: 'The Lost Sinner', location: 'The Lost Bastille' },
   scorpioness_najka: { name: 'Scorpioness Najka', location: 'Shaded Woods' },
-  prowling_magus: { name: 'Prowling Magus & Congregation', location: 'Brightstone Cove Tseldora' },
-  freja: { name: "The Duke's Dear Freja", location: 'Brightstone Cove Tseldora' },
+  prowling_magus: { name: 'Prowling Magus', location: 'Brightstone Cove Tseldora' },
+  freja: { name: 'Freja', location: 'Brightstone Cove Tseldora' },
   skeleton_lords: { name: 'Skeleton Lords', location: "Huntsman's Copse" },
   covetous_demon: { name: 'Covetous Demon', location: 'Earthen Peak' },
-  mytha: { name: 'Mytha, the Baneful Queen', location: 'Earthen Peak' },
+  mytha: { name: 'Mytha', location: 'Earthen Peak' },
   old_iron_king: { name: 'Old Iron King', location: 'Iron Keep' },
   rotten: { name: 'The Rotten', location: 'Black Gulch' },
   twin_dragonriders: { name: 'Twin Dragonriders', location: 'Drangleic Castle' },
   looking_glass_knight: { name: 'Looking Glass Knight', location: 'Drangleic Castle' },
   demon_of_song: { name: 'Demon of Song', location: 'Shrine of Amana' },
-  velstadt: { name: 'Velstadt, the Royal Aegis', location: 'Undead Crypt' },
+  velstadt: { name: 'Velstadt', location: 'Undead Crypt' },
   guardian_dragon: { name: 'Guardian Dragon', location: 'Dragon Shrine' },
   giant_lord: { name: 'Giant Lord', location: 'Memory of Jeigh' },
-  throne_duo: { name: 'Throne Defender & Watcher', location: 'Throne of Want' },
+  throne_duo: { name: 'Defender & Watcher', location: 'Throne of Want' },
   nashandra: { name: 'Nashandra', location: 'Throne of Want' },
   pursuer: { name: 'The Pursuer', location: 'Forest of Fallen Giants' },
   old_dragonslayer: { name: 'Old Dragonslayer', location: "Heide's Tower of Flame" },
@@ -1119,16 +1119,42 @@ export const BOSS_EN = {
   ancient_dragon: { name: 'Ancient Dragon', location: 'Dragon Shrine' },
   darklurker: { name: 'Darklurker', location: 'Dark Chasm of Old' },
   vendrik: { name: 'Vendrick', location: 'Undead Crypt' },
-  aldia: { name: 'Aldia, Scholar of the First Sin', location: 'Throne of Want' },
-  gank_squad: { name: 'Afflicted Graverobber, Varg & Cerah', location: 'Cave of the Dead' },
-  elana: { name: 'Elana, the Squalid Queen', location: "Dragon's Sanctum" },
-  sinh: { name: 'Sinh, the Slumbering Dragon', location: "Dragon's Sanctum" },
+  aldia: { name: 'Aldia', location: 'Throne of Want' },
+  gank_squad: { name: 'Graverobber Trio', location: 'Cave of the Dead' },
+  elana: { name: 'Elana', location: "Dragon's Sanctum" },
+  sinh: { name: 'Sinh the Dragon', location: "Dragon's Sanctum" },
   fume_knight: { name: 'Fume Knight', location: 'Brume Tower' },
   sir_alonne: { name: 'Sir Alonne', location: 'Memory of the Old Iron King' },
   blue_smelter_demon: { name: 'Aged Smelter Demon', location: 'Iron Passage' },
-  aava: { name: "Aava, the King's Pet", location: 'Frozen Eleum Loyce' },
-  lud_and_zallen: { name: "Lud & Zallen, the King's Pets", location: 'Frigid Outskirts' },
+  aava: { name: 'Aava', location: 'Frozen Eleum Loyce' },
+  lud_and_zallen: { name: 'Lud & Zallen', location: 'Frigid Outskirts' },
   burnt_ivory_king: { name: 'Burnt Ivory King', location: 'The Old Chaos' }
+};
+
+export const BOSS_RU_SHORT = {
+  aldia: 'Алдия',
+  burnt_ivory_king: 'Король Слоновой Кости',
+  lud_and_zallen: 'Луд и Заллен',
+  sinh: 'Дракон Син',
+  gank_squad: 'Разорители гробниц',
+  throne_duo: 'Защитник и Смотритель',
+  velstadt: 'Вельстадт',
+  prowling_magus: 'Странствующий маг',
+  freja: 'Фрея',
+  mytha: 'Королева Мита',
+  royal_rat_authority: 'Командир крыс',
+  royal_rat_vanguard: 'Крысиная гвардия',
+  blue_smelter_demon: 'Синий Демон Плавильни',
+  elana: 'Королева Элана',
+  old_iron_king: 'Железный Король',
+  twin_dragonriders: 'Драконьи всадники',
+  aava: 'Аава'
+};
+
+export const CUSTOM_BOSS_NAME_RU = {
+  'Луд и Заллен, питомцы короля': 'Луд и Заллен',
+  'Луд, питомец короля': 'Луд',
+  'Заллен, питомец короля': 'Заллен'
 };
 
 export const CUSTOM_BOSS_NAME_EN = {
@@ -1137,9 +1163,9 @@ export const CUSTOM_BOSS_NAME_EN = {
   'Смотритель трона': 'Throne Watcher',
   'Страж Руин': 'Ruin Sentinel',
   'Горгулья с башни': 'Belfry Gargoyle',
-  'Луд и Заллен, питомцы короля': "Lud & Zallen, the King's Pets",
-  'Луд, питомец короля': "Lud, the King's Pet",
-  'Заллен, питомец короля': "Zallen, the King's Pet",
+  'Луд и Заллен, питомцы короля': 'Lud & Zallen',
+  'Луд, питомец короля': 'Lud',
+  'Заллен, питомец короля': 'Zallen',
   'Босспит не исследован': 'Boss arena unexplored'
 };
 
@@ -1276,6 +1302,9 @@ export function getBossDisplayName(bossObj) {
   if (!bossObj) return t('card.bosspitUnexplored');
   if (!isEn()) {
     if (bossObj.id === 'unknown') return 'Босспит не исследован';
+    if (bossObj.customName) return CUSTOM_BOSS_NAME_RU[bossObj.customName] || bossObj.customName;
+    if (bossObj.name && CUSTOM_BOSS_NAME_RU[bossObj.name]) return CUSTOM_BOSS_NAME_RU[bossObj.name];
+    if (bossObj.id && BOSS_RU_SHORT[bossObj.id]) return BOSS_RU_SHORT[bossObj.id];
     return bossObj.name || 'Босспит не исследован';
   }
   if (bossObj.id === 'unknown') return 'Boss arena unexplored';
@@ -1372,8 +1401,17 @@ export function getCardSearchHaystack(card, tab) {
 export function getBossSearchText(bossObj) {
   if (!bossObj) return '';
   const parts = [bossObj.name, bossObj.customName, bossObj.category];
+  if (bossObj.id && BOSS_RU_SHORT[bossObj.id]) {
+    parts.push(BOSS_RU_SHORT[bossObj.id]);
+  }
   if (bossObj.id && BOSS_EN[bossObj.id]) {
     parts.push(BOSS_EN[bossObj.id].name, BOSS_EN[bossObj.id].location);
+  }
+  if (bossObj.customName && CUSTOM_BOSS_NAME_RU[bossObj.customName]) {
+    parts.push(CUSTOM_BOSS_NAME_RU[bossObj.customName]);
+  }
+  if (bossObj.name && CUSTOM_BOSS_NAME_RU[bossObj.name]) {
+    parts.push(CUSTOM_BOSS_NAME_RU[bossObj.name]);
   }
   if (bossObj.customName && CUSTOM_BOSS_NAME_EN[bossObj.customName]) {
     parts.push(CUSTOM_BOSS_NAME_EN[bossObj.customName]);
