@@ -242,6 +242,14 @@ export function supportsLocationItems(card) {
   return Boolean(card && Object.hasOwn(LOCATION_ITEM_RULES, card.id));
 }
 
+export function resolveLocationCardIdForEntry(entry) {
+  if (!entry) return null;
+  for (const [cardId, rule] of Object.entries(LOCATION_ITEM_RULES)) {
+    if (matchesLocationRule(entry, rule)) return cardId;
+  }
+  return null;
+}
+
 function matchesLocationRule(entry, rule) {
   if (!entry || !rule) return false;
   const loc = String(entry.location || '').trim();

@@ -3,7 +3,7 @@
  * Dark Souls 2: Scholar of the First Sin Randomizer
  */
 import { storage } from './storage.js';
-import { startGeneration, checkGenerationFreshness, isGenerationOutdated, clearGenerationOutdated, hasConfiguredGenerationFolders, loadNewerGenerationIfAvailable } from './generation-import.js';
+import { startGeneration, checkGenerationFreshness, isGenerationOutdated, clearGenerationOutdated, hasConfiguredGenerationFolders, loadNewerGenerationIfAvailable, attachGenerationToCurrentRun, showGenerationError } from './generation-import.js';
 import {initIntegration, supportsShop, previewShop, supportsLocationItems, previewLocationItems, exploreBossArena, attachShopTiles, detachShopTiles, collectRenderedShopCanvases, shopTileCacheKey, itemDescription, syncThumbTierStar, drawTile} from './shop-integration.js';
 import { SHOP_CATEGORIES, getItemCategory } from './randomizer-data.js';
 import {drawCard} from './shop-cards.js';
@@ -17,6 +17,7 @@ import { stitchAssemblyBlocks, downloadStitchedAssembly } from './assembly-stitc
 import { hasNpcGiftInfo, getNpcGiftData } from './npc-gifts.js';
 import { hasBossDropInfo, getBossDropData, preloadDropIconLookup, getDropIconPathSync } from './boss-drops.js';
 import { translateLocationTag, translateLocationDescription } from './location-translations.js';
+import { buildGlobalItemIndex, searchGlobalItems, getQuickKeyItems, parseOriginalItemsList } from './item-search.js';
 
 const escapeHtml = (str) => String(str ?? '')
   .replace(/&/g, '&amp;')
@@ -28,6 +29,11 @@ class App {
   constructor() {
     this.currentTab = 'merchants';
     this.searchQuery = '';
+    this.itemSearchQuery = '';
+    this.selectedCodexItemKey = null;
+    this._codexActiveSuggestionIdx = -1;
+    this._codexLastGenHash = null;
+    this._codexHighlightTimers = [];
     this.shopCategoryFilter = null;
     this._lastEscapeAt = 0;
     this._suppressSearchFocusClick = false;
@@ -58,10 +64,10 @@ class App {
       this.updateStats();
     });
     subscribeTierlist(() => {
-      if (this.currentTab === 'bosses') this.renderCurrentTab();
+      if (this.currentTab === 'bosses' || this.currentTab === 'items') this.renderCurrentTab();
     });
     preloadDropIconLookup().then((loaded) => {
-      if (loaded && this.currentTab === 'bosses') {
+      if (loaded && (this.currentTab === 'bosses' || this.currentTab === 'items')) {
         this.renderCurrentTab();
       }
     }).catch(() => {});
@@ -86,8 +92,10 @@ class App {
     window.addEventListener('keydown', (e) => {
       if (e.key === '/' && document.activeElement.tagName !== 'INPUT') {
         e.preventDefault();
-        const searchInput = document.getElementById('search-input');
-        if (searchInput) searchInput.focus();
+        const targetInput = this.currentTab === 'items'
+          ? document.getElementById('item-codex-input')
+          : document.getElementById('search-input');
+        if (targetInput) targetInput.focus();
       }
     });
   }
@@ -248,10 +256,12 @@ class App {
       if (lowerKey === 'k' || code === 'KeyK') {
         e.preventDefault();
         e.stopPropagation();
-        const searchInput = document.getElementById('search-input');
-        if (searchInput) {
-          searchInput.focus();
-          searchInput.select();
+        const targetInput = this.currentTab === 'items'
+          ? document.getElementById('item-codex-input')
+          : document.getElementById('search-input');
+        if (targetInput) {
+          targetInput.focus();
+          targetInput.select();
         }
         return;
       }
@@ -466,6 +476,9 @@ class App {
       const hadActiveFilter = Object.values(this.tabFilters).some(v => v !== 'all') || Boolean(this.shopCategoryFilter);
       this.tabFilters = { merchants: 'all', bosses: 'all', locations: 'all' };
       this.shopCategoryFilter = null;
+      this.itemSearchQuery = '';
+      this.selectedCodexItemKey = null;
+      this._codexLastGenHash = null;
       this.updateTabFilterIndicators();
       const searchInput = document.getElementById('search-input');
       if (searchInput && searchInput.value) {
@@ -475,7 +488,7 @@ class App {
         this.renderCurrentTab();
       } else {
         this.syncSearchCategoryUi();
-        if (hadActiveFilter) {
+        if (hadActiveFilter || this.currentTab === 'items') {
           this.renderCurrentTab();
         }
       }
@@ -894,6 +907,8 @@ class App {
     const tabButtons = document.querySelectorAll('.tab-button');
     tabButtons.forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
     this.currentTab = tab;
+    const shellMain = document.querySelector('.app-shell-main');
+    if (shellMain) shellMain.classList.toggle('is-items-tab', tab === 'items');
     this.syncSearchCategoryUi();
     pasteHandler.clearActiveTarget();
   }
@@ -1284,7 +1299,8 @@ class App {
 
   bindTabFilterMenu() {
     const menu = document.getElementById('tab-filter-menu');
-    const tabButtons = document.querySelectorAll('.tab-button[data-tab]');
+    const tabButtons = Array.from(document.querySelectorAll('.tab-button[data-tab]'))
+      .filter(btn => btn.dataset.tab !== 'items');
     const filterBadge = document.getElementById('toolbar-filter-badge');
 
     if (filterBadge) {
@@ -1338,7 +1354,7 @@ class App {
 
     const openForButton = (btn) => {
       const targetTab = btn.dataset.tab;
-      if (!targetTab) return;
+      if (!targetTab || targetTab === 'items') return;
 
       closeMenu();
 
@@ -1652,21 +1668,32 @@ class App {
     const container = document.getElementById('main-content-container');
     if (!container) return;
 
-    const list = storage.data[this.currentTab] || [];
-    const normSearch = (s) => String(s || '').toLowerCase().replace(/ё/g, 'е');
-    const rawQuery = normSearch((this.searchQuery || '').trim());
-    const activeFilter = this.tabFilters[this.currentTab] || 'all';
-    const activeShopCategory = this.currentTab === 'merchants' ? this.shopCategoryFilter : null;
+    const shellMain = document.querySelector('.app-shell-main');
+    if (shellMain) shellMain.classList.toggle('is-items-tab', this.currentTab === 'items');
+
     this.updateTabFilterIndicators();
     this.syncSearchCategoryUi();
 
     const TAB_TITLES = {
       merchants: 'Торговцы',
       bosses: 'Боссы',
-      locations: 'Локации'
+      locations: 'Локации',
+      items: 'Поиск предметов'
     };
     const titleEl = document.getElementById('toolbar-section-title');
     if (titleEl) titleEl.textContent = TAB_TITLES[this.currentTab] || 'Трекер';
+
+    if (this.currentTab === 'items') {
+      detachShopTiles();
+      this.renderItemSearchTab(container);
+      return;
+    }
+
+    const list = storage.data[this.currentTab] || [];
+    const normSearch = (s) => String(s || '').toLowerCase().replace(/ё/g, 'е');
+    const rawQuery = normSearch((this.searchQuery || '').trim());
+    const activeFilter = this.tabFilters[this.currentTab] || 'all';
+    const activeShopCategory = this.currentTab === 'merchants' ? this.shopCategoryFilter : null;
 
     // Filter items
     const filtered = list.filter(card => {
@@ -3793,6 +3820,734 @@ class App {
         storage.removeTag(tab, card.id, tagId);
       });
     });
+  }
+
+  /**
+   * Renders the 4th sidebar tab: Global Item Search (Codex) across the active randomizer generation.
+   */
+  renderItemSearchTab(container) {
+    const countEl = document.getElementById('toolbar-section-count');
+    const snapshot = storage.data.randomizer;
+
+    void preloadDropIconLookup();
+
+    if (!snapshot) {
+      if (countEl) countEl.textContent = 'Нет генерации';
+      const hasFolders = hasConfiguredGenerationFolders();
+      container.innerHTML = `
+        <div class="codex-workspace">
+          <div class="empty-state codex-empty-state">
+            <div class="codex-empty-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"></path>
+                <polyline points="10 2 10 10 13 7 16 10 16 2"></polyline>
+              </svg>
+            </div>
+            <h3 class="empty-state-title">Глобальный поиск предметов недоступен</h3>
+            <p class="empty-state-desc">Чтобы искать точное расположение предметов по всем торговцам, локациям и боссам, импортируйте файлы генерации рандомайзера.</p>
+            <div class="codex-empty-actions">
+              ${hasFolders
+                ? '<button type="button" class="bighat-btn btn-gold" id="codex-btn-attach-gen">Импортировать в текущий забег</button>'
+                : '<button type="button" class="bighat-btn btn-gold" id="codex-btn-open-settings">Открыть настройки генерации</button>'
+              }
+            </div>
+          </div>
+        </div>
+      `;
+      container.querySelector('#codex-btn-attach-gen')?.addEventListener('click', async () => {
+        const busy = document.getElementById('rz-busy');
+        busy?.showModal();
+        try {
+          await attachGenerationToCurrentRun();
+        } catch (err) {
+          showGenerationError(err);
+        } finally {
+          busy?.close();
+        }
+      });
+      container.querySelector('#codex-btn-open-settings')?.addEventListener('click', () => {
+        document.getElementById('btn-settings')?.click();
+      });
+      return;
+    }
+
+    const genHash = snapshot.hashes?.[0] || `${snapshot.itemSeed || ''}_${snapshot.enemySeed || ''}`;
+    if (this._codexLastGenHash !== null && this._codexLastGenHash !== genHash) {
+      this.selectedCodexItemKey = null;
+    }
+    this._codexLastGenHash = genHash;
+
+    const index = buildGlobalItemIndex(snapshot, storage.data);
+    if (countEl) {
+      countEl.textContent = `${index.items.length} предм.`;
+    }
+
+    container.innerHTML = '';
+    const workspace = document.createElement('div');
+    workspace.className = 'codex-workspace';
+
+    // 1. Search hero with DS2 icon autocomplete
+    const hero = document.createElement('div');
+    hero.className = 'codex-search-hero';
+    hero.innerHTML = `
+      <div class="codex-hero-head">
+        <div class="codex-hero-title">Где найти нужный предмет</div>
+        <div class="codex-hero-sub">Поиск по всем торговцам, локациям, боссам и NPC текущей генерации (${index.counts.totalItems} уник. предметов · ${index.counts.totalPlacements} мест)</div>
+      </div>
+      <div class="codex-search-box" id="codex-search-box">
+        <svg class="codex-search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="M20 20l-3.5-3.5"></path>
+        </svg>
+        <input type="text" id="item-codex-input" class="codex-search-input" autocomplete="off" spellcheck="false" placeholder="Введите название предмета (например: Fragrant Branch, Forgotten Key, ветвь, эстус...)" value="${escapeHtml(this.itemSearchQuery)}">
+        <button type="button" id="item-codex-clear" class="codex-search-clear${this.itemSearchQuery ? '' : ' is-hidden'}" title="Очистить" aria-label="Очистить поиск предметов">&times;</button>
+        <div class="codex-suggestions dropdown-hidden" id="item-codex-suggestions" role="listbox" aria-label="Подсказки предметов"></div>
+      </div>
+    `;
+    workspace.appendChild(hero);
+
+    // 2. Results body container
+    const bodyEl = document.createElement('div');
+    bodyEl.className = 'codex-body';
+    workspace.appendChild(bodyEl);
+    container.appendChild(workspace);
+
+    const inputEl = hero.querySelector('#item-codex-input');
+    const clearBtn = hero.querySelector('#item-codex-clear');
+    const suggestionsEl = hero.querySelector('#item-codex-suggestions');
+    const searchBoxEl = hero.querySelector('#codex-search-box');
+
+    let currentMatches = [];
+
+    const closeSuggestions = () => {
+      suggestionsEl.classList.add('dropdown-hidden');
+      this._codexActiveSuggestionIdx = -1;
+    };
+
+    const selectCodexItem = (item) => {
+      if (!item) return;
+      this.selectedCodexItemKey = item.key;
+      this.itemSearchQuery = item.name;
+      inputEl.value = item.name;
+      clearBtn.classList.remove('is-hidden');
+      closeSuggestions();
+      this._renderCodexResultsBody(bodyEl, index, selectCodexItem);
+    };
+
+    const highlightQueryMatch = (text, query) => {
+      const cleanText = String(text || '');
+      const cleanQ = String(query || '').trim();
+      if (!cleanQ) return escapeHtml(cleanText);
+      const lowerText = cleanText.toLowerCase();
+      const idx = lowerText.indexOf(cleanQ.toLowerCase());
+      if (idx === -1) return escapeHtml(cleanText);
+      const before = escapeHtml(cleanText.slice(0, idx));
+      const hit = escapeHtml(cleanText.slice(idx, idx + cleanQ.length));
+      const after = escapeHtml(cleanText.slice(idx + cleanQ.length));
+      return `${before}<mark class="codex-match-mark">${hit}</mark>${after}`;
+    };
+
+    const updateSuggestions = (forceOpen = true) => {
+      const q = inputEl.value.trim();
+      clearBtn.classList.toggle('is-hidden', !q);
+      if (!q || !forceOpen) {
+        currentMatches = [];
+        closeSuggestions();
+        return;
+      }
+
+      const { matches, totalMatches } = searchGlobalItems(index, q, 32);
+      currentMatches = matches;
+      this._codexActiveSuggestionIdx = matches.length ? 0 : -1;
+      suggestionsEl.replaceChildren();
+
+      if (!matches.length) {
+        const emptyRow = document.createElement('div');
+        emptyRow.className = 'codex-suggestion-empty';
+        emptyRow.textContent = `В текущей генерации ничего не найдено по «${q}»`;
+        suggestionsEl.appendChild(emptyRow);
+        suggestionsEl.classList.remove('dropdown-hidden');
+        return;
+      }
+
+      matches.forEach((item, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `codex-suggestion-item${idx === 0 ? ' is-active' : ''}${this.selectedCodexItemKey === item.key ? ' is-selected' : ''}`;
+        btn.setAttribute('role', 'option');
+        btn.dataset.index = String(idx);
+
+        const thumb = this._createCodexIconThumb(item, 36);
+        const info = document.createElement('div');
+        info.className = 'codex-suggestion-info';
+
+        const isFav = isTierlistFavorite({ name: item.name, itemId: item.itemId });
+        const nameRow = document.createElement('div');
+        nameRow.className = 'codex-suggestion-name';
+        nameRow.innerHTML = `${isFav ? '<span class="codex-fav-star" title="Фаворит тирлиста">★</span>' : ''}${highlightQueryMatch(item.name, q)}`;
+        info.appendChild(nameRow);
+
+        const metaRow = document.createElement('div');
+        metaRow.className = 'codex-suggestion-badges';
+        const parts = [];
+        if (item.counts.merchant) parts.push(`<span class="codex-mini-badge is-merchant">Торговцы: ${item.counts.merchant}</span>`);
+        if (item.counts.location) parts.push(`<span class="codex-mini-badge is-location">Локации: ${item.counts.location}</span>`);
+        if (item.counts.boss) parts.push(`<span class="codex-mini-badge is-boss">Боссы: ${item.counts.boss}</span>`);
+        const otherCnt = (item.counts.npc || 0) + (item.counts.covenant || 0) + (item.counts.event || 0);
+        if (otherCnt) parts.push(`<span class="codex-mini-badge is-other">NPC/Соб.: ${otherCnt}</span>`);
+        metaRow.innerHTML = parts.join('');
+        info.appendChild(metaRow);
+
+        const qtyBadge = document.createElement('span');
+        qtyBadge.className = 'codex-suggestion-qty';
+        qtyBadge.textContent = item.hasInfinite ? '∞' : `x${item.totalQuantity}`;
+
+        btn.append(thumb, info, qtyBadge);
+        btn.addEventListener('mousedown', (e) => {
+          e.preventDefault();
+          selectCodexItem(item);
+        });
+        btn.addEventListener('mouseenter', () => {
+          this._codexActiveSuggestionIdx = idx;
+          suggestionsEl.querySelectorAll('.codex-suggestion-item').forEach((el, i) => {
+            el.classList.toggle('is-active', i === idx);
+          });
+        });
+        suggestionsEl.appendChild(btn);
+      });
+
+      if (totalMatches > matches.length) {
+        const moreEl = document.createElement('div');
+        moreEl.className = 'codex-suggestion-more';
+        moreEl.textContent = `Показаны первые ${matches.length} из ${totalMatches} совпадений — уточните запрос`;
+        suggestionsEl.appendChild(moreEl);
+      }
+
+      suggestionsEl.classList.remove('dropdown-hidden');
+    };
+
+    inputEl.addEventListener('input', () => {
+      this.itemSearchQuery = inputEl.value;
+      updateSuggestions(true);
+    });
+
+    inputEl.addEventListener('focus', () => {
+      const q = inputEl.value.trim();
+      const selectedItem = this.selectedCodexItemKey ? index.byKey.get(this.selectedCodexItemKey) : null;
+      if (q && (!selectedItem || q.toLowerCase() !== selectedItem.name.toLowerCase())) {
+        updateSuggestions(true);
+      }
+    });
+
+    inputEl.addEventListener('keydown', (e) => {
+      const isOpen = !suggestionsEl.classList.contains('dropdown-hidden');
+      if (e.key === 'ArrowDown') {
+        if (!isOpen && inputEl.value.trim()) {
+          updateSuggestions(true);
+          return;
+        }
+        if (currentMatches.length) {
+          e.preventDefault();
+          this._codexActiveSuggestionIdx = (this._codexActiveSuggestionIdx + 1) % currentMatches.length;
+          const items = suggestionsEl.querySelectorAll('.codex-suggestion-item');
+          items.forEach((el, i) => el.classList.toggle('is-active', i === this._codexActiveSuggestionIdx));
+          items[this._codexActiveSuggestionIdx]?.scrollIntoView({ block: 'nearest' });
+        }
+      } else if (e.key === 'ArrowUp') {
+        if (isOpen && currentMatches.length) {
+          e.preventDefault();
+          this._codexActiveSuggestionIdx = (this._codexActiveSuggestionIdx - 1 + currentMatches.length) % currentMatches.length;
+          const items = suggestionsEl.querySelectorAll('.codex-suggestion-item');
+          items.forEach((el, i) => el.classList.toggle('is-active', i === this._codexActiveSuggestionIdx));
+          items[this._codexActiveSuggestionIdx]?.scrollIntoView({ block: 'nearest' });
+        }
+      } else if (e.key === 'Enter') {
+        if (isOpen && currentMatches.length) {
+          e.preventDefault();
+          const chosen = currentMatches[Math.max(0, this._codexActiveSuggestionIdx)];
+          if (chosen) selectCodexItem(chosen);
+        }
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        if (isOpen) {
+          closeSuggestions();
+        } else if (inputEl.value) {
+          this.itemSearchQuery = '';
+          this.selectedCodexItemKey = null;
+          inputEl.value = '';
+          clearBtn.classList.add('is-hidden');
+          this._renderCodexResultsBody(bodyEl, index, selectCodexItem);
+        }
+      }
+    });
+
+    clearBtn.addEventListener('click', () => {
+      this.itemSearchQuery = '';
+      this.selectedCodexItemKey = null;
+      inputEl.value = '';
+      closeSuggestions();
+      clearBtn.classList.add('is-hidden');
+      this._renderCodexResultsBody(bodyEl, index, selectCodexItem);
+      inputEl.focus();
+    });
+
+    const onDocPointerDown = (e) => {
+      if (!document.body.contains(searchBoxEl)) {
+        document.removeEventListener('mousedown', onDocPointerDown);
+        return;
+      }
+      if (!searchBoxEl.contains(e.target)) {
+        closeSuggestions();
+      }
+    };
+    document.addEventListener('mousedown', onDocPointerDown);
+
+    this._renderCodexResultsBody(bodyEl, index, selectCodexItem);
+  }
+
+  _createCodexIconThumb(item, size = 36) {
+    const iconPath = item?.iconPath || getDropIconPathSync(item);
+    const wrap = document.createElement('div');
+    wrap.className = `codex-item-thumb${iconPath ? '' : ' is-fallback'}`;
+    wrap.style.width = `${size}px`;
+    wrap.style.height = `${size}px`;
+    if (iconPath) {
+      const img = document.createElement('img');
+      img.className = 'codex-item-icon';
+      img.src = `./Icons_ds2/${iconPath}`;
+      img.alt = '';
+      img.decoding = 'sync';
+      wrap.appendChild(img);
+    } else {
+      const svgSize = Math.round(size * 0.48);
+      wrap.innerHTML = `
+        <svg viewBox="0 0 24 24" width="${svgSize}" height="${svgSize}" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path>
+          <path d="m3.3 7 8.7 5 8.7-5"></path>
+          <path d="M12 22V12"></path>
+        </svg>`;
+    }
+    return wrap;
+  }
+
+  _renderCodexResultsBody(bodyEl, index, onSelectItem) {
+    bodyEl.replaceChildren();
+    const selectedItem = this.selectedCodexItemKey ? index.byKey.get(this.selectedCodexItemKey) : null;
+
+    if (!selectedItem) {
+      const quickItems = getQuickKeyItems(index);
+      const shelf = document.createElement('div');
+      shelf.className = 'codex-quick-shelf';
+
+      const header = document.createElement('div');
+      header.className = 'codex-shelf-header';
+      header.innerHTML = `
+        <span class="codex-shelf-title">Часто ищут — ключевые и полезные предметы</span>
+        <span class="codex-shelf-hint">Выберите предмет ниже или начните вводить название (на английском или русском)</span>
+      `;
+      shelf.appendChild(header);
+
+      const grid = document.createElement('div');
+      grid.className = 'codex-quick-grid';
+      for (const qItem of quickItems) {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'codex-quick-chip';
+
+        const thumb = this._createCodexIconThumb(qItem, 40);
+        const textWrap = document.createElement('div');
+        textWrap.className = 'codex-quick-text';
+
+        const nameDiv = document.createElement('div');
+        nameDiv.className = 'codex-quick-name';
+        nameDiv.textContent = qItem.name;
+
+        const hintDiv = document.createElement('div');
+        hintDiv.className = 'codex-quick-hint';
+        hintDiv.textContent = qItem.hintRu;
+
+        const countSpan = document.createElement('span');
+        countSpan.className = 'codex-quick-count';
+        countSpan.textContent = qItem.hasInfinite ? '∞' : `×${qItem.totalQuantity}`;
+
+        textWrap.append(nameDiv, hintDiv);
+        chip.append(thumb, textWrap, countSpan);
+        chip.addEventListener('click', () => onSelectItem(qItem));
+        grid.appendChild(chip);
+      }
+      shelf.appendChild(grid);
+      bodyEl.appendChild(shelf);
+      return;
+    }
+
+    const panel = document.createElement('div');
+    panel.className = 'codex-results-panel';
+
+    // Selected Item Summary Banner
+    const itemHeader = document.createElement('div');
+    itemHeader.className = 'codex-selected-header';
+
+    const leftHead = document.createElement('div');
+    leftHead.className = 'codex-selected-left';
+    const bigThumb = this._createCodexIconThumb(selectedItem, 56);
+    const metaCol = document.createElement('div');
+    metaCol.className = 'codex-selected-meta';
+
+    const titleRow = document.createElement('div');
+    titleRow.className = 'codex-selected-title-row';
+    const isFav = isTierlistFavorite({ name: selectedItem.name, itemId: selectedItem.itemId });
+    const activeTier = isFav ? getActiveTierlist() : null;
+    titleRow.innerHTML = `
+      <span class="codex-selected-name">${escapeHtml(selectedItem.name)}</span>
+      <span class="codex-selected-total">Всего в генерации: ${selectedItem.hasInfinite ? '∞' : `x${selectedItem.totalQuantity}`} (${selectedItem.sources.length} ${selectedItem.sources.length === 1 ? 'место' : selectedItem.sources.length < 5 ? 'места' : 'мест'})</span>
+      ${activeTier ? `<span class="codex-selected-tier">★ ${escapeHtml(activeTier.label)}</span>` : ''}
+    `;
+
+    const summaryBadges = document.createElement('div');
+    summaryBadges.className = 'codex-selected-badges';
+    if (selectedItem.counts.merchant) summaryBadges.innerHTML += `<span class="codex-mini-badge is-merchant">У торговцев: ${selectedItem.counts.merchant}</span>`;
+    if (selectedItem.counts.location) summaryBadges.innerHTML += `<span class="codex-mini-badge is-location">В локациях: ${selectedItem.counts.location}</span>`;
+    if (selectedItem.counts.boss) summaryBadges.innerHTML += `<span class="codex-mini-badge is-boss">С боссов: ${selectedItem.counts.boss}</span>`;
+    if (selectedItem.counts.npc) summaryBadges.innerHTML += `<span class="codex-mini-badge is-other">От NPC: ${selectedItem.counts.npc}</span>`;
+    if (selectedItem.counts.covenant) summaryBadges.innerHTML += `<span class="codex-mini-badge is-other">Ковенанты: ${selectedItem.counts.covenant}</span>`;
+    if (selectedItem.counts.event) summaryBadges.innerHTML += `<span class="codex-mini-badge is-other">События: ${selectedItem.counts.event}</span>`;
+
+    metaCol.append(titleRow, summaryBadges);
+    leftHead.append(bigThumb, metaCol);
+
+    const resetBtn = document.createElement('button');
+    resetBtn.type = 'button';
+    resetBtn.className = 'bighat-btn btn-secondary btn-sm codex-btn-reset-item';
+    resetBtn.textContent = 'К списку ключевых';
+    resetBtn.addEventListener('click', () => {
+      this.selectedCodexItemKey = null;
+      this.itemSearchQuery = '';
+      const inp = document.getElementById('item-codex-input');
+      const clr = document.getElementById('item-codex-clear');
+      if (inp) inp.value = '';
+      if (clr) clr.classList.add('is-hidden');
+      this._renderCodexResultsBody(bodyEl, index, onSelectItem);
+    });
+
+    itemHeader.append(leftHead, resetBtn);
+    panel.appendChild(itemHeader);
+
+    // Group sources cleanly
+    const GROUP_DEFS = [
+      { key: 'merchant', title: 'У торговцев', types: ['merchant'] },
+      { key: 'location', title: 'В локациях мира', types: ['location'] },
+      { key: 'boss', title: 'Дроп с боссов', types: ['boss'] },
+      { key: 'other', title: 'Подарки NPC, ковенанты и события', types: ['npc', 'covenant', 'event'] }
+    ];
+
+    for (const grp of GROUP_DEFS) {
+      const groupSources = selectedItem.sources.filter(s => grp.types.includes(s.sourceType));
+      if (!groupSources.length) continue;
+
+      const section = document.createElement('section');
+      section.className = 'codex-group';
+
+      const heading = document.createElement('div');
+      heading.className = 'codex-group-header';
+      heading.innerHTML = `<span class="codex-group-title">${grp.title}</span><span class="codex-group-count">${groupSources.length}</span>`;
+      section.appendChild(heading);
+
+      const grid = document.createElement('div');
+      grid.className = `codex-source-grid is-${grp.key}`;
+      for (const src of groupSources) {
+        grid.appendChild(this._renderCodexSourceCard(selectedItem, src));
+      }
+      section.appendChild(grid);
+      panel.appendChild(section);
+    }
+
+    bodyEl.appendChild(panel);
+  }
+
+  _buildOriginalStripEl(rawOriginal, rawDescription) {
+    const parsed = parseOriginalItemsList(rawOriginal, rawDescription);
+    if (!parsed.length) return null;
+    const strip = document.createElement('div');
+    strip.className = 'codex-orig-strip';
+    const label = document.createElement('span');
+    label.className = 'codex-orig-label';
+    label.textContent = 'В оригинале:';
+    strip.appendChild(label);
+
+    for (const orig of parsed) {
+      const pill = document.createElement('span');
+      pill.className = 'codex-orig-pill';
+      const iconPath = getDropIconPathSync({ name: orig.name });
+      if (iconPath) {
+        const img = document.createElement('img');
+        img.src = `./Icons_ds2/${iconPath}`;
+        img.alt = '';
+        img.className = 'codex-orig-icon';
+        pill.appendChild(img);
+      }
+      const txt = document.createElement('span');
+      txt.textContent = orig.qty ? `${orig.name} x${orig.qty}` : orig.name;
+      pill.appendChild(txt);
+      strip.appendChild(pill);
+    }
+    return strip;
+  }
+
+  _renderCodexSourceCard(item, src) {
+    const cardEl = document.createElement('div');
+    cardEl.className = `codex-source-card is-${src.sourceType}${src.purchased ? ' is-collected' : ''}${src.marked ? ' is-marked' : ''}`;
+
+    const media = document.createElement('div');
+    media.className = 'codex-source-media';
+    if (src.avatar) {
+      const img = document.createElement('img');
+      img.src = src.avatar;
+      img.alt = src.cardName || '';
+      img.className = 'codex-source-avatar';
+      media.appendChild(img);
+    } else {
+      media.classList.add('is-glyph');
+      media.innerHTML = src.sourceType === 'covenant' ? '⚜️' : src.sourceType === 'event' ? '✦' : '👤';
+    }
+
+    const content = document.createElement('div');
+    content.className = 'codex-source-content';
+
+    const topRow = document.createElement('div');
+    topRow.className = 'codex-source-top';
+
+    const titleText = src.sourceType === 'merchant' || src.sourceType === 'location' || src.sourceType === 'boss'
+      ? src.cardName
+      : (src.npcNameRu || src.covenantLabelRu || src.eventLabelRu);
+    const titleSpan = document.createElement('span');
+    titleSpan.className = 'codex-source-title';
+    titleSpan.textContent = titleText;
+    topRow.appendChild(titleSpan);
+
+    if (src.cardLocation) {
+      const areaSpan = document.createElement('span');
+      areaSpan.className = 'codex-source-area';
+      areaSpan.textContent = src.cardLocation;
+      topRow.appendChild(areaSpan);
+    }
+
+    const qtySpan = document.createElement('span');
+    qtySpan.className = 'codex-source-qty';
+    qtySpan.textContent = src.quantity === '∞' ? '∞' : `x${src.quantity}`;
+    topRow.appendChild(qtySpan);
+
+    if (src.purchased) {
+      const st = document.createElement('span');
+      st.className = 'codex-status-pill is-done';
+      st.textContent = src.sourceType === 'merchant' ? 'Выкуплено' : src.sourceType === 'boss' ? 'Побеждён' : 'Собрано';
+      topRow.appendChild(st);
+    } else if (src.marked) {
+      const st = document.createElement('span');
+      st.className = 'codex-status-pill is-marked';
+      st.textContent = 'Отмечено ★';
+      topRow.appendChild(st);
+    }
+    content.appendChild(topRow);
+
+    if (src.sourceType === 'merchant') {
+      const offerBar = document.createElement('div');
+      offerBar.className = 'codex-merchant-offer';
+
+      const smallThumb = this._createCodexIconThumb(item, 24);
+      const itemLabel = document.createElement('span');
+      itemLabel.className = 'codex-merchant-item-name';
+      itemLabel.textContent = item.name;
+
+      const priceBadge = document.createElement('span');
+      priceBadge.className = `codex-price-pill${src.trade ? ' is-trade' : ''}`;
+      if (src.trade) {
+        const extra = src.price != null ? ` + ${src.price.toLocaleString('ru-RU')} душ` : '';
+        priceBadge.textContent = `${src.tradeSoulRu}${extra}`;
+      } else {
+        priceBadge.textContent = src.price != null ? `${src.price.toLocaleString('ru-RU')} душ` : 'Цена скрыта';
+      }
+
+      const condBadge = document.createElement('span');
+      condBadge.className = 'codex-cond-pill';
+      condBadge.textContent = src.unlockConditionRu;
+
+      offerBar.append(smallThumb, itemLabel, priceBadge, condBadge);
+      content.appendChild(offerBar);
+    } else if (src.sourceType === 'location') {
+      if (src.locationTagRu) {
+        const subLoc = document.createElement('div');
+        subLoc.className = 'codex-loc-tag';
+        subLoc.textContent = src.locationTagRu;
+        content.appendChild(subLoc);
+      }
+      const descEl = document.createElement('div');
+      descEl.className = 'codex-loc-desc';
+      descEl.textContent = src.descriptionRu;
+      content.appendChild(descEl);
+    } else if (src.sourceType === 'boss') {
+      if (src.spawnedBossName) {
+        const spEl = document.createElement('div');
+        spEl.className = 'codex-loc-tag';
+        spEl.textContent = `Заспавнившийся босс: ${src.spawnedBossName}`;
+        content.appendChild(spEl);
+      }
+      if (src.bossNote) {
+        const noteEl = document.createElement('div');
+        noteEl.className = 'codex-loc-desc';
+        noteEl.textContent = src.bossNote;
+        content.appendChild(noteEl);
+      }
+    } else if (src.sourceType === 'npc') {
+      const condEl = document.createElement('div');
+      condEl.className = 'codex-loc-desc';
+      condEl.textContent = src.questStepLabel
+        ? `${src.questStepLabel} · ${src.npcConditionRu}`
+        : src.npcConditionRu;
+      content.appendChild(condEl);
+    }
+
+    if (src.sourceType !== 'merchant') {
+      const origStrip = this._buildOriginalStripEl(src.original, src.rawDescription);
+      if (origStrip) content.appendChild(origStrip);
+    }
+
+    cardEl.append(media, content);
+
+    if (src.cardId) {
+      const actionWrap = document.createElement('div');
+      actionWrap.className = 'codex-source-actions';
+      const jumpBtn = document.createElement('button');
+      jumpBtn.type = 'button';
+      jumpBtn.className = 'bighat-btn btn-gold btn-sm codex-btn-jump';
+      jumpBtn.textContent = src.sourceType === 'merchant' || src.sourceType === 'npc'
+        ? 'Показать у торговца →'
+        : src.sourceType === 'location'
+          ? 'Показать в локации →'
+          : 'Перейти к боссу →';
+      jumpBtn.addEventListener('click', () => {
+        void this.jumpToCodexSource(src);
+      });
+      actionWrap.appendChild(jumpBtn);
+      cardEl.appendChild(actionWrap);
+    }
+
+    return cardEl;
+  }
+
+  _highlightCodexTarget(cardId, entryLine, isNpcGiftBtn = false) {
+    if (Array.isArray(this._codexHighlightTimers)) {
+      this._codexHighlightTimers.forEach(t => clearTimeout(t));
+      this._codexHighlightTimers = [];
+    }
+    document.querySelectorAll('.is-codex-card-highlighted').forEach(el => el.classList.remove('is-codex-card-highlighted'));
+    document.querySelectorAll('.is-codex-tile-highlighted').forEach(el => el.classList.remove('is-codex-tile-highlighted'));
+
+    const applyHighlight = () => {
+      const escapedCardId = typeof CSS !== 'undefined' && typeof CSS.escape === 'function'
+        ? CSS.escape(cardId)
+        : String(cardId).replace(/"/g, '\\"');
+      const cardEl = document.querySelector(`.tracker-card[data-card-id="${escapedCardId}"]`);
+      if (!cardEl) return;
+
+      cardEl.scrollIntoView({ behavior: 'instant', block: 'center' });
+      cardEl.classList.add('is-codex-card-highlighted');
+
+      let targetHighlightEl = null;
+      if (isNpcGiftBtn) {
+        targetHighlightEl = cardEl.querySelector('.btn-gift-info');
+      } else if (entryLine != null) {
+        targetHighlightEl = cardEl.querySelector(`.rz-tile[data-block-id="rz_${entryLine}"]`);
+      }
+
+      if (targetHighlightEl) {
+        targetHighlightEl.classList.add('is-codex-tile-highlighted');
+        setTimeout(() => {
+          targetHighlightEl.scrollIntoView({ behavior: 'instant', block: 'center', inline: 'nearest' });
+        }, 40);
+      }
+
+      this._codexHighlightTimers.push(setTimeout(() => {
+        cardEl.classList.remove('is-codex-card-highlighted');
+      }, 3600));
+      if (targetHighlightEl) {
+        this._codexHighlightTimers.push(setTimeout(() => {
+          targetHighlightEl.classList.remove('is-codex-tile-highlighted');
+        }, 4800));
+      }
+    };
+
+    requestAnimationFrame(() => requestAnimationFrame(applyHighlight));
+  }
+
+  /**
+   * Navigates directly from Global Item Search to the matching merchant, location, or boss card
+   * and visually highlights both the card and exact item tile.
+   */
+  async jumpToCodexSource(source) {
+    if (!source || !source.cardId) return;
+
+    const searchInput = document.getElementById('search-input');
+    if (searchInput && searchInput.value) searchInput.value = '';
+    this.searchQuery = '';
+
+    if (source.sourceType === 'merchant') {
+      const card = storage.data.merchants.find(c => c.id === source.cardId);
+      if (!card) return;
+      this.tabFilters.merchants = 'all';
+      this.shopCategoryFilter = null;
+      const needsShopOpen = !card.isAutoShop || !Array.isArray(card.shopItems)
+        || (source.entryLine != null && !card.shopItems.some(b => b?.shopEntry?.line === source.entryLine));
+      if (needsShopOpen) {
+        try {
+          await previewShop(card);
+        } catch (err) {
+          pasteHandler.showToast(err.message || 'Не удалось открыть магазин торговца', 'error');
+        }
+      }
+      this.setActiveTab('merchants');
+      this.renderCurrentTab();
+      this._highlightCodexTarget(card.id, source.entryLine, false);
+      return;
+    }
+
+    if (source.sourceType === 'location') {
+      const card = storage.data.locations.find(c => c.id === source.cardId);
+      if (!card) return;
+      this.tabFilters.locations = 'all';
+      const needsLocOpen = !card.isAutoShop || !Array.isArray(card.shopItems)
+        || (source.entryLine != null && !card.shopItems.some(b => b?.shopEntry?.line === source.entryLine));
+      if (needsLocOpen) {
+        try {
+          await previewLocationItems(card);
+        } catch (err) {
+          pasteHandler.showToast(err.message || 'Не удалось загрузить предметы локации', 'error');
+        }
+      }
+      this.setActiveTab('locations');
+      this.renderCurrentTab();
+      this._highlightCodexTarget(card.id, source.entryLine, false);
+      return;
+    }
+
+    if (source.sourceType === 'npc') {
+      const card = storage.data.merchants.find(c => c.id === source.cardId);
+      if (!card) return;
+      this.tabFilters.merchants = 'all';
+      this.shopCategoryFilter = null;
+      this.setActiveTab('merchants');
+      this.renderCurrentTab();
+      this._highlightCodexTarget(card.id, null, true);
+      return;
+    }
+
+    if (source.sourceType === 'boss') {
+      const card = storage.data.bosses.find(c => c.id === source.cardId);
+      if (!card) return;
+      this.tabFilters.bosses = 'all';
+      this.setActiveTab('bosses');
+      this.renderCurrentTab();
+      this._highlightCodexTarget(card.id, null, false);
+    }
   }
 
   findTagDefinition(tagId) {

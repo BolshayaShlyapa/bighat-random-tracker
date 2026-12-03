@@ -17,7 +17,7 @@
 
   <!-- Stylesheets -->
   <link rel="stylesheet" href="./css/dark-souls-theme.css?v=11">
-  <link rel="stylesheet" href="./css/components.css?v=136">
+  <link rel="stylesheet" href="./css/components.css?v=138">
 
   <!-- Restore persisted UI scale immediately to prevent flash -->
   <script>
@@ -70,6 +70,12 @@
               <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
             </svg>
             <span class="tab-filter-dot" aria-hidden="true"></span>
+          </button>
+          <button type="button" class="tab-button" data-tab="items" id="tab-btn-items" aria-label="Поиск предметов">
+            <svg class="nav-svg-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"></path>
+              <polyline points="10 2 10 10 13 7 16 10 16 2"></polyline>
+            </svg>
           </button>
           <div class="tab-filter-menu dropdown-hidden" id="tab-filter-menu" role="menu" aria-label="Сортировка раздела"></div>
         </nav>
@@ -591,6 +597,6 @@
     <button class="bighat-btn">Отмена</button>
     <button type="button" class="bighat-btn btn-gold" id="rz-apply">Применить</button></form></dialog>
   <dialog id="rz-busy" aria-label="Импорт генерации" oncancel="event.preventDefault()">Загрузка файлов генерации…</dialog>
-  <script type="module" src="./js/app.js?v=81"></script>
+  <script type="module" src="./js/app.js?v=83"></script>
 </body>
 </html>

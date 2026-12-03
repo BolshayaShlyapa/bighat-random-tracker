@@ -21,6 +21,7 @@ const merchants = Object.fromEntries(Object.entries({
   siniy_strazh_targrey:'Blue Sentinel Targray', streyd_iz_olafisa:'Straid of Olaphis', felkin_izgoy:'Felkin the Outcast'
 }).map(([slug,name])=>['m_'+slug,name]));
 const el=id=>document.getElementById(id);
+export const MERCHANT_ID_BY_NAME = new Map(Object.entries(merchants).map(([id, name]) => [name.toLowerCase(), id]));
 export { supportsLocationItems };
 
 export function drawTile(entry, options = {}) {
