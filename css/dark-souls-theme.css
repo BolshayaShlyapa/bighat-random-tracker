@@ -108,7 +108,7 @@
 
 html, body {
   width: 100%;
-  min-height: 100vh;
+  min-height: calc(100vh / var(--ui-scale, 1));
   background-color: var(--bg-deep);
   background-image: none;
   color: var(--text-main);

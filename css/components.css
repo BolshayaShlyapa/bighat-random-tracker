@@ -7,7 +7,7 @@
   --sidebar-width: 60px;
   display: flex;
   flex-direction: row;
-  min-height: 100vh;
+  min-height: calc(100vh / var(--ui-scale, 1));
   background: var(--bg-deep);
   -webkit-user-select: none;
   -moz-user-select: none;
@@ -5974,7 +5974,7 @@ html.app-booting .main-content {
 .codex-workspace {
   max-width: 1120px;
   margin: 0 auto;
-  padding: 20px 24px 48px;
+  padding: 18px 24px 24px;
   display: flex;
   flex-direction: column;
   gap: 20px;

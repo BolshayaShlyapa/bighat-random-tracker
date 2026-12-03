@@ -34,7 +34,10 @@ class App {
     this._codexActiveSuggestionIdx = -1;
     this._codexLastGenHash = null;
     this._codexHighlightTimers = [];
-    this.shopCategoryFilter = null;
+    this.tabCategoryFilters = {
+      merchants: null,
+      locations: null
+    };
     this._lastEscapeAt = 0;
     this._suppressSearchFocusClick = false;
     this.tabFilters = {
@@ -153,6 +156,7 @@ class App {
     if (document.documentElement.style.zoom !== scaleStr) {
       document.documentElement.style.zoom = scaleStr;
     }
+    document.documentElement.style.setProperty('--ui-scale', scaleStr);
 
     if (persist) {
       try {
@@ -354,6 +358,9 @@ class App {
       btn.addEventListener('click', () => {
         this.setActiveTab(btn.dataset.tab);
         this.renderCurrentTab();
+        if (btn.dataset.tab === 'items') {
+          window.scrollTo(0, 0);
+        }
       });
     });
 
@@ -373,7 +380,9 @@ class App {
       e.stopPropagation();
       searchInput.value = '';
       this.searchQuery = '';
-      this.shopCategoryFilter = null;
+      if (this.supportsSearchCategoryTab()) {
+        this.tabCategoryFilters[this.currentTab] = null;
+      }
       this.syncSearchCategoryUi();
       this.renderCurrentTab();
       searchInput.focus();
@@ -473,9 +482,9 @@ class App {
 
     const clearUiAfterRunReset = () => {
       pasteHandler.clearActiveTarget();
-      const hadActiveFilter = Object.values(this.tabFilters).some(v => v !== 'all') || Boolean(this.shopCategoryFilter);
+      const hadActiveFilter = Object.values(this.tabFilters).some(v => v !== 'all') || Object.values(this.tabCategoryFilters).some(Boolean);
       this.tabFilters = { merchants: 'all', bosses: 'all', locations: 'all' };
-      this.shopCategoryFilter = null;
+      this.tabCategoryFilters = { merchants: null, locations: null };
       this.itemSearchQuery = '';
       this.selectedCodexItemKey = null;
       this._codexLastGenHash = null;
@@ -913,13 +922,22 @@ class App {
     pasteHandler.clearActiveTarget();
   }
 
+  supportsSearchCategoryTab(tab = this.currentTab) {
+    return tab === 'merchants' || tab === 'locations';
+  }
+
+  getActiveCategoryFilter(tab = this.currentTab) {
+    return this.supportsSearchCategoryTab(tab) ? (this.tabCategoryFilters[tab] || null) : null;
+  }
+
   cardHasShopCategory(card, catId) {
     if (!card || !catId || !card.isAutoShop || !Array.isArray(card.shopItems)) return false;
     return card.shopItems.some(block => block?.shopEntry && getItemCategory(block.shopEntry).id === catId);
   }
 
-  countMerchantsWithCategory(catId) {
-    const list = Array.isArray(storage.data?.merchants) ? storage.data.merchants : [];
+  countCardsWithCategory(catId, tab = this.currentTab) {
+    if (!this.supportsSearchCategoryTab(tab)) return 0;
+    const list = Array.isArray(storage.data?.[tab]) ? storage.data[tab] : [];
     let count = 0;
     for (const card of list) {
       if (this.cardHasShopCategory(card, catId)) count++;
@@ -931,8 +949,9 @@ class App {
     const chip = document.getElementById('search-category-chip');
     const searchClear = document.getElementById('search-clear');
     const searchWrapper = document.querySelector('.search-wrapper');
-    const activeCat = (this.currentTab === 'merchants' && this.shopCategoryFilter)
-      ? SHOP_CATEGORIES.find(c => c.id === this.shopCategoryFilter) || null
+    const activeCatId = this.getActiveCategoryFilter();
+    const activeCat = activeCatId
+      ? SHOP_CATEGORIES.find(c => c.id === activeCatId) || null
       : null;
 
     if (chip) {
@@ -955,7 +974,8 @@ class App {
   }
 
   setShopCategoryFilter(catId, { scrollTop = false } = {}) {
-    this.shopCategoryFilter = catId || null;
+    if (!this.supportsSearchCategoryTab()) return;
+    this.tabCategoryFilters[this.currentTab] = catId || null;
     this.syncSearchCategoryUi();
     this.renderCurrentTab();
     if (scrollTop) {
@@ -1002,7 +1022,7 @@ class App {
         this._lastEscapeAt = 0;
         return;
       }
-      if (this.currentTab !== 'merchants' || !this.shopCategoryFilter) return;
+      if (!this.getActiveCategoryFilter()) return;
       if (this.hasBlockingOverlayOpen()) {
         this._lastEscapeAt = 0;
         return;
@@ -1027,12 +1047,20 @@ class App {
       return `${n} торговцев`;
     };
 
+    const pluralizeLocations = (n) => {
+      const mod10 = n % 10;
+      const mod100 = n % 100;
+      if (mod10 === 1 && mod100 !== 11) return `${n} локация`;
+      if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${n} локации`;
+      return `${n} локаций`;
+    };
+
     const HOLD_DELAY_MS = 180;
     const STEP_PX = 34;
     const TEXT_DRAG_CANCEL_PX = 6;
 
     searchWrapper.addEventListener('mousedown', (e) => {
-      if (e.button !== 0 || this.currentTab !== 'merchants') return;
+      if (e.button !== 0 || !this.supportsSearchCategoryTab()) return;
       if (e.target.closest('#search-clear, #search-category-chip, #search-category-menu')) return;
 
       const startX = e.clientX;
@@ -1057,15 +1085,16 @@ class App {
         menu.replaceChildren();
         const grid = document.createElement('div');
         grid.className = 'search-cat-grid';
+        const activeCatId = this.getActiveCategoryFilter();
         optionEls = SHOP_CATEGORIES.map((cat) => {
-          const count = this.countMerchantsWithCategory(cat.id);
+          const count = this.countCardsWithCategory(cat.id, this.currentTab);
           const opt = document.createElement('div');
           opt.className = 'search-cat-option';
           opt.dataset.categoryId = cat.id;
           opt.setAttribute('role', 'menuitemradio');
           opt.setAttribute('aria-label', cat.label);
           if (count === 0) opt.classList.add('is-empty');
-          if (this.shopCategoryFilter === cat.id) opt.classList.add('is-active');
+          if (activeCatId === cat.id) opt.classList.add('is-active');
           const img = document.createElement('img');
           img.src = cat.icon;
           img.alt = cat.label;
@@ -1092,8 +1121,12 @@ class App {
         });
         if (titleEl) titleEl.textContent = cat.label;
         if (metaEl) {
-          const count = this.countMerchantsWithCategory(cat.id);
-          metaEl.textContent = count > 0 ? pluralizeMerchants(count) : 'нет в открытых магазинах';
+          const count = this.countCardsWithCategory(cat.id, this.currentTab);
+          if (this.currentTab === 'locations') {
+            metaEl.textContent = count > 0 ? pluralizeLocations(count) : 'нет в открытых локациях';
+          } else {
+            metaEl.textContent = count > 0 ? pluralizeMerchants(count) : 'нет в открытых магазинах';
+          }
         }
       };
 
@@ -1151,8 +1184,9 @@ class App {
         menu.style.visibility = 'hidden';
         menu.classList.remove('dropdown-hidden');
 
-        if (this.shopCategoryFilter) {
-          startIndex = Math.max(0, SHOP_CATEGORIES.findIndex(c => c.id === this.shopCategoryFilter));
+        const activeCatId = this.getActiveCategoryFilter();
+        if (activeCatId) {
+          startIndex = Math.max(0, SHOP_CATEGORIES.findIndex(c => c.id === activeCatId));
         } else {
           let bestIdx = 0;
           let bestDist = Infinity;
@@ -1693,7 +1727,7 @@ class App {
     const normSearch = (s) => String(s || '').toLowerCase().replace(/ё/g, 'е');
     const rawQuery = normSearch((this.searchQuery || '').trim());
     const activeFilter = this.tabFilters[this.currentTab] || 'all';
-    const activeShopCategory = this.currentTab === 'merchants' ? this.shopCategoryFilter : null;
+    const activeShopCategory = this.getActiveCategoryFilter();
 
     // Filter items
     const filtered = list.filter(card => {
@@ -1802,16 +1836,21 @@ class App {
       detachShopTiles();
       if (!rawQuery && activeShopCategory) {
         const activeCatObj = SHOP_CATEGORIES.find(c => c.id === activeShopCategory);
+        const isLocTab = this.currentTab === 'locations';
         container.innerHTML = `
           <div class="empty-state">
             <img src="./assets/images/empty_search_hollow.png" alt="" class="empty-state-img">
-            <h3 class="empty-state-title">Нет торговцев с этой категорией</h3>
+            <h3 class="empty-state-title">${isLocTab ? 'Нет локаций с этой категорией' : 'Нет торговцев с этой категорией'}</h3>
             <p class="empty-state-desc"></p>
             <button type="button" class="bighat-btn btn-secondary btn-reset-shop-category">Сбросить фильтр</button>
           </div>
         `;
         const descEl = container.querySelector('.empty-state-desc');
-        if (descEl) descEl.textContent = `В заполненных магазинах пока нет категории «${activeCatObj?.label || activeShopCategory}».`;
+        if (descEl) {
+          descEl.textContent = isLocTab
+            ? `В открытых локациях пока нет категории «${activeCatObj?.label || activeShopCategory}».`
+            : `В заполненных магазинах пока нет категории «${activeCatObj?.label || activeShopCategory}».`;
+        }
         container.querySelector('.btn-reset-shop-category')?.addEventListener('click', () => {
           this.setShopCategoryFilter(null);
         });
@@ -2195,7 +2234,7 @@ class App {
     const isAssembly = tab === 'merchants' && !isAutoShop && Boolean(card.isAssemblyMode);
     const assemblyBlocks = Array.isArray(card.assemblyBlocks) ? card.assemblyBlocks : [];
     const shopItems = Array.isArray(card.shopItems) ? card.shopItems : [];
-    const activeShopCat = tab === 'merchants' ? this.shopCategoryFilter : null;
+    const activeShopCat = this.getActiveCategoryFilter(tab);
     const visibleShopBlocks = activeShopCat
       ? shopItems.map((block, index) => ({ block, index })).filter(({ block }) => block?.shopEntry && getItemCategory(block.shopEntry).id === activeShopCat)
       : shopItems.map((block, index) => ({ block, index }));
@@ -4494,7 +4533,7 @@ class App {
       const card = storage.data.merchants.find(c => c.id === source.cardId);
       if (!card) return;
       this.tabFilters.merchants = 'all';
-      this.shopCategoryFilter = null;
+      this.tabCategoryFilters.merchants = null;
       const needsShopOpen = !card.isAutoShop || !Array.isArray(card.shopItems)
         || (source.entryLine != null && !card.shopItems.some(b => b?.shopEntry?.line === source.entryLine));
       if (needsShopOpen) {
@@ -4514,6 +4553,7 @@ class App {
       const card = storage.data.locations.find(c => c.id === source.cardId);
       if (!card) return;
       this.tabFilters.locations = 'all';
+      this.tabCategoryFilters.locations = null;
       const needsLocOpen = !card.isAutoShop || !Array.isArray(card.shopItems)
         || (source.entryLine != null && !card.shopItems.some(b => b?.shopEntry?.line === source.entryLine));
       if (needsLocOpen) {
@@ -4533,7 +4573,7 @@ class App {
       const card = storage.data.merchants.find(c => c.id === source.cardId);
       if (!card) return;
       this.tabFilters.merchants = 'all';
-      this.shopCategoryFilter = null;
+      this.tabCategoryFilters.merchants = null;
       this.setActiveTab('merchants');
       this.renderCurrentTab();
       this._highlightCodexTarget(card.id, null, true);

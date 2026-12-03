@@ -16,8 +16,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans+SC:wght@500;700&family=Cinzel:wght@600;700&family=Forum&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <!-- Stylesheets -->
-  <link rel="stylesheet" href="./css/dark-souls-theme.css?v=11">
-  <link rel="stylesheet" href="./css/components.css?v=138">
+  <link rel="stylesheet" href="./css/dark-souls-theme.css?v=12">
+  <link rel="stylesheet" href="./css/components.css?v=139">
 
   <!-- Restore persisted UI scale immediately to prevent flash -->
   <script>
@@ -25,6 +25,7 @@
       const savedScale = localStorage.getItem('bighat_ui_scale');
       if (savedScale && parseFloat(savedScale) >= 0.5 && parseFloat(savedScale) <= 3) {
         document.documentElement.style.zoom = savedScale;
+        document.documentElement.style.setProperty('--ui-scale', String(parseFloat(savedScale)));
       }
       localStorage.removeItem('bighat_sidebar_expanded');
     } catch (_) {}
@@ -597,6 +598,6 @@
     <button class="bighat-btn">Отмена</button>
     <button type="button" class="bighat-btn btn-gold" id="rz-apply">Применить</button></form></dialog>
   <dialog id="rz-busy" aria-label="Импорт генерации" oncancel="event.preventDefault()">Загрузка файлов генерации…</dialog>
-  <script type="module" src="./js/app.js?v=83"></script>
+  <script type="module" src="./js/app.js?v=85"></script>
 </body>
 </html>
