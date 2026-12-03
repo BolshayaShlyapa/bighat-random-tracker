@@ -74,18 +74,54 @@
   background: var(--bg-surface);
 }
 
-.sidebar-brand-img {
+.sidebar-brand-stack {
+  position: relative;
+  display: block;
   width: 36px;
   height: 36px;
   border-radius: 8px;
   border: 1px solid var(--border-main);
-  object-fit: cover;
+  overflow: hidden;
   flex-shrink: 0;
-  transition: border-color var(--transition-fast);
+  transition: border-color 260ms ease, box-shadow 260ms ease;
 }
 
-.sidebar-brand:hover .sidebar-brand-img {
+.sidebar-brand:hover .sidebar-brand-stack,
+.sidebar-brand:focus-visible .sidebar-brand-stack {
   border-color: rgba(230, 184, 76, 0.55);
+  box-shadow: 0 0 10px rgba(230, 184, 76, 0.16);
+}
+
+.sidebar-brand-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  transition: opacity 280ms cubic-bezier(0.22, 1, 0.36, 1), transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sidebar-brand-img-default {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.sidebar-brand-img-hover {
+  opacity: 0;
+  transform: scale(1.06);
+}
+
+.sidebar-brand:hover .sidebar-brand-img-default,
+.sidebar-brand:focus-visible .sidebar-brand-img-default {
+  opacity: 0;
+  transform: scale(0.94);
+}
+
+.sidebar-brand:hover .sidebar-brand-img-hover,
+.sidebar-brand:focus-visible .sidebar-brand-img-hover {
+  opacity: 1;
+  transform: scale(1);
 }
 
 .sidebar-nav {
@@ -4568,11 +4604,29 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
   flex-direction: column;
 }
 
+.instruction-modal-body,
+.settings-modal-body {
+  background-color: var(--bg-modal);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.032'/%3E%3C/svg%3E"),
+    radial-gradient(
+      ellipse 78% 260px at 50% 0%,
+      rgba(var(--accent-rgb), 0.11) 0%,
+      rgba(var(--accent-rgb), 0.065) 26%,
+      rgba(var(--accent-rgb), 0.028) 54%,
+      rgba(var(--accent-rgb), 0.008) 78%,
+      rgba(var(--accent-rgb), 0) 100%
+    );
+  background-repeat: repeat, no-repeat;
+  background-size: 160px 160px, 100% 300px;
+  background-position: 0 0, 50% 0;
+  background-attachment: local, local;
+}
+
 .instruction-modal-body {
   flex: 1 1 auto;
   min-height: 0;
   padding: 24px 30px;
-  background: radial-gradient(circle at 50% 0%, rgba(var(--accent-rgb), 0.05) 0%, var(--bg-modal) 65%);
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--gold-border) var(--bg-deep);
@@ -4589,10 +4643,10 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
 
 .instruction-intro-badge {
   display: inline-block;
-  font-family: 'Alegreya Sans SC', sans-serif;
+  font-family: var(--font-sans);
   font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 1.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
   color: var(--gold-primary);
   background: rgba(var(--accent-rgb), 0.1);
   border: 1px solid rgba(var(--accent-rgb), 0.3);
@@ -4602,17 +4656,18 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
 }
 
 .instruction-intro-title {
-  font-family: var(--font-serif);
-  font-size: 20px;
-  font-weight: 700;
+  font-family: var(--font-sans);
+  font-size: 21px;
+  font-weight: 600;
   color: var(--text-main);
-  letter-spacing: 0.5px;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
   margin: 0 0 6px 0;
 }
 
 .instruction-intro-subtitle {
-  font-family: 'Alegreya Sans', sans-serif;
-  font-size: 14.5px;
+  font-family: var(--font-sans);
+  font-size: 14px;
   color: var(--text-muted);
   margin: 0;
   line-height: 1.5;
@@ -4655,9 +4710,10 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
   background: linear-gradient(135deg, var(--bg-gold-btn-top) 0%, var(--bg-gold-btn-bot) 100%);
   border: 1.5px solid var(--gold-primary);
   color: var(--gold-bright);
-  font-family: var(--font-serif);
-  font-size: 15px;
-  font-weight: 700;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -4670,17 +4726,17 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
 }
 
 .instruction-step-title {
-  font-family: var(--font-serif);
-  font-size: 16px;
-  font-weight: 700;
+  font-family: var(--font-sans);
+  font-size: 15.5px;
+  font-weight: 600;
   color: var(--gold-light);
-  letter-spacing: 0.5px;
+  letter-spacing: -0.01em;
   margin: 0 0 4px 0;
 }
 
 .instruction-step-text {
-  font-family: 'Alegreya Sans', sans-serif;
-  font-size: 15px;
+  font-family: var(--font-sans);
+  font-size: 14px;
   color: var(--text-main);
   margin: 0;
   line-height: 1.5;
@@ -4707,13 +4763,28 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
   display: block;
 }
 
+.instruction-video-container {
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.instruction-step-video {
+  width: 100%;
+  height: auto;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
 .instruction-step-note {
   background: rgba(var(--accent-rgb), 0.06);
   border-left: 3px solid var(--gold-primary);
   border-radius: 0 6px 6px 0;
   padding: 8px 14px;
-  font-family: 'Alegreya Sans', sans-serif;
-  font-size: 13.5px;
+  font-family: var(--font-sans);
+  font-size: 13px;
   color: var(--text-muted);
   line-height: 1.5;
 }
@@ -4730,9 +4801,9 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
 }
 
 .instruction-demo-slot-caption {
-  font-family: 'Alegreya Sans SC', sans-serif;
+  font-family: var(--font-sans);
   font-size: 12px;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.01em;
   color: var(--text-muted);
 }
 
@@ -4758,10 +4829,10 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
   border: 1px solid rgba(200, 109, 59, 0.55);
   border-radius: 4px;
   padding: 3px 8px;
-  font-family: 'Alegreya Sans SC', sans-serif;
+  font-family: var(--font-sans);
   font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.8px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
   color: var(--gold-light);
   box-shadow: 0 0 8px rgba(200, 109, 59, 0.25);
 }
@@ -4783,9 +4854,9 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
 }
 
 .instruction-demo-tags-caption {
-  font-family: 'Alegreya Sans SC', sans-serif;
+  font-family: var(--font-sans);
   font-size: 12px;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.01em;
   color: var(--text-muted);
 }
 
@@ -4845,7 +4916,7 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
 }
 
 .instruction-tips-text {
-  font-family: 'Alegreya Sans', sans-serif;
+  font-family: var(--font-sans);
   font-size: 13.5px;
   color: var(--text-muted);
   line-height: 1.5;
@@ -5069,7 +5140,6 @@ html.app-booting .main-content {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  background: radial-gradient(circle at 50% 0%, rgba(var(--accent-rgb), 0.05) 0%, var(--bg-modal) 68%);
 }
 
 .settings-section {

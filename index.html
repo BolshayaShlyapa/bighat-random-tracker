@@ -17,7 +17,7 @@
 
   <!-- Stylesheets -->
   <link rel="stylesheet" href="./css/dark-souls-theme.css?v=13">
-  <link rel="stylesheet" href="./css/components.css?v=149">
+  <link rel="stylesheet" href="./css/components.css?v=154">
 
   <!-- Restore persisted UI scale and language immediately to prevent flash -->
   <script>
@@ -40,7 +40,10 @@
     <aside class="app-sidebar" id="app-sidebar" aria-label="Global navigation" data-i18n-aria="nav.globalAria">
       <div class="sidebar-top">
         <button type="button" class="sidebar-brand" data-external-url="https://www.youtube.com/@BolshayaShlyapa" aria-label="BigHat DS2 Tracker" data-i18n-aria="nav.brandAria">
-          <img src="./assets/images/channel_logo.jpg?v=1" alt="BigHat" class="sidebar-brand-img">
+          <span class="sidebar-brand-stack" aria-hidden="true">
+            <img src="./assets/images/Iconca/app_icon.png?v=1" alt="BigHat" class="sidebar-brand-img sidebar-brand-img-default">
+            <img src="./assets/images/channel_logo.jpg?v=1" alt="" class="sidebar-brand-img sidebar-brand-img-hover">
+          </span>
         </button>
 
         <nav class="sidebar-nav" aria-label="Tracker sections" data-i18n-aria="nav.sectionsAria">
@@ -286,16 +289,70 @@
         <div class="instruction-modal-body" id="instruction-modal-body">
           <div class="instruction-intro-header">
             <span class="instruction-intro-badge" data-i18n="help.badge">USER GUIDE</span>
-            <h2 class="instruction-intro-title" data-i18n="help.introTitle">How to fill the tracker quickly while playing</h2>
-            <p class="instruction-intro-subtitle" data-i18n="help.introSub">Follow these 4 simple steps to save merchant inventories, boss rewards, and location loot:</p>
+            <h2 class="instruction-intro-title" data-i18n="help.introTitle">How to set up auto-fill and use the tracker</h2>
+            <p class="instruction-intro-subtitle" data-i18n="help.introSub">Follow these steps to enable randomizer auto-fill or quickly capture and organize runs manually:</p>
           </div>
 
           <div class="instruction-steps-list">
 
-            <!-- STEP 1 -->
+            <!-- STEP 1: Write cheatsheet -->
             <div class="instruction-step-card">
               <div class="instruction-step-header">
                 <div class="instruction-step-number">1</div>
+                <div class="instruction-step-title-wrap">
+                  <h4 class="instruction-step-title" data-i18n="help.stepAuto1.title">Enable "Write cheatsheet" in the Randomizer</h4>
+                  <p class="instruction-step-text" data-i18n="help.stepAuto1.text">
+                    Before randomizing a seed, make sure the Write cheatsheet option is checked in the randomizer.
+                  </p>
+                </div>
+              </div>
+              <div class="instruction-step-body">
+                <div class="instruction-img-container">
+                  <img src="./assets/images/Info_1/instruction_3.png" alt="Enabling the Write cheatsheet checkbox in DS2 Randomizer" data-i18n-alt="help.stepAuto1.alt" class="instruction-step-img" loading="eager">
+                </div>
+                <div class="instruction-step-note" data-i18n-html="help.stepAuto1.note">
+                  <span class="note-icon">📝</span> Without <strong>Write cheatsheet</strong> enabled, the randomizer will not generate the cheatsheet text files required for auto-fill.
+                </div>
+              </div>
+            </div>
+
+            <!-- STEP 2: Auto-fill folders video -->
+            <div class="instruction-step-card">
+              <div class="instruction-step-header">
+                <div class="instruction-step-number">2</div>
+                <div class="instruction-step-title-wrap">
+                  <h4 class="instruction-step-title" data-i18n="help.stepAuto2.title">Connect the Cheatsheets and Param Folders</h4>
+                  <p class="instruction-step-text" data-i18n="help.stepAuto2.text">
+                    Open Settings and point the tracker to the cheatsheets and Param folders inside your randomizer directory.
+                  </p>
+                </div>
+              </div>
+              <div class="instruction-step-body">
+                <div class="instruction-img-container instruction-video-container">
+                  <video
+                    class="instruction-step-video"
+                    src="./assets/images/Info_1/video_1.mp4"
+                    autoplay
+                    loop
+                    muted
+                    playsinline
+                    preload="auto"
+                    disablepictureinpicture
+                    disableremoteplayback
+                    tabindex="-1"
+                    aria-hidden="true"
+                  ></video>
+                </div>
+                <div class="instruction-step-note" data-i18n-html="help.stepAuto2.note">
+                  <span class="note-icon">📂</span> As shown in the video above, pick both folders once — after that, new generations will be detected automatically.
+                </div>
+              </div>
+            </div>
+
+            <!-- STEP 3 -->
+            <div class="instruction-step-card">
+              <div class="instruction-step-header">
+                <div class="instruction-step-number">3</div>
                 <div class="instruction-step-title-wrap">
                   <h4 class="instruction-step-title" data-i18n="help.step1.title">Game Windowed Mode</h4>
                   <p class="instruction-step-text" data-i18n="help.step1.text">
@@ -313,10 +370,10 @@
               </div>
             </div>
 
-            <!-- STEP 2 -->
+            <!-- STEP 4 -->
             <div class="instruction-step-card">
               <div class="instruction-step-header">
-                <div class="instruction-step-number">2</div>
+                <div class="instruction-step-number">4</div>
                 <div class="instruction-step-title-wrap">
                   <h4 class="instruction-step-title" data-i18n="help.step2.title">Capture Shop Region</h4>
                   <p class="instruction-step-text" data-i18n-html="help.step2.text">
@@ -334,10 +391,10 @@
               </div>
             </div>
 
-            <!-- STEP 3 -->
+            <!-- STEP 5 -->
             <div class="instruction-step-card">
               <div class="instruction-step-header">
-                <div class="instruction-step-number">3</div>
+                <div class="instruction-step-number">5</div>
                 <div class="instruction-step-title-wrap">
                   <h4 class="instruction-step-title" data-i18n="help.step3.title">Paste Screenshot into Tracker</h4>
                   <p class="instruction-step-text" data-i18n-html="help.step3.text">
@@ -368,10 +425,10 @@
               </div>
             </div>
 
-            <!-- STEP 4 -->
+            <!-- STEP 6 -->
             <div class="instruction-step-card">
               <div class="instruction-step-header">
-                <div class="instruction-step-number">4</div>
+                <div class="instruction-step-number">6</div>
                 <div class="instruction-step-title-wrap">
                   <h4 class="instruction-step-title" data-i18n="help.step4.title">Add Tags for Instant Search</h4>
                   <p class="instruction-step-text" data-i18n="help.step4.text">
@@ -717,6 +774,6 @@
     <button class="bighat-btn" data-i18n="common.cancel">Cancel</button>
     <button type="button" class="bighat-btn btn-gold" id="rz-apply" data-i18n="common.apply">Apply</button></form></dialog>
   <dialog id="rz-busy" aria-label="Generation import" data-i18n-aria="rz.busyLabel" data-i18n="rz.busyText" oncancel="event.preventDefault()">Loading generation files…</dialog>
-  <script type="module" src="./js/app.js?v=94"></script>
+  <script type="module" src="./js/app.js?v=95"></script>
 </body>
 </html>

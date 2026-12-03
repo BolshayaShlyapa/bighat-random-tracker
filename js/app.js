@@ -846,6 +846,7 @@ class App {
         if (helpModal) {
           helpModal.classList.remove('modal-hidden');
           document.body.classList.add('instruction-open');
+          this.syncInstructionVideos(true);
         }
       });
     }
@@ -1621,6 +1622,18 @@ class App {
     });
   }
 
+  syncInstructionVideos(shouldPlay) {
+    document.querySelectorAll('#help-modal .instruction-step-video').forEach((video) => {
+      if (shouldPlay) {
+        video.muted = true;
+        video.loop = true;
+        video.play().catch(() => {});
+      } else {
+        video.pause();
+      }
+    });
+  }
+
   bindModals() {
     // Large Instruction Modal (with blurred background)
     const helpModal = document.getElementById('help-modal');
@@ -1628,7 +1641,12 @@ class App {
       const closeInstructionModal = () => {
         helpModal.classList.add('modal-hidden');
         document.body.classList.remove('instruction-open');
+        this.syncInstructionVideos(false);
       };
+
+      if (!helpModal.classList.contains('modal-hidden')) {
+        this.syncInstructionVideos(true);
+      }
 
       helpModal.querySelector('.modal-backdrop')?.addEventListener('click', closeInstructionModal);
       helpModal.querySelector('.modal-close-btn')?.addEventListener('click', closeInstructionModal);
