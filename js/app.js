@@ -270,6 +270,23 @@ class App {
         return;
       }
 
+      if (key === ' ' || code === 'Space') {
+        const active = document.activeElement;
+        const tag = active?.tagName?.toLowerCase();
+        const inputType = tag === 'input' ? (active.type || 'text').toLowerCase() : '';
+        const nonTextInputTypes = new Set(['button', 'submit', 'reset', 'checkbox', 'radio', 'range', 'file', 'color', 'image']);
+        const isTextEditable = Boolean(
+          tag === 'textarea' ||
+          active?.isContentEditable ||
+          (tag === 'input' && !nonTextInputTypes.has(inputType))
+        );
+        if (!isTextEditable) {
+          e.preventDefault();
+          e.stopPropagation();
+          return;
+        }
+      }
+
       const isCtrlOrMeta = e.ctrlKey || e.metaKey;
       if (!isCtrlOrMeta) return;
 
