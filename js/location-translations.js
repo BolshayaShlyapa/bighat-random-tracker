@@ -706,9 +706,9 @@ export const LOCATION_DESC_RU = {
   "Corpse on the roof next to the bell.": "Труп на крыше рядом с колоколом, вызывающим корабль.",
 
   // === Path to Shaded Woods (4) ===
-  "Corpse in a cell after the Akelarre switch.": "Труп в камере после рычага у Старого Акеларре.",
-  "Corpse in a cell before the Akelarre switch.": "Труп в камере до рычага у Старого Акеларре.",
-  "Metal chest in Old Akelarre.": "Железный сундук в помещении с механизмом Старого Акеларре.",
+  "Corpse in a cell after the Akelarre switch.": "Труп в камере после рычага у Старого Аккелара.",
+  "Corpse in a cell before the Akelarre switch.": "Труп в камере до рычага у Старого Аккелара.",
+  "Metal chest in Old Akelarre.": "Железный сундук в помещении с механизмом Старого Аккелара.",
   "Corpse next to Benhart.": "Труп рядом с Бенхартом.",
 
   // === Shaded Woods (36) ===

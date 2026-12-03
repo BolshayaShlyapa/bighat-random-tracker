@@ -654,12 +654,11 @@ try {
   assert.equal(await melentiaCard.locator('.rz-build').count(), 0);
   console.log('[PASS] Scenario 15: Dedicated auto-shop mode separates from manual assembly and restores cleanly');
 
-  // Scenario 16: Export PNG
-  const downloadPromise = page.waitForEvent('download');
-  await melentiaCard.locator('.btn-rz-shop-download').click();
-  const pngBytes = await fs.readFile(await (await downloadPromise).path());
-  assert.equal(pngBytes.toString('ascii', 1, 4), 'PNG');
-  console.log(`[PASS] Scenario 16: Exported PNG (${pngBytes.length} bytes)`);
+  // Scenario 16: Preview and Download PNG buttons removed from auto-shop toolbar (Clear remains)
+  assert.equal(await melentiaCard.locator('.btn-rz-shop-preview').count(), 0);
+  assert.equal(await melentiaCard.locator('.btn-rz-shop-download').count(), 0);
+  assert.equal(await melentiaCard.locator('.btn-rz-shop-clear').count(), 1);
+  console.log('[PASS] Scenario 16: Preview & Download PNG buttons removed from auto-shop toolbar');
 
   // Scenarios 13, 14, 19: Save, reload, legacy restore & archive restore
   const savedRun = await page.evaluate(async () => (await import('/js/storage.js')).storage.prepareFullRunExport());

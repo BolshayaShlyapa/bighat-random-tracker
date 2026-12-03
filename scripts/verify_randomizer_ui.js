@@ -98,19 +98,10 @@ try {
   await card.locator('.rz-tile').first().waitFor();
   assert.equal(await card.locator('.rz-build').count(), 0);
   assert.equal((await state()).shopItems.length, initial.shopItems.length);
-  const download=page.waitForEvent('download');
-  const columns=await card.locator('.rz-cat-items').first().evaluate(grid=>getComputedStyle(grid).gridTemplateColumns.split(' ').length);
-  await card.locator('.btn-rz-shop-download').click();
-  const png=await fs.readFile(await (await download).path());
-  assert.equal(png.toString('ascii',1,4),'PNG'); assert.equal(png.readUInt32BE(16),columns*144+20);
-  const whiteIndex=initial.shopItems.findIndex(b=>b.shopEntry.name==='White Ring');
-  const cropped=await page.evaluate(async ({base64,i,columns})=>{
-    const img=new Image(); img.src='data:image/png;base64,'+base64; await img.decode();
-    const canvas=document.createElement('canvas'); canvas.width=144; canvas.height=168;
-    canvas.getContext('2d').drawImage(img,10+i%columns*144,10+Math.floor(i/columns)*174,144,168,0,0,144,168);
-    return canvas.toDataURL();
-  },{base64:png.toString('base64'),i:whiteIndex,columns});
-  assert.equal(cropped,originalTile,'Exported White Ring must match the preview pixel for pixel');
+  assert.ok(originalTile.startsWith('data:image/png;base64,'));
+  assert.equal(await card.locator('.btn-rz-shop-preview').count(), 0);
+  assert.equal(await card.locator('.btn-rz-shop-download').count(), 0);
+  assert.equal(await card.locator('.btn-rz-shop-clear').count(), 1);
   await page.locator('#btn-settings').click();
   await page.locator('#rz-start-generation').click();
   await page.waitForFunction(()=>document.querySelector('#rz-status').textContent.includes('already been imported'));

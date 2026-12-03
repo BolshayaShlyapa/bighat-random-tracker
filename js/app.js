@@ -2457,12 +2457,6 @@ class App {
               </div>
               <div class="assembly-toolbar-actions">
                 ${shopItems.length > 0 ? `
-                  <button type="button" class="bighat-btn btn-xs btn-outline-gold btn-rz-shop-preview">
-                    ${t('card.preview')}
-                  </button>
-                  <button type="button" class="bighat-btn btn-xs btn-outline-gold btn-rz-shop-download">
-                    ${t('card.downloadPng')}
-                  </button>
                   <button type="button" class="bighat-btn btn-xs btn-outline-danger btn-rz-shop-clear">
                     ${t('common.clear')}
                   </button>
@@ -3687,40 +3681,6 @@ class App {
     const isAssembly = tab === 'merchants' && !isAutoShop && Boolean(card.isAssemblyMode);
     if (isAutoShop) {
       attachShopTiles(cardEl, card, preservedCanvases);
-      const stitchAutoShop = () => {
-        const grid = cardEl.querySelector('.rz-cat-items') || cardEl.querySelector('.rz-shop-list');
-        const columns = grid && getComputedStyle(grid).gridTemplateColumns.split(' ').length;
-        return stitchAssemblyBlocks(card.shopItems, { columns: columns || 10 });
-      };
-      const shopPreviewBtn = cardEl.querySelector('.btn-rz-shop-preview');
-      if (shopPreviewBtn) {
-        shopPreviewBtn.addEventListener('click', async (e) => {
-          e.stopPropagation();
-          const stitched = await stitchAutoShop();
-          if (stitched) {
-            lightbox.open({
-              tab,
-              cardId: card.id,
-              slotId: 'assembly',
-              imageSrc: stitched,
-              title: `${cardDisplayName} - ${tab === 'locations' ? t('card.locItemsMode') : t('card.fullShopTitle')}`
-            });
-          } else {
-            pasteHandler.showToast(tab === 'locations' ? t('card.locListEmpty') : t('card.shopEmpty'), 'warning');
-          }
-        });
-      }
-      const shopDownloadBtn = cardEl.querySelector('.btn-rz-shop-download');
-      if (shopDownloadBtn) {
-        shopDownloadBtn.addEventListener('click', async (e) => {
-          e.stopPropagation();
-          const stitched = await stitchAutoShop();
-          if (stitched) {
-            downloadStitchedAssembly(cardDisplayName, stitched);
-            pasteHandler.showToast(tab === 'locations' ? t('card.locSaved') : t('card.shopSaved'), 'success');
-          }
-        });
-      }
       const shopClearBtn = cardEl.querySelector('.btn-rz-shop-clear');
       if (shopClearBtn) {
         shopClearBtn.addEventListener('click', async (e) => {
@@ -4345,57 +4305,6 @@ class App {
 
     const panel = document.createElement('div');
     panel.className = 'codex-results-panel';
-
-    // Selected Item Summary Banner
-    const itemHeader = document.createElement('div');
-    itemHeader.className = 'codex-selected-header';
-
-    const leftHead = document.createElement('div');
-    leftHead.className = 'codex-selected-left';
-    const bigThumb = this._createCodexIconThumb(selectedItem, 56);
-    const metaCol = document.createElement('div');
-    metaCol.className = 'codex-selected-meta';
-
-    const titleRow = document.createElement('div');
-    titleRow.className = 'codex-selected-title-row';
-    const isFav = isTierlistFavorite({ name: selectedItem.name, itemId: selectedItem.itemId });
-    const activeTier = isFav ? getActiveTierlist() : null;
-    const placeCount = selectedItem.sources.length;
-    const placeWord = isEn() ? (placeCount === 1 ? t('codex.placeSingular') : t('codex.placePlural')) : pluralizeRuPlaces(placeCount);
-    titleRow.innerHTML = `
-      <span class="codex-selected-name">${escapeHtml(selectedItem.name)}</span>
-      <span class="codex-selected-total">${t('codex.totalInGen', { total: selectedItem.hasInfinite ? '∞' : `x${selectedItem.totalQuantity}`, places: placeCount, placeWord })}</span>
-      ${activeTier ? `<span class="codex-selected-tier">★ ${escapeHtml(activeTier.label)}</span>` : ''}
-    `;
-
-    const summaryBadges = document.createElement('div');
-    summaryBadges.className = 'codex-selected-badges';
-    if (selectedItem.counts.merchant) summaryBadges.innerHTML += `<span class="codex-mini-badge is-merchant">${t('codex.summaryMerchants', { n: selectedItem.counts.merchant })}</span>`;
-    if (selectedItem.counts.location) summaryBadges.innerHTML += `<span class="codex-mini-badge is-location">${t('codex.summaryLocations', { n: selectedItem.counts.location })}</span>`;
-    if (selectedItem.counts.boss) summaryBadges.innerHTML += `<span class="codex-mini-badge is-boss">${t('codex.summaryBosses', { n: selectedItem.counts.boss })}</span>`;
-    if (selectedItem.counts.npc) summaryBadges.innerHTML += `<span class="codex-mini-badge is-other">${t('codex.summaryNpcs', { n: selectedItem.counts.npc })}</span>`;
-    if (selectedItem.counts.covenant) summaryBadges.innerHTML += `<span class="codex-mini-badge is-other">${t('codex.summaryCovenants', { n: selectedItem.counts.covenant })}</span>`;
-    if (selectedItem.counts.event) summaryBadges.innerHTML += `<span class="codex-mini-badge is-other">${t('codex.summaryEvents', { n: selectedItem.counts.event })}</span>`;
-
-    metaCol.append(titleRow, summaryBadges);
-    leftHead.append(bigThumb, metaCol);
-
-    const resetBtn = document.createElement('button');
-    resetBtn.type = 'button';
-    resetBtn.className = 'bighat-btn btn-secondary btn-sm codex-btn-reset-item';
-    resetBtn.textContent = t('codex.backToShelf');
-    resetBtn.addEventListener('click', () => {
-      this.selectedCodexItemKey = null;
-      this.itemSearchQuery = '';
-      const inp = document.getElementById('item-codex-input');
-      const clr = document.getElementById('item-codex-clear');
-      if (inp) inp.value = '';
-      if (clr) clr.classList.add('is-hidden');
-      this._renderCodexResultsBody(bodyEl, index, onSelectItem);
-    });
-
-    itemHeader.append(leftHead, resetBtn);
-    panel.appendChild(itemHeader);
 
     // Group sources cleanly
     const GROUP_DEFS = [
