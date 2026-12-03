@@ -388,6 +388,22 @@ class App {
 
   // Header & Navigation events
   bindHeaderEvents() {
+    const brandLink = document.querySelector('.sidebar-brand');
+    if (brandLink) {
+      brandLink.addEventListener('click', (e) => {
+        const url = brandLink.dataset.externalUrl || brandLink.getAttribute('href');
+        if (!url) return;
+        if (window.__TAURI_INTERNALS__ && window.__TAURI__?.core?.invoke) {
+          e.preventDefault();
+          window.__TAURI__.core.invoke('open_external_url', { url }).catch(() => {
+            window.open(url, '_blank', 'noopener,noreferrer');
+          });
+        } else {
+          window.open(url, '_blank', 'noopener,noreferrer');
+        }
+      });
+    }
+
     // Tabs
     const tabButtons = document.querySelectorAll('.tab-button');
     tabButtons.forEach(btn => {

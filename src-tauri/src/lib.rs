@@ -55,13 +55,67 @@ fn show_main_window(window: tauri::WebviewWindow) {
     let _ = window.set_focus();
 }
 
+#[tauri::command]
+fn open_external_url(url: String) -> Result<(), String> {
+    let trimmed = url.trim();
+    if !(trimmed.starts_with("https://") || trimmed.starts_with("http://"))
+        || trimmed.chars().any(|c| c.is_control())
+    {
+        return Err("Invalid external URL".into());
+    }
+
+    #[cfg(windows)]
+    {
+        use windows::core::{w, PCWSTR};
+        use windows::Win32::UI::Shell::ShellExecuteW;
+        use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
+
+        let wide: Vec<u16> = trimmed.encode_utf16().chain(std::iter::once(0)).collect();
+        let res = unsafe {
+            ShellExecuteW(
+                None,
+                w!("open"),
+                PCWSTR(wide.as_ptr()),
+                None,
+                None,
+                SW_SHOWNORMAL,
+            )
+        };
+        if (res.0 as isize) <= 32 {
+            return Err(format!(
+                "Failed to open external URL (code {})",
+                res.0 as isize
+            ));
+        }
+        return Ok(());
+    }
+
+    #[cfg(target_os = "macos")]
+    {
+        std::process::Command::new("open")
+            .arg(trimmed)
+            .spawn()
+            .map_err(|e| e.to_string())?;
+        return Ok(());
+    }
+
+    #[cfg(all(unix, not(target_os = "macos")))]
+    {
+        std::process::Command::new("xdg-open")
+            .arg(trimmed)
+            .spawn()
+            .map_err(|e| e.to_string())?;
+        return Ok(());
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![
             generation::choose_generation_directory, generation::list_generation_files, generation::read_generation_file,
             saves::save_run_file, saves::list_saved_runs, saves::read_saved_run,
-            set_window_min_size, set_cursor_position, show_main_window
+            set_window_min_size, set_cursor_position, show_main_window, open_external_url
         ])
         .plugin(tauri_plugin_single_instance::init(|app, _argv, _cwd| {
             // When another instance is launched, bring the existing window to the front
@@ -97,4 +151,25 @@ pub fn run() {
         })
         .run(tauri::generate_context!())
         .expect("error while building tauri application");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::open_external_url;
+
+    #[test]
+    fn rejects_invalid_external_urls() {
+        for bad in [
+            "",
+            "   ",
+            "javascript:alert(1)",
+            "file:///C:/Windows/System32/calc.exe",
+            "ftp://example.com/file",
+            "https://www.youtube.com/\n@BolshayaShlyapa",
+            "http://example.com/\x07",
+        ] {
+            let err = open_external_url(bad.to_string()).unwrap_err();
+            assert_eq!(err, "Invalid external URL", "expected rejection for {bad:?}");
+        }
+    }
 }
