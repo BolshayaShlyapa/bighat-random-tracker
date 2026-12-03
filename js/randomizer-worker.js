@@ -1,19 +1,24 @@
 import {readParam, matchShops} from './randomizer-data.js';
 import {bundledIcons} from './bundled-icons.js';
+import {t, getLang} from './i18n.js';
 
 async function digest(buffer) {
   return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', buffer)),
     byte => byte.toString(16).padStart(2, '0')).join('');
 }
-async function reference(name) {
+async function reference(name, lang) {
   const res = await fetch(new URL('../assets/randomizer/' + name + '.txt', import.meta.url));
-  if (!res.ok) throw new Error('Файл Paramdex недоступен: ' + name);
+  if (!res.ok) {
+    throw new Error(lang === 'ru' ? 'Файл Paramdex недоступен: ' + name : 'Paramdex file unavailable: ' + name);
+  }
   return res.text();
 }
 const control = ['2f083366aa635d1d2bb62160114d63630a11a0d901a2e9a4fe046a3688fd2188',
   'd25fe8840dd96c8ef1227c072b436ff030c5e81a48bdd48de06244182e5bf33f',
   'f51428d3419b9f565f39db576b4eb1a4c012a41a85412cf9fdb95d8f6d0d3aaf'];
 self.onmessage = async ({data}) => {
+  const lang = data?.lang === 'ru' ? 'ru' : getLang();
+  const ru = lang === 'ru';
   try {
     const start = performance.now();
     const {file, enemy, shop, item, time, history} = data;
@@ -23,33 +28,39 @@ self.onmessage = async ({data}) => {
     const fingerprints=[control,...history];
     const prior = fingerprints.find(h=>h[0]===hashes[0]);
     const known = prior && prior[1]===hashes[1] && prior[2]===hashes[2];
-    if (prior && !known) throw new Error('Для этого items-файла ранее зафиксированы другие хеши PARAM');
+    if (prior && !known) throw new Error(ru ? 'Для этого items-файла ранее зафиксированы другие хеши PARAM' : 'Different PARAM hashes were previously recorded for this items file');
     const nearGeneration=f=>Math.abs(f.lastModified-time)<=5*60*1000;
     const coherentTimes=[file,enemy,shop].every(nearGeneration);
     const sheet = new TextDecoder().decode(buffers[0]);
-    const shops = readParam(buffers[1], 'SHOP_LINEUP_PARAM');
-    const items = readParam(buffers[2], 'ITEM_PARAM');
+    const shops = readParam(buffers[1], 'SHOP_LINEUP_PARAM', lang);
+    const items = readParam(buffers[2], 'ITEM_PARAM', lang);
     if(!prior && fingerprints.some(h=>h[1]===hashes[1]))
-      throw new Error('Конфликт источников: ShopLineupParam совпадает с другой известной генерацией, а items-файл изменился');
+      throw new Error(ru ? 'Конфликт источников: ShopLineupParam совпадает с другой известной генерацией, а items-файл изменился' : 'Source conflict: ShopLineupParam matches another known generation while the items file changed');
     const index = new Map(Object.entries(await bundledIcons()).map(([id,entry])=>[Number(id),[entry]]));
-    const refs = await Promise.all(['ShopLineupParam','ItemParam'].map(reference));
-    const result = matchShops(sheet, shops, items, ...refs, index, known || coherentTimes);
+    const refs = await Promise.all(['ShopLineupParam','ItemParam'].map(n => reference(n, lang)));
+    const result = matchShops(sheet, shops, items, ...refs, index, known || coherentTimes, lang);
     const sales=result.entries.filter(e=>!e.trade && !e.paramOnly);
-    if(result.conflicts || result.diagnostics.length) throw new Error('Конфликт Cheatsheet и PARAM: '+result.conflicts+' несовпадений слотов, строк неизвестного формата: '+result.diagnostics.length);
+    if(result.conflicts || result.diagnostics.length) {
+      throw new Error(ru
+        ? 'Конфликт Cheatsheet и PARAM: '+result.conflicts+' несовпадений слотов, строк неизвестного формата: '+result.diagnostics.length
+        : 'Cheatsheet and PARAM conflict: '+result.conflicts+' slot mismatches, unparsed lines: '+result.diagnostics.length);
+    }
     if(!result.trusted || !sales.length || sales.some(e=>!e.rowId || e.issue || !e.itemId) ||
         (!known && new Set(sales.filter(e=>e.name!==e.original).map(e=>e.merchant)).size<3))
-      throw new Error('Недостаточно подтверждений общей генерации по времени и изменённым магазинным слотам. Новый забег не создан.');
+      throw new Error(ru
+        ? 'Недостаточно подтверждений общей генерации по времени и изменённым магазинным слотам. Новый забег не создан.'
+        : 'Insufficient generation confirmation by timestamps and modified shop slots. New run not created.');
     const enemySheet = new TextDecoder().decode(buffers[3]);
     const seed = s => s.match(/^#SEED[ \t]+(\d+)[ \t]*\r?$/m)?.[1];
     const itemSeed=seed(sheet), enemySeed=seed(enemySheet);
     const bossLines=enemySheet.split(/\r?\n/).filter(l=>l.startsWith('ARENA:'));
     const bosses=bossLines.map(line=>{
       const m=line.match(/^ARENA:\s*(.+?)\s+(\d+)\s+REPLACEMENT:\s*(\d+)\s+(.+?)\s*$/);
-      if(!m) throw new Error('Неизвестная запись арены: '+line);
+      if(!m) throw new Error((ru ? 'Неизвестная запись арены: ' : 'Unknown arena entry: ')+line);
       return {arena:m[1],arenaId:Number(m[2]),replacementId:Number(m[3]),replacement:m[4]};
     });
     if(!itemSeed || !enemySeed || !bosses.length || !enemySheet.includes('---BOSS CHEATSHEET---') ||
-       !sheet.includes('---ITEM CHEATSHEET---')) throw new Error('Неполный Cheatsheet или отсутствует seed');
+       !sheet.includes('---ITEM CHEATSHEET---')) throw new Error(ru ? 'Неполный Cheatsheet или отсутствует seed' : 'Incomplete cheatsheet or missing seed');
     const normItemKey = s => String(s || '').replaceAll(',', '').replace(/\s+/g, ' ').trim().toLowerCase();
     const itemNameToId = new Map();
     for (const line of refs[1].trim().split(/\r?\n/)) {
@@ -81,7 +92,12 @@ self.onmessage = async ({data}) => {
     }
     Object.assign(result, {file:file.name, enemy:enemy.name, itemSeed,enemySeed,bosses,locations,
       generatedAt:new Date(time).toISOString(),sources:sources.map((f,i)=>({name:f.name,modified:f.lastModified,sha256:hashes[i]})),
-      validation:{method:known?'Сохранённые SHA-256 и магазинные слоты':'Время записи и магазинные слоты',sales:sales.length},
+      validation:{
+        method:known
+          ? (ru ? 'Сохранённые SHA-256 и магазинные слоты' : 'Saved SHA-256 and shop slots')
+          : (ru ? 'Время записи и магазинные слоты' : 'Timestamps and shop slots'),
+        sales:sales.length
+      },
       hashes, indexedIcons:index.size,
       importMs:Math.round(performance.now()-start)});
     self.postMessage({result});

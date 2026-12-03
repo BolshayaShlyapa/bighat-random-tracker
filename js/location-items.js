@@ -1,6 +1,7 @@
 import { bundledIcons, iconBlob } from './bundled-icons.js';
 import { sortShopEntries } from './randomizer-data.js';
 import { getActiveTierlist, isTierlistFavorite } from './tierlists.js';
+import { t } from './i18n.js';
 
 export const locTileWidth = 144;
 export const locTileHeight = 138;
@@ -310,7 +311,7 @@ let locTextures, locCellTile, locCardBg;
 const loadImg = src => new Promise((resolve, reject) => {
   const img = new Image();
   img.onload = () => resolve(img);
-  img.onerror = () => reject(new Error('Не удалось открыть ' + src));
+  img.onerror = () => reject(new Error('Failed to load ' + src));
   img.src = src;
 });
 
@@ -514,7 +515,7 @@ export async function drawLocationCard(entry, options = {}) {
   canvas.setAttribute('aria-label', [
     entry.name,
     purchased ? '0' : (entry.quantity ?? '?'),
-    purchased ? 'Собрано' : '',
+    purchased ? t('shop.collected') : '',
     activeTier ? '★ ' + activeTier.label : ''
   ].filter(Boolean).join(' · '));
   return canvas;

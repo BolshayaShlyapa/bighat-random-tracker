@@ -4,6 +4,7 @@
  */
 import { PRESET_TAGS } from './mock-data.js';
 import { storage } from './storage.js';
+import { getTagDisplay, subscribeLang, t } from './i18n.js';
 
 class TagPicker {
   constructor() {
@@ -32,7 +33,7 @@ class TagPicker {
             type="text" 
             id="tag-quick-input" 
             class="tag-quick-input" 
-            placeholder="Свой тег или поиск..." 
+            placeholder="${t('tagPicker.placeholder')}" 
             autocomplete="off" 
             spellcheck="false"
           />
@@ -105,6 +106,10 @@ class TagPicker {
     });
 
     this.bindScrollLock();
+    subscribeLang(() => {
+      if (this.inputEl) this.inputEl.placeholder = t('tagPicker.placeholder');
+      if (this.isOpen()) this.renderList(this.inputEl?.value || '');
+    });
   }
 
   bindScrollLock() {
@@ -250,19 +255,18 @@ class TagPicker {
       });
     }
 
-    // 2. Filter proposed preset tags
+    // 2. Filter proposed preset tags (match both EN and RU names/hints)
     let matchingPresets = PRESET_TAGS.slice();
     if (q) {
       matchingPresets = PRESET_TAGS.filter(tag => {
-        const nameMatch = tag.name.toLowerCase().includes(q);
-        const hintMatch = tag.hint && tag.hint.toLowerCase().includes(q);
-        return nameMatch || hintMatch;
+        const disp = getTagDisplay(tag);
+        return disp.searchText.toLowerCase().includes(q);
       });
 
       // Sort matching presets: items starting with query first, then containing
       matchingPresets.sort((a, b) => {
-        const aStarts = a.name.toLowerCase().startsWith(q);
-        const bStarts = b.name.toLowerCase().startsWith(q);
+        const aStarts = getTagDisplay(a).name.toLowerCase().startsWith(q);
+        const bStarts = getTagDisplay(b).name.toLowerCase().startsWith(q);
         if (aStarts && !bStarts) return -1;
         if (!aStarts && bStarts) return 1;
         return 0;
@@ -278,7 +282,7 @@ class TagPicker {
 
     if (this.currentItems.length === 0) {
       this.listEl.innerHTML = `
-        <div class="tag-quick-empty">Нет подходящих тегов</div>
+        <div class="tag-quick-empty">${t('tagPicker.empty')}</div>
       `;
       return;
     }
@@ -287,7 +291,10 @@ class TagPicker {
     // If user typed something and there is an exact preset name match, default focus to that matching preset.
     // Otherwise, default focus to custom tag action at index 0.
     if (q) {
-      const exactPresetIdx = this.currentItems.findIndex(it => it.type === 'preset' && it.tag.name.toLowerCase() === q);
+      const exactPresetIdx = this.currentItems.findIndex(it => it.type === 'preset' && (
+        getTagDisplay(it.tag).name.toLowerCase() === q ||
+        it.tag.name.toLowerCase() === q
+      ));
       this.focusedIndex = exactPresetIdx !== -1 ? exactPresetIdx : 0;
     } else {
       this.focusedIndex = -1;
@@ -306,7 +313,7 @@ class TagPicker {
               <line x1="3" y1="8" x2="13" y2="8"></line>
             </svg>
           </span>
-          <span class="tag-quick-custom-label">Создать тег: <strong>«${this.escapeHtml(item.text)}»</strong></span>
+          <span class="tag-quick-custom-label">${t('tagPicker.createCustom', { text: this.escapeHtml(item.text) })}</span>
           <span class="tag-quick-enter-hint">Enter</span>
         `;
         row.addEventListener('click', (e) => {
@@ -319,16 +326,17 @@ class TagPicker {
         this.listEl.appendChild(row);
       } else {
         const tag = item.tag;
+        const disp = getTagDisplay(tag);
         const isSelected = activeTags.has(tag.id);
 
         const row = document.createElement('div');
         row.className = `tag-quick-item ${isSelected ? 'is-active-on-card' : ''} ${this.focusedIndex === idx ? 'is-focused' : ''}`;
         row.dataset.itemIndex = idx;
         row.innerHTML = `
-          <img src="${tag.icon}" alt="${tag.name}" class="tag-quick-item-img" />
+          <img src="${tag.icon}" alt="${this.escapeHtml(disp.name)}" class="tag-quick-item-img" />
           <div class="tag-quick-item-info">
-            <span class="tag-quick-item-name">${tag.name}</span>
-            ${tag.hint ? `<span class="tag-quick-item-hint">${this.escapeHtml(tag.hint)}</span>` : ''}
+            <span class="tag-quick-item-name">${this.escapeHtml(disp.name)}</span>
+            ${disp.hint ? `<span class="tag-quick-item-hint">${this.escapeHtml(disp.hint)}</span>` : ''}
           </div>
           <span class="tag-quick-item-status">${isSelected ? '✓' : '+'}</span>
         `;
@@ -396,7 +404,10 @@ class TagPicker {
     const text = this.inputEl.value.trim();
     if (text) {
       // Check if exact match with a preset tag name
-      const exactPreset = PRESET_TAGS.find(t => t.name.toLowerCase() === text.toLowerCase());
+      const exactPreset = PRESET_TAGS.find(tag =>
+        getTagDisplay(tag).name.toLowerCase() === text.toLowerCase() ||
+        tag.name.toLowerCase() === text.toLowerCase()
+      );
       if (exactPreset) {
         const { tab, cardId } = this.currentContext || {};
         const card = storage.getCard(tab, cardId);

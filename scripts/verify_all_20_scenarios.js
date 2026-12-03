@@ -60,8 +60,8 @@ console.log(`[PASS] Scenario 10: Unlock conditions handled (Majula, 1000 Souls, 
 
 const ornifexTrades = matchResult.entries.filter(e => e.merchant === 'Weaponsmith Ornifex' && e.trade);
 assert.equal(ornifexTrades.length, 38, `Expected 38 deduplicated Ornifex trades, got ${ornifexTrades.length}`);
-assert.ok(ornifexTrades.every(e => !e.issue && e.materialName?.startsWith('Душа')), 'All Ornifex trades resolved with Russian materialName');
-console.log(`[PASS] Special Case: All ${ornifexTrades.length} deduplicated Ornifex trades resolved with Russian soul names`);
+assert.ok(ornifexTrades.every(e => !e.issue && e.materialName && /soul/i.test(e.materialName)), 'All Ornifex trades resolved with English materialName by default');
+console.log(`[PASS] Special Case: All ${ornifexTrades.length} deduplicated Ornifex trades resolved with English soul names`);
 
 // UI & Browser Scenarios against dist/
 const root = path.resolve('dist');
@@ -115,13 +115,14 @@ try {
     };
   });
   assert.deepEqual(merchantMetaCheck, {
-    maglin: { name: 'Маглин', role: 'Торговец броней', location: 'Маджула' },
-    chloanne: { name: 'Хлоэнн', role: 'Торговка рудой', location: 'Земляной пик' },
-    straid: { name: 'Стрэйд', role: 'Кузнец-оружейник', location: 'Забытая крепость' },
-    grandahl: { name: 'Грандал', role: 'Ковенант «Пилигримы Тьмы»', location: 'Замок Дранглик' },
-    felkin: { name: 'Фелкин', role: 'Темный маг-торговец', location: 'Роща охотника' }
+    maglin: { name: 'Maughlin', role: 'Armourer', location: 'Majula' },
+    chloanne: { name: 'Chloanne', role: 'Stone Trader', location: 'Earthen Peak' },
+    straid: { name: 'Straid', role: 'Boss Weaponsmith', location: 'The Lost Bastille' },
+    grandahl: { name: 'Grandahl', role: 'Pilgrims of Dark Covenant', location: 'Drangleic Castle' },
+    felkin: { name: 'Felkin', role: 'Hex Merchant', location: "Huntsman's Copse" }
   });
-  console.log('[PASS] Scenario 1: App loaded, 24 tracker cards rendered (16 non-merchants excluded, updated metadata verified)');
+  assert.equal(await page.evaluate(() => document.documentElement.lang), 'en', 'Default language on fresh install must be English');
+  console.log('[PASS] Scenario 1: App loaded in English by default, 24 tracker cards rendered (16 non-merchants excluded, updated metadata verified)');
 
   await page.locator('.btn-close-help').click();
   // Verify desktop shell interactions: Ctrl+K search focus, compact pinned sidebar, quick hints popover
@@ -186,7 +187,7 @@ try {
   const melentiaCard = page.locator(`.tracker-card[data-card-id="${melentiaId}"]`);
   await melentiaCard.locator('.rz-build').click();
   await page.waitForSelector('#settings-modal:not(.modal-hidden)');
-  assert.match(await page.locator('#rz-status').innerText(), /Нужен забег|Выберите папку/i);
+  assert.match(await page.locator('#rz-status').innerText(), /need a run|Select folder/i);
   console.log('[PASS] Scenarios 17 & 18: Works cleanly without active generation import');
 
   // Test autofill directly after picking folders (WITHOUT clicking "New Run")
@@ -296,9 +297,9 @@ try {
   assert.ok(await page.locator('#bighat-lightbox-modal').evaluate(el => el.classList.contains('lightbox-modal-hidden')), 'Single LMB click must not open Lightbox');
   // Double LMB marks as purchased; RMB marks second tile with shimmering gold border
   await firstThumb.dblclick();
-  await page.waitForFunction(() => document.querySelector('.rz-thumb canvas')?.getAttribute('aria-label')?.includes('Выкуплено'));
+  await page.waitForFunction(() => document.querySelector('.rz-thumb canvas')?.getAttribute('aria-label')?.includes('Purchased'));
   const purchasedAria = await firstThumb.locator('canvas').getAttribute('aria-label');
-  assert.match(purchasedAria, /0 · Выкуплено/);
+  assert.match(purchasedAria, /0 · Purchased/);
   await secondThumb.click({ button: 'right' });
   await page.waitForFunction(() => document.querySelectorAll('.rz-thumb')[1]?.classList.contains('is-marked'));
   await page.reload();
@@ -306,7 +307,7 @@ try {
   await page.locator('.btn-close-help:visible').click({ timeout: 1000 }).catch(() => {});
   const reloadedMelentia = page.locator(`.tracker-card[data-card-id="${melentiaId}"]`);
   const reloadedAria = await reloadedMelentia.locator('.rz-thumb').first().locator('canvas').getAttribute('aria-label');
-  assert.match(reloadedAria, /0 · Выкуплено/);
+  assert.match(reloadedAria, /0 · Purchased/);
   assert.equal(await reloadedMelentia.locator('.rz-thumb').nth(1).evaluate(el => el.classList.contains('is-marked')), true, 'RMB gold mark must persist across reload');
   // Verify strictly one row per category even if shopItems are stored unsorted
   const uniqueCheck = await page.evaluate(async id => {
@@ -329,7 +330,7 @@ try {
   await reloadedMelentia.locator('.rz-thumb').nth(1).click({ button: 'right' });
   await page.waitForFunction(() => !document.querySelectorAll('.rz-thumb')[1]?.classList.contains('is-marked'));
   await reloadedMelentia.locator('.rz-thumb').first().dblclick();
-  await page.waitForFunction(() => !document.querySelector('.rz-thumb canvas')?.getAttribute('aria-label')?.includes('Выкуплено'));
+  await page.waitForFunction(() => !document.querySelector('.rz-thumb canvas')?.getAttribute('aria-label')?.includes('Purchased'));
 
   // Verify sticky merchant avatar follows the top edge below .app-header when scrolled down (using Maughlin's taller 54-item card)
   const maughlinId = 'm_torgovets_brony_maglin';
@@ -338,7 +339,7 @@ try {
   await maughlinCard.locator('.rz-tile').first().waitFor();
   const maughlinTiles = await maughlinCard.locator('.rz-tile').count();
   assert.equal(maughlinTiles, 54, `Expected 54 accurate Maughlin tiles, got ${maughlinTiles}`);
-  assert.equal(await page.locator('.rz-tier-star').count(), 0, 'Default tierlist "Нет" must not show any stars');
+  assert.equal(await page.locator('.rz-tier-star').count(), 0, 'Default tierlist "None" must not show any stars');
 
   // Verify Hold-LMB Gift Popover (condition + English randomized gifts) for the 17 specified NPCs and exclusion for others
   const holdGiftAndInspect = async (cardId) => {
@@ -374,8 +375,8 @@ try {
   const maughlinGift = await holdGiftAndInspect(maughlinId);
   assert.equal(maughlinGift.duringHold.peeking, true, 'Holding Gift on Maughlin must hide cursor via is-gift-peeking');
   assert.equal(maughlinGift.duringHold.visible, true, 'Holding Gift on Maughlin must show #gift-info-popover');
-  assert.match(maughlinGift.duringHold.text, /Условие получения:/i);
-  assert.match(maughlinGift.duringHold.text, /Потратить 15к душ, и быть без душ\./);
+  assert.match(maughlinGift.duringHold.text, /Unlock condition:/i);
+  assert.match(maughlinGift.duringHold.text, /Spend 15k souls and talk with 0 souls held\./);
   assert.match(maughlinGift.duringHold.text, /Skeptic's Spice/);
   assert.match(maughlinGift.duringHold.text, /x2/);
   assert.equal(maughlinGift.afterUp.peeking, false, 'Releasing Gift must restore cursor');
@@ -391,7 +392,7 @@ try {
 
   const melentiaGift = await holdGiftAndInspect(melentiaId);
   assert.equal(melentiaGift.duringHold.visible, true);
-  assert.match(melentiaGift.duringHold.text, /Потратить 10к душ\./);
+  assert.match(melentiaGift.duringHold.text, /Spend 10k souls\./);
   assert.match(melentiaGift.duringHold.text, /Iron Greatarrow/);
   assert.match(melentiaGift.duringHold.text, /x10/);
   assert.match(melentiaGift.duringHold.text, /Dragon Charm/);
@@ -399,9 +400,9 @@ try {
 
   const navlaanGift = await holdGiftAndInspect('m_korolevskiy_mag_navlaan');
   assert.equal(navlaanGift.duringHold.visible, true);
-  assert.match(navlaanGift.duringHold.text, /Выполнить квесты с добычей предметов\./);
-  assert.match(navlaanGift.duringHold.text, /1\. Лестница Гиллигана/);
-  assert.match(navlaanGift.duringHold.text, /Финальная награда/);
+  assert.match(navlaanGift.duringHold.text, /Complete assassination \/ item request quests\./);
+  assert.match(navlaanGift.duringHold.text, /1\. Gilligan's Ladder/);
+  assert.match(navlaanGift.duringHold.text, /Final Reward/);
   assert.match(navlaanGift.duringHold.text, /Old Ironclad Gauntlets/);
   assert.match(navlaanGift.duringHold.text, /Flame Quartz Ring\+2/);
   assert.match(navlaanGift.duringHold.text, /Lightning Bolt/);
@@ -411,14 +412,14 @@ try {
   assert.equal(mcduffGift.duringHold.visible, false, 'Excluded NPC (McDuff) must NOT open #gift-info-popover');
   console.log('[PASS] Hold-LMB Gift Popover verified for specified NPCs (Maughlin, Melentia, Navlaan) and excluded for others (McDuff)');
 
-  // Verify tierlist dropdown (Нет / Медийные личности -> BigHat / Комьюнити -> Community) and glowing Pickaxe star
+  // Verify tierlist dropdown (None / Creators -> BigHat / Community -> Community) and glowing Pickaxe star
   await page.locator('#btn-tierlist').click();
   await page.waitForSelector('#tierlist-dropdown-menu:not(.dropdown-hidden)');
   const menuText = await page.locator('#tierlist-dropdown-menu').innerText();
-  assert.match(menuText, /Нет/);
-  assert.match(menuText, /Медийные личности/);
+  assert.match(menuText, /None/);
+  assert.match(menuText, /Creators/);
   assert.match(menuText, /BigHat/);
-  assert.match(menuText, /Комьюнити/);
+  assert.match(menuText, /Community/);
   assert.equal(await page.locator('#tierlist-dropdown-menu .tierlist-menu-option.is-selected').getAttribute('data-tierlist-id'), 'none');
 
   await page.evaluate(async id => {
@@ -442,9 +443,9 @@ try {
   await page.waitForFunction(() => document.querySelector('#btn-tierlist')?.classList.contains('has-active-tierlist'));
   await maughlinCard.locator('.rz-thumb.is-tier-fav .rz-tier-star').first().waitFor();
   assert.equal(await maughlinCard.locator('.rz-thumb.is-tier-fav').count(), 1, 'Only Pickaxe should get the BigHat star');
-  assert.match(await maughlinCard.locator('.rz-thumb.is-tier-fav').first().getAttribute('aria-label'), /★ Фаворит тирлиста: BigHat/);
+  assert.match(await maughlinCard.locator('.rz-thumb.is-tier-fav').first().getAttribute('aria-label'), /★ Tier list favorite: BigHat/);
 
-  // Switch back to Нет and verify stars disappear cleanly
+  // Switch back to None and verify stars disappear cleanly
   await page.locator('#btn-tierlist').click();
   await page.locator('#tierlist-dropdown-menu .tierlist-menu-option[data-tierlist-id="none"]').click();
   await page.waitForFunction(() => !document.querySelector('#btn-tierlist')?.classList.contains('has-active-tierlist'));
@@ -561,7 +562,7 @@ try {
   assert.equal(afterRingFilter.scrubbing, false);
   assert.equal(afterRingFilter.menuVisible, false);
   assert.equal(afterRingFilter.chipVisible, true);
-  assert.equal(afterRingFilter.chipLabel, 'Кольца');
+  assert.equal(afterRingFilter.chipLabel, 'Rings');
   assert.deepEqual(afterRingFilter.cardIds.sort(), [melentiaId, maughlinId].sort());
   for (const cats of afterRingFilter.catsPerCard) {
     assert.deepEqual(cats, ['rings'], `Each filtered merchant card must only show "rings" category row, got: ${cats.join(', ')}`);
@@ -588,7 +589,7 @@ try {
   }, melentiaId);
   console.log('[PASS] Hold-LMB Search Category Picker (filter merchants + single category, double-Escape & chip click reset) verified');
 
-  // Verify Ornifex & Straid Russian soul trade tiles + Gavlan accurate inventory
+  // Verify Ornifex & Straid English soul trade tiles + Gavlan accurate inventory
   const gavlanCard = page.locator('.tracker-card[data-card-id="m_odinokiy_gavlan"]');
   await gavlanCard.locator('.rz-build').click();
   await gavlanCard.locator('.rz-tile').first().waitFor();
@@ -600,12 +601,12 @@ try {
     await tCard.locator('.rz-tile').first().waitFor();
     const tCount = await tCard.locator('.rz-tile').count();
     assert.equal(tCount, expectedCount, `Expected ${expectedCount} tiles for ${mId}, got ${tCount}`);
-    const firstTradeCanvas = tCard.locator('.rz-thumb[aria-label*="Требуется: Душа "]').first().locator('canvas');
+    const firstTradeCanvas = tCard.locator('.rz-thumb[aria-label*="Requires: "]').first().locator('canvas');
     await firstTradeCanvas.waitFor();
     const aria = await firstTradeCanvas.getAttribute('aria-label');
-    assert.match(aria, /Обмен: Душа /);
+    assert.match(aria, /Trade: .*Soul/i);
   }
-  console.log('[PASS] Ornifex (53 items, 38 unique trades), Straid (47 items), and Gavlan (5 items) verified with Russian Boss Soul labels');
+  console.log('[PASS] Ornifex (53 items, 38 unique trades), Straid (47 items), and Gavlan (5 items) verified with English Boss Soul labels');
 
   // Scenario 12: Responsiveness
   await page.setViewportSize({ width: 960, height: 600 });
@@ -627,7 +628,7 @@ try {
   await melentiaCard.locator('.assembly-canvas-container').waitFor();
   assert.equal(await melentiaCard.locator('.rz-tile').count(), 0);
   assert.equal(await melentiaCard.locator('.card-slot-actions-row button').count(), 1);
-  assert.equal((await melentiaCard.locator('.card-slot-actions-row button').innerText()).trim(), 'Назад');
+  assert.equal((await melentiaCard.locator('.card-slot-actions-row button').innerText()).trim(), 'Back');
   assert.equal(await melentiaCard.locator('.rz-build').count(), 0);
   await melentiaCard.locator('.btn-toggle-assembly-mode').click();
   await melentiaCard.locator('.rz-tile').first().waitFor();
@@ -642,7 +643,7 @@ try {
   await melentiaCard.locator('.btn-toggle-assembly-mode').click();
   await melentiaCard.locator('.assembly-canvas-container').waitFor();
   assert.equal(await melentiaCard.locator('.card-slot-actions-row button').count(), 1);
-  assert.equal((await melentiaCard.locator('.card-slot-actions-row button').innerText()).trim(), 'Назад');
+  assert.equal((await melentiaCard.locator('.card-slot-actions-row button').innerText()).trim(), 'Back');
   assert.equal(await melentiaCard.locator('.rz-build').count(), 0);
   await melentiaCard.locator('.btn-toggle-assembly-mode').click();
   await melentiaCard.locator('.screenshot-slots-container').waitFor();
@@ -818,6 +819,47 @@ try {
   assert.equal(afterConfirm.tags, 0);
   assert.equal(afterConfirm.seed, '');
   console.log('[PASS] New Run button strictly resets run via confirmation modal without opening settings');
+
+  // Verify zero stray Cyrillic in default English UI across tabs/modals + live Language Switcher (EN <-> RU)
+  const checkNoCyrillic = (text, label) => {
+    const cleaned = String(text || '').replace(/Русский/g, '');
+    const match = cleaned.match(/[А-ЯЁа-яё]{2,}/);
+    assert.equal(match, null, `Found untranslated Russian text in ${label}: "${match?.[0]}"`);
+  };
+  for (const tab of ['merchants', 'bosses', 'locations', 'items']) {
+    await page.locator(`#tab-btn-${tab}`).click();
+    await page.waitForTimeout(80);
+    const bodyText = await page.evaluate(() => document.body.innerText);
+    checkNoCyrillic(bodyText, `${tab} tab (EN)`);
+  }
+  await page.locator('#tab-btn-merchants').click();
+  await page.locator('#btn-settings').click();
+  await page.waitForSelector('#settings-modal:not(.modal-hidden)');
+  assert.equal(await page.locator('#select-ui-lang').inputValue(), 'en');
+  checkNoCyrillic(await page.locator('#settings-modal').innerText(), 'Settings modal (EN)');
+
+  // Switch live to Russian
+  await page.selectOption('#select-ui-lang', 'ru');
+  await page.waitForFunction(() => document.documentElement.lang === 'ru');
+  assert.equal(await page.locator('#toolbar-section-title').innerText(), 'Торговцы');
+  assert.equal(await page.locator(`.tracker-card[data-card-id="${melentiaId}"] .card-entity-name`).innerText(), 'Мелентия');
+  await page.locator('.btn-close-settings').click();
+  await page.reload();
+  await page.waitForSelector('.tracker-card');
+  await page.locator('.btn-close-help:visible').click({ timeout: 1000 }).catch(() => {});
+  assert.equal(await page.evaluate(() => document.documentElement.lang), 'ru', 'Russian language selection must persist across reload');
+  assert.equal(await page.locator('#toolbar-section-title').innerText(), 'Торговцы');
+
+  // Switch back to English
+  await page.locator('#btn-settings').click();
+  await page.waitForSelector('#settings-modal:not(.modal-hidden)');
+  assert.equal(await page.locator('#select-ui-lang').inputValue(), 'ru');
+  await page.selectOption('#select-ui-lang', 'en');
+  await page.waitForFunction(() => document.documentElement.lang === 'en');
+  assert.equal(await page.locator('#toolbar-section-title').innerText(), 'Merchants');
+  assert.equal(await page.locator(`.tracker-card[data-card-id="${melentiaId}"] .card-entity-name`).innerText(), 'Melentia');
+  await page.locator('.btn-close-settings').click();
+  console.log('[PASS] English default (zero stray Cyrillic) & Settings live Language Switcher (EN <-> RU) verified');
 
   // Scenario 20: Zero errors
   assert.deepEqual(pageErrors, [], `Browser errors: ${pageErrors.join('; ')}`);

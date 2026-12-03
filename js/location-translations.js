@@ -1,5 +1,7 @@
+import { isEn } from './i18n.js';
+
 /**
- * Hand-crafted Russian translations for DS2: SotFS Randomizer location tags and pickup descriptions.
+ * Hand-crafted Russian & clean English formatters for DS2: SotFS Randomizer location tags and pickup descriptions.
  * Item names (`entry.name` / `entry.original`) deliberately remain in English.
  */
 
@@ -940,9 +942,21 @@ function getDescLowerMap() {
   return descLowerMap;
 }
 
+const EN_TAG_FIXES = {
+  "Huntman's Copse": "Huntsman's Copse",
+  "Aldia's keep": "Aldia's Keep",
+  "Shulva- Sanctum City": "Shulva, Sanctum City",
+  "Sinner's Rise": "Sinners' Rise"
+};
+
 export function translateLocationTag(rawTag) {
   const key = normKey(rawTag);
   if (!key) return '';
+  if (isEn()) {
+    const parts = key.split(' - ').map(p => p.trim()).filter(Boolean);
+    if (!parts.length) return key;
+    return parts.map(p => EN_TAG_FIXES[p] || p).join(' — ');
+  }
   if (LOCATION_TAG_RU[key]) return LOCATION_TAG_RU[key];
   const lowerHit = getTagLowerMap().get(key.toLowerCase());
   if (lowerHit) return lowerHit;
@@ -959,6 +973,10 @@ export function translateLocationTag(rawTag) {
 export function translateLocationDescription(rawDesc) {
   const key = normKey(rawDesc);
   if (!key) return '';
+  if (isEn()) {
+    if (key.toLowerCase() === 'desc.') return 'Exact location not specified in cheatsheet.';
+    return key;
+  }
   if (LOCATION_DESC_RU[key]) return LOCATION_DESC_RU[key];
   const lower = getDescLowerMap().get(key.toLowerCase());
   return lower || key;

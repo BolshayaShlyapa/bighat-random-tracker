@@ -1,4 +1,5 @@
 import { bundledIcons } from './bundled-icons.js';
+import { isEn } from './i18n.js';
 
 /**
  * Boss arena drop keys in DS2: SotFS Item Randomizer cheatsheet (`items*.txt`).
@@ -90,22 +91,26 @@ export const BOSS_DROP_INFO = {
   },
   b_smelter_demon: {
     locationKeys: ['Boss - Smelter Demon'],
-    note: 'Оба Демона из Плавильни указаны под общим тегом в cheatsheet.'
+    note: 'Оба Демона из Плавильни указаны под общим тегом в cheatsheet.',
+    noteEn: 'Both Smelter Demons share a combined tag in the cheatsheet.'
   },
   b_ancient_dragon: {
     locationKeys: ['Boss - Ancient Dragon'],
-    emptyNote: 'У Древнего Дракона нет отдельного рандомизированного дропа за убийство.'
+    emptyNote: 'У Древнего Дракона нет отдельного рандомизированного дропа за убийство.',
+    emptyNoteEn: 'Ancient Dragon has no separate randomized kill drop.'
   },
   b_darklurker: {
     locationKeys: ['Boss - Darklurker']
   },
   b_vendrik: {
     locationKeys: ['Boss - Vendrick'],
-    emptyNote: 'У Вендрика нет дропа за убийство (Кольцо Короля лежит на арене).'
+    emptyNote: 'У Вендрика нет дропа за убийство (Кольцо Короля лежит на арене).',
+    emptyNoteEn: "Vendrick has no kill drop (the King's Ring pickup is in the arena)."
   },
   b_aldia: {
     locationKeys: ['Boss - Aldia- Scholar of the First Sin', 'Boss - Aldia, Scholar of the First Sin', 'Boss - Aldia'],
-    emptyNote: 'У Алдии нет дропа за убийство.'
+    emptyNote: 'У Алдии нет дропа за убийство.',
+    emptyNoteEn: 'Aldia has no kill drop.'
   },
   b_gank_squad: {
     locationKeys: [
@@ -128,7 +133,8 @@ export const BOSS_DROP_INFO = {
   b_blue_smelter_demon: {
     locationKeys: ['Boss - Blue Smelter Demon', 'Boss - Aged Smelter Demon'],
     fallbackLocationKeys: ['Boss - Smelter Demon'],
-    fallbackNote: 'Оба Демона из Плавильни указаны под общим тегом в cheatsheet.'
+    fallbackNote: 'Оба Демона из Плавильни указаны под общим тегом в cheatsheet.',
+    fallbackNoteEn: 'Both Smelter Demons share a combined tag in the cheatsheet.'
   },
   b_aava: {
     locationKeys: ["Boss - Aava- the King's Pet", "Boss - Aava, the King's Pet"]
@@ -275,12 +281,14 @@ export function getBossDropData(cardId, randomizerSnapshot) {
     return false;
   });
 
-  let note = cfg.note || null;
+  const en = isEn();
+  let note = (en ? (cfg.noteEn || cfg.note) : cfg.note) || null;
   if (!entries.length && Array.isArray(cfg.fallbackLocationKeys) && cfg.fallbackLocationKeys.length) {
     const fallbackSet = new Set(cfg.fallbackLocationKeys.map(k => k.toLowerCase()));
     entries = locs.filter(entry => entry && fallbackSet.has(String(entry.location || '').trim().toLowerCase()));
-    if (entries.length && cfg.fallbackNote) {
-      note = cfg.fallbackNote;
+    const fbNote = en ? (cfg.fallbackNoteEn || cfg.fallbackNote) : cfg.fallbackNote;
+    if (entries.length && fbNote) {
+      note = fbNote;
     }
   }
 
@@ -288,6 +296,6 @@ export function getBossDropData(cardId, randomizerSnapshot) {
     hasGeneration,
     items: entries.map(toDropItem),
     note,
-    emptyNote: cfg.emptyNote || null
+    emptyNote: (en ? (cfg.emptyNoteEn || cfg.emptyNote) : cfg.emptyNote) || null
   };
 }

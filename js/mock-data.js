@@ -2,6 +2,7 @@
  * BigHat RANDOM TRACKER - Mock Data & Game Databases
  * Dark Souls 2: Scholar of the First Sin Randomizer
  */
+import { isEn, getResistanceLabel } from './i18n.js';
 
 // Procedural SVG Generator for authentic DS2-style mock screenshots
 function createDs2MockScreenshot({ title, subtitle, items = [], souls = "42,850", type = "shop" }) {
@@ -212,7 +213,7 @@ function formatResistCell(val) {
   let displayVal = rawVal;
   if (isImmune) {
     extraClass = "is-immune";
-    displayVal = "Имм.";
+    displayVal = isEn() ? "Imm." : "Имм.";
   } else if (!isNaN(numVal) && numVal < 0) {
     extraClass = "is-weak";
   } else if (!isNaN(numVal) && numVal === 0) {
@@ -235,10 +236,11 @@ export function renderResistancesHtml(resistances) {
       ${group.items.map(item => {
         const melee = formatResistCell(meleeData[item.key]);
         const ranged = formatResistCell(rangedData[item.key]);
+        const itemLabel = getResistanceLabel(item.key, item.label);
         return `
           <div class="resist-col">
             <div class="resist-col-head">
-              <img src="${item.icon}" alt="${item.label}" class="resist-col-icon" decoding="sync" />
+              <img src="${item.icon}" alt="${itemLabel}" class="resist-col-icon" decoding="sync" />
             </div>
             <span class="resist-val ${melee.extraClass}">${melee.displayVal}</span>
             <span class="resist-val ${ranged.extraClass}">${ranged.displayVal}</span>

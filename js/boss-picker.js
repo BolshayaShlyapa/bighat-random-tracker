@@ -4,6 +4,7 @@
  */
 import { DS2_BOSSES, renderResistancesHtml } from './mock-data.js';
 import { storage } from './storage.js';
+import { getBossDisplayName, getBossSearchText, getCardDisplayName, subscribeLang, t } from './i18n.js';
 
 class BossPicker {
   constructor() {
@@ -33,9 +34,9 @@ class BossPicker {
                 <line x1="3" y1="19" x2="5" y2="21"></line>
               </svg>
             </span>
-            <h3 class="modal-title">Выберите заспавнившегося босса</h3>
+            <h3 class="modal-title">${t('bossPicker.titleDefault')}</h3>
           </div>
-          <button class="modal-close-btn" aria-label="Закрыть">&times;</button>
+          <button class="modal-close-btn" aria-label="${t('common.close')}">&times;</button>
         </div>
 
         <div class="boss-search-bar">
@@ -45,7 +46,7 @@ class BossPicker {
               <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
             </svg>
           </span>
-          <input type="text" id="boss-filter-input" placeholder="Поиск босса (Дымный, Преследователь, Грешница...)" autocomplete="off">
+          <input type="text" id="boss-filter-input" placeholder="${t('bossPicker.searchPlaceholder')}" autocomplete="off">
           <button id="boss-filter-clear" class="btn-clear" style="display:none">&times;</button>
         </div>
 
@@ -54,14 +55,36 @@ class BossPicker {
         </div>
 
         <div class="modal-footer">
-          <button type="button" class="bighat-btn btn-sm btn-outline-danger btn-reset-spawned-choice" id="btn-reset-boss-choice" style="display:none; margin-right:auto;">Оставить не исследованной</button>
-          <button class="bighat-btn btn-sm btn-secondary modal-close-action">Отмена</button>
+          <button type="button" class="bighat-btn btn-sm btn-outline-danger btn-reset-spawned-choice" id="btn-reset-boss-choice" style="display:none; margin-right:auto;">${t('bossPicker.resetUnexplored')}</button>
+          <button class="bighat-btn btn-sm btn-secondary modal-close-action">${t('common.cancel')}</button>
         </div>
       </div>
     `;
 
     document.body.appendChild(el);
     this.modalEl = el;
+
+    subscribeLang(() => {
+      if (!this.modalEl) return;
+      const closeBtn = this.modalEl.querySelector('.modal-close-btn');
+      const filterInputEl = this.modalEl.querySelector('#boss-filter-input');
+      const resetBtnEl = this.modalEl.querySelector('#btn-reset-boss-choice');
+      const cancelBtnEl = this.modalEl.querySelector('.modal-close-action');
+      if (closeBtn) closeBtn.setAttribute('aria-label', t('common.close'));
+      if (filterInputEl) filterInputEl.placeholder = t('bossPicker.searchPlaceholder');
+      if (resetBtnEl) resetBtnEl.textContent = t('bossPicker.resetUnexplored');
+      if (cancelBtnEl) cancelBtnEl.textContent = t('common.cancel');
+      if (this.currentCardId && !this.modalEl.classList.contains('boss-modal-hidden')) {
+        const c = storage.getCard('bosses', this.currentCardId);
+        if (c) {
+          this.modalEl.querySelector('.modal-title').textContent = t('bossPicker.titleArena', { name: getCardDisplayName(c, 'bosses') });
+          this.renderBosses(c.spawnedBoss);
+          this.filterBosses((filterInputEl?.value || '').toLowerCase().trim());
+        }
+      } else {
+        this.modalEl.querySelector('.modal-title').textContent = t('bossPicker.titleDefault');
+      }
+    });
 
     el.querySelector('.modal-backdrop').addEventListener('click', () => this.close());
     el.querySelector('.modal-close-btn').addEventListener('click', () => this.close());
@@ -100,7 +123,7 @@ class BossPicker {
     const card = storage.getCard('bosses', cardId);
     if (!card) return;
 
-    this.modalEl.querySelector('.modal-title').textContent = `Кто заспавнился: ${card.name}`;
+    this.modalEl.querySelector('.modal-title').textContent = t('bossPicker.titleArena', { name: getCardDisplayName(card, 'bosses') });
     const filterInput = this.modalEl.querySelector('#boss-filter-input');
     filterInput.value = '';
     this.modalEl.querySelector('#boss-filter-clear').style.display = 'none';
@@ -127,17 +150,19 @@ class BossPicker {
 
     DS2_BOSSES.forEach(boss => {
       const isSelected = currentSpawned && currentSpawned.id === boss.id;
+      const bossName = getBossDisplayName(boss);
       const card = document.createElement('div');
       card.className = `boss-select-card ${isSelected ? 'is-selected' : ''}`;
+      card.dataset.searchText = getBossSearchText(boss).toLowerCase();
       card.innerHTML = `
         <div class="boss-icon-square">
-          <img src="${boss.icon}" alt="${boss.name}" class="boss-icon-img" />
+          <img src="${boss.icon}" alt="${bossName}" class="boss-icon-img" />
         </div>
         <div class="boss-info">
-          <div class="boss-name">${boss.name}</div>
+          <div class="boss-name">${bossName}</div>
           ${renderResistancesHtml(boss.resistances)}
         </div>
-        ${isSelected ? '<span class="selected-badge">&#10003; На арене</span>' : ''}
+        ${isSelected ? `<span class="selected-badge">${t('bossPicker.selectedBadge')}</span>` : ''}
       `;
 
       card.addEventListener('click', () => {
@@ -160,7 +185,7 @@ class BossPicker {
     const cards = container.querySelectorAll('.boss-select-card');
 
     cards.forEach(c => {
-      const text = c.textContent.toLowerCase();
+      const text = c.dataset.searchText || c.textContent.toLowerCase();
       c.style.display = (!query || text.includes(query)) ? 'flex' : 'none';
     });
   }

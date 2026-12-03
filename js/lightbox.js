@@ -4,6 +4,7 @@
  */
 import { storage } from './storage.js';
 import { confirmDialog } from './confirm-dialog.js';
+import { subscribeLang, t } from './i18n.js';
 
 class ImageLightbox {
   constructor() {
@@ -30,7 +31,7 @@ class ImageLightbox {
         <div class="lightbox-toolbar">
           <div class="lightbox-title-section">
             <span class="lightbox-rune">&#128065;</span>
-            <span class="lightbox-title" id="lightbox-title">СКРИНШОТ</span>
+            <span class="lightbox-title" id="lightbox-title">${t('lightbox.titleDefault')}</span>
           </div>
 
           <div class="lightbox-actions">
@@ -39,20 +40,20 @@ class ImageLightbox {
             <button class="bighat-btn btn-sm btn-icon" id="lb-zoom-in">&#43;</button>
             <button class="bighat-btn btn-sm btn-secondary" id="lb-zoom-reset">1:1</button>
             <div class="toolbar-divider"></div>
-            <button class="bighat-btn btn-sm btn-gold" id="lb-download">&#128190; Скачать</button>
-            <button class="bighat-btn btn-sm btn-danger" id="lb-delete">&#128465; Удалить</button>
-            <button class="modal-close-btn lb-close-btn" aria-label="Закрыть">&times;</button>
+            <button class="bighat-btn btn-sm btn-gold" id="lb-download">&#128190; ${t('common.download')}</button>
+            <button class="bighat-btn btn-sm btn-danger" id="lb-delete">&#128465; ${t('common.delete')}</button>
+            <button class="modal-close-btn lb-close-btn" aria-label="${t('common.close')}">&times;</button>
           </div>
         </div>
 
         <!-- Lightbox Viewport -->
         <div class="lightbox-viewport" id="lightbox-viewport">
-          <img id="lightbox-image" src="" alt="Dark Souls 2 Screenshot" draggable="false" />
+          <img id="lightbox-image" src="" alt="${t('lightbox.imgAlt')}" draggable="false" />
         </div>
 
         <!-- Lightbox Hint -->
         <div class="lightbox-hint">
-          <span>&#128070; Колесо мыши: масштаб &bull; Зажмите ЛКМ: перетаскивание &bull; Esc: закрыть</span>
+          <span id="lb-hint-text">${t('lightbox.hint')}</span>
         </div>
       </div>
     `;
@@ -64,6 +65,19 @@ class ImageLightbox {
     this.viewportEl = el.querySelector('#lightbox-viewport');
     this.zoomLevelEl = el.querySelector('#lb-zoom-level');
     this.titleEl = el.querySelector('#lightbox-title');
+
+    subscribeLang(() => {
+      const dlBtn = this.modalEl.querySelector('#lb-download');
+      const delBtn = this.modalEl.querySelector('#lb-delete');
+      const closeBtn = this.modalEl.querySelector('.lb-close-btn');
+      const hintEl = this.modalEl.querySelector('#lb-hint-text');
+      if (dlBtn) dlBtn.innerHTML = `&#128190; ${t('common.download')}`;
+      if (delBtn) delBtn.innerHTML = `&#128465; ${t('common.delete')}`;
+      if (closeBtn) closeBtn.setAttribute('aria-label', t('common.close'));
+      if (this.imgEl) this.imgEl.setAttribute('alt', t('lightbox.imgAlt'));
+      if (hintEl) hintEl.innerHTML = t('lightbox.hint');
+      if (!this.currentContext && this.titleEl) this.titleEl.textContent = t('lightbox.titleDefault');
+    });
 
     // Controls
     el.querySelector('.lb-close-btn').addEventListener('click', () => this.close());
@@ -119,7 +133,7 @@ class ImageLightbox {
   open({ tab, cardId, slotId, imageSrc, title }) {
     this.currentContext = { tab, cardId, slotId, imageSrc, title };
     this.imgEl.src = imageSrc;
-    this.titleEl.textContent = title || 'СКРИНШОТ';
+    this.titleEl.textContent = title || t('lightbox.titleDefault');
     this.resetTransform();
     this.modalEl.classList.remove('lightbox-modal-hidden');
   }
@@ -163,10 +177,10 @@ class ImageLightbox {
     if (!this.currentContext) return;
     const isAssembly = this.currentContext.slotId === 'assembly';
     const ok = await confirmDialog.confirm({
-      title: isAssembly ? 'ОЧИСТКА СБОРКИ' : 'УДАЛЕНИЕ СКРИНШОТА',
-      message: isAssembly ? 'Очистить всю сборку этого магазина?' : 'Вы уверены, что хотите удалить этот скриншот?',
-      confirmText: isAssembly ? 'Очистить' : 'Удалить',
-      cancelText: 'Отмена',
+      title: isAssembly ? t('card.clearAssemblyTitle') : t('card.deleteScreenTitle'),
+      message: isAssembly ? t('lightbox.clearAssemblyMsg') : t('card.deleteScreenMsg'),
+      confirmText: isAssembly ? t('common.clear') : t('common.delete'),
+      cancelText: t('common.cancel'),
       icon: '🗑',
       isDanger: true
     });

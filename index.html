@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru" class="app-booting">
+<html lang="en" class="app-booting">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -7,7 +7,7 @@
   <style>html, body { background: #0C0C0D; }</style>
   
   <!-- SEO & Favicon Meta -->
-  <meta name="description" content="Десктопный трекер товаров торговцев, наград боссов и локаций для Dark Souls 2 Scholar of the First Sin Randomizer со скриншотами через Ctrl+V и тегами.">
+  <meta name="description" content="Desktop tracker for Dark Souls 2: Scholar of the First Sin Randomizer — track merchants, boss arenas, locations, and search all randomized items.">
   <link rel="icon" type="image/jpeg" href="./assets/images/channel_logo.jpg">
 
   <!-- Google Fonts: Inter (UI), Cinzel & Forum (Restrained DS2 Display Headings), Alegreya Sans SC (Protected Shop Widget) -->
@@ -17,11 +17,13 @@
 
   <!-- Stylesheets -->
   <link rel="stylesheet" href="./css/dark-souls-theme.css?v=13">
-  <link rel="stylesheet" href="./css/components.css?v=145">
+  <link rel="stylesheet" href="./css/components.css?v=146">
 
-  <!-- Restore persisted UI scale immediately to prevent flash -->
+  <!-- Restore persisted UI scale and language immediately to prevent flash -->
   <script>
     try {
+      const savedLang = localStorage.getItem('bighat_ui_lang');
+      document.documentElement.lang = savedLang === 'ru' ? 'ru' : 'en';
       const savedScale = localStorage.getItem('bighat_ui_scale');
       if (savedScale && parseFloat(savedScale) >= 0.5 && parseFloat(savedScale) <= 3) {
         document.documentElement.style.zoom = savedScale;
@@ -35,14 +37,14 @@
 
   <div class="app-container">
     <!-- LEFT GLOBAL NAVIGATION RAIL -->
-    <aside class="app-sidebar" id="app-sidebar" aria-label="Глобальная навигация">
+    <aside class="app-sidebar" id="app-sidebar" aria-label="Global navigation" data-i18n-aria="nav.globalAria">
       <div class="sidebar-top">
-        <a href="https://www.youtube.com/@BolshayaShlyapa" target="_blank" rel="noopener noreferrer" class="sidebar-brand" aria-label="BigHat DS2 Tracker">
+        <a href="https://www.youtube.com/@BolshayaShlyapa" target="_blank" rel="noopener noreferrer" class="sidebar-brand" aria-label="BigHat DS2 Tracker" data-i18n-aria="nav.brandAria">
           <img src="./assets/images/channel_logo.jpg?v=1" alt="BigHat" class="sidebar-brand-img">
         </a>
 
-        <nav class="sidebar-nav" aria-label="Разделы трекера">
-          <button type="button" class="tab-button active" data-tab="merchants" id="tab-btn-merchants" aria-label="Торговцы">
+        <nav class="sidebar-nav" aria-label="Tracker sections" data-i18n-aria="nav.sectionsAria">
+          <button type="button" class="tab-button active" data-tab="merchants" id="tab-btn-merchants" aria-label="Merchants" data-i18n-aria="nav.merchants">
             <svg class="nav-svg-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"></path>
               <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
@@ -52,7 +54,7 @@
             </svg>
             <span class="tab-filter-dot" aria-hidden="true"></span>
           </button>
-          <button type="button" class="tab-button" data-tab="bosses" id="tab-btn-bosses" aria-label="Боссы">
+          <button type="button" class="tab-button" data-tab="bosses" id="tab-btn-bosses" aria-label="Bosses" data-i18n-aria="nav.bosses">
             <svg class="nav-svg-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"></polyline>
               <line x1="13" y1="19" x2="19" y2="13"></line>
@@ -65,25 +67,25 @@
             </svg>
             <span class="tab-filter-dot" aria-hidden="true"></span>
           </button>
-          <button type="button" class="tab-button" data-tab="locations" id="tab-btn-locations" aria-label="Локации">
+          <button type="button" class="tab-button" data-tab="locations" id="tab-btn-locations" aria-label="Locations" data-i18n-aria="nav.locations">
             <svg class="nav-svg-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="12" r="10"></circle>
               <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
             </svg>
             <span class="tab-filter-dot" aria-hidden="true"></span>
           </button>
-          <button type="button" class="tab-button" data-tab="items" id="tab-btn-items" aria-label="Поиск">
+          <button type="button" class="tab-button" data-tab="items" id="tab-btn-items" aria-label="Search" data-i18n-aria="nav.items">
             <svg class="nav-svg-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"></path>
               <polyline points="10 2 10 10 13 7 16 10 16 2"></polyline>
             </svg>
           </button>
-          <div class="tab-filter-menu dropdown-hidden" id="tab-filter-menu" role="menu" aria-label="Сортировка раздела"></div>
+          <div class="tab-filter-menu dropdown-hidden" id="tab-filter-menu" role="menu" aria-label="Section filter" data-i18n-aria="nav.filterMenuAria"></div>
         </nav>
       </div>
 
       <div class="sidebar-footer">
-        <button type="button" class="sidebar-utility-btn" id="btn-quick-hints" data-tooltip="Горячие клавиши" aria-label="Горячие клавиши и подсказки">
+        <button type="button" class="sidebar-utility-btn" id="btn-quick-hints" data-tooltip="Hotkeys" data-i18n-tooltip="nav.hotkeysTooltip" aria-label="Hotkeys and quick tips" data-i18n-aria="nav.hotkeysAria">
           <svg class="nav-svg-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect width="20" height="16" x="2" y="4" rx="2"></rect>
             <path d="M6 8h.001"></path>
@@ -96,7 +98,7 @@
             <path d="M7 16h10"></path>
           </svg>
         </button>
-        <button type="button" class="sidebar-utility-btn btn-help" id="btn-help" data-tooltip="Инструкция" aria-label="Справка и инструкция">
+        <button type="button" class="sidebar-utility-btn btn-help" id="btn-help" data-tooltip="Guide" data-i18n-tooltip="nav.helpTooltip" aria-label="Help and guide" data-i18n-aria="nav.helpAria">
           <svg class="nav-svg-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
             <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
@@ -111,7 +113,7 @@
       <header class="app-header">
         <div class="header-top-row">
           <div class="toolbar-left">
-            <h1 class="toolbar-section-title" id="toolbar-section-title">Торговцы</h1>
+            <h1 class="toolbar-section-title" id="toolbar-section-title" data-i18n="nav.merchants">Merchants</h1>
             <span class="toolbar-section-count" id="toolbar-section-count"></span>
             <button type="button" class="toolbar-filter-badge" id="toolbar-filter-badge" style="display:none;"></button>
           </div>
@@ -122,24 +124,24 @@
                 <circle cx="11" cy="11" r="7"></circle>
                 <path d="M20 20l-3.5-3.5"></path>
               </svg>
-              <button type="button" id="search-category-chip" class="search-category-chip" style="display:none;" aria-label="Сбросить фильтр категории">
+              <button type="button" id="search-category-chip" class="search-category-chip" style="display:none;" aria-label="Reset category filter" data-i18n-aria="toolbar.resetCatAria">
                 <img class="search-category-chip-icon" src="" alt="" aria-hidden="true">
                 <span class="search-category-chip-label"></span>
                 <span class="search-category-chip-close" aria-hidden="true">&times;</span>
               </button>
-              <input type="text" id="search-input" class="search-input" placeholder="Поиск по имени или тегу..." autocomplete="off">
+              <input type="text" id="search-input" class="search-input" placeholder="Search by name or tag..." data-i18n-placeholder="toolbar.searchPlaceholder" autocomplete="off">
               <button type="button" id="search-clear" class="btn-clear" style="display:none;">&times;</button>
-              <div class="search-category-menu dropdown-hidden" id="search-category-menu" role="menu" aria-label="Фильтр по категории товаров"></div>
+              <div class="search-category-menu dropdown-hidden" id="search-category-menu" role="menu" aria-label="Filter by item category" data-i18n-aria="toolbar.catMenuAria"></div>
             </div>
             <div class="tierlist-dropdown-wrap" id="tierlist-dropdown-wrap">
-              <button type="button" class="bighat-btn btn-tierlist" id="btn-tierlist" aria-label="Тирлист" aria-haspopup="menu" aria-expanded="false">
+              <button type="button" class="bighat-btn btn-tierlist" id="btn-tierlist" aria-label="Tier list" data-i18n-aria="toolbar.tierlistAria" aria-haspopup="menu" aria-expanded="false">
                 <svg class="tierlist-icon-svg" viewBox="0 0 20 18" width="18" height="16" fill="none" aria-hidden="true">
                   <rect class="tier-badge tier-s" x="2" y="2" width="15" height="3.2" rx="1.6" fill="#9E9EA6"></rect>
                   <rect class="tier-badge tier-a" x="2" y="7.4" width="10.8" height="3.2" rx="1.6" fill="#76767F"></rect>
                   <rect class="tier-badge tier-b" x="2" y="12.8" width="6.6" height="3.2" rx="1.6" fill="#54545B"></rect>
                 </svg>
               </button>
-              <div class="tierlist-dropdown-menu dropdown-hidden" id="tierlist-dropdown-menu" role="menu" aria-label="Выбор тирлиста"></div>
+              <div class="tierlist-dropdown-menu dropdown-hidden" id="tierlist-dropdown-menu" role="menu" aria-label="Select tier list" data-i18n-aria="toolbar.tierlistMenuAria"></div>
             </div>
           </div>
 
@@ -160,13 +162,13 @@
                   <polyline points="17 21 17 13 7 13 7 21"></polyline>
                   <polyline points="7 3 7 8 15 8"></polyline>
                 </svg>
-                <span>Сохранить</span>
+                <span data-i18n="toolbar.save">Save</span>
               </button>
               <button type="button" class="bighat-btn btn-secondary btn-load-run" id="btn-load-run">
                 <svg class="btn-svg-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
                 </svg>
-                <span>Загрузить</span>
+                <span data-i18n="toolbar.load">Load</span>
               </button>
             </div>
 
@@ -177,9 +179,9 @@
                   <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
                   <path d="M3 3v5h5"></path>
                 </svg>
-                <span>Новый забег</span>
+                <span data-i18n="toolbar.newRun">New Run</span>
               </button>
-              <button type="button" class="bighat-btn btn-settings toolbar-settings-btn" id="btn-settings" aria-label="Настройки приложения">
+              <button type="button" class="bighat-btn btn-settings toolbar-settings-btn" id="btn-settings" aria-label="Application settings" data-i18n-aria="toolbar.settingsAria">
                 <svg class="btn-svg-icon gear-icon-svg" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <circle cx="12" cy="12" r="3"></circle>
                   <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
@@ -191,31 +193,31 @@
       </header>
 
       <!-- CONTEXTUAL QUICK HINTS POPOVER -->
-      <aside class="paste-instruction-banner quick-hints-popover banner-hidden" id="paste-instruction-banner" role="region" aria-label="Быстрые подсказки и горячие клавиши">
+      <aside class="paste-instruction-banner quick-hints-popover banner-hidden" id="paste-instruction-banner" role="region" aria-label="Quick tips and hotkeys" data-i18n-aria="hints.regionAria">
         <div class="quick-hints-header">
-          <span class="quick-hints-title">Горячие клавиши и захват</span>
+          <span class="quick-hints-title" data-i18n="hints.title">Hotkeys &amp; Screen Capture</span>
           <button type="button" class="btn-close-banner" id="btn-close-banner">&times;</button>
         </div>
         <div class="quick-hints-grid">
           <div class="quick-hint-row">
-            <span class="quick-hint-action">Скриншот области (в оконном режиме)</span>
-            <span class="quick-hint-keys"><kbd class="kbd-keycap">Win</kbd><kbd class="kbd-keycap">Shift</kbd><kbd class="kbd-keycap">S</kbd> <span class="hint-or">/</span> <kbd class="kbd-keycap">PrtSc</kbd></span>
+            <span class="quick-hint-action" data-i18n="hints.capture">Region screenshot (Windowed mode)</span>
+            <span class="quick-hint-keys" data-i18n-html="hints.captureKeys"><kbd class="kbd-keycap">Win</kbd><kbd class="kbd-keycap">Shift</kbd><kbd class="kbd-keycap">S</kbd> <span class="hint-or">/</span> <kbd class="kbd-keycap">PrtSc</kbd></span>
           </div>
           <div class="quick-hint-row">
-            <span class="quick-hint-action">Вставить в выбранный слот</span>
+            <span class="quick-hint-action" data-i18n="hints.paste">Paste into selected slot</span>
             <span class="quick-hint-keys"><kbd class="kbd-keycap">Ctrl</kbd><kbd class="kbd-keycap">V</kbd></span>
           </div>
           <div class="quick-hint-row">
-            <span class="quick-hint-action">Глобальный поиск</span>
+            <span class="quick-hint-action" data-i18n="hints.globalSearch">Global search focus</span>
             <span class="quick-hint-keys"><kbd class="kbd-keycap">Ctrl</kbd><kbd class="kbd-keycap">K</kbd></span>
           </div>
           <div class="quick-hint-row">
-            <span class="quick-hint-action">Сохранить забег</span>
+            <span class="quick-hint-action" data-i18n="hints.saveRun">Save run</span>
             <span class="quick-hint-keys"><kbd class="kbd-keycap">Ctrl</kbd><kbd class="kbd-keycap">S</kbd></span>
           </div>
           <div class="quick-hint-row">
-            <span class="quick-hint-action">Пометить / выкупить предмет</span>
-            <span class="quick-hint-keys"><kbd class="kbd-keycap">ПКМ</kbd> <span class="hint-or">/</span> <kbd class="kbd-keycap">2&times;ЛКМ</kbd></span>
+            <span class="quick-hint-action" data-i18n="hints.markBuy">Mark / mark purchased</span>
+            <span class="quick-hint-keys" data-i18n-html="hints.markBuyKeys"><kbd class="kbd-keycap">RMB</kbd> <span class="hint-or">/</span> <kbd class="kbd-keycap">2&times;LMB</kbd></span>
           </div>
         </div>
       </aside>
@@ -233,34 +235,34 @@
         <div class="modal-header">
           <div class="modal-title-group">
             <span class="modal-rune">&#10022;</span>
-            <h3 class="modal-title">ДОБАВИТЬ НОВУЮ КАРТОЧКУ</h3>
+            <h3 class="modal-title" data-i18n="addCard.title">ADD NEW CARD</h3>
           </div>
-          <button class="modal-close-btn" aria-label="Закрыть">&times;</button>
+          <button class="modal-close-btn" aria-label="Close" data-i18n-aria="common.close">&times;</button>
         </div>
 
         <form id="add-card-form" class="modal-form-body">
           <div class="form-group">
-            <label for="new-card-tab">Раздел трекера:</label>
+            <label for="new-card-tab" data-i18n="addCard.tabLabel">Tracker section:</label>
             <select id="new-card-tab">
-              <option value="merchants">Торговцы</option>
-              <option value="bosses">Боссы (Арены)</option>
-              <option value="locations">Локации</option>
+              <option value="merchants" data-i18n="addCard.tabMerchants">Merchants</option>
+              <option value="bosses" data-i18n="addCard.tabBosses">Bosses (Arenas)</option>
+              <option value="locations" data-i18n="addCard.tabLocations">Locations</option>
             </select>
           </div>
 
           <div class="form-group">
-            <label for="new-card-name">Название (Торговец / Арена / Локация):</label>
-            <input type="text" id="new-card-name" placeholder="например: Стрейд из Олафиса" required autocomplete="off">
+            <label for="new-card-name" data-i18n="addCard.nameLabel">Name (Merchant / Arena / Location):</label>
+            <input type="text" id="new-card-name" placeholder="e.g.: Straid of Olaphis" data-i18n-placeholder="addCard.namePlaceholder" required autocomplete="off">
           </div>
 
           <div class="form-group">
-            <label for="new-card-location">Местоположение / Описание:</label>
-            <input type="text" id="new-card-location" placeholder="например: Забытая Крепость, верхняя камера" autocomplete="off">
+            <label for="new-card-location" data-i18n="addCard.locationLabel">Location / Description:</label>
+            <input type="text" id="new-card-location" placeholder="e.g.: Lost Bastille, upper cell" data-i18n-placeholder="addCard.locationPlaceholder" autocomplete="off">
           </div>
 
           <div class="modal-footer" style="padding-top:16px;">
-            <button type="button" class="bighat-btn btn-secondary btn-cancel-add-card">Отмена</button>
-            <button type="submit" class="bighat-btn btn-gold">Создать карточку</button>
+            <button type="button" class="bighat-btn btn-secondary btn-cancel-add-card" data-i18n="common.cancel">Cancel</button>
+            <button type="submit" class="bighat-btn btn-gold" data-i18n="addCard.submit">Create Card</button>
           </div>
         </form>
       </div>
@@ -276,156 +278,156 @@
               <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
               <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
             </svg>
-            <h3 class="modal-title">Инструкция</h3>
+            <h3 class="modal-title" data-i18n="help.title">Guide</h3>
           </div>
-          <button class="modal-close-btn" aria-label="Закрыть">&times;</button>
+          <button class="modal-close-btn" aria-label="Close" data-i18n-aria="common.close">&times;</button>
         </div>
 
         <div class="instruction-modal-body" id="instruction-modal-body">
           <div class="instruction-intro-header">
-            <span class="instruction-intro-badge">РУКОВОДСТВО ПОЛЬЗОВАТЕЛЯ</span>
-            <h2 class="instruction-intro-title">Как быстро заполнять трекер во время игры</h2>
-            <p class="instruction-intro-subtitle">Следуйте этим 4 простым шагам для удобного сохранения предметов торговцев, наград боссов и лута локаций:</p>
+            <span class="instruction-intro-badge" data-i18n="help.badge">USER GUIDE</span>
+            <h2 class="instruction-intro-title" data-i18n="help.introTitle">How to fill the tracker quickly while playing</h2>
+            <p class="instruction-intro-subtitle" data-i18n="help.introSub">Follow these 4 simple steps to save merchant inventories, boss rewards, and location loot:</p>
           </div>
 
           <div class="instruction-steps-list">
 
-            <!-- ШАГ 1 -->
+            <!-- STEP 1 -->
             <div class="instruction-step-card">
               <div class="instruction-step-header">
                 <div class="instruction-step-number">1</div>
                 <div class="instruction-step-title-wrap">
-                  <h4 class="instruction-step-title">Оконный режим игры</h4>
-                  <p class="instruction-step-text">
-                    Переведите игру в оконный режим, через настройки графики.
+                  <h4 class="instruction-step-title" data-i18n="help.step1.title">Game Windowed Mode</h4>
+                  <p class="instruction-step-text" data-i18n="help.step1.text">
+                    Switch the game to Windowed mode in its graphics settings.
                   </p>
                 </div>
               </div>
               <div class="instruction-step-body">
                 <div class="instruction-img-container">
-                  <img src="./assets/images/Info_1/instrukciya_1.png" alt="Включение оконного режима в настройках графики игры" class="instruction-step-img" loading="eager">
+                  <img src="./assets/images/Info_1/instrukciya_1.png" alt="Enabling Windowed mode in game graphics settings" data-i18n-alt="help.step1.alt" class="instruction-step-img" loading="eager">
                 </div>
-                <div class="instruction-step-note">
-                  <span class="note-icon">💡</span> В полноэкранном режиме вы не сможете делать скриншоты с выделением области, а так же быстро переключаться <span class="kbd-badge">Alt + Tab</span> между игрой и трекером.
+                <div class="instruction-step-note" data-i18n-html="help.step1.note">
+                  <span class="note-icon">💡</span> In Exclusive Fullscreen mode you cannot capture a screen region or quickly <span class="kbd-badge">Alt + Tab</span> between the game and the tracker.
                 </div>
               </div>
             </div>
 
-            <!-- ШАГ 2 -->
+            <!-- STEP 2 -->
             <div class="instruction-step-card">
               <div class="instruction-step-header">
                 <div class="instruction-step-number">2</div>
                 <div class="instruction-step-title-wrap">
-                  <h4 class="instruction-step-title">Захват области магазина</h4>
-                  <p class="instruction-step-text">
-                    Сделайте скриншот комбинацией <span class="kbd-badge">Win + Shift + S</span>, либо же <span class="kbd-badge">prt sc</span> и выделите активную область магазина с предметами.
+                  <h4 class="instruction-step-title" data-i18n="help.step2.title">Capture Shop Region</h4>
+                  <p class="instruction-step-text" data-i18n-html="help.step2.text">
+                    Take a region screenshot with <span class="kbd-badge">Win + Shift + S</span> or <span class="kbd-badge">PrtSc</span> and select the active merchant inventory area.
                   </p>
                 </div>
               </div>
               <div class="instruction-step-body">
                 <div class="instruction-img-container">
-                  <img src="./assets/images/Info_1/instrukciya_2.png" alt="Выделение активной области магазина с предметами" class="instruction-step-img" loading="eager">
+                  <img src="./assets/images/Info_1/instrukciya_2.png" alt="Selecting the active merchant inventory region" data-i18n-alt="help.step2.alt" class="instruction-step-img" loading="eager">
                 </div>
-                <div class="instruction-step-note">
-                  <span class="note-icon">🎯</span> Выделяйте именно сетку товаров - скриншот аккуратно масштабируется и будет четко читаться в карточке торговца.
+                <div class="instruction-step-note" data-i18n-html="help.step2.note">
+                  <span class="note-icon">🎯</span> Capture just the item grid — the screenshot scales cleanly so item icons and prices stay crisp inside the card.
                 </div>
               </div>
             </div>
 
-            <!-- ШАГ 3 -->
+            <!-- STEP 3 -->
             <div class="instruction-step-card">
               <div class="instruction-step-header">
                 <div class="instruction-step-number">3</div>
                 <div class="instruction-step-title-wrap">
-                  <h4 class="instruction-step-title">Вставка скриншота в трекер</h4>
-                  <p class="instruction-step-text">
-                    Активируйте слот для скриншотов и вставьте комбинацией <span class="kbd-badge">Ctrl + V</span>.
+                  <h4 class="instruction-step-title" data-i18n="help.step3.title">Paste Screenshot into Tracker</h4>
+                  <p class="instruction-step-text" data-i18n-html="help.step3.text">
+                    Select a screenshot slot and paste with <span class="kbd-badge">Ctrl + V</span>.
                   </p>
                 </div>
               </div>
               <div class="instruction-step-body">
                 <div class="instruction-demo-slot-container">
-                  <div class="instruction-demo-slot-caption">Наглядный пример выбранного слота (ожидает вставку изображения):</div>
+                  <div class="instruction-demo-slot-caption" data-i18n="help.step3.demoCaption">Example of an active slot (waiting for clipboard image):</div>
                   <div class="screenshot-slot is-empty slot-active-target instruction-demo-slot" aria-hidden="true">
                     <div class="slot-empty-prompt">
                       <span class="slot-empty-icon">&#128247;</span>
                       <div class="slot-empty-texts">
-                        <span class="slot-empty-title">Слот для скриншота</span>
-                        <span class="slot-paste-hint">Слот активен: нажмите <span class="kbd-badge">Ctrl + V</span> для вставки</span>
+                        <span class="slot-empty-title" data-i18n="help.step3.slotTitle">Screenshot Slot</span>
+                        <span class="slot-paste-hint" data-i18n-html="help.step3.slotHint">Slot active: press <span class="kbd-badge">Ctrl + V</span> to paste</span>
                       </div>
-                      <div class="instruction-slot-badge">
+                      <div class="instruction-slot-badge" data-i18n-html="help.step3.waitingBadge">
                         <span class="instruction-slot-dot"></span>
-                        ОЖИДАЕТ ВСТАВКИ
+                        WAITING FOR PASTE
                       </div>
                     </div>
                   </div>
                 </div>
-                <div class="instruction-step-note">
-                  <span class="note-icon">🔥</span> Достаточно один раз кликнуть по пустому слоту нужной карточки (он загорится тлеющим свечением) и нажать <span class="kbd-badge">Ctrl + V</span>. Также поддерживается перетаскивание картинок (Drag & Drop).
+                <div class="instruction-step-note" data-i18n-html="help.step3.note">
+                  <span class="note-icon">🔥</span> Click an empty slot on the desired card once (it will glow gold) and press <span class="kbd-badge">Ctrl + V</span>. Drag &amp; Drop is also supported.
                 </div>
               </div>
             </div>
 
-            <!-- ШАГ 4 -->
+            <!-- STEP 4 -->
             <div class="instruction-step-card">
               <div class="instruction-step-header">
                 <div class="instruction-step-number">4</div>
                 <div class="instruction-step-title-wrap">
-                  <h4 class="instruction-step-title">Добавление тегов для быстрого поиска</h4>
-                  <p class="instruction-step-text">
-                    Добавьте теги для удобного поиска.
+                  <h4 class="instruction-step-title" data-i18n="help.step4.title">Add Tags for Instant Search</h4>
+                  <p class="instruction-step-text" data-i18n="help.step4.text">
+                    Add tags for quick filtering across merchants and locations.
                   </p>
                 </div>
               </div>
               <div class="instruction-step-body">
                 <div class="instruction-demo-tags-container">
-                  <div class="instruction-demo-tags-caption">Примеры категорий предметов для быстрого присвоения карточкам:</div>
+                  <div class="instruction-demo-tags-caption" data-i18n="help.step4.demoCaption">Sample item tags for quick card labeling:</div>
                   <div class="instruction-demo-tags-list">
                     <div class="tag-pill demo-tag-pill">
                       <span class="tag-pill-icon"><img src="./assets/images/ikonki_tegov/Kolco.png" class="tag-pill-icon-img" alt=""></span>
-                      <span class="tag-pill-label">Кольцо</span>
+                      <span class="tag-pill-label" data-i18n="help.step4.tag1">Ring</span>
                     </div>
                     <div class="tag-pill demo-tag-pill">
                       <span class="tag-pill-icon"><img src="./assets/images/ikonki_tegov/oruzhie.png" class="tag-pill-icon-img" alt=""></span>
-                      <span class="tag-pill-label">Оружие</span>
+                      <span class="tag-pill-label" data-i18n="help.step4.tag2">Weapon</span>
                     </div>
                     <div class="tag-pill demo-tag-pill">
                       <span class="tag-pill-icon"><img src="./assets/images/ikonki_tegov/Spell_na_uron.png" class="tag-pill-icon-img" alt=""></span>
-                      <span class="tag-pill-label">Спелл</span>
+                      <span class="tag-pill-label" data-i18n="help.step4.tag3">Spell</span>
                     </div>
                     <div class="tag-pill demo-tag-pill">
                       <span class="tag-pill-icon"><img src="./assets/images/ikonki_tegov/obizhni_titanit.png" class="tag-pill-icon-img" alt=""></span>
-                      <span class="tag-pill-label">Титанит</span>
+                      <span class="tag-pill-label" data-i18n="help.step4.tag4">Titanite</span>
                     </div>
                     <div class="tag-pill demo-tag-pill">
                       <span class="tag-pill-icon"><img src="./assets/images/ikonki_tegov/dusha.png" class="tag-pill-icon-img" alt=""></span>
-                      <span class="tag-pill-label">Душа</span>
+                      <span class="tag-pill-label" data-i18n="help.step4.tag5">Soul</span>
                     </div>
                     <div class="btn-add-tag demo-add-tag">
                       <span class="btn-add-tag-icon">+</span>
                     </div>
                   </div>
                 </div>
-                <div class="instruction-step-note">
-                  <span class="note-icon">⚡</span> Нажмите <span class="tag-demo-plus">+</span> под скриншотами в карточке и выберите нужный тег из списка либо введите свой. В дальнейшем нужный торговец или локация мгновенно фильтруется через поиск в шапке!
+                <div class="instruction-step-note" data-i18n-html="help.step4.note">
+                  <span class="note-icon">⚡</span> Click <span class="tag-demo-plus">+</span> below the slots on a card to pick a preset tag or type your own. Then filter any merchant or location right from the top search bar!
                 </div>
               </div>
             </div>
 
           </div>
 
-          <!-- Нижняя карточка с горячими клавишами и советами -->
+          <!-- Tips card -->
           <div class="instruction-tips-card">
             <div class="instruction-tips-icon">🔍</div>
-            <div class="instruction-tips-text">
-              <strong>Полезно знать:</strong> Нажмите на любой сохраненный скриншот в карточке, чтобы открыть его в полноэкранном режиме с зумом колесиком мыши. Чтобы снова открыть эту инструкцию в любой момент - нажмите кнопку <strong style="color:var(--gold-bright);">❓</strong> в шапке приложения.
+            <div class="instruction-tips-text" data-i18n-html="help.tips">
+              <strong>Good to know:</strong> Click any saved screenshot on a card to inspect it fullscreen with mouse-wheel zoom. To reopen this guide anytime, click the book icon (<strong style="color:var(--gold-bright);">Guide</strong>) in the sidebar.
             </div>
           </div>
         </div>
 
         <div class="modal-footer">
-          <button type="button" class="bighat-btn btn-sm btn-secondary" id="btn-restore-banner" style="margin-right: auto;">Показать быстрые клавиши</button>
-          <button type="button" class="bighat-btn btn-gold btn-close-help">Закрыть</button>
+          <button type="button" class="bighat-btn btn-sm btn-secondary" id="btn-restore-banner" style="margin-right: auto;" data-i18n="help.showHotkeys">Show Hotkeys</button>
+          <button type="button" class="bighat-btn btn-gold btn-close-help" data-i18n="common.close">Close</button>
         </div>
       </div>
     </div>
@@ -442,51 +444,69 @@
                 <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
               </svg>
             </div>
-            <h3 class="modal-title">Настройки</h3>
+            <h3 class="modal-title" data-i18n="settings.title">Settings</h3>
           </div>
-          <button type="button" class="modal-close-btn" id="btn-close-settings-x" aria-label="Закрыть">&times;</button>
+          <button type="button" class="modal-close-btn" id="btn-close-settings-x" aria-label="Close" data-i18n-aria="common.close">&times;</button>
         </div>
 
         <div class="settings-modal-body">
           <section class="rz-settings">
-            <h3>Интеграция с рандомайзером</h3>
-            <div>Cheatsheets <button id="rz-sheets" class="bighat-btn btn-xs">Выбрать папку…</button></div>
+            <h3 data-i18n="settings.rzHeading">Randomizer Integration</h3>
+            <div><span data-i18n="settings.sheetsLabel">Cheatsheets</span> <button id="rz-sheets" class="bighat-btn btn-xs" data-i18n="settings.chooseFolder">Choose folder…</button></div>
             <output id="rz-sheets-path"></output>
-            <div>Параметры игры <button id="rz-params" class="bighat-btn btn-xs">Выбрать папку…</button></div>
+            <div><span data-i18n="settings.paramsLabel">Game Parameters</span> <button id="rz-params" class="bighat-btn btn-xs" data-i18n="settings.chooseFolder">Choose folder…</button></div>
             <output id="rz-params-path"></output>
-            <strong>Последняя обнаруженная генерация</strong>
+            <strong data-i18n="settings.latestGen">Latest detected generation</strong>
             <output id="rz-latest"></output><output id="rz-status" aria-live="polite"></output>
             <div class="rz-seeds-row">
               <label class="rz-seed-field" for="seed-items">
-                <span class="rz-seed-label">Сид предметов</span>
-                <input type="text" id="seed-items" class="seed-input" placeholder="Сид…" maxlength="15" inputmode="numeric" autocomplete="off">
+                <span class="rz-seed-label" data-i18n="settings.seedItems">Item seed</span>
+                <input type="text" id="seed-items" class="seed-input" placeholder="Seed…" data-i18n-placeholder="settings.seedPlaceholder" maxlength="15" inputmode="numeric" autocomplete="off">
               </label>
               <label class="rz-seed-field" for="seed-enemies">
-                <span class="rz-seed-label">Сид врагов</span>
-                <input type="text" id="seed-enemies" class="seed-input" placeholder="Сид…" maxlength="15" inputmode="numeric" autocomplete="off">
+                <span class="rz-seed-label" data-i18n="settings.seedEnemies">Enemy seed</span>
+                <input type="text" id="seed-enemies" class="seed-input" placeholder="Seed…" data-i18n-placeholder="settings.seedPlaceholder" maxlength="15" inputmode="numeric" autocomplete="off">
               </label>
             </div>
             <div class="rz-generation-actions">
-              <button type="button" id="rz-start-generation" class="bighat-btn btn-xs btn-gold">Новый забег с генерацией</button>
-              <button type="button" id="rz-import-current" class="bighat-btn btn-xs">Импортировать в текущий забег</button>
+              <button type="button" id="rz-start-generation" class="bighat-btn btn-xs btn-gold" data-i18n="settings.startGen">New Run with Generation</button>
+              <button type="button" id="rz-import-current" class="bighat-btn btn-xs" data-i18n="settings.importCurrent">Import into Current Run</button>
             </div>
-            <label>Показ ассортимента <select id="rz-mode" class="settings-select"><option value="discovery">Discovery Mode</option><option value="spoiler">Spoiler Mode</option></select></label>
-            <div class="rz-scale-row"><label for="rz-scale">Масштаб витрины магазина</label><input id="rz-scale" type="range" min="48" max="100" step="2" value="64"><span id="rz-scale-value" class="rz-scale-val">64px</span></div>
-            <details><summary>Диагностика и резервные копии</summary>
-              <button id="rz-rescan" class="bighat-btn btn-xs">Проверить папки</button>
+            <label><span data-i18n="settings.displayMode">Inventory display</span> <select id="rz-mode" class="settings-select"><option value="discovery">Discovery Mode</option><option value="spoiler">Spoiler Mode</option></select></label>
+            <div class="rz-scale-row"><label for="rz-scale" data-i18n="settings.shopScale">Shop grid scale</label><input id="rz-scale" type="range" min="48" max="100" step="2" value="64"><span id="rz-scale-value" class="rz-scale-val">64px</span></div>
+            <details><summary data-i18n="settings.diagnostics">Diagnostics &amp; backups</summary>
+              <button id="rz-rescan" class="bighat-btn btn-xs" data-i18n="settings.rescan">Check folders</button>
               <pre id="rz-stats"></pre><pre id="rz-report" hidden></pre>
-              <label>Сохранённый прогресс <select id="rz-archives"></select></label>
-              <div><button id="rz-restore-archive" class="bighat-btn btn-xs btn-gold" disabled>Восстановить забег</button>
-                <button id="rz-backup" class="bighat-btn btn-xs">Скачать забег JSON</button></div>
+              <label><span data-i18n="settings.archives">Saved archives</span> <select id="rz-archives"></select></label>
+              <div><button id="rz-restore-archive" class="bighat-btn btn-xs btn-gold" disabled data-i18n="settings.restoreArchive">Restore Run</button>
+                <button id="rz-backup" class="bighat-btn btn-xs" data-i18n="settings.backupJson">Download Run JSON</button></div>
             </details>
           </section>
           <div class="settings-section">
+            <div class="settings-scale-card settings-lang-card">
+              <div class="settings-scale-row">
+                <label for="select-ui-lang" class="settings-scale-label settings-lang-label">
+                  <svg class="settings-lang-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="2" y1="12" x2="22" y2="12"></line>
+                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                  </svg>
+                  <span data-i18n="settings.language">Language:</span>
+                </label>
+                <div class="settings-item-control">
+                  <select id="select-ui-lang" class="settings-select" aria-label="Application language" data-i18n-aria="settings.languageAria">
+                    <option value="en" selected>English</option>
+                    <option value="ru">Русский</option>
+                  </select>
+                </div>
+              </div>
+            </div>
             <div class="settings-scale-card">
               <div class="settings-scale-row">
-                <label for="select-ui-scale" class="settings-scale-label">Размер всех элементов приложения:</label>
+                <label for="select-ui-scale" class="settings-scale-label" data-i18n="settings.uiScaleLabel">Interface zoom scale:</label>
                 <div class="settings-item-control">
                   <select id="select-ui-scale" class="settings-select">
-                    <option value="1" selected>100% (По умолчанию)</option>
+                    <option value="1" selected data-i18n="settings.scaleDefault">100% (Default)</option>
                     <option value="1.1">110%</option>
                     <option value="1.2">120%</option>
                     <option value="1.25">125%</option>
@@ -498,8 +518,8 @@
                 </div>
               </div>
               <div class="settings-scale-hint-row">
-                <div class="settings-scale-hint" id="settings-scale-reset-btn">
-                  Сброс масштаба: <span class="kbd-btn">Ctrl</span> <span class="kbd-plus">+</span> <span class="kbd-btn kbd-btn-zero">0</span>
+                <div class="settings-scale-hint" id="settings-scale-reset-btn" data-i18n-html="settings.resetScaleHint">
+                  Reset scale: <span class="kbd-btn">Ctrl</span> <span class="kbd-plus">+</span> <span class="kbd-btn kbd-btn-zero">0</span>
                 </div>
               </div>
             </div>
@@ -507,7 +527,7 @@
         </div>
 
         <div class="modal-footer">
-          <button type="button" class="bighat-btn btn-gold btn-close-settings">Закрыть</button>
+          <button type="button" class="bighat-btn btn-gold btn-close-settings" data-i18n="common.close">Close</button>
         </div>
       </div>
     </div>
@@ -521,26 +541,26 @@
             <svg class="modal-rune" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
             </svg>
-            <h3 class="modal-title" id="load-run-modal-title">Загрузить забег</h3>
+            <h3 class="modal-title" id="load-run-modal-title" data-i18n="loadRun.title">Load Run</h3>
           </div>
-          <button type="button" class="modal-close-btn" id="btn-close-load-run" aria-label="Закрыть">&times;</button>
+          <button type="button" class="modal-close-btn" id="btn-close-load-run" aria-label="Close" data-i18n-aria="common.close">&times;</button>
         </div>
 
         <div class="load-run-modal-body">
           <!-- Server Saves Section -->
           <div class="load-run-section">
             <div class="load-run-section-header">
-              <span class="load-run-section-title">Сохранённые забеги в папке saves/:</span>
-              <button type="button" class="bighat-btn btn-xs btn-secondary btn-refresh-saves" id="btn-refresh-saves">Обновить</button>
+              <span class="load-run-section-title" data-i18n="loadRun.savesHeading">Saved runs in saves/ folder:</span>
+              <button type="button" class="bighat-btn btn-xs btn-secondary btn-refresh-saves" id="btn-refresh-saves" data-i18n="common.refresh">Refresh</button>
             </div>
             <div class="saved-runs-list" id="saved-runs-list">
-              <div class="saved-runs-loading">Поиск сохранённых забегов...</div>
+              <div class="saved-runs-loading" data-i18n="loadRun.searching">Scanning saved runs...</div>
             </div>
           </div>
 
           <!-- Divider -->
           <div class="load-run-divider">
-            <span>или</span>
+            <span data-i18n="common.or">or</span>
           </div>
 
           <!-- File Picker Section -->
@@ -551,15 +571,15 @@
                 <polyline points="17 8 12 3 7 8"></polyline>
                 <line x1="12" y1="3" x2="12" y2="15"></line>
               </svg>
-              <div class="dropzone-text">Перетащите файл <strong>.json</strong> сюда или нажмите для выбора</div>
+              <div class="dropzone-text" data-i18n-html="loadRun.dropzoneText">Drag a <strong>.json</strong> file here or click to browse</div>
               <input type="file" id="load-run-file-input" accept=".json,application/json" style="display: none;">
-              <button type="button" class="bighat-btn btn-gold btn-choose-file" id="btn-choose-file">Выбрать файл с диска</button>
+              <button type="button" class="bighat-btn btn-gold btn-choose-file" id="btn-choose-file" data-i18n="loadRun.chooseFile">Choose File from Disk</button>
             </div>
           </div>
         </div>
 
         <div class="modal-footer" style="padding: 12px 20px;">
-          <button type="button" class="bighat-btn btn-secondary btn-cancel-load-run" id="btn-cancel-load-run">Отмена</button>
+          <button type="button" class="bighat-btn btn-secondary btn-cancel-load-run" id="btn-cancel-load-run" data-i18n="common.cancel">Cancel</button>
         </div>
       </div>
     </div>
@@ -571,19 +591,19 @@
         <div class="modal-header">
           <div class="modal-title-group">
             <span class="modal-rune" id="confirm-modal-rune" aria-hidden="true"></span>
-            <h3 class="modal-title" id="confirm-modal-title">Подтверждение</h3>
+            <h3 class="modal-title" id="confirm-modal-title" data-i18n="confirm.defaultTitle">CONFIRMATION</h3>
           </div>
-          <button type="button" class="modal-close-btn" id="btn-close-confirm-x" aria-label="Закрыть">&times;</button>
+          <button type="button" class="modal-close-btn" id="btn-close-confirm-x" aria-label="Close" data-i18n-aria="common.close">&times;</button>
         </div>
 
         <div class="confirm-modal-body">
-          <p class="confirm-modal-message" id="confirm-modal-message">Вы уверены?</p>
+          <p class="confirm-modal-message" id="confirm-modal-message" data-i18n="confirm.defaultMessage">Are you sure?</p>
           <p class="confirm-modal-details" id="confirm-modal-details" style="display:none;"></p>
         </div>
 
         <div class="modal-footer confirm-modal-footer">
-          <button type="button" class="bighat-btn btn-secondary" id="confirm-btn-cancel">Отмена</button>
-          <button type="button" class="bighat-btn btn-danger" id="confirm-btn-ok">Подтвердить</button>
+          <button type="button" class="bighat-btn btn-secondary" id="confirm-btn-cancel" data-i18n="common.cancel">Cancel</button>
+          <button type="button" class="bighat-btn btn-danger" id="confirm-btn-ok" data-i18n="common.confirm">Confirm</button>
         </div>
       </div>
     </div>
@@ -594,10 +614,10 @@
 
   <!-- Main Application Script (ES Module) -->
   <dialog id="rz-preview"><h3 id="rz-title"></h3><p id="rz-note"></p><div id="rz-grid"></div>
-    <form method="dialog"><button type="button" class="bighat-btn" id="rz-restore-items" hidden>Показать все позиции</button>
-    <button class="bighat-btn">Отмена</button>
-    <button type="button" class="bighat-btn btn-gold" id="rz-apply">Применить</button></form></dialog>
-  <dialog id="rz-busy" aria-label="Импорт генерации" oncancel="event.preventDefault()">Загрузка файлов генерации…</dialog>
-  <script type="module" src="./js/app.js?v=90"></script>
+    <form method="dialog"><button type="button" class="bighat-btn" id="rz-restore-items" hidden data-i18n="rz.previewRestore">Show all entries</button>
+    <button class="bighat-btn" data-i18n="common.cancel">Cancel</button>
+    <button type="button" class="bighat-btn btn-gold" id="rz-apply" data-i18n="common.apply">Apply</button></form></dialog>
+  <dialog id="rz-busy" aria-label="Generation import" data-i18n-aria="rz.busyLabel" data-i18n="rz.busyText" oncancel="event.preventDefault()">Loading generation files…</dialog>
+  <script type="module" src="./js/app.js?v=91"></script>
 </body>
 </html>

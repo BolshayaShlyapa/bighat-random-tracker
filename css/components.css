@@ -5139,6 +5139,18 @@ html.app-booting .main-content {
   white-space: nowrap;
 }
 
+.settings-lang-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.settings-lang-icon {
+  color: var(--gold-primary);
+  opacity: 0.9;
+  flex-shrink: 0;
+}
+
 .settings-scale-hint-row {
   display: flex;
   align-items: center;

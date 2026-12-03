@@ -3,6 +3,8 @@
  * Replaces native browser confirm() with an authentic, styled in-app modal.
  */
 
+import { t } from './i18n.js';
+
 class ConfirmDialogService {
   constructor() {
     this.modalEl = null;
@@ -88,11 +90,11 @@ class ConfirmDialogService {
    * @returns {Promise<boolean>}
    */
   confirm({
-    title = 'ПОДТВЕРЖДЕНИЕ',
-    message = 'Вы уверены?',
+    title = t('confirm.defaultTitle'),
+    message = t('confirm.defaultMessage'),
     details = '',
-    confirmText = 'Подтвердить',
-    cancelText = 'Отмена',
+    confirmText = t('common.confirm'),
+    cancelText = t('common.cancel'),
     icon = '💀',
     isDanger = true
   } = {}) {

@@ -113,7 +113,7 @@ try {
   assert.equal(cropped,originalTile,'Exported White Ring must match the preview pixel for pixel');
   await page.locator('#btn-settings').click();
   await page.locator('#rz-start-generation').click();
-  await page.waitForFunction(()=>document.querySelector('#rz-status').textContent.includes('уже импортирована'));
+  await page.waitForFunction(()=>document.querySelector('#rz-status').textContent.includes('already been imported'));
   await page.locator('.btn-close-settings').click();
   assert.deepEqual((await state()).shopItems.map(b=>b.id),initial.shopItems.map(b=>b.id));
   await page.reload(); await page.waitForSelector('.rz-tile');
@@ -127,10 +127,10 @@ try {
   await recipient.locator('.rz-thumb').first().scrollIntoViewIfNeeded();
   await recipient.waitForSelector('.rz-thumb canvas');
   assert.ok((await load(legacy)).success);
-  const autofill=recipient.getByRole('button',{name:'Автоматически заполнить ассортимент',exact:true}).first();
+  const autofill=recipient.getByRole('button',{name:'Auto-fill shop',exact:true}).first();
   await recipient.locator('.btn-close-help:visible').click({timeout:500}).catch(()=>{});
   await autofill.click();
-  assert.match(await recipient.locator('#rz-status').innerText(),/Новый забег/);
+  assert.match(await recipient.locator('#rz-status').innerText(),/New Run with Generation/);
   assert.deepEqual(errors,[]);
   console.log('Discovery, spoiler view, preview, controls, PNG, offline reload, portable and legacy saves passed');
 } finally { await browser.close(); server.close(); }

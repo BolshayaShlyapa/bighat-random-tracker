@@ -4,6 +4,34 @@ import { MERCHANT_ID_BY_NAME } from './shop-integration.js';
 import { BOSS_DROP_INFO, getDropIconPathSync } from './boss-drops.js';
 import { NPC_GIFT_INFO } from './npc-gifts.js';
 import { translateLocationTag, translateLocationDescription } from './location-translations.js';
+import { getBossDisplayName, getCardDisplayLocation, getCardDisplayName, isEn } from './i18n.js';
+
+const SHOP_CONDITION_EN = {
+  '1 Major Boss': 'After 1 Major Boss',
+  '2 Major Bosses': 'After 2 Major Bosses',
+  '3 Major Bosses': 'After 3 Major Bosses',
+  '4 Major Bosses': 'After 4 Major Bosses',
+  '5 Major Bosses': 'After 5 Major Bosses',
+  '1000 Souls': 'Spend 1,000 Souls',
+  '15000 Souls': 'Spend 15,000 Souls',
+  'Burnt Ivory King 50 Loyce Souls': 'Burnt Ivory King / 50 Loyce Souls',
+  'Earthen Peak': 'After meeting in Earthen Peak',
+  'Forest of Fallen Giants': 'In Forest of Fallen Giants',
+  'Fume Knight': 'After defeating Fume Knight',
+  'Looking Glass Knight': 'After defeating Looking Glass Knight',
+  'Lost Sinner': 'After defeating The Lost Sinner',
+  'Majula': 'After moving to Majula',
+  'Nashandra': 'After defeating Nashandra',
+  "No-man's Wharf": "In No-Man's Wharf",
+  'Old Iron King': 'After defeating Old Iron King',
+  'Royal Rat Authority Royal Rat Vanguard': 'After defeating both Rat bosses',
+  'Shrine of Winter': 'After opening Shrine of Winter',
+  'Sir Alonne': 'After defeating Sir Alonne',
+  'Skeleton Lords': 'After defeating Skeleton Lords',
+  'Smelter Demon': 'After defeating Smelter Demon',
+  'Thorne Defenders': 'After Throne Defender & Watcher',
+  'Velstadt': 'After defeating Velstadt'
+};
 
 const SHOP_CONDITION_RU = {
   '1 Major Boss': 'После 1 Великого босса',
@@ -86,26 +114,26 @@ const COVENANT_NAME_RU = {
 };
 
 export const KEY_ITEM_SHORTCUTS = [
-  { name: 'Fragrant Branch of Yore', hintRu: 'Ароматная ветвь былого' },
-  { name: 'Forgotten Key', hintRu: 'Забытый ключ (яма Маджулы)' },
-  { name: "King's Ring", hintRu: 'Кольцо Короля' },
-  { name: 'Ashen Mist Heart', hintRu: 'Сердце Пепельного Тумана' },
-  { name: 'Dull Ember', hintRu: 'Тусклый уголь (МакДафф)' },
-  { name: 'Rotunda Lockstone', hintRu: 'Камень-ключ от ротонды' },
-  { name: 'Soldier Key', hintRu: 'Ключ солдата' },
-  { name: 'Bastille Key', hintRu: 'Ключ от Бастилии' },
-  { name: 'Fang Key', hintRu: 'Ключ-клык (Орнифекс)' },
-  { name: 'Aldia Key', hintRu: 'Ключ Алдии' },
-  { name: 'Estus Flask Shard', hintRu: 'Осколок фляги с эстусом' },
-  { name: 'Sublime Bone Dust', hintRu: 'Горящий костяной прах' },
-  { name: "Pharros' Lockstone", hintRu: 'Камень Фарроса' },
-  { name: 'Bonfire Ascetic', hintRu: 'Уголь вражды' },
-  { name: 'Smelter Wedge', hintRu: 'Клинок плавильни' },
-  { name: 'Eye of the Priestess', hintRu: 'Глаз жрицы' },
-  { name: 'Dragon Talon', hintRu: 'Коготь дракона (вход в Шульву)' },
-  { name: 'Heavy Iron Key', hintRu: 'Тяжёлый железный ключ (Мглистая Башня)' },
-  { name: 'Frozen Flower', hintRu: 'Замёрзший цветок (Элеум Лойс)' },
-  { name: 'Soul Vessel', hintRu: 'Сосуд души (сброс статов)' }
+  { name: 'Fragrant Branch of Yore', hintRu: 'Ароматная ветвь былого', hintEn: 'Unpetrifies statues' },
+  { name: 'Forgotten Key', hintRu: 'Забытый ключ (яма Маджулы)', hintEn: 'Majula pit & sealed doors' },
+  { name: "King's Ring", hintRu: 'Кольцо Короля', hintEn: "Opens King's Gates" },
+  { name: 'Ashen Mist Heart', hintRu: 'Сердце Пепельного Тумана', hintEn: 'Enter Giant Memories' },
+  { name: 'Dull Ember', hintRu: 'Тусклый уголь (МакДафф)', hintEn: 'Unlocks McDuff infusions' },
+  { name: 'Rotunda Lockstone', hintRu: 'Камень-ключ от ротонды', hintEn: 'Path to Huntsman’s Copse' },
+  { name: 'Soldier Key', hintRu: 'Ключ солдата', hintEn: 'Forest of Fallen Giants doors' },
+  { name: 'Bastille Key', hintRu: 'Ключ от Бастилии', hintEn: 'Lost Bastille & Belfry gates' },
+  { name: 'Fang Key', hintRu: 'Ключ-клык (Орнифекс)', hintEn: 'Frees Weaponsmith Ornifex' },
+  { name: 'Aldia Key', hintRu: 'Ключ Алдии', hintEn: "Aldia's Keep gates" },
+  { name: 'Estus Flask Shard', hintRu: 'Осколок фляги с эстусом', hintEn: '+1 Estus Flask charge' },
+  { name: 'Sublime Bone Dust', hintRu: 'Горящий костяной прах', hintEn: 'Upgrades Estus healing' },
+  { name: "Pharros' Lockstone", hintRu: 'Камень Фарроса', hintEn: 'Activates Pharros contraptions' },
+  { name: 'Bonfire Ascetic', hintRu: 'Уголь вражды', hintEn: 'Respawns bosses & resets chest loot' },
+  { name: 'Smelter Wedge', hintRu: 'Клинок плавильни', hintEn: 'Destroys Ashen Idols (Brume Tower)' },
+  { name: 'Eye of the Priestess', hintRu: 'Глаз жрицы', hintEn: 'Makes Aava & spirits visible' },
+  { name: 'Dragon Talon', hintRu: 'Коготь дракона (вход в Шульву)', hintEn: 'Sunken King DLC key' },
+  { name: 'Heavy Iron Key', hintRu: 'Тяжёлый железный ключ (Мглистая Башня)', hintEn: 'Old Iron King DLC key' },
+  { name: 'Frozen Flower', hintRu: 'Замёрзший цветок (Элеум Лойс)', hintEn: 'Ivory King DLC key' },
+  { name: 'Soul Vessel', hintRu: 'Сосуд души (сброс статов)', hintEn: 'Respec character stats' }
 ];
 
 const RU_ITEM_SEARCH_ALIASES = [
@@ -194,16 +222,20 @@ export function parseOriginalItemsList(rawOriginal, rawDescription = '') {
 
 function translateShopCondition(condition) {
   const clean = String(condition || '').trim();
-  if (!clean) return 'Доступно сразу';
-  return SHOP_CONDITION_RU[clean] || clean;
+  if (!clean) return isEn() ? 'Available immediately' : 'Доступно сразу';
+  return isEn() ? (SHOP_CONDITION_EN[clean] || clean) : (SHOP_CONDITION_RU[clean] || clean);
 }
 
 function formatCovenantRu(loc) {
   const rest = loc.replace(/^Covenant\s*-\s*/i, '').trim();
   const m = rest.match(/^(.+?)\s+(\d+)$/);
-  if (!m) return `Ковенант: ${rest}`;
-  const covName = COVENANT_NAME_RU[m[1].trim()] || m[1].trim();
+  if (!m) return isEn() ? `Covenant: ${rest}` : `Ковенант: ${rest}`;
+  const rawCov = m[1].trim();
+  const covName = isEn() ? rawCov : (COVENANT_NAME_RU[rawCov] || rawCov);
   const rank = Number(m[2]);
+  if (isEn()) {
+    return rank === 0 ? `${covName} — Join Covenant` : `${covName} — Rank ${rank}`;
+  }
   return rank === 0 ? `${covName} — Вступление в ковенант` : `${covName} — Ранг ${rank}`;
 }
 
@@ -211,6 +243,19 @@ function formatPlainEventHint(original, rawLoc) {
   const loc = String(rawLoc || '').trim();
   if (loc !== 'Event') return translateLocationTag(loc);
   const orig = String(original || '').trim();
+  if (isEn()) {
+    if (/Soul of Nadalia/i.test(orig)) return 'Event — Soul of Nadalia Fragment (Ashen Idol in Brume Tower)';
+    if (/Aldia Key/i.test(orig)) return "Event — Dragon Skeleton in Aldia's Keep (4 sconces)";
+    if (/Smelter Wedge/i.test(orig)) return 'Event — Smelter Wedges in Brume Tower';
+    if (/Scorching Iron Scepter/i.test(orig)) return 'Event — Brume Tower Throne Room';
+    if (/Rotunda Lockstone/i.test(orig)) return 'Event — Licia of Lindeldt (Crushed Eye Orb invasion / kill)';
+    if (/Seed of a Tree of Giants/i.test(orig)) return 'Event — Seed of a Tree of Giants (Forest of Fallen Giants)';
+    if (/Key to the Embedded/i.test(orig)) return 'Event — Demon of Song (Shrine of Amana)';
+    if (/Crown of the Old Iron King/i.test(orig)) return 'Event — Crown after Fume Knight (Brume Tower)';
+    if (/Crown of the Ivory King/i.test(orig)) return 'Event — Crown in Frozen Eleum Loyce';
+    if (/Soul of Aava/i.test(orig)) return 'Event — Hall before Aava / Garrison Ward Key (Eleum Loyce)';
+    return 'World Event';
+  }
   if (/Soul of Nadalia/i.test(orig)) return 'Событие — Осколок души Надалии (Пепельный идол в Мглистой Башне)';
   if (/Aldia Key/i.test(orig)) return 'Событие — Скелет дракона в Цитадели Алдии (после 4 светильников)';
   if (/Smelter Wedge/i.test(orig)) return 'Событие — Клинки плавильни в Мглистой Башне';
@@ -340,8 +385,8 @@ export function buildGlobalItemIndex(snapshot, storageData) {
       addSource(entry, {
         sourceType: 'merchant',
         cardId,
-        cardName: card?.name || merchantEng,
-        cardLocation: card?.location || '',
+        cardName: card ? getCardDisplayName(card, 'merchants') : merchantEng,
+        cardLocation: card ? getCardDisplayLocation(card, 'merchants') : '',
         avatar: card?.avatar || '',
         itemName: String(entry.name || '').trim(),
         entryLine: entry.line ?? null,
@@ -350,7 +395,9 @@ export function buildGlobalItemIndex(snapshot, storageData) {
         trade: Boolean(entry.trade),
         tradeSoulRu: soulInfo?.full || '',
         freeFirstTrade: Boolean(entry.freeFirstTrade),
-        unlockConditionRu: entry.trade ? 'Обмен души босса' : translateShopCondition(entry.condition),
+        unlockConditionRu: entry.trade
+          ? (isEn() ? 'Boss Soul Trade' : 'Обмен души босса')
+          : translateShopCondition(entry.condition),
         original: String(entry.original || '').trim(),
         rawDescription: '',
         purchased: Boolean(liveState?.purchased),
@@ -379,11 +426,11 @@ export function buildGlobalItemIndex(snapshot, storageData) {
       addSource(entry, {
         sourceType: 'boss',
         cardId,
-        cardName: card?.name || rawLoc.replace(/^Boss\s*-\s*/i, ''),
-        cardLocation: card?.location || '',
+        cardName: card ? getCardDisplayName(card, 'bosses') : rawLoc.replace(/^Boss\s*-\s*/i, ''),
+        cardLocation: card ? getCardDisplayLocation(card, 'bosses') : '',
         avatar: card?.avatar || '',
-        spawnedBossName: card?.spawnedBoss && card.spawnedBoss.id !== 'unknown' ? card.spawnedBoss.name : '',
-        bossNote: bossCfg?.note || '',
+        spawnedBossName: card?.spawnedBoss && card.spawnedBoss.id !== 'unknown' ? getBossDisplayName(card.spawnedBoss) : '',
+        bossNote: isEn() ? (bossCfg?.noteEn || bossCfg?.note || '') : (bossCfg?.note || ''),
         entryLine: entry.line ?? null,
         quantity: entry.quantity ?? 1,
         original: String(entry.original || '').trim(),
@@ -402,16 +449,23 @@ export function buildGlobalItemIndex(snapshot, storageData) {
       let questStepLabel = '';
       if (npcMeta?.cfg?.questGroups && entry.original) {
         const matchGroup = npcMeta.cfg.questGroups.find(g => entry.original.toLowerCase().includes(g.match.toLowerCase()));
-        if (matchGroup) questStepLabel = matchGroup.label;
+        if (matchGroup) {
+          questStepLabel = isEn() ? (matchGroup.labelEn || matchGroup.label) : matchGroup.label;
+        }
       }
+      const npcDisplay = isEn()
+        ? (engNpc === 'Unknown' ? 'Special NPC' : engNpc)
+        : (NPC_NAME_RU[engNpc] || engNpc);
       addSource(entry, {
         sourceType: 'npc',
         cardId,
-        cardName: card?.name || NPC_NAME_RU[engNpc] || engNpc,
-        npcNameRu: NPC_NAME_RU[engNpc] || engNpc,
-        npcConditionRu: npcMeta?.cfg?.condition || 'Подарок / квест NPC',
+        cardName: card ? getCardDisplayName(card, 'merchants') : npcDisplay,
+        npcNameRu: npcDisplay,
+        npcConditionRu: isEn()
+          ? (npcMeta?.cfg?.conditionEn || npcMeta?.cfg?.condition || 'NPC gift / quest')
+          : (npcMeta?.cfg?.condition || 'Подарок / квест NPC'),
         questStepLabel,
-        cardLocation: card?.location || '',
+        cardLocation: card ? getCardDisplayLocation(card, 'merchants') : '',
         avatar: card?.avatar || '',
         entryLine: entry.line ?? null,
         quantity: entry.quantity ?? 1,
@@ -462,11 +516,13 @@ export function buildGlobalItemIndex(snapshot, storageData) {
     addSource(entry, {
       sourceType: 'location',
       cardId,
-      cardName: card?.name || translateLocationTag(root),
+      cardName: card ? getCardDisplayName(card, 'locations') : translateLocationTag(root),
       avatar: card?.avatar || '',
       itemName: String(entry.name || '').trim(),
       locationTagRu: translateLocationTag(rawLoc),
-      descriptionRu: rawDesc ? translateLocationDescription(rawDesc) : 'Точное описание не указано в читшите',
+      descriptionRu: rawDesc
+        ? translateLocationDescription(rawDesc)
+        : (isEn() ? 'Exact location not specified in cheatsheet.' : 'Точное описание не указано в читшите'),
       rawLocation: rawLoc,
       rawDescription: rawDesc,
       entryLine: entry.line ?? (100000 + idx),
@@ -478,13 +534,14 @@ export function buildGlobalItemIndex(snapshot, storageData) {
   }
 
   const items = Array.from(byKey.values());
+  const sortLocale = isEn() ? 'en' : 'ru';
   for (const item of items) {
     item.sources.sort((a, b) => {
       const ordDiff = (SOURCE_ORDER[a.sourceType] || 99) - (SOURCE_ORDER[b.sourceType] || 99);
       if (ordDiff !== 0) return ordDiff;
       const nameA = String(a.cardName || a.npcNameRu || a.covenantLabelRu || a.eventLabelRu || '');
       const nameB = String(b.cardName || b.npcNameRu || b.covenantLabelRu || b.eventLabelRu || '');
-      return nameA.localeCompare(nameB, 'ru');
+      return nameA.localeCompare(nameB, sortLocale);
     });
   }
 
@@ -583,13 +640,14 @@ export function searchGlobalItems(index, rawQuery, limit = 40) {
  */
 export function getQuickKeyItems(index) {
   if (!index?.byKey) return [];
+  const en = isEn();
   const out = [];
   for (const cfg of KEY_ITEM_SHORTCUTS) {
     const item = index.byKey.get(normKey(cfg.name));
     if (!item) continue;
     out.push({
       ...item,
-      hintRu: cfg.hintRu,
+      hintRu: en ? cfg.hintEn : cfg.hintRu,
       iconPath: getDropIconPathSync(item)
     });
   }

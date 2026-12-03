@@ -105,7 +105,7 @@ try {
       }
     }
   `,{SHOP_TEST_PID:String(processHandle.pid),SHOP_TEST_DIRECTORY:source});
-    await page.waitForFunction(kind=>document.querySelector('#rz-'+kind+'-path').textContent.includes('Файлы доступны'),kind);
+    await page.waitForFunction(kind=>document.querySelector('#rz-'+kind+'-path').textContent.includes('Files ready'),kind);
   }
   await page.waitForFunction(()=>document.querySelector('#rz-latest').textContent.includes('410883171662446'));
   await page.locator('#rz-start-generation').click();
@@ -211,11 +211,11 @@ async function verifyNextGeneration(page,source) {
     await page.locator('.btn-close-settings').click();
     assert.equal(await active(),old);
   };
-  await attempt(/уже импортирована/);
+  await attempt(/already been imported/);
   const moved = source + '-moved';
   await rename(source, moved);
   try {
-    await attempt(/Папка недоступна/);
+    await attempt(/Folder unavailable/);
   } finally {
     await rename(moved, source);
   }
@@ -233,7 +233,7 @@ async function verifyNextGeneration(page,source) {
     .replace(/White Ring x1(\r?\nSold by\[Merchant Hag Melentia\] Soul Arrow)/,'White Ring x2$1'));
   await writeFile(newEnemy,enemy.replace('410883171662446','410883171662447'));
   for(const file of [newSheet,newEnemy,shop,itemPath]) await utimes(file,latest,latest);
-  await attempt(/Конфликт/);
+  await attempt(/conflict/i);
   await writeFile(itemPath,items.subarray(0,32));
   await attempt(/ITEM_PARAM/);
   await writeFile(itemPath,items);
@@ -243,11 +243,11 @@ async function verifyNextGeneration(page,source) {
   binary.writeInt32LE(2,binary.readUInt32LE(at+8)+32);
   await writeFile(shop,binary);
   await utimes(shop,new Date(2000,0,1),new Date(2000,0,1));
-  await attempt(/Недостаточно подтверждений/);
+  await attempt(/Insufficient generation confirmation/);
   await utimes(shop,latest,latest);
   const ambiguous=join(source,'enemies'+stamp(new Date(+latest+2000))+'.txt');
   await writeFile(ambiguous,enemy);
-  await attempt(/однозначной/);
+  await attempt(/unambiguous/);
   await rename(ambiguous,ambiguous+'.inactive');
   const beforeNewRun = await page.evaluate(async () => {
     const { storage } = await import('/js/storage.js');

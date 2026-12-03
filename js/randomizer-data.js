@@ -1,10 +1,14 @@
+import { getLang, isRu, t } from './i18n.js';
+
 // Scholar PARAM, little-endian extended header and 64-bit row pointers.
 // Field offsets correspond to ITEM_PARAM and SHOP_LINEUP_PARAM in the supplied Paramdex.
-export function readParam(buffer, type) {
+export function readParam(buffer, type, lang = getLang()) {
   const view = new DataView(buffer);
   const item = type === 'ITEM_PARAM';
   const size = item ? 84 : 36;
-  const fail = () => { throw new Error('Некорректный формат DS2S ' + type); };
+  const fail = () => {
+    throw new Error(lang === 'ru' ? 'Некорректный формат DS2S ' + type : 'Invalid DS2S ' + type + ' format');
+  };
   if (buffer.byteLength < 64) fail();
   const headerType = new TextDecoder().decode(buffer.slice(12, 44)).split('\0')[0];
   if (headerType !== type || view.getUint8(44) !== 0 || view.getUint8(45) !== 4 ||
@@ -79,77 +83,79 @@ function reference(text) {
   });
 }
 const SOUL_TRANSLATIONS = [
-  [64000000, 'Soul of the Pursuer', 'Душа Преследователя', ['Душа', 'Преследователя']],
-  [64010000, 'Soul of the Last Giant', 'Душа Последнего Гиганта', ['Душа Последнего', 'Гиганта']],
-  [64020000, 'Dragonrider Soul', 'Душа Драконьего всадника', ['Душа Драконьего', 'всадника']],
-  [64030000, 'Old Dragonslayer Soul', 'Душа Древнего Драконоборца', ['Душа Древнего', 'Драконоборца']],
-  [64040000, 'Flexile Sentry Soul', 'Душа Гибкого часового', ['Душа Гибкого', 'часового']],
-  [64050000, 'Ruin Sentinel Soul', 'Душа Стража Руин', ['Душа Стража', 'Руин']],
-  [64060000, 'Soul of the Lost Sinner', 'Душа Забытой Грешницы', ['Душа Забытой', 'Грешницы']],
-  [64070000, "Executioner's Chariot Soul", 'Душа Колесницы палача', ['Душа Колесницы', 'палача']],
-  [64080000, "Skeleton Lord's Soul", 'Душа Повелителя скелетов', ['Душа Повелителя', 'скелетов']],
-  [64090000, 'Covetous Demon Soul', 'Душа Алчного Демона', ['Душа Алчного', 'Демона']],
-  [64100000, 'Mytha- the Baneful Queen Soul', 'Душа Миты, Губительной Королевы', ['Душа', 'Миты']],
-  [64110000, 'Smelter Demon Soul', 'Душа Демона из Плавильни', ['Душа Демона', 'из Плавильни']],
-  [64120000, 'Old Iron King Soul', 'Душа Старого Железного Короля', ['Душа Железного', 'Короля']],
-  [64130000, 'Royal Rat Vanguard Soul', 'Душа Бойца крысиной гвардии', ['Душа Бойца', 'крыс. гвардии']],
-  [64140000, 'Soul of the Rotten', 'Душа Гниющего', ['Душа', 'Гниющего']],
-  [64150000, 'Scorpioness Najka Soul', 'Душа Скорпиона Нажки', ['Душа Скорпиона', 'Нажки']],
-  [64160000, 'Royal Rat Authority Soul', 'Душа Командира крысиной гвардии', ['Душа Командира', 'крыс. гвардии']],
-  [64170000, "Soul of the Duke's Dear Freja", 'Душа Возлюбленной Герцога Фреи', ['Душа', 'Фреи']],
-  [64180000, 'Looking Glass Knight Soul', 'Душа Зеркального рыцаря', ['Душа Зеркального', 'рыцаря']],
-  [64190000, 'Demon of Song Soul', 'Душа Демона Песни', ['Душа Демона', 'Песни']],
-  [64200000, 'Soul of Velstadt', 'Душа Вельстадта', ['Душа', 'Вельстадта']],
-  [64210000, 'Soul of the King', 'Душа Короля', ['Душа', 'Короля']],
-  [64220000, 'Guardian Dragon Soul', 'Душа Дракона-Стража', ['Душа Дракона-', 'Стража']],
-  [64230000, 'Ancient Dragon Soul', 'Душа Древнего Дракона', ['Душа Древнего', 'Дракона']],
-  [64240000, 'Giant Lord Soul', 'Душа Повелителя гигантов', ['Душа Повелителя', 'гигантов']],
-  [64250000, 'Soul of Nashandra', 'Душа Нашандры', ['Душа', 'Нашандры']],
-  [64260000, 'Throne Defender Soul', 'Душа Защитника трона', ['Душа Защитника', 'трона']],
-  [64270000, 'Throne Watcher Soul', 'Душа Смотрителя трона', ['Душа Смотрителя', 'трона']],
-  [64280000, 'Darklurker Soul', 'Душа Прячущегося во тьме', ['Душа Прячущегося', 'во тьме']],
-  [64290000, 'Belfry Gargoyle Soul', 'Душа Горгульи с башни', ['Душа Горгульи', 'с башни']],
-  [64300000, 'Old Witch Soul', 'Душа Старой Ведьмы', ['Душа Старой', 'Ведьмы']],
-  [64310000, 'Old King Soul', 'Душа Старого Короля', ['Душа Старого', 'Короля']],
-  [64320000, 'Old Dead One Soul', 'Душа Старого Мертвеца', ['Душа Старого', 'Мертвеца']],
-  [64330000, 'Old Paledrake Soul', 'Душа Старого Бледного Дракона', ['Душа Бледного', 'Дракона']],
-  [64500000, 'Soul of Sinh- the Slumbering Dragon', 'Душа Сина, Дремлющего дракона', ['Душа', 'Сина']],
-  [64510000, 'Soul of the Fume Knight', 'Душа Дымного рыцаря', ['Душа Дымного', 'рыцаря']],
-  [64520000, "Soul of Aava- the King's Pet", 'Душа Аавы, питомца короля', ['Душа', 'Аавы']],
-  [64530000, 'Soul of Elana- Squalid Queen', 'Душа Скверной королевы Эланы', ['Душа', 'Эланы']],
-  [64540000, 'Soul of Nadalia- Bride of Ash', 'Душа Надалии, Невесты Пепла', ['Душа', 'Надалии']],
-  [53300000, 'Soul of Nadalia- Bride of Ash', 'Душа Надалии, Невесты Пепла', ['Душа', 'Надалии']],
-  [64550000, 'Soul of Alsanna- Silent Oracle', 'Душа Альсанны, Немого Оракула', ['Душа', 'Альсанны']],
-  [64560000, 'Soul of Sir Alonne', 'Душа Сэра Алонна', ['Душа Сэра', 'Алонна']],
-  [64580000, 'Soul of the Ivory King', 'Душа Короля Слоновой Кости', ['Душа Короля', 'Слоновой Кости']],
-  [64590000, "Soul of Zallen- the King's Pet", 'Душа Заллена, питомца короля', ['Душа', 'Заллена']],
-  [64600000, 'Loyce Soul', 'Душа Лойс', ['Душа', 'Лойс']],
-  [64610000, "Soul of Lud- the King's Pet", 'Душа Луда, питомца короля', ['Душа', 'Луда']],
-  [50920000, 'Soul of a Giant', 'Душа гиганта', ['Душа', 'гиганта']],
+  [64000000, 'Soul of the Pursuer', 'Душа Преследователя', ['Душа', 'Преследователя'], 'Soul of the Pursuer', ['Pursuer', 'Soul']],
+  [64010000, 'Soul of the Last Giant', 'Душа Последнего Гиганта', ['Душа Последнего', 'Гиганта'], 'Soul of the Last Giant', ['Last Giant', 'Soul']],
+  [64020000, 'Dragonrider Soul', 'Душа Драконьего всадника', ['Душа Драконьего', 'всадника'], 'Dragonrider Soul', ['Dragonrider', 'Soul']],
+  [64030000, 'Old Dragonslayer Soul', 'Душа Древнего Драконоборца', ['Душа Древнего', 'Драконоборца'], 'Old Dragonslayer Soul', ['Dragonslayer', 'Soul']],
+  [64040000, 'Flexile Sentry Soul', 'Душа Гибкого часового', ['Душа Гибкого', 'часового'], 'Flexile Sentry Soul', ['Flexile', 'Sentry Soul']],
+  [64050000, 'Ruin Sentinel Soul', 'Душа Стража Руин', ['Душа Стража', 'Руин'], 'Ruin Sentinel Soul', ['Ruin', 'Sentinel Soul']],
+  [64060000, 'Soul of the Lost Sinner', 'Душа Забытой Грешницы', ['Душа Забытой', 'Грешницы'], 'Soul of the Lost Sinner', ['Lost Sinner', 'Soul']],
+  [64070000, "Executioner's Chariot Soul", 'Душа Колесницы палача', ['Душа Колесницы', 'палача'], "Executioner's Chariot Soul", ['Chariot', 'Soul']],
+  [64080000, "Skeleton Lord's Soul", 'Душа Повелителя скелетов', ['Душа Повелителя', 'скелетов'], "Skeleton Lord's Soul", ['Skeleton', "Lord's Soul"]],
+  [64090000, 'Covetous Demon Soul', 'Душа Алчного Демона', ['Душа Алчного', 'Демона'], 'Covetous Demon Soul', ['Covetous', 'Demon Soul']],
+  [64100000, 'Mytha- the Baneful Queen Soul', 'Душа Миты, Губительной Королевы', ['Душа', 'Миты'], 'Mytha, the Baneful Queen Soul', ['Mytha', 'Soul']],
+  [64110000, 'Smelter Demon Soul', 'Душа Демона из Плавильни', ['Душа Демона', 'из Плавильни'], 'Smelter Demon Soul', ['Smelter', 'Demon Soul']],
+  [64120000, 'Old Iron King Soul', 'Душа Старого Железного Короля', ['Душа Железного', 'Короля'], 'Old Iron King Soul', ['Old Iron', 'King Soul']],
+  [64130000, 'Royal Rat Vanguard Soul', 'Душа Бойца крысиной гвардии', ['Душа Бойца', 'крыс. гвардии'], 'Royal Rat Vanguard Soul', ['Rat Vanguard', 'Soul']],
+  [64140000, 'Soul of the Rotten', 'Душа Гниющего', ['Душа', 'Гниющего'], 'Soul of the Rotten', ['The Rotten', 'Soul']],
+  [64150000, 'Scorpioness Najka Soul', 'Душа Скорпиона Нажки', ['Душа Скорпиона', 'Нажки'], 'Scorpioness Najka Soul', ['Najka', 'Soul']],
+  [64160000, 'Royal Rat Authority Soul', 'Душа Командира крысиной гвардии', ['Душа Командира', 'крыс. гвардии'], 'Royal Rat Authority Soul', ['Rat Authority', 'Soul']],
+  [64170000, "Soul of the Duke's Dear Freja", 'Душа Возлюбленной Герцога Фреи', ['Душа', 'Фреи'], "Soul of the Duke's Dear Freja", ['Freja', 'Soul']],
+  [64180000, 'Looking Glass Knight Soul', 'Душа Зеркального рыцаря', ['Душа Зеркального', 'рыцаря'], 'Looking Glass Knight Soul', ['Looking Glass', 'Soul']],
+  [64190000, 'Demon of Song Soul', 'Душа Демона Песни', ['Душа Демона', 'Песни'], 'Demon of Song Soul', ['Demon of', 'Song Soul']],
+  [64200000, 'Soul of Velstadt', 'Душа Вельстадта', ['Душа', 'Вельстадта'], 'Soul of Velstadt', ['Velstadt', 'Soul']],
+  [64210000, 'Soul of the King', 'Душа Короля', ['Душа', 'Короля'], 'Soul of the King', ['Soul of', 'the King']],
+  [64220000, 'Guardian Dragon Soul', 'Душа Дракона-Стража', ['Душа Дракона-', 'Стража'], 'Guardian Dragon Soul', ['Guardian', 'Dragon Soul']],
+  [64230000, 'Ancient Dragon Soul', 'Душа Древнего Дракона', ['Душа Древнего', 'Дракона'], 'Ancient Dragon Soul', ['Ancient', 'Dragon Soul']],
+  [64240000, 'Giant Lord Soul', 'Душа Повелителя гигантов', ['Душа Повелителя', 'гигантов'], 'Giant Lord Soul', ['Giant Lord', 'Soul']],
+  [64250000, 'Soul of Nashandra', 'Душа Нашандры', ['Душа', 'Нашандры'], 'Soul of Nashandra', ['Nashandra', 'Soul']],
+  [64260000, 'Throne Defender Soul', 'Душа Защитника трона', ['Душа Защитника', 'трона'], 'Throne Defender Soul', ['Defender', 'Soul']],
+  [64270000, 'Throne Watcher Soul', 'Душа Смотрителя трона', ['Душа Смотрителя', 'трона'], 'Throne Watcher Soul', ['Watcher', 'Soul']],
+  [64280000, 'Darklurker Soul', 'Душа Прячущегося во тьме', ['Душа Прячущегося', 'во тьме'], 'Darklurker Soul', ['Darklurker', 'Soul']],
+  [64290000, 'Belfry Gargoyle Soul', 'Душа Горгульи с башни', ['Душа Горгульи', 'с башни'], 'Belfry Gargoyle Soul', ['Gargoyle', 'Soul']],
+  [64300000, 'Old Witch Soul', 'Душа Старой Ведьмы', ['Душа Старой', 'Ведьмы'], 'Old Witch Soul', ['Old Witch', 'Soul']],
+  [64310000, 'Old King Soul', 'Душа Старого Короля', ['Душа Старого', 'Короля'], 'Old King Soul', ['Old King', 'Soul']],
+  [64320000, 'Old Dead One Soul', 'Душа Старого Мертвеца', ['Душа Старого', 'Мертвеца'], 'Old Dead One Soul', ['Old Dead', 'One Soul']],
+  [64330000, 'Old Paledrake Soul', 'Душа Старого Бледного Дракона', ['Душа Бледного', 'Дракона'], 'Old Paledrake Soul', ['Paledrake', 'Soul']],
+  [64500000, 'Soul of Sinh- the Slumbering Dragon', 'Душа Сина, Дремлющего дракона', ['Душа', 'Сина'], 'Soul of Sinh, the Slumbering Dragon', ['Sinh', 'Soul']],
+  [64510000, 'Soul of the Fume Knight', 'Душа Дымного рыцаря', ['Душа Дымного', 'рыцаря'], 'Soul of the Fume Knight', ['Fume Knight', 'Soul']],
+  [64520000, "Soul of Aava- the King's Pet", 'Душа Аавы, питомца короля', ['Душа', 'Аавы'], "Soul of Aava, the King's Pet", ['Aava', 'Soul']],
+  [64530000, 'Soul of Elana- Squalid Queen', 'Душа Скверной королевы Эланы', ['Душа', 'Эланы'], 'Soul of Elana, Squalid Queen', ['Elana', 'Soul']],
+  [64540000, 'Soul of Nadalia- Bride of Ash', 'Душа Надалии, Невесты Пепла', ['Душа', 'Надалии'], 'Soul of Nadalia, Bride of Ash', ['Nadalia', 'Soul']],
+  [53300000, 'Soul of Nadalia- Bride of Ash', 'Душа Надалии, Невесты Пепла', ['Душа', 'Надалии'], 'Soul of Nadalia, Bride of Ash', ['Nadalia', 'Soul']],
+  [64550000, 'Soul of Alsanna- Silent Oracle', 'Душа Альсанны, Немого Оракула', ['Душа', 'Альсанны'], 'Soul of Alsanna, Silent Oracle', ['Alsanna', 'Soul']],
+  [64560000, 'Soul of Sir Alonne', 'Душа Сэра Алонна', ['Душа Сэра', 'Алонна'], 'Soul of Sir Alonne', ['Sir Alonne', 'Soul']],
+  [64580000, 'Soul of the Ivory King', 'Душа Короля Слоновой Кости', ['Душа Короля', 'Слоновой Кости'], 'Soul of the Ivory King', ['Ivory King', 'Soul']],
+  [64590000, "Soul of Zallen- the King's Pet", 'Душа Заллена, питомца короля', ['Душа', 'Заллена'], "Soul of Zallen, the King's Pet", ['Zallen', 'Soul']],
+  [64600000, 'Loyce Soul', 'Душа Лойс', ['Душа', 'Лойс'], 'Loyce Soul', ['Loyce', 'Soul']],
+  [64610000, "Soul of Lud- the King's Pet", 'Душа Луда, питомца короля', ['Душа', 'Луда'], "Soul of Lud, the King's Pet", ['Lud', 'Soul']],
+  [50920000, 'Soul of a Giant', 'Душа гиганта', ['Душа', 'гиганта'], 'Soul of a Giant', ['Giant', 'Soul']],
 ];
 
 const normSoul = s => String(s || '').toLowerCase().replace(/[,.\-']/g, ' ').replace(/\s+/g, ' ').trim();
 const SOUL_BY_ID = new Map();
 const SOUL_BY_NAME = new Map();
-for (const [id, en, full, lines] of SOUL_TRANSLATIONS) {
-  const info = { full, lines };
+for (const [id, enRaw, ruFull, ruLines, enFull, enLines] of SOUL_TRANSLATIONS) {
+  const info = { ru: { full: ruFull, lines: ruLines }, en: { full: enFull, lines: enLines } };
   SOUL_BY_ID.set(id, info);
-  SOUL_BY_NAME.set(normSoul(en), info);
-  SOUL_BY_NAME.set(normSoul(full), info);
+  SOUL_BY_NAME.set(normSoul(enRaw), info);
+  SOUL_BY_NAME.set(normSoul(enFull), info);
+  SOUL_BY_NAME.set(normSoul(ruFull), info);
 }
 
 /**
- * Resolves the Russian boss-soul label (`full` and compact 1-2 `lines`) for a trade entry.
+ * Resolves the localized boss-soul label (`full` and compact 1-2 `lines`) for a trade entry.
  */
-export function getTradeSoulInfo(entry) {
+export function getTradeSoulInfo(entry, lang = getLang()) {
+  const key = lang === 'ru' ? 'ru' : 'en';
   if (Number.isInteger(entry?.material) && SOUL_BY_ID.has(entry.material)) {
-    return SOUL_BY_ID.get(entry.material);
+    return SOUL_BY_ID.get(entry.material)[key];
   }
   for (const candidate of [entry?.materialName, entry?.condition]) {
     const found = SOUL_BY_NAME.get(normSoul(candidate));
-    if (found) return found;
+    if (found) return found[key];
   }
-  const fallback = String(entry?.materialName || entry?.condition || 'Душа босса').trim();
+  const fallback = String(entry?.materialName || entry?.condition || (key === 'ru' ? 'Душа босса' : 'Boss Soul')).trim();
   const words = fallback.split(/\s+/).filter(Boolean);
   if (words.length >= 2) {
     const mid = Math.ceil(words.length / 2);
@@ -189,7 +195,7 @@ export function sanitizeShopEntries(entries) {
   return filtered.filter(entry => !drop.has(entry));
 }
 
-export function matchShops(sheet, shopRows, items, shopRef, itemRef, icons, provenance) {
+export function matchShops(sheet, shopRows, items, shopRef, itemRef, icons, provenance, lang = getLang()) {
   const {entries, diagnostics} = parseSheet(sheet);
   const names = new Map(reference(itemRef));
   const ids = new Map(), slots = new Map(), claims = new Map();
@@ -222,11 +228,13 @@ export function matchShops(sheet, shopRows, items, shopRef, itemRef, icons, prov
         material: chosen.material,
         materialName: names.get(chosen.material),
         condition: e.condition
-      }).full;
+      }, lang).full;
     } else {
       candidates.forEach(row=>unresolvedRows.add(row.rowId));
       if (referenced.length && !matches.length) conflicts++;
-      e.issue = matches.length ? 'Несколько слотов' : 'Слот не сопоставлен';
+      e.issue = matches.length
+        ? (lang === 'ru' ? 'Несколько слотов' : 'Multiple slots')
+        : (lang === 'ru' ? 'Слот не сопоставлен' : 'Slot not matched');
       e.candidates = matches.map(row => row.rowId);
       const known = ids.get(e.name);
       if (known?.length === 1) item = items.get(known[0]);
@@ -239,7 +247,7 @@ export function matchShops(sheet, shopRows, items, shopRef, itemRef, icons, prov
   }
   for (const group of claims.values()) if (group.length > 1) {
     conflicts++;
-    for (const entry of group) entry.issue = 'Повторная привязка к слоту';
+    for (const entry of group) entry.issue = lang === 'ru' ? 'Повторная привязка к слоту' : 'Duplicate slot binding';
   }
   const trusted = provenance && !conflicts && !diagnostics.length && entries.some(e => !e.trade && e.rowId);
   // The text log omits unchanged stock, including Melentia's key and lockstone.
@@ -502,12 +510,12 @@ export function resolveArenaBosses(cardId, parsedBosses, ds2Bosses) {
         fromRandomizer: true
       };
     } else {
-      const fallbackName = String(entry.replacement || 'Неизвестный враг').trim();
+      const fallbackName = String(entry.replacement || t('worker.unknownEnemy')).trim();
       resolvedObj = {
         id: 'custom_rz_' + (entry.replacementId || normBossKey(fallbackName).replace(/\s+/g, '_')),
         name: fallbackName,
         icon: './assets/images/channel_logo.jpg',
-        category: 'Элитный враг (рандомайзер)',
+        category: t('worker.eliteEnemy'),
         resistances: null,
         fromRandomizer: true
       };

@@ -4,6 +4,7 @@
 import { getInitialData, TAG_CATEGORIES, DS2_BOSSES, DS2_BOSS_ARENAS_DATA, DS2_LOCATIONS_DATA, REMOVED_NON_MERCHANT_IDS } from './mock-data.js';
 import { idbStorage } from './idb-storage.js';
 import { sanitizeShopEntries } from './randomizer-data.js';
+import { t } from './i18n.js';
 
 const STORAGE_KEY = 'bighat_random_tracker_ds2_v4';
 
@@ -503,7 +504,7 @@ class StorageService {
             if ((img === 1 || img === true) && map.has(key)) {
               img = map.get(key);
             }
-            if(requireComplete && (img===1 || img===true)) throw new Error('Не удалось сохранить скриншот '+key);
+            if(requireComplete && (img===1 || img===true)) throw new Error(t('storage.slotSaveError', { key }));
             return {
               ...s,
               image: (typeof img === 'string' && (img.startsWith('data:image') || img.startsWith('blob:') || img.startsWith('http') || img.startsWith('./') || img.startsWith('/'))) ? img : null
@@ -516,7 +517,7 @@ class StorageService {
             if ((img === 1 || img === true) && map.has(key)) {
               img = map.get(key);
             }
-            if(requireComplete && (img===1 || img===true)) throw new Error('Не удалось сохранить блок сборки '+key);
+            if(requireComplete && (img===1 || img===true)) throw new Error(t('storage.assemblySaveError', { key }));
             return {
               ...b,
               image: (typeof img === 'string' && (img.startsWith('data:image') || img.startsWith('blob:') || img.startsWith('http') || img.startsWith('./') || img.startsWith('/'))) ? img : null
@@ -604,11 +605,11 @@ class StorageService {
     try {
       let parsed = typeof jsonInput === 'string' ? JSON.parse(jsonInput) : jsonInput;
       if (!parsed || typeof parsed !== 'object') {
-        throw new Error('Некорректный формат файла сохранения');
+        throw new Error(t('storage.invalidSaveFormat'));
       }
 
       if (!parsed.merchants || !parsed.bosses || !parsed.locations) {
-        throw new Error('В файле сохранения отсутствуют необходимые разделы данных');
+        throw new Error(t('storage.missingSaveSections'));
       }
 
       if (Array.isArray(parsed.merchants)) {
@@ -708,7 +709,7 @@ class StorageService {
     }
     try {
       const res = await fetch(`/api/load-run?file=${encodeURIComponent(filename)}`);
-      if (!res.ok) throw new Error('Ошибка чтения файла с сервера');
+      if (!res.ok) throw new Error(t('storage.serverReadError'));
       const text = await res.text();
       return await this.loadRun(text);
     } catch (err) {

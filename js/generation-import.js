@@ -2,29 +2,31 @@ import {generations} from './randomizer-data.js';
 import {storage} from './storage.js';
 import {idbStorage} from './idb-storage.js';
 import {confirmDialog} from './confirm-dialog.js';
+import {formatDateTime, getLang, localizeBackendError, subscribeLang, t} from './i18n.js';
 
 const el=id=>document.getElementById(id);
 const paramNames=['ShopLineupParam.param','ItemParam.param'];
 const pathFor=kind=>localStorage.getItem('bighat_generation_'+kind);
-const directoryLabel={sheets:'Cheatsheets',params:'Параметры игры'};
+const getDirectoryLabel = kind => kind === 'sheets' ? t('settings.sheetsLabel') : t('settings.paramsLabel');
 function invoke(command,args) {
-  if (!window.__TAURI__?.core) throw new Error('Выбор папок доступен в настольной версии трекера');
+  if (!window.__TAURI__?.core) throw new Error(t('rz.desktopOnly'));
   return window.__TAURI__.core.invoke(command,args);
 }
 async function inspect(kind) {
   const root=pathFor(kind);
   const status=el('rz-'+kind+'-path');
   try {
-    if(!root) throw new Error('Выберите папку '+directoryLabel[kind]);
+    if(!root) throw new Error(t('rz.chooseFolderPrompt', { label: getDirectoryLabel(kind) }));
     const files=await invoke('list_generation_files',{root,kind});
     const missing=kind==='params' ? paramNames.filter(n=>!files.some(f=>f.name===n)) :
       ['items','enemies'].filter(prefix=>!files.some(f=>f.name.startsWith(prefix))).map(prefix=>prefix+'*.txt');
-    if(missing.length) throw new Error('Отсутствуют '+missing.join(', '));
-    status.textContent=root+' · Файлы доступны';
+    if(missing.length) throw new Error(t('rz.missingFiles', { files: missing.join(', ') }));
+    if (status) status.textContent=root+' · '+t('rz.filesReady');
     return files;
   } catch(err) {
-    const message=(root ? root+' — ' : '')+String(err.message || err);
-    status.textContent=message;
+    const localizedErr = localizeBackendError(err?.message || err);
+    const message=(root ? root+' — ' : '')+localizedErr;
+    if (status) status.textContent=message;
     throw new Error(message);
   }
 }
@@ -35,7 +37,7 @@ async function discover() {
   const [sheets,params]=results.map(r=>r.value);
   const runs=generations(sheets), latest=runs[0];
   const lastEnemy=sheets.filter(s=>s.name.startsWith('enemies')).sort((a,b)=>b.name.localeCompare(a.name))[0];
-  if(!latest?.enemy || latest.enemy.name!==lastEnemy?.name) throw new Error('Нет однозначной последней пары items и enemies');
+  if(!latest?.enemy || latest.enemy.name!==lastEnemy?.name) throw new Error(t('rz.noUnambiguousPair'));
   const sources=[latest.file,...paramNames.map(name=>params.find(f=>f.name===name)),latest.enemy]
     .map((f,i)=>({...f,root:f.root ?? pathFor(i===1 || i===2?'params':'sheets')}));
   return {time:latest.time,sources};
@@ -94,13 +96,13 @@ export function updateGenerationStatusBadge(fallbackTime = null) {
   let tooltip;
   if (outdatedInfo) {
     const nextFormatted = formatGenTimestamp(outdatedInfo.newerTime);
-    tooltip = `Найдена новая генерация (${nextFormatted.date} ${nextFormatted.time}). Нажмите «Новый забег», чтобы обновить таблицы.`;
+    tooltip = t('rz.tooltipOutdated', { date: nextFormatted.date, time: nextFormatted.time });
   } else if (current?.generatedAt) {
-    tooltip = `Генерация активного забега от ${date} ${time}. Нажмите для проверки новых файлов.`;
+    tooltip = t('rz.tooltipCurrent', { date, time });
   } else if (lastDiscoveredTime) {
-    tooltip = `Последняя найденная генерация от ${date} ${time}. Нажмите для проверки новых файлов.`;
+    tooltip = t('rz.tooltipLatest', { date, time });
   } else {
-    tooltip = 'Нажмите, чтобы проверить наличие новой генерации items и enemies';
+    tooltip = t('rz.tooltipIdle');
   }
   if (checkBtn) checkBtn.setAttribute('aria-label', tooltip);
   else if (block) block.setAttribute('aria-label', tooltip);
@@ -116,7 +118,7 @@ export async function checkGenerationFreshness() {
     const [{ time, sources }] = await Promise.all([discover(), minBlink]);
     const seeds = await Promise.all([sources[0], sources[3]].map(async source => {
       const header = await (await read(source, true)).text();
-      return header.match(/^#SEED[ \t]+(\d+)\s*$/m)?.[1] || 'не найден';
+      return header.match(/^#SEED[ \t]+(\d+)\s*$/m)?.[1] || t('rz.seedNotFound');
     }));
     const latestItemName = sources[0]?.name;
     const latestEnemyName = sources[3]?.name;
@@ -155,17 +157,17 @@ async function refreshPaths() {
     const {time,sources}=await discover();
     const seeds=await Promise.all([sources[0],sources[3]].map(async source=>{
       const header=await (await read(source,true)).text();
-      return header.match(/^#SEED[ \t]+(\d+)\s*$/m)?.[1] || 'не найден';
+      return header.match(/^#SEED[ \t]+(\d+)\s*$/m)?.[1] || t('rz.seedNotFound');
     }));
     if(current===revision) {
-      el('rz-latest').textContent=new Date(time).toLocaleString('ru-RU')+
+      el('rz-latest').textContent=formatDateTime(time)+
         ' · Item seed '+seeds[0]+' · Enemy seed '+seeds[1];
       updateGenerationStatusBadge(time);
     }
   } catch(err) {
     if(current===revision) {
       lastDiscoveredTime = null;
-      el('rz-latest').textContent=err.message;
+      el('rz-latest').textContent=localizeBackendError(err?.message || err);
       updateGenerationStatusBadge();
     }
   }
@@ -175,7 +177,7 @@ function readImport(data) {
     const worker=new Worker(new URL('./randomizer-worker.js',import.meta.url),{type:'module'});
     worker.onerror=e=>{worker.terminate();reject(new Error(e.message));};
     worker.onmessage=({data})=>{worker.terminate();data.error ? reject(new Error(data.error)) : resolve(data.result);};
-    worker.postMessage(data);
+    worker.postMessage({ ...data, lang: getLang() });
   });
 }
 
@@ -193,13 +195,19 @@ async function loadGenerationSnapshot() {
       history:history.map(h=>h.hashes).filter(Array.isArray)});
   } catch(err) {throw new Error(before.sources.map(s=>s.name).join(' + ')+' — '+err.message);}
   const after=await discover();
-  if(JSON.stringify(before)!==JSON.stringify(after)) throw new Error('Файлы изменились во время чтения. Дождитесь завершения генерации.');
+  if(JSON.stringify(before)!==JSON.stringify(after)) throw new Error(t('rz.filesChangedMidRead'));
   snapshot.shops=Object.groupBy(snapshot.entries,e=>e.merchant);
   const entries=snapshot.entries;
-  snapshot.report='Магазинных позиций: '+entries.length+' · Цен: '+entries.filter(e=>e.price!=null).length+
-    ' · С иконкой: '+entries.filter(e=>e.iconFile).length+' · Неоднозначных: '+entries.filter(e=>e.issue).length+
-    '\nАрен: '+snapshot.bosses.length+' · Находок по локациям: '+snapshot.locations.length+
-    '\nПроверка: '+snapshot.validation.method+' · '+snapshot.importMs+' мс';
+  snapshot.report=t('rz.genReport', {
+    entries: entries.length,
+    priced: entries.filter(e=>e.price!=null).length,
+    icons: entries.filter(e=>e.iconFile).length,
+    issues: entries.filter(e=>e.issue).length,
+    bosses: snapshot.bosses.length,
+    locations: snapshot.locations.length,
+    method: snapshot.validation.method,
+    ms: snapshot.importMs
+  });
   delete snapshot.entries;
   return {snapshot, history};
 }
@@ -207,7 +215,7 @@ async function loadGenerationSnapshot() {
 export async function attachGenerationToCurrentRun() {
   const {snapshot}=await loadGenerationSnapshot();
   await storage.attachRandomizer(snapshot);
-  el('rz-status').textContent='Генерация загружена в текущий забег';
+  el('rz-status').textContent=t('rz.importedToCurrent');
   clearGenerationOutdated();
   return snapshot;
 }
@@ -218,7 +226,7 @@ export async function loadNewerGenerationIfAvailable() {
     const { time, sources } = await discover();
     const seeds = await Promise.all([sources[0], sources[3]].map(async source => {
       const header = await (await read(source, true)).text();
-      return header.match(/^#SEED[ \t]+(\d+)\s*$/m)?.[1] || 'не найден';
+      return header.match(/^#SEED[ \t]+(\d+)\s*$/m)?.[1] || t('rz.seedNotFound');
     }));
     const current = storage.data.randomizer;
     let hasNewer = false;
@@ -247,14 +255,14 @@ export async function loadNewerGenerationIfAvailable() {
 export async function startGeneration({ archive = false } = {}) {
   const {snapshot, history}=await loadGenerationSnapshot();
   if(history.some(h=>h.itemSeed===snapshot.itemSeed && h.enemySeed===snapshot.enemySeed))
-    throw new Error('Эта генерация уже импортирована. Нового забега нет.');
+    throw new Error(t('rz.alreadyImported'));
   await storage.startRun(snapshot, { archive });
   clearGenerationOutdated();
 }
 
 export function showGenerationError(error) {
   el('settings-modal').classList.remove('modal-hidden');
-  el('rz-status').textContent=String(error.message || error);
+  el('rz-status').textContent=localizeBackendError(error?.message || error);
   void refreshPaths();
   void archives();
 }
@@ -262,8 +270,8 @@ export function showGenerationError(error) {
 async function archives() {
   const keys=await idbStorage.runArchives();
   const list=el('rz-archives');
-  list.replaceChildren(...keys.map(key=>new Option(new Date(key.split('/')[1]).toLocaleString('ru-RU'),key)));
-  if(await idbStorage.getRandomizer('backup')) list.add(new Option('Копия до обновления трекера','backup'));
+  list.replaceChildren(...keys.map(key=>new Option(formatDateTime(key.split('/')[1]),key)));
+  if(await idbStorage.getRandomizer('backup')) list.add(new Option(t('rz.backupBeforeUpdate'),'backup'));
   const hasArchives = list.options.length > 0;
   el('rz-backup').disabled = !hasArchives;
   const restoreBtn = el('rz-restore-archive');
@@ -324,20 +332,26 @@ export function bindGenerationSettings() {
     const backup = await idbStorage.getRandomizer(key);
     if (!backup) return;
     if (!await confirmDialog.confirm({
-      title: 'Восстановление забега',
-      message: 'Восстановить выбранный архивный забег?',
-      details: 'Текущий прогресс будет заменён данными из выбранной резервной копии.',
-      confirmText: 'Восстановить'
+      title: t('rz.restoreConfirmTitle'),
+      message: t('rz.restoreConfirmMessage'),
+      details: t('rz.restoreConfirmDetails'),
+      confirmText: t('common.restore'),
+      cancelText: t('common.cancel')
     })) return;
     const res = await storage.loadRun(backup);
     if (res.success) {
-      el('rz-status').textContent = 'Архивный забег восстановлен';
+      el('rz-status').textContent = t('rz.restoreSuccess');
       el('settings-modal').classList.add('modal-hidden');
     } else {
-      showGenerationError(res.error || 'Не удалось восстановить архив');
+      showGenerationError(res.error || t('rz.restoreFailed'));
     }
   };
   storage.subscribe(() => updateGenerationStatusBadge());
+  subscribeLang(() => {
+    updateGenerationStatusBadge();
+    void refreshPaths();
+    void archives();
+  });
   updateGenerationStatusBadge();
   void refreshPaths();
   void archives();

@@ -6,6 +6,7 @@ import {supportsLocationItems, loadLocationItemCatalog, getLocationEntries, draw
 import {translateLocationDescription} from './location-translations.js';
 import {storage} from './storage.js';
 import {getActiveTierlist, isTierlistFavorite, subscribeTierlist} from './tierlists.js';
+import {getLang, getShopCategoryLabel, isEn, subscribeLang, t} from './i18n.js';
 
 const merchants = Object.fromEntries(Object.entries({
   staraya_torgovka_melentiya:'Merchant Hag Melentia', torgovets_brony_maglin:'Maughlin the Armourer',
@@ -33,10 +34,32 @@ export function supportsShop(card) {
 }
 function summary() {
   const snapshot=storage.data.randomizer;
-  if (!snapshot) return 'Генерация не импортирована';
+  if (!snapshot) return t('rz.noGeneration');
+  const reportText = formatSnapshotReport(snapshot);
   return [snapshot.file, 'Item seed ' + (snapshot.itemSeed ?? 'Unknown'),
-    'Enemy seed ' + (snapshot.enemySeed ?? 'Unknown'), snapshot.report,
-    snapshot.trusted ? '' : 'Происхождение или согласованность файлов не подтверждены. Цены скрыты.'].filter(Boolean).join('\n');
+    'Enemy seed ' + (snapshot.enemySeed ?? 'Unknown'), reportText,
+    snapshot.trusted ? '' : t('rz.untrustedNote')].filter(Boolean).join('\n');
+}
+function formatSnapshotReport(snapshot) {
+  if (!snapshot) return '';
+  if (snapshot.shops && Array.isArray(snapshot.bosses) && Array.isArray(snapshot.locations)) {
+    const entries = Object.values(snapshot.shops).flat();
+    const method = snapshot.validation?.method;
+    const localizedMethod = isEn()
+      ? (method === 'Сохранённые SHA-256 и магазинные слоты' ? t('worker.validationKnown') : method === 'Время записи и магазинные слоты' ? t('worker.validationTimestamps') : (method || ''))
+      : (method === 'Saved SHA-256 and shop slots' ? t('worker.validationKnown') : method === 'Timestamps and shop slots' ? t('worker.validationTimestamps') : (method || ''));
+    return t('rz.genReport', {
+      entries: entries.length,
+      priced: entries.filter(e => e.price != null).length,
+      icons: entries.filter(e => e.iconFile).length,
+      issues: entries.filter(e => e.issue).length,
+      bosses: snapshot.bosses.length,
+      locations: snapshot.locations.length,
+      method: localizedMethod,
+      ms: snapshot.importMs ?? 0
+    });
+  }
+  return snapshot.report || '';
 }
 export function initIntegration() {
   const mode=el('rz-mode');
@@ -57,9 +80,9 @@ export function initIntegration() {
     const list=el('rz-report');
     list.hidden=!spoiler || !snapshot;
     list.textContent=spoiler && snapshot ? Object.entries(snapshot.shops).map(([name,entries])=>
-      name+'\n'+entries.map(e=>[e.name, e.trade?'обмен ('+getTradeSoulInfo(e).full+')':'покупка', e.trade?'':e.condition, e.price ?? 'Unknown',
-        e.issue ? e.issue+' (строка '+e.line+', '+e.original+'; Row ID '+(e.candidates?.join(', ') || 'Unknown')+')' : '',
-        !e.iconFile?'нет иконки '+(e.iconId ?? 'Unknown'):''].filter(Boolean).join(' · ')).join('\n')).join('\n\n')+
+      name+'\n'+entries.map(e=>[e.name, e.trade?t('rz.spoonerTrade',{soul:getTradeSoulInfo(e).full}):t('rz.spoonerBuy'), e.trade?'':e.condition, e.price ?? 'Unknown',
+        e.issue ? t('rz.spoilerIssueLine',{issue:e.issue,line:e.line,original:e.original,rowId:e.candidates?.join(', ') || 'Unknown'}) : '',
+        !e.iconFile?t('rz.spoilerNoIcon',{id:e.iconId ?? 'Unknown'}):''].filter(Boolean).join(' · ')).join('\n')).join('\n\n')+
       '\n'+snapshot.diagnostics.map(d=>d.line+' '+d.raw).join('\n') : '';
   }
   mode.value=localStorage.getItem('bighat_randomizer_mode') || 'discovery';
@@ -67,6 +90,7 @@ export function initIntegration() {
   storage.subscribe(refresh); refresh();
   bindGenerationSettings();
   subscribeTierlist(() => refreshVisibleTierlistStars());
+  subscribeLang(() => { refresh(); refreshVisibleTierlistStars(); });
 }
 
 const TIER_STAR_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>`;
@@ -103,12 +127,12 @@ export function refreshVisibleTierlistStars() {
     if (canvas) {
       const purchased = Boolean(entry.purchased);
       const soulFull = entry.trade ? getTradeSoulInfo(entry).full : '';
-      const tradeDesc = entry.trade ? 'Обмен: ' + soulFull : '';
+      const tradeDesc = entry.trade ? t('shop.tradePrefix') + soulFull : '';
       const fav = isTierlistFavorite(entry, active);
       canvas.setAttribute('aria-label', [
         entry.name,
         purchased ? '0' : (entry.quantity ?? '?'),
-        purchased ? (entry.hidePrice ? 'Собрано' : 'Выкуплено') : (entry.hidePrice ? '' : (tradeDesc || (entry.price ?? 'Unknown'))),
+        purchased ? (entry.hidePrice ? t('shop.collected') : t('shop.purchased')) : (entry.hidePrice ? '' : (tradeDesc || (entry.price ?? 'Unknown'))),
         fav && active ? '★ ' + active.label : ''
       ].filter(Boolean).join(' · '));
     }
@@ -120,14 +144,14 @@ export function itemDescription(entry) {
     if (entry.hidePrice) {
       return [
         entry.name,
-        'Собрано (количество: 0)',
-        'Двойной клик ЛКМ — вернуть в список локации'
+        t('shop.collectedZero'),
+        t('shop.doubleClickReturnLoc')
       ].join('\n');
     }
     return [
       entry.name,
-      'Выкуплено (количество: 0)',
-      'Двойной клик ЛКМ — вернуть в ассортимент'
+      t('shop.purchasedZero'),
+      t('shop.doubleClickReturnShop')
     ].join('\n');
   }
   const soulFull = entry.trade ? getTradeSoulInfo(entry).full : '';
@@ -135,19 +159,19 @@ export function itemDescription(entry) {
   if (entry.hidePrice) {
     return [
       entry.name,
-      activeTier ? '★ Фаворит тирлиста: ' + activeTier.label : '',
-      entry.marked ? 'Отмечено как важное (ПКМ — снять)' : '',
-      entry.description ? 'Место: ' + translateLocationDescription(entry.description) : '',
-      'Количество: ' + (entry.quantity ?? '?')
+      activeTier ? t('tierlist.favLabel', { label: activeTier.label }) : '',
+      entry.marked ? t('shop.markedImportantLoc') : '',
+      entry.description ? t('shop.placePrefix') + translateLocationDescription(entry.description) : '',
+      t('shop.qtyPrefix') + (entry.quantity ?? '?')
     ].filter(Boolean).join('\n');
   }
   return [
     entry.name,
-    activeTier ? '★ Фаворит тирлиста: ' + activeTier.label : '',
-    entry.marked ? 'Отмечено для покупки (ПКМ — снять)' : '',
-    entry.trade ? 'Требуется: ' + soulFull : '',
-    'Количество: ' + (entry.quantity ?? '?'),
-    entry.trade ? (entry.price != null ? 'Доплата: ' + entry.price + ' душ' + (entry.freeFirstTrade ? ' (первый обмен — бесплатно)' : '') : 'Без доплаты') : 'Души: ' + (entry.price ?? 'Unknown')
+    activeTier ? t('tierlist.favLabel', { label: activeTier.label }) : '',
+    entry.marked ? t('shop.markedBuyShop') : '',
+    entry.trade ? t('shop.requiresPrefix') + soulFull : '',
+    t('shop.qtyPrefix') + (entry.quantity ?? '?'),
+    entry.trade ? (entry.price != null ? t('shop.surcharge', { price: entry.price, free: entry.freeFirstTrade ? t('shop.freeFirstTrade') : '' }) : t('shop.noSurcharge')) : t('shop.soulsPrefix') + (entry.price ?? 'Unknown')
   ].filter(Boolean).join('\n');
 }
 
@@ -166,12 +190,12 @@ export async function previewShop(card) {
         busy?.close();
       }
     } else {
-      showGenerationError('Для автозаполнения нужен забег с данными рандомайзера. Проверьте папки Cheatsheets и Param, затем нажмите «Импортировать в текущий забег» или «Новый забег с генерацией».');
+      showGenerationError(t('rz.needGenShop'));
       return false;
     }
   }
   const rawEntries=snapshot.shops?.[merchants[card.id]];
-  if (!rawEntries?.length) throw new Error('В этой генерации для торговца нет позиций.');
+  if (!rawEntries?.length) throw new Error(t('rz.noMerchantEntries'));
   const entries=sortShopEntries(rawEntries);
   if (snapshot!==storage.data.randomizer || !storage.data.merchants.includes(card)) return false;
   const generation=snapshot.hashes[0], same=card.shopGeneration===generation;
@@ -222,13 +246,13 @@ export async function exploreBossArena(card) {
         busy?.close();
       }
     } else {
-      showGenerationError('Для определения босса нужен забег с данными рандомайзера. Проверьте папки Cheatsheets и Param, затем нажмите «Импортировать в текущий забег» или «Новый забег с генерацией».');
+      showGenerationError(t('rz.needGenBoss'));
       return { status: 'error' };
     }
   }
   const resolved = resolveArenaBosses(card.id, snapshot?.bosses, DS2_BOSSES);
   if (!resolved.length) {
-    showGenerationError('В текущей генерации не найдена запись для этого босспита.');
+    showGenerationError(t('rz.noBosspitEntry'));
     return { status: 'error' };
   }
   storage.setSpawnedBoss(card.id, resolved);
@@ -254,13 +278,13 @@ export async function previewLocationItems(card) {
         busy?.close();
       }
     } else {
-      showGenerationError('Для отображения предметов локации нужен забег с данными рандомайзера. Проверьте папки Cheatsheets и Param, затем нажмите «Импортировать в текущий забег» или «Новый забег с генерацией».');
+      showGenerationError(t('rz.needGenLocation'));
       return false;
     }
   }
   await loadLocationItemCatalog();
   const entries = getLocationEntries(card.id, snapshot);
-  if (!entries.length) throw new Error('В этой генерации для локации не найдено предметов.');
+  if (!entries.length) throw new Error(t('rz.noLocationEntries'));
   if (snapshot !== storage.data.randomizer || !storage.data.locations.includes(card)) return false;
 
   const generation = snapshot.hashes?.[0] || 'legacy';
@@ -305,6 +329,7 @@ const lazyTiles=new IntersectionObserver(entries=>{
 });
 export function shopTileCacheKey(card, entry) {
   return [
+    getLang(),
     card?.id || '',
     card?.shopGeneration || '',
     entry?.line ?? '',
@@ -366,13 +391,14 @@ export function attachShopTiles(cardEl,card,preservedCanvases=null) {
     const row=document.createElement('div');
     row.className='rz-cat-row';
     row.dataset.category=cat.id;
+    const catLabel = getShopCategoryLabel(cat.id, cat.label);
     const marker=document.createElement('div');
     marker.className='rz-cat-marker';
-    marker.setAttribute('aria-label', cat.label);
+    marker.setAttribute('aria-label', catLabel);
     const img=document.createElement('img');
     img.decoding='sync';
     img.src=cat.icon;
-    img.alt=cat.label;
+    img.alt=catLabel;
     marker.append(img);
     const itemsGrid=document.createElement('div');
     itemsGrid.className='rz-cat-items';

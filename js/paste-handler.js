@@ -3,6 +3,7 @@
  * Handles Win+Shift+S -> Ctrl+V clipboard paste, drag & drop, file upload & optimization
  */
 import { storage } from './storage.js';
+import { getCardDisplayName, t } from './i18n.js';
 
 class PasteHandler {
   constructor() {
@@ -20,7 +21,7 @@ class PasteHandler {
     if (element) {
       element.classList.add('slot-active-target');
       const hint = element.querySelector('.slot-paste-hint');
-      if (hint) hint.innerHTML = 'Слот выбран: нажмите <span class="kbd-badge">Ctrl + V</span> для вставки (или <span class="kbd-badge">Esc</span> для отмены)';
+      if (hint) hint.innerHTML = t('paste.slotActiveHint');
     }
   }
 
@@ -34,7 +35,7 @@ class PasteHandler {
       element.classList.add('assembly-active-target');
       const hint = element.querySelector('.assembly-paste-zone-sub');
       if (hint) {
-        hint.innerHTML = 'Режим сборки активен: нажмите <span class="kbd-badge">Ctrl + V</span> для добавления скриншота ниже (или <span class="kbd-badge">Esc</span> для отмены)';
+        hint.innerHTML = t('paste.assemblyActiveHint');
       }
     }
   }
@@ -44,12 +45,12 @@ class PasteHandler {
     document.querySelectorAll('.slot-active-target:not(.instruction-demo-slot)').forEach(el => {
       el.classList.remove('slot-active-target');
       const hint = el.querySelector('.slot-paste-hint');
-      if (hint) hint.innerHTML = 'Выберите слот и нажмите <span class="kbd-badge">Ctrl + V</span>';
+      if (hint) hint.innerHTML = t('card.selectSlotHint');
     });
     document.querySelectorAll('.assembly-active-target').forEach(el => {
       el.classList.remove('assembly-active-target');
       const hint = el.querySelector('.assembly-paste-zone-sub');
-      if (hint) hint.innerHTML = 'Нажмите сюда для активации вставки или перетащите файл';
+      if (hint) hint.innerHTML = t('paste.assemblyIdleHint');
     });
   }
 
@@ -87,12 +88,12 @@ class PasteHandler {
       try {
         const optimizedDataUrl = await this.optimizeImage(imageFile);
         const card = storage.getCard(target.tab, target.cardId);
-        const targetName = card ? card.name : 'Карточка';
+        const targetName = card ? getCardDisplayName(card, target.tab) : t('paste.cardFallback');
 
         if (target.isAssembly) {
           // Sequential shop tab assembly: automatically places on level below!
           storage.addAssemblyBlock(target.tab, target.cardId, optimizedDataUrl);
-          this.showToast(`Скриншот добавлен в сборку: ${targetName}`, 'success');
+          this.showToast(t('paste.addedToAssembly', { name: targetName }), 'success');
           this.playSoulAudio();
 
           // Retain active target so user can immediately paste subsequent tabs below!
@@ -108,11 +109,11 @@ class PasteHandler {
 
         storage.setSlotImage(target.tab, target.cardId, target.slotId, optimizedDataUrl);
         this.clearActiveTarget();
-        this.showToast(`Скриншот сохранён в: ${targetName}`, 'success');
+        this.showToast(t('paste.savedToSlot', { name: targetName }), 'success');
         this.playSoulAudio();
       } catch (err) {
         console.error('Failed to process image:', err);
-        this.showToast('❌ Ошибка обработки изображения', 'error');
+        this.showToast(t('paste.processError'), 'error');
       }
     });
 
@@ -191,11 +192,11 @@ class PasteHandler {
           const optimized = await this.optimizeImage(files[0]);
           storage.setSlotImage(tab, cardId, slotId, optimized);
           const card = storage.getCard(tab, cardId);
-          this.showToast(`Скриншот добавлен: ${card ? card.name : ''}`, 'success');
+          this.showToast(t('paste.droppedToSlot', { name: card ? getCardDisplayName(card, tab) : '' }), 'success');
           this.playSoulAudio();
         } catch (err) {
           console.error(err);
-          this.showToast('Ошибка при загрузке изображения', 'error');
+          this.showToast(t('paste.uploadError'), 'error');
         }
       }
     });
@@ -236,7 +237,7 @@ class PasteHandler {
         }
         if (addedCount > 0) {
           const card = storage.getCard(tab, cardId);
-          this.showToast(`Добавлено в сборку: ${addedCount} скриншотов (${card ? card.name : ''})`, 'success');
+          this.showToast(t('paste.addedManyToAssembly', { count: addedCount, name: card ? getCardDisplayName(card, tab) : '' }), 'success');
           this.playSoulAudio();
         }
       }
@@ -264,7 +265,7 @@ class PasteHandler {
         }
         if (addedCount > 0) {
           const card = storage.getCard(tab, cardId);
-          this.showToast(`Добавлено в сборку: ${addedCount} скриншотов (${card ? card.name : ''})`, 'success');
+          this.showToast(t('paste.addedManyToAssembly', { count: addedCount, name: card ? getCardDisplayName(card, tab) : '' }), 'success');
           this.playSoulAudio();
         }
       }
@@ -283,10 +284,10 @@ class PasteHandler {
         try {
           const optimized = await this.optimizeImage(file);
           storage.setSlotImage(tab, cardId, slotId, optimized);
-          this.showToast('Скриншот загружен', 'success');
+          this.showToast(t('paste.slotLoaded'), 'success');
           this.playSoulAudio();
         } catch (err) {
-          this.showToast('Ошибка загрузки файла', 'error');
+          this.showToast(t('paste.slotUploadError'), 'error');
         }
       }
     };

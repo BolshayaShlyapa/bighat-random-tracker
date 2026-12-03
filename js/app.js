@@ -18,6 +18,32 @@ import { hasNpcGiftInfo, getNpcGiftData } from './npc-gifts.js';
 import { hasBossDropInfo, getBossDropData, preloadDropIconLookup, getDropIconPathSync } from './boss-drops.js';
 import { translateLocationTag, translateLocationDescription } from './location-translations.js';
 import { buildGlobalItemIndex, searchGlobalItems, getQuickKeyItems, parseOriginalItemsList } from './item-search.js';
+import {
+  applyStaticTranslations,
+  formatDateTime,
+  formatNumber,
+  getBossDisplayCategory,
+  getBossDisplayName,
+  getBossSearchText,
+  getCardDisplayCovenant,
+  getCardDisplayLocation,
+  getCardDisplayName,
+  getCardDisplayRole,
+  getCardSearchHaystack,
+  getLang,
+  getShopCategoryLabel,
+  getSlotDisplayLabel,
+  getTagDisplay,
+  getTierlistGroupLabel,
+  isEn,
+  isRu,
+  localizeBackendError,
+  pluralizeCategoryCount,
+  pluralizeRuPlaces,
+  setLang,
+  subscribeLang,
+  t
+} from './i18n.js';
 
 const escapeHtml = (str) => String(str ?? '')
   .replace(/&/g, '&amp;')
@@ -54,6 +80,7 @@ class App {
       localStorage.removeItem('bighat_sidebar_expanded');
     } catch (_) {}
     this.syncWindowMinSize();
+    applyStaticTranslations(document);
     this.initStickyHeaderOffset();
     this.initUiScale();
     this.bindProtectionAndShortcuts();
@@ -68,6 +95,15 @@ class App {
     });
     subscribeTierlist(() => {
       if (this.currentTab === 'bosses' || this.currentTab === 'items') this.renderCurrentTab();
+    });
+    subscribeLang(() => {
+      const langSelect = document.getElementById('select-ui-lang');
+      if (langSelect && langSelect.value !== getLang()) {
+        langSelect.value = getLang();
+      }
+      this.syncTierlistDropdownUi?.();
+      this.renderCurrentTab();
+      this.updateStats();
     });
     preloadDropIconLookup().then((loaded) => {
       if (loaded && (this.currentTab === 'bosses' || this.currentTab === 'items')) {
@@ -199,7 +235,7 @@ class App {
 
   resetUiScale() {
     this.applyUiScale('1', true);
-    pasteHandler.showToast('Масштаб сброшен на 100% (Ctrl + 0)', 'info');
+    pasteHandler.showToast(t('settings.toastScaleReset'), 'info');
   }
 
   bindProtectionAndShortcuts() {
@@ -420,18 +456,18 @@ class App {
     if (resetBtn) {
       resetBtn.addEventListener('click', async () => {
         const ok = await confirmDialog.confirm({
-          title: 'ВОССТАНОВЛЕНИЕ ДЕМО',
-          message: 'Восстановить исходные демо-данные?',
-          details: 'Все добавленные вручную скриншоты и изменения будут сброшены.',
-          confirmText: 'Восстановить',
-          cancelText: 'Отмена',
+          title: t('demo.confirmTitle'),
+          message: t('demo.confirmMessage'),
+          details: t('demo.confirmDetails'),
+          confirmText: t('common.restore'),
+          cancelText: t('common.cancel'),
           icon: '✨',
           isDanger: true
         });
         if (!ok) return;
 
         storage.resetToDemo();
-        pasteHandler.showToast('✨ Демо-данные успешно восстановлены!', 'success');
+        pasteHandler.showToast(t('demo.toastRestored'), 'success');
       });
     }
 
@@ -440,7 +476,7 @@ class App {
     if (exportBtn) {
       exportBtn.addEventListener('click', () => {
         storage.exportJson();
-        pasteHandler.showToast('💾 Бэкап рандомайзера экспортирован!', 'success');
+        pasteHandler.showToast(t('demo.toastExported'), 'success');
       });
     }
 
@@ -456,7 +492,7 @@ class App {
           reader.onload = async (evt) => {
             const success = await storage.importJson(evt.target.result);
             if (success) {
-              pasteHandler.showToast('📦 Данные рандомайзера успешно импортированы!', 'success');
+              pasteHandler.showToast(t('demo.toastImported'), 'success');
             }
           };
           reader.readAsText(file);
@@ -510,11 +546,11 @@ class App {
       genStatusBlock.addEventListener('click', async () => {
         const res = await checkGenerationFreshness();
         if (res.status === 'outdated') {
-          pasteHandler.showToast('Найдена новая генерация! Нажмите «Новый забег», чтобы обновить таблицы.', 'info');
+          pasteHandler.showToast(t('rz.toastOutdated'), 'info');
         } else if (res.status === 'current') {
-          pasteHandler.showToast('Данные актуальны — новых файлов генерации не найдено.', 'success');
+          pasteHandler.showToast(t('rz.toastUpToDate'), 'success');
         } else if (res.status === 'error' && res.message) {
-          pasteHandler.showToast(res.message, 'info');
+          pasteHandler.showToast(localizeBackendError(res.message), 'info');
         }
       });
     }
@@ -526,18 +562,18 @@ class App {
         if (newRunBtn.disabled) return;
         const hasFreshGen = isGenerationOutdated();
         const ok = await confirmDialog.confirm(hasFreshGen ? {
-          title: 'НОВЫЙ ЗАБЕГ',
-          message: 'Начать новый забег с новой генерацией?',
-          details: 'Все статусы, теги, заметки, скриншоты и открытые магазины будут сброшены, а в трекер загрузятся новые файлы items и enemies.',
-          confirmText: 'Начать с новой генерацией',
-          cancelText: 'Отмена',
+          title: t('newRun.confirmTitle'),
+          message: t('newRun.confirmGenMessage'),
+          details: t('newRun.confirmGenDetails'),
+          confirmText: t('newRun.confirmGenBtn'),
+          cancelText: t('common.cancel'),
           isDanger: false
         } : {
-          title: 'НОВЫЙ ЗАБЕГ',
-          message: 'Вы уверены, что хотите сбросить текущий забег?',
-          details: 'Все статусы, теги, заметки, скриншоты и открытые магазины будут сброшены. Если текущий прогресс нужен — сохраните его заранее кнопкой «Сохранить».',
-          confirmText: 'Да, сбросить всё',
-          cancelText: 'Отмена',
+          title: t('newRun.confirmTitle'),
+          message: t('newRun.confirmResetMessage'),
+          details: t('newRun.confirmResetDetails'),
+          confirmText: t('newRun.confirmResetBtn'),
+          cancelText: t('common.cancel'),
           isDanger: true
         });
         if (!ok) return;
@@ -559,8 +595,8 @@ class App {
             clearGenerationOutdated();
           }
         } catch (err) {
-          console.error('Ошибка при запуске нового забега:', err);
-          pasteHandler.showToast('Ошибка: ' + (err.message || err), 'error');
+          console.error('Error starting new run:', err);
+          pasteHandler.showToast(t('newRun.toastError', { error: localizeBackendError(err.message || err) }), 'error');
           return;
         } finally {
           busy?.close();
@@ -569,10 +605,10 @@ class App {
         clearUiAfterRunReset();
         pasteHandler.showToast(
           startedFresh
-            ? 'Новый забег начат с актуальной генерацией.'
+            ? t('newRun.toastStartedFresh')
             : previousRandomizer
-              ? 'Прогресс сброшен. Текущая генерация оставлена для автозаполнения.'
-              : 'Прогресс сброшен. Новый забег готов.',
+              ? t('newRun.toastResetWithGen')
+              : t('newRun.toastReset'),
           'success'
         );
       });
@@ -580,7 +616,7 @@ class App {
 
     window.addEventListener('bighat:generation-started', () => {
       clearUiAfterRunReset();
-      pasteHandler.showToast('Генерация импортирована. Новый забег готов.', 'success');
+      pasteHandler.showToast(t('newRun.toastGenImported'), 'success');
     });
 
     // Save Run Button (prompts confirmation, then saves run to saves/ folder and provides JSON backup)
@@ -588,29 +624,29 @@ class App {
     if (saveRunBtn) {
       saveRunBtn.addEventListener('click', async () => {
         const ok = await confirmDialog.confirm({
-          title: 'СОХРАНЕНИЕ ЗАБЕГА',
-          message: 'Вы уверены, что хотите сохранить ваш забег?',
-          details: 'Все прописанные теги, скриншоты, статусы и сиды будут сохранены в папку saves/ внутри приложения.',
-          confirmText: 'Да, сохранить',
-          cancelText: 'Отмена',
+          title: t('saveRun.confirmTitle'),
+          message: t('saveRun.confirmMessage'),
+          details: t('saveRun.confirmDetails'),
+          confirmText: t('saveRun.confirmBtn'),
+          cancelText: t('common.cancel'),
           icon: '💾',
           isDanger: false
         });
         if (!ok) return;
 
-        pasteHandler.showToast('💾 Сохранение забега...', 'info');
+        pasteHandler.showToast(t('saveRun.toastSaving'), 'info');
         try {
           const res = await storage.saveRun();
           if (res && res.success) {
             if (res.serverSaved) {
-              pasteHandler.showToast(`✅ Забег успешно сохранён в ${res.relativePath}!`, 'success');
+              pasteHandler.showToast(t('saveRun.toastSavedServer', { path: res.relativePath }), 'success');
             } else {
-              pasteHandler.showToast(`💾 Забег сохранён как ${res.filename}!`, 'success');
+              pasteHandler.showToast(t('saveRun.toastSavedFile', { name: res.filename }), 'success');
             }
           }
         } catch (err) {
-          console.error('Ошибка при сохранении забега:', err);
-          pasteHandler.showToast('❌ Ошибка при сохранении забега: ' + (err.message || err), 'error');
+          console.error('Error saving run:', err);
+          pasteHandler.showToast(t('saveRun.toastError', { error: localizeBackendError(err.message || err) }), 'error');
         }
       });
     }
@@ -628,11 +664,11 @@ class App {
 
     const refreshSavedRunsList = async () => {
       if (!savedRunsListEl) return;
-      savedRunsListEl.innerHTML = '<div class="saved-runs-loading">Поиск сохранённых забегов...</div>';
+      savedRunsListEl.innerHTML = `<div class="saved-runs-loading">${t('loadRun.searching')}</div>`;
       try {
         const runs = await storage.listSavedRuns();
         if (!runs || !runs.length) {
-          savedRunsListEl.innerHTML = '<div class="saved-runs-empty">В папке saves/ пока нет сохранённых забегов. Нажмите «Сохранить», чтобы создать файл.</div>';
+          savedRunsListEl.innerHTML = `<div class="saved-runs-empty">${t('loadRun.emptyFolder')}</div>`;
           return;
         }
 
@@ -642,13 +678,11 @@ class App {
           item.className = 'saved-run-item';
 
           const sizeBytes = run.sizeBytes ?? run.size ?? 0;
-          const sizeStr = sizeBytes < 1024 
-            ? `${sizeBytes} Б` 
-            : sizeBytes > 1024 * 1024 
-              ? `${(sizeBytes / (1024 * 1024)).toFixed(1)} МБ` 
-              : `${(sizeBytes / 1024).toFixed(1)} КБ`;
+          const sizeStr = isRu()
+            ? (sizeBytes < 1024 ? `${sizeBytes} Б` : sizeBytes > 1024 * 1024 ? `${(sizeBytes / (1024 * 1024)).toFixed(1)} МБ` : `${(sizeBytes / 1024).toFixed(1)} КБ`)
+            : (sizeBytes < 1024 ? `${sizeBytes} B` : sizeBytes > 1024 * 1024 ? `${(sizeBytes / (1024 * 1024)).toFixed(1)} MB` : `${(sizeBytes / 1024).toFixed(1)} KB`);
           const rawDate = run.mtime || run.modified || run.createdAt;
-          const dateStr = rawDate ? new Date(rawDate).toLocaleString('ru-RU') : '';
+          const dateStr = rawDate ? formatDateTime(rawDate) : '';
 
           item.innerHTML = `
             <div class="saved-run-info">
@@ -657,31 +691,31 @@ class App {
                 ${dateStr ? `<span>${dateStr}</span><span>·</span>` : ''}<span>${sizeStr}</span>
               </div>
             </div>
-            <button type="button" class="bighat-btn btn-gold btn-run-item-load">Загрузить</button>
+            <button type="button" class="bighat-btn btn-gold btn-run-item-load">${t('common.load')}</button>
           `;
 
           const loadItemBtn = item.querySelector('.btn-run-item-load');
           loadItemBtn.addEventListener('click', async () => {
             const ok = await confirmDialog.confirm({
-              title: 'ЗАГРУЗКА ЗАБЕГА',
-              message: 'Загрузить этот забег?',
-              details: `Файл: ${run.filename}\nТекущие несохранённые теги и скриншоты будут заменены данными из этого забега.`,
-              confirmText: 'Загрузить',
-              cancelText: 'Отмена',
+              title: t('loadRun.confirmTitle'),
+              message: t('loadRun.confirmMessage'),
+              details: t('loadRun.confirmDetails', { name: run.filename }),
+              confirmText: t('common.load'),
+              cancelText: t('common.cancel'),
               icon: '📂',
               isDanger: true
             });
             if (!ok) return;
 
-            pasteHandler.showToast('⏳ Загрузка сохранённого забега и скриншотов...', 'info');
+            pasteHandler.showToast(t('loadRun.toastLoading'), 'info');
             const res = await storage.loadRunFromServer(run.filename);
             if (res && res.success) {
               if (loadRunModal) loadRunModal.classList.add('modal-hidden');
               pasteHandler.clearActiveTarget();
               this.renderCurrentTab();
-              pasteHandler.showToast(`✨ Забег успешно загружен: ${run.filename}!`, 'success');
+              pasteHandler.showToast(t('loadRun.toastLoaded', { name: run.filename }), 'success');
             } else {
-              pasteHandler.showToast(`❌ Ошибка загрузки: ${res?.error || 'не удалось прочитать файл'}`, 'error');
+              pasteHandler.showToast(t('loadRun.toastError', { error: res?.error || t('loadRun.readFailed') }), 'error');
             }
           });
 
@@ -689,7 +723,7 @@ class App {
         });
       } catch (e) {
         console.error('Failed to load runs list:', e);
-        savedRunsListEl.innerHTML = '<div class="saved-runs-empty">Не удалось получить список забегов с сервера.</div>';
+        savedRunsListEl.innerHTML = `<div class="saved-runs-empty">${t('loadRun.fetchError')}</div>`;
       }
     };
 
@@ -725,11 +759,11 @@ class App {
         const reader = new FileReader();
         reader.onload = async (evt) => {
           const ok = await confirmDialog.confirm({
-            title: 'ЗАГРУЗКА ЗАБЕГА',
-            message: 'Загрузить забег из файла?',
-            details: `Файл: ${file.name}\nВсе текущие теги, статусы и скриншоты будут заменены данными из выбранного файла.`,
-            confirmText: 'Загрузить',
-            cancelText: 'Отмена',
+            title: t('loadRun.confirmTitle'),
+            message: t('loadRun.confirmFileMessage'),
+            details: t('loadRun.confirmFileDetails', { name: file.name }),
+            confirmText: t('common.load'),
+            cancelText: t('common.cancel'),
             icon: '📂',
             isDanger: true
           });
@@ -738,15 +772,15 @@ class App {
             return;
           }
 
-          pasteHandler.showToast('⏳ Загрузка данных забега...', 'info');
+          pasteHandler.showToast(t('loadRun.toastLoadingFile'), 'info');
           const res = await storage.loadRun(evt.target.result);
           if (res && res.success) {
             if (loadRunModal) loadRunModal.classList.add('modal-hidden');
             pasteHandler.clearActiveTarget();
             this.renderCurrentTab();
-            pasteHandler.showToast(`✨ Забег успешно загружен из "${file.name}"!`, 'success');
+            pasteHandler.showToast(t('loadRun.toastLoadedFile', { name: file.name }), 'success');
           } else {
-            pasteHandler.showToast(`❌ Ошибка чтения файла: ${res?.error || 'некорректный формат файла'}`, 'error');
+            pasteHandler.showToast(t('loadRun.toastReadError', { error: res?.error || t('loadRun.invalidFormat') }), 'error');
           }
           if (loadRunFileInput) loadRunFileInput.value = '';
         };
@@ -829,7 +863,7 @@ class App {
       menu.innerHTML = '';
       const header = document.createElement('div');
       header.className = 'tierlist-menu-header';
-      header.textContent = 'Подсветка тирлиста';
+      header.textContent = t('tierlist.header');
       menu.appendChild(header);
 
       const addOption = (id, label, showStar = false) => {
@@ -851,14 +885,14 @@ class App {
           setOpen(false);
           const active = getActiveTierlist();
           pasteHandler.showToast(
-            active ? `★ Тирлист: ${active.label}` : 'Подсветка тирлиста отключена',
+            active ? t('tierlist.toastActive', { label: active.label }) : t('tierlist.toastDisabled'),
             'info'
           );
         });
         menu.appendChild(option);
       };
 
-      addOption('none', 'Нет', false);
+      addOption('none', t('tierlist.none'), false);
 
       for (const group of getTierlistGroups()) {
         if (!group.profiles?.length) continue;
@@ -868,7 +902,7 @@ class App {
 
         const groupLabel = document.createElement('div');
         groupLabel.className = 'tierlist-menu-group-label';
-        groupLabel.textContent = group.label;
+        groupLabel.textContent = getTierlistGroupLabel(group);
         menu.appendChild(groupLabel);
 
         for (const profile of group.profiles) {
@@ -881,12 +915,17 @@ class App {
       const activeId = getActiveTierlistId();
       const active = getActiveTierlist();
       btn.classList.toggle('has-active-tierlist', Boolean(active));
-      btn.setAttribute('aria-label', active ? `Тирлист: ${active.label}` : 'Тирлист (Нет)');
+      btn.setAttribute('aria-label', active ? t('toolbar.tierlistActiveAria', { label: active.label }) : t('toolbar.tierlistNoneAria'));
       menu.querySelectorAll('.tierlist-menu-option').forEach(opt => {
         const selected = opt.dataset.tierlistId === activeId;
         opt.classList.toggle('is-selected', selected);
         opt.setAttribute('aria-checked', selected ? 'true' : 'false');
       });
+    };
+
+    this.syncTierlistDropdownUi = () => {
+      buildMenu();
+      syncState();
     };
 
     buildMenu();
@@ -969,7 +1008,7 @@ class App {
         const iconEl = chip.querySelector('.search-category-chip-icon');
         const labelEl = chip.querySelector('.search-category-chip-label');
         if (iconEl) iconEl.src = activeCat.icon;
-        if (labelEl) labelEl.textContent = activeCat.label;
+        if (labelEl) labelEl.textContent = getShopCategoryLabel(activeCat.id, activeCat.label);
         chip.style.display = 'inline-flex';
       } else {
         chip.style.display = 'none';
@@ -1049,22 +1088,6 @@ class App {
 
     if (!searchWrapper || !searchInput || !menu) return;
 
-    const pluralizeMerchants = (n) => {
-      const mod10 = n % 10;
-      const mod100 = n % 100;
-      if (mod10 === 1 && mod100 !== 11) return `${n} торговец`;
-      if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${n} торговца`;
-      return `${n} торговцев`;
-    };
-
-    const pluralizeLocations = (n) => {
-      const mod10 = n % 10;
-      const mod100 = n % 100;
-      if (mod10 === 1 && mod100 !== 11) return `${n} локация`;
-      if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${n} локации`;
-      return `${n} локаций`;
-    };
-
     const HOLD_DELAY_MS = 180;
     const STEP_PX = 34;
     const TEXT_DRAG_CANCEL_PX = 6;
@@ -1098,16 +1121,17 @@ class App {
         const activeCatId = this.getActiveCategoryFilter();
         optionEls = SHOP_CATEGORIES.map((cat) => {
           const count = this.countCardsWithCategory(cat.id, this.currentTab);
+          const catLabel = getShopCategoryLabel(cat.id, cat.label);
           const opt = document.createElement('div');
           opt.className = 'search-cat-option';
           opt.dataset.categoryId = cat.id;
           opt.setAttribute('role', 'menuitemradio');
-          opt.setAttribute('aria-label', cat.label);
+          opt.setAttribute('aria-label', catLabel);
           if (count === 0) opt.classList.add('is-empty');
           if (activeCatId === cat.id) opt.classList.add('is-active');
           const img = document.createElement('img');
           img.src = cat.icon;
-          img.alt = cat.label;
+          img.alt = catLabel;
           opt.appendChild(img);
           grid.appendChild(opt);
           return opt;
@@ -1129,14 +1153,10 @@ class App {
         optionEls.forEach((opt, i) => {
           opt.classList.toggle('is-hovered', i === idx);
         });
-        if (titleEl) titleEl.textContent = cat.label;
+        if (titleEl) titleEl.textContent = getShopCategoryLabel(cat.id, cat.label);
         if (metaEl) {
           const count = this.countCardsWithCategory(cat.id, this.currentTab);
-          if (this.currentTab === 'locations') {
-            metaEl.textContent = count > 0 ? pluralizeLocations(count) : 'нет в открытых локациях';
-          } else {
-            metaEl.textContent = count > 0 ? pluralizeMerchants(count) : 'нет в открытых магазинах';
-          }
+          metaEl.textContent = pluralizeCategoryCount(count, this.currentTab);
         }
       };
 
@@ -1329,10 +1349,10 @@ class App {
     if (badge) {
       const currentFilter = this.tabFilters[this.currentTab] || 'all';
       if (currentFilter === 'open') {
-        badge.textContent = 'Открытые ×';
+        badge.textContent = t('filter.badgeOpen');
         badge.style.display = 'inline-flex';
       } else if (currentFilter === 'closed') {
-        badge.textContent = 'Закрытые ×';
+        badge.textContent = t('filter.badgeClosed');
         badge.style.display = 'inline-flex';
       } else {
         badge.textContent = '';
@@ -1411,9 +1431,9 @@ class App {
       const currentFilter = this.tabFilters[targetTab] || 'all';
 
       const options = [
-        { key: 'all', label: 'Все', count: list.length },
-        { key: 'open', label: 'Открытые', count: openCount },
-        { key: 'closed', label: 'Закрытые', count: closedCount }
+        { key: 'all', label: t('filter.all'), count: list.length },
+        { key: 'open', label: t('filter.open'), count: openCount },
+        { key: 'closed', label: t('filter.closed'), count: closedCount }
       ];
 
       menu.innerHTML = '';
@@ -1622,13 +1642,24 @@ class App {
         }
       });
 
+      // Language Switcher Dropdown
+      const langSelect = document.getElementById('select-ui-lang');
+      if (langSelect) {
+        langSelect.value = getLang();
+        langSelect.addEventListener('change', (e) => {
+          const val = e.target.value;
+          setLang(val);
+          pasteHandler.showToast(t('settings.toastLangChanged'), 'info');
+        });
+      }
+
       // UI Scale Dropdown
       const scaleSelect = document.getElementById('select-ui-scale');
       if (scaleSelect) {
         scaleSelect.addEventListener('change', (e) => {
           const val = e.target.value;
           this.applyUiScale(val);
-          pasteHandler.showToast(`✨ Масштаб интерфейса: ${Math.round(parseFloat(val) * 100)}%`, 'info');
+          pasteHandler.showToast(t('settings.toastScale', { pct: Math.round(parseFloat(val) * 100) }), 'info');
         });
       }
     }
@@ -1657,7 +1688,7 @@ class App {
 
         storage.addCard(tab, {
           name,
-          location: location || 'Дранглик',
+          location: location || t('addCard.defaultLocation'),
           avatar: tab === 'merchants' ? './assets/images/merchant_melentia.jpg' : tab === 'bosses' ? './assets/images/arena_last_giant.jpg' : './assets/images/location_majula.jpg',
           status: tab === 'bosses' ? { defeated: false, asceticCount: 0, isImportant: false } : tab === 'merchants' ? { hasGift: false, isImportant: false } : { explored: false, isImportant: false },
           spawnedBoss: tab === 'bosses' ? { id: "unknown", name: "Босспит не исследован", icon: "❓", category: "Неизвестно" } : null
@@ -1665,7 +1696,7 @@ class App {
 
         form.reset();
         addCardModal.classList.add('modal-hidden');
-        pasteHandler.showToast(`✨ Добавлена новая карточка: ${name}`, 'success');
+        pasteHandler.showToast(t('addCard.toastAdded', { name }), 'success');
       });
     }
   }
@@ -1703,8 +1734,8 @@ class App {
     });
 
     statsEl.innerHTML = `
-      <span class="stat-pill">&#128081; Карточек: <strong>${merchantsCount + bossesCount + locationsCount}</strong></span>
-      <span class="stat-pill">&#128248; Скринов: <strong>${totalScreens}</strong></span>
+      <span class="stat-pill">&#128081; ${t('stats.cards')}: <strong>${merchantsCount + bossesCount + locationsCount}</strong></span>
+      <span class="stat-pill">&#128248; ${t('stats.screens')}: <strong>${totalScreens}</strong></span>
     `;
   }
 
@@ -1718,13 +1749,13 @@ class App {
     this.syncSearchCategoryUi();
 
     const TAB_TITLES = {
-      merchants: 'Торговцы',
-      bosses: 'Боссы',
-      locations: 'Локации',
-      items: 'Поиск'
+      merchants: t('nav.merchants'),
+      bosses: t('nav.bosses'),
+      locations: t('nav.locations'),
+      items: t('nav.items')
     };
     const titleEl = document.getElementById('toolbar-section-title');
-    if (titleEl) titleEl.textContent = TAB_TITLES[this.currentTab] || 'Трекер';
+    if (titleEl) titleEl.textContent = TAB_TITLES[this.currentTab] || t('toolbar.trackerFallback');
 
     if (this.currentTab === 'items') {
       detachShopTiles();
@@ -1748,25 +1779,25 @@ class App {
       const isArenaSearch = /^(?:арена|arena)\b/i.test(rawQuery);
       const subQuery = isArenaSearch ? rawQuery.replace(/^(?:арена|arena)\s*/i, '').trim() : rawQuery;
 
-      const arenaText = normSearch(`${card.name || ''} ${card.role || ''} ${card.originalBossName || ''} ${card.location || ''} ${card.covenant || ''} ${card.dlc || ''}`);
+      const arenaText = normSearch(getCardSearchHaystack(card, this.currentTab));
       const spawnedList = Array.isArray(card.spawnedBosses) && card.spawnedBosses.length
         ? card.spawnedBosses
         : (card.spawnedBoss && card.spawnedBoss.id && card.spawnedBoss.id !== 'unknown' ? [card.spawnedBoss] : []);
       const bossText = spawnedList.length
-        ? normSearch(spawnedList.map(sb => `${sb.name || ''} ${sb.category || ''}`).join(' '))
+        ? normSearch(spawnedList.map(sb => getBossSearchText(sb)).join(' '))
         : '';
 
       if (isArenaSearch) {
-        // If the user literally typed just "арена", match all arenas in bosses tab
+        // If the user literally typed just "арена"/"arena", match all arenas in bosses tab
         if (!subQuery) {
           if (this.currentTab === 'bosses') return true;
-          return arenaText.includes('арена');
+          return arenaText.includes('арена') || arenaText.includes('arena');
         }
 
         // Substring match on arena name, original boss name, location
         if (arenaText.includes(subQuery)) return true;
 
-        // Word-level match (handles nominative vs genitive, e.g. "арена последний гигант" -> matches "Арена Последнего Гиганта")
+        // Word-level match
         const words = subQuery.split(/\s+/).filter(Boolean);
         const allWordsMatch = words.length > 0 && words.every(word => {
           if (arenaText.includes(word)) return true;
@@ -1779,17 +1810,13 @@ class App {
         // Tag matching for subQuery
         const matchTags = (card.tags || []).some(tId => {
           const tag = this.findTagDefinition(tId);
-          return (tag && tag.name.toLowerCase().includes(subQuery)) || tId.toLowerCase().includes(subQuery);
+          const disp = tag ? getTagDisplay(tag) : null;
+          return (disp && disp.searchText.toLowerCase().includes(subQuery)) || tId.toLowerCase().includes(subQuery);
         });
         if (matchTags) return true;
 
-        // IMPORTANT: spawnedBoss is explicitly NOT matched when isArenaSearch is true,
-        // avoiding confusion between the arena and a boss who spawned there!
         return false;
       } else {
-        // Normal search (e.g. "Последний гигант"):
-        // Matches BOTH the arena of Last Giant (via originalBossName or name)
-        // AND any card where Last Giant has spawned (via spawnedBoss.name)!
         if (arenaText.includes(rawQuery)) return true;
         if (bossText && bossText.includes(rawQuery)) return true;
 
@@ -1812,13 +1839,14 @@ class App {
 
         const matchTags = (card.tags || []).some(tId => {
           const tag = this.findTagDefinition(tId);
-          return (tag && tag.name.toLowerCase().includes(rawQuery)) || tId.toLowerCase().includes(rawQuery);
+          const disp = tag ? getTagDisplay(tag) : null;
+          return (disp && disp.searchText.toLowerCase().includes(rawQuery)) || tId.toLowerCase().includes(rawQuery);
         });
         return matchTags;
       }
     });
 
-    // Sort merchants, bosses, and locations: A -> B -> C -> D -> plain Важный -> regular
+    // Sort merchants, bosses, and locations: A -> B -> C -> D -> plain Important -> regular
     if (this.currentTab === 'merchants' || this.currentTab === 'bosses' || this.currentTab === 'locations') {
       const TIER_ORDER = { A: 1, B: 2, C: 3, D: 4 };
       const getPriorityRank = (c) => {
@@ -1838,42 +1866,43 @@ class App {
 
     const countEl = document.getElementById('toolbar-section-count');
     if (countEl) {
-      countEl.textContent = (rawQuery || activeFilter !== 'all' || activeShopCategory) ? `${filtered.length} из ${list.length}` : `${list.length}`;
+      countEl.textContent = (rawQuery || activeFilter !== 'all' || activeShopCategory)
+        ? t('empty.countOf', { filtered: filtered.length, total: list.length })
+        : `${list.length}`;
     }
 
     if (filtered.length === 0) {
       detachShopTiles();
       if (!rawQuery && activeShopCategory) {
         const activeCatObj = SHOP_CATEGORIES.find(c => c.id === activeShopCategory);
+        const catLabel = getShopCategoryLabel(activeShopCategory, activeCatObj?.label || activeShopCategory);
         const isLocTab = this.currentTab === 'locations';
         container.innerHTML = `
           <div class="empty-state">
             <img src="./assets/images/empty_search_hollow.png" alt="" class="empty-state-img">
-            <h3 class="empty-state-title">${isLocTab ? 'Нет локаций с этой категорией' : 'Нет торговцев с этой категорией'}</h3>
+            <h3 class="empty-state-title">${isLocTab ? t('empty.catLocTitle') : t('empty.catShopTitle')}</h3>
             <p class="empty-state-desc"></p>
-            <button type="button" class="bighat-btn btn-secondary btn-reset-shop-category">Сбросить фильтр</button>
+            <button type="button" class="bighat-btn btn-secondary btn-reset-shop-category">${t('empty.resetFilter')}</button>
           </div>
         `;
         const descEl = container.querySelector('.empty-state-desc');
         if (descEl) {
           descEl.textContent = isLocTab
-            ? `В открытых локациях пока нет категории «${activeCatObj?.label || activeShopCategory}».`
-            : `В заполненных магазинах пока нет категории «${activeCatObj?.label || activeShopCategory}».`;
+            ? t('empty.catLocDesc', { cat: catLabel })
+            : t('empty.catShopDesc', { cat: catLabel });
         }
         container.querySelector('.btn-reset-shop-category')?.addEventListener('click', () => {
           this.setShopCategoryFilter(null);
         });
       } else if (!rawQuery && activeFilter !== 'all') {
-        const emptyTitle = activeFilter === 'open' ? 'Нет открытых карточек' : 'Нет закрытых карточек';
-        const emptyDesc = activeFilter === 'open'
-          ? 'В этом разделе пока нет ни одной открытой карточки.'
-          : 'Все карточки в этом разделе уже открыты.';
+        const emptyTitle = activeFilter === 'open' ? t('empty.openTitle') : t('empty.closedTitle');
+        const emptyDesc = activeFilter === 'open' ? t('empty.openDesc') : t('empty.closedDesc');
         container.innerHTML = `
           <div class="empty-state">
             <img src="./assets/images/empty_search_hollow.png" alt="" class="empty-state-img">
             <h3 class="empty-state-title">${emptyTitle}</h3>
             <p class="empty-state-desc">${emptyDesc}</p>
-            <button type="button" class="bighat-btn btn-secondary btn-reset-tab-filter">Показать все</button>
+            <button type="button" class="bighat-btn btn-secondary btn-reset-tab-filter">${t('empty.showAll')}</button>
           </div>
         `;
         container.querySelector('.btn-reset-tab-filter')?.addEventListener('click', () => {
@@ -1884,13 +1913,13 @@ class App {
         container.innerHTML = `
           <div class="empty-state">
             <img src="./assets/images/empty_search_hollow.png" alt="" class="empty-state-img">
-            <h3 class="empty-state-title">Ничего не найдено</h3>
+            <h3 class="empty-state-title">${t('empty.searchTitle')}</h3>
             <p class="empty-state-desc"></p>
-            <button type="button" class="bighat-btn btn-secondary" onclick="document.getElementById('search-clear').click()">Сбросить поиск</button>
+            <button type="button" class="bighat-btn btn-secondary" onclick="document.getElementById('search-clear').click()">${t('empty.resetSearch')}</button>
           </div>
         `;
         const descEl = container.querySelector('.empty-state-desc');
-        if (descEl) descEl.textContent = `По запросу «${rawQuery}» в текущей вкладке ничего нет.`;
+        if (descEl) descEl.textContent = t('empty.searchDesc', { query: rawQuery });
       }
       return;
     }
@@ -1918,13 +1947,20 @@ class App {
     cardEl.className = `tracker-card card-${tab} ${isImportant ? 'is-important' : ''}`;
     cardEl.dataset.cardId = card.id;
 
+    const cardDisplayName = getCardDisplayName(card, tab);
+    const cardDisplayRole = getCardDisplayRole(card, tab);
+    const cardDisplayLocation = getCardDisplayLocation(card, tab);
+    const cardDisplayCovenant = getCardDisplayCovenant(card);
+
     // Helper: Find Tag object
     const tagElements = (card.tags || []).map(tagId => {
       const tag = this.findTagDefinition(tagId);
-      const name = tag ? tag.name : (tagId.startsWith('custom:') ? tagId.slice(7) : tagId.replace(/^custom_/, '').replace(/_/g, ' '));
+      const disp = tag ? getTagDisplay(tag) : null;
+      const name = disp ? disp.name : (tagId.startsWith('custom:') ? tagId.slice(7) : tagId.replace(/^custom_/, '').replace(/_/g, ' '));
+      const hint = disp?.hint || '';
       const icon = tag && tag.icon ? tag.icon : './assets/images/ikonki_tegov/poleznoe.png';
       const isImg = icon && (icon.includes('/') || icon.endsWith('.png') || icon.endsWith('.jpg') || icon.endsWith('.svg'));
-      const tooltip = tag && tag.hint ? `${name} - ${tag.hint}` : name;
+      const tooltip = hint ? `${name} - ${hint}` : name;
       return `
         <span class="tag-pill" data-tag-id="${tagId}" aria-label="${tooltip}">
           <span class="tag-pill-icon">
@@ -1996,25 +2032,25 @@ class App {
     if (tab === 'merchants') {
       const s = card.status || {};
       isStateFound = this.isCardOpened(card, 'merchants');
-      foundTooltip = isStateFound ? 'Торговец найден (есть данные или скриншот)' : 'Торговец не найден (загрузите скриншот или заполните ассортимент)';
+      foundTooltip = isStateFound ? t('card.foundMerchant') : t('card.notFoundMerchant');
 
       statusControlsHtml = `
         <div class="status-indicators merchant-status-indicators">
           <div class="status-box status-control-row status-box-found ${isStateFound ? 'is-found active' : 'not-found'}" role="status" aria-label="${foundTooltip}">
             <span class="status-control-left">
               ${makeLockGlyphSvg(isStateFound)}
-              <span class="status-control-label">Найден</span>
+              <span class="status-control-label">${t('card.statusFound')}</span>
             </span>
             <span class="status-checkbox-ui">${isStateFound ? checkSvg : ''}</span>
           </div>
           <button type="button" class="status-box status-control-row status-box-gift ${s.hasGift ? 'active' : ''}" role="checkbox" aria-checked="${Boolean(s.hasGift)}" data-status-key="hasGift">
             <span class="status-control-left">
               ${giftSvg}
-              <span class="status-control-label">Подарок</span>
+              <span class="status-control-label">${t('card.statusGift')}</span>
             </span>
             <span class="status-checkbox-ui">${s.hasGift ? checkSvg : ''}</span>
           </button>
-          ${renderImportantControlHtml(s, 'Важный')}
+          ${renderImportantControlHtml(s, t('card.statusImportant'))}
         </div>
       `;
     } else if (tab === 'bosses') {
@@ -2029,42 +2065,42 @@ class App {
           <button type="button" class="status-box status-control-row status-box-defeated ${isDefeated ? 'active' : ''}" role="checkbox" aria-checked="${isDefeated}" data-status-key="defeated">
             <span class="status-control-left">
               ${makeLockGlyphSvg(isDefeated)}
-              <span class="status-control-label">Повержен</span>
+              <span class="status-control-label">${t('card.statusDefeated')}</span>
             </span>
             <span class="status-checkbox-ui">${isDefeated ? checkSvg : ''}</span>
           </button>
           <button type="button" class="status-box status-control-row status-ascetic ${isAsceticActive ? 'active' : ''}" aria-pressed="${isAsceticActive}" data-status-key="asceticCount">
             <span class="status-control-left">
               ${flameSvg}
-              <span class="status-control-label">Уголь Вражды</span>
+              <span class="status-control-label">${t('card.statusAscetic')}</span>
             </span>
             <span class="status-counter-badge">${isAsceticActive ? `+${asceticCount}` : '0'}</span>
           </button>
-          ${renderImportantControlHtml(s, 'Важный дроп')}
+          ${renderImportantControlHtml(s, t('card.statusImportantDrop'))}
         </div>
       `;
     } else {
       const s = card.status || {};
       isStateFound = (card.slots || []).some(slot => Boolean(slot.image));
-      foundTooltip = isStateFound ? 'Жаждет угли (скриншот загружен)' : 'Жаждет угли (загрузите скриншот в карточку)';
+      foundTooltip = isStateFound ? t('card.foundLocation') : t('card.notFoundLocation');
 
       statusControlsHtml = `
         <div class="status-indicators location-status-indicators">
           <div class="status-box status-control-row status-box-found ${isStateFound ? 'is-found active' : 'not-found'}" role="status" aria-label="${foundTooltip}">
             <span class="status-control-left">
               ${makeLockGlyphSvg(isStateFound)}
-              <span class="status-control-label">Жаждет угли</span>
+              <span class="status-control-label">${t('card.statusAsh')}</span>
             </span>
             <span class="status-checkbox-ui">${isStateFound ? checkSvg : ''}</span>
           </div>
           <button type="button" class="status-box status-control-row status-box-explored ${s.explored ? 'active' : ''}" role="checkbox" aria-checked="${Boolean(s.explored)}" data-status-key="explored">
             <span class="status-control-left">
               ${mapPinSvg}
-              <span class="status-control-label">Исследовано</span>
+              <span class="status-control-label">${t('card.statusExplored')}</span>
             </span>
             <span class="status-checkbox-ui">${s.explored ? checkSvg : ''}</span>
           </button>
-          ${renderImportantControlHtml(s, 'Важный лут')}
+          ${renderImportantControlHtml(s, t('card.statusImportantLoot'))}
         </div>
       `;
     }
@@ -2074,7 +2110,7 @@ class App {
     let showBossBanner = false;
     let bossSpawnRowHtml = '';
     if (tab === 'bosses') {
-      const b = card.spawnedBoss || { id: "unknown", name: "Босспит не исследован", icon: "unknown", category: "Неизвестно" };
+      const b = card.spawnedBoss || { id: "unknown", name: t('card.bosspitUnexplored'), icon: "unknown", category: t('card.unknownCategory') };
       const isKnown = Boolean(b.id && b.id !== 'unknown');
       isBossExplored = isKnown;
       showBossBanner = isKnown && !card.isBossSlotsMode;
@@ -2083,6 +2119,8 @@ class App {
         : (isKnown ? [b] : []);
       const activeIdx = Math.min(Math.max(0, Number(card.activeSpawnedIndex) || 0), Math.max(0, spawnedList.length - 1));
       const activeBoss = spawnedList[activeIdx] || b;
+      const activeBossName = getBossDisplayName(activeBoss);
+      const activeBossCategory = getBossDisplayCategory(activeBoss);
       const isImg = activeBoss.icon && (activeBoss.icon.includes('/') || activeBoss.icon.endsWith('.jpg') || activeBoss.icon.endsWith('.png'));
       const unknownBossSvg = `
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -2092,14 +2130,13 @@ class App {
       const asceticCount = typeof card.status?.asceticCount === 'number' ? card.status.asceticCount : 0;
       const soulInfo = getBossArenaSouls(card.id, asceticCount);
       const hpValue = getBossHp(activeBoss);
-      const formatNum = (n) => Number(n || 0).toLocaleString('ru-RU');
       const hpBadgeHtml = hpValue !== null ? `
         <div class="boss-spawn-hp">
           <svg class="boss-spawn-hp-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
           </svg>
           <span class="boss-spawn-pill-text">
-            <span class="boss-spawn-hp-val">${formatNum(hpValue)}</span>
+            <span class="boss-spawn-hp-val">${formatNumber(hpValue)}</span>
             <span class="boss-spawn-hp-unit">HP</span>
           </span>
         </div>
@@ -2114,8 +2151,8 @@ class App {
             <circle cx="6" cy="5" r="3"></circle>
           </svg>
           <span class="boss-spawn-pill-text">
-            <span class="boss-spawn-souls-val">${formatNum(soulInfo.souls)}</span>
-            <span class="boss-spawn-souls-unit">Душ</span>
+            <span class="boss-spawn-souls-val">${formatNumber(soulInfo.souls)}</span>
+            <span class="boss-spawn-souls-unit">${t('common.souls')}</span>
           </span>
           ${soulInfo.asceticCount > 0 && soulInfo.baseSouls > 0 ? `<span class="boss-spawn-souls-mult">×${soulInfo.multiplier}</span>` : ''}
         </div>
@@ -2130,10 +2167,11 @@ class App {
         <div class="boss-spawn-multi-bar">
           ${spawnedList.map((sb, idx) => {
             const sbHasImg = sb.icon && (sb.icon.includes('/') || sb.icon.endsWith('.jpg') || sb.icon.endsWith('.png'));
+            const sbName = getBossDisplayName(sb);
             return `
               <button type="button" class="boss-multi-pill ${idx === activeIdx ? 'is-active' : ''}" data-spawn-index="${idx}">
                 ${sbHasImg ? `<img src="${sb.icon}" alt="" class="boss-multi-pill-icon" decoding="sync" />` : ''}
-                <span class="boss-multi-pill-name">${sb.name}</span>
+                <span class="boss-multi-pill-name">${sbName}</span>
                 ${sb.count > 1 ? `<span class="boss-multi-pill-count">×${sb.count}</span>` : ''}
               </button>
             `;
@@ -2150,16 +2188,16 @@ class App {
           <div class="boss-spawn-main">
             <div class="boss-spawn-header">
               <div class="boss-spawn-avatar">
-                ${isImg ? `<img src="${activeBoss.icon}" alt="${activeBoss.name}" class="boss-spawn-avatar-img" decoding="sync" />` : unknownBossSvg}
+                ${isImg ? `<img src="${activeBoss.icon}" alt="${activeBossName}" class="boss-spawn-avatar-img" decoding="sync" />` : unknownBossSvg}
               </div>
               <div class="boss-spawn-info">
-                <span class="boss-spawn-label">${spawnedList.length > 1 ? `Заспавнившийся босс · ${activeIdx + 1} из ${spawnedList.length}:` : 'Заспавнившийся босс:'}</span>
-                <strong class="boss-spawn-name">${activeBoss.name}${activeBoss.count > 1 ? `<span class="boss-spawn-count-badge">×${activeBoss.count}</span>` : ''}</strong>
+                <span class="boss-spawn-label">${spawnedList.length > 1 ? t('card.spawnedBossMulti', { idx: activeIdx + 1, total: spawnedList.length }) : t('card.spawnedBossSingle')}</span>
+                <strong class="boss-spawn-name">${activeBossName}${activeBoss.count > 1 ? `<span class="boss-spawn-count-badge">×${activeBoss.count}</span>` : ''}</strong>
               </div>
               ${headerBadgesHtml}
             </div>
             ${multiBarHtml}
-            ${activeBoss.resistances ? renderResistancesHtml(activeBoss.resistances) : `<span class="boss-spawn-cat">${activeBoss.category || ''}</span>`}
+            ${activeBoss.resistances ? renderResistancesHtml(activeBoss.resistances) : `<span class="boss-spawn-cat">${activeBossCategory}</span>`}
           </div>
           ${dropsPanelHtml}
           <button type="button" class="btn-clear-spawned-boss" data-card-id="${card.id}">
@@ -2187,10 +2225,10 @@ class App {
         <div class="screenshot-slot ${hasValidImage ? 'has-image' : (isPendingImage ? 'is-loading' : 'is-empty')}" data-slot-id="${slot.id}" data-card-id="${card.id}" data-tab="${tab}">
           ${hasValidImage ? `
             <div class="slot-thumbnail-container">
-              <img src="${slot.image}" alt="Скриншот" class="slot-thumbnail" loading="lazy" onload="if(this.naturalWidth) { const s = parseFloat(document.documentElement.style.zoom) || 1; this.style.width = Math.round((this.naturalWidth / 1.5) / s) + 'px'; }" />
+              <img src="${slot.image}" alt="${t('card.screenshotAlt')}" class="slot-thumbnail" loading="lazy" onload="if(this.naturalWidth) { const s = parseFloat(document.documentElement.style.zoom) || 1; this.style.width = Math.round((this.naturalWidth / 1.5) / s) + 'px'; }" />
               <div class="slot-zoom-overlay-hint">
                 <svg class="zoom-hint-icon-svg" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"></circle><line x1="10.5" y1="10.5" x2="14" y2="14"></line></svg>
-                <span class="zoom-hint-text">Полный размер</span>
+                <span class="zoom-hint-text">${t('card.fullSize')}</span>
               </div>
               <button type="button" class="btn-delete-screen-corner">
                 <svg class="clear-boss-cross-svg" viewBox="0 0 10 10" width="10" height="10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none">
@@ -2202,7 +2240,7 @@ class App {
           ` : isPendingImage ? `
             <div class="slot-loading-container">
               <div class="slot-loading-spinner-wrap">
-                <span class="slot-loading-text">Загрузка скриншота...</span>
+                <span class="slot-loading-text">${t('card.loadingScreenshot')}</span>
               </div>
             </div>
           ` : `
@@ -2217,8 +2255,8 @@ class App {
                 </svg>
               </div>
               <div class="slot-empty-texts">
-                <span class="slot-empty-title">Добавить скриншот</span>
-                <span class="slot-paste-hint">Выберите слот и нажмите <span class="kbd-badge">Ctrl + V</span></span>
+                <span class="slot-empty-title">${t('card.addScreenshot')}</span>
+                <span class="slot-paste-hint">${t('card.selectSlotHint')}</span>
               </div>
               <div class="slot-empty-actions">
                 <button type="button" class="bighat-btn btn-upload-slot">
@@ -2227,7 +2265,7 @@ class App {
                     <path d="M5 5.5 8 2.5l3 3"></path>
                     <path d="M2.5 10.5v2a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-2"></path>
                   </svg>
-                  Загрузить
+                  ${t('common.upload')}
                 </button>
                 ${index >= 3 ? `
                   <button type="button" class="btn-delete-empty-slot" data-slot-id="${slot.id}" data-card-id="${card.id}" data-tab="${tab}">&times;</button>
@@ -2250,7 +2288,7 @@ class App {
     const shopItemsHtml = visibleShopBlocks.map(({ block, index }) => `
       <div class="assembly-block-item rz-tile" data-block-id="${block.id}" data-index="${index}">
         <div class="assembly-block-content">
-          <button type="button" class="assembly-thumb-container rz-thumb" aria-label="Просмотр магазина"></button>
+          <button type="button" class="assembly-thumb-container rz-thumb" aria-label="${t('card.viewShopAria')}"></button>
         </div>
       </div>
     `).join('');
@@ -2269,19 +2307,19 @@ class App {
         <div class="assembly-block-item ${block.shopEntry ? 'rz-tile' : ''}" data-block-id="${block.id}" data-index="${index}">
           <!-- Screenshot content (scaled down by 2x in pixels, invariant to UI zoom) -->
           <div class="assembly-block-content">
-            ${block.shopEntry ? '<button type="button" class="assembly-thumb-container rz-thumb" aria-label="Просмотр магазина"></button>' : hasValidImg ? `
+            ${block.shopEntry ? `<button type="button" class="assembly-thumb-container rz-thumb" aria-label="${t('card.viewShopAria')}"></button>` : hasValidImg ? `
               <div class="assembly-thumb-container">
-                <img src="${block.image}" alt="Скриншот" class="assembly-block-thumb" loading="lazy" onload="if(this.naturalWidth) { const s = parseFloat(document.documentElement.style.zoom) || 1; this.style.width = Math.round((this.naturalWidth / 2) / s) + 'px'; }" />
+                <img src="${block.image}" alt="${t('card.screenshotAlt')}" class="assembly-block-thumb" loading="lazy" onload="if(this.naturalWidth) { const s = parseFloat(document.documentElement.style.zoom) || 1; this.style.width = Math.round((this.naturalWidth / 2) / s) + 'px'; }" />
                 <div class="assembly-thumb-zoom-hint">
                   <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"></circle><line x1="10.5" y1="10.5" x2="14" y2="14"></line></svg>
                 </div>
               </div>
             ` : isPending ? `
               <div class="assembly-thumb-loading">
-                <span class="slot-loading-text">Загрузка скриншота...</span>
+                <span class="slot-loading-text">${t('card.loadingScreenshot')}</span>
               </div>
             ` : `
-              <div class="assembly-thumb-empty">Изображение отсутствует</div>
+              <div class="assembly-thumb-empty">${t('card.noImage')}</div>
             `}
           </div>
 
@@ -2296,11 +2334,11 @@ class App {
     }).join('');
 
     const roleMetaParts = [];
-    if (card.role) roleMetaParts.push(card.role);
-    else if (card.covenant) roleMetaParts.push(`Ковенант «${card.covenant}»`);
+    if (cardDisplayRole) roleMetaParts.push(cardDisplayRole);
+    else if (cardDisplayCovenant) roleMetaParts.push(t('card.covenantFmt', { covenant: cardDisplayCovenant }));
     if (card.dlc) roleMetaParts.push(`DLC: ${card.dlc}`);
     if (!roleMetaParts.length) {
-      roleMetaParts.push(tab === 'merchants' ? 'Торговец' : tab === 'bosses' ? 'Арена босса' : 'Локация');
+      roleMetaParts.push(tab === 'merchants' ? t('card.roleMerchant') : tab === 'bosses' ? t('card.roleBossArena') : t('card.roleLocation'));
     }
 
     cardEl.innerHTML = `
@@ -2308,20 +2346,20 @@ class App {
       <div class="card-left-column">
         <div class="card-left-sticky">
           <div class="char-portrait-stage">
-            <img src="${card.avatar}" alt="${card.name}" class="card-avatar-img" decoding="sync" onerror="this.onerror=null;this.src='./assets/images/channel_logo.jpg'" />
+            <img src="${card.avatar}" alt="${cardDisplayName}" class="card-avatar-img" decoding="sync" onerror="this.onerror=null;this.src='./assets/images/channel_logo.jpg'" />
             <div class="char-portrait-scrim" aria-hidden="true"></div>
             <div class="char-portrait-overlay">
-              <h4 class="card-entity-name">${card.name}</h4>
+              <h4 class="card-entity-name">${cardDisplayName}</h4>
               <div class="char-role-meta">${roleMetaParts.join(' · ')}</div>
             </div>
           </div>
 
           <div class="char-panel-body">
-            ${card.location ? `
+            ${cardDisplayLocation ? `
               <div class="char-location-row">
                 ${mapPinSvg}
                 <div class="card-entity-locations">
-                  ${renderLocationBadgesHtml(card.location)}
+                  ${renderLocationBadgesHtml(cardDisplayLocation)}
                 </div>
               </div>
               <div class="char-panel-divider" aria-hidden="true"></div>
@@ -2339,18 +2377,18 @@ class App {
           <div class="rz-shop-container" data-card-id="${card.id}" data-tab="${tab}">
             <div class="assembly-toolbar">
               <div class="assembly-toolbar-left">
-                <span class="assembly-mode-tag">${tab === 'locations' ? 'Предметы в локации' : 'Ассортимент торговца'}</span>
+                <span class="assembly-mode-tag">${tab === 'locations' ? t('card.locItemsMode') : t('card.merchantShopMode')}</span>
               </div>
               <div class="assembly-toolbar-actions">
                 ${shopItems.length > 0 ? `
                   <button type="button" class="bighat-btn btn-xs btn-outline-gold btn-rz-shop-preview">
-                    Просмотр
+                    ${t('card.preview')}
                   </button>
                   <button type="button" class="bighat-btn btn-xs btn-outline-gold btn-rz-shop-download">
-                    Скачать PNG
+                    ${t('card.downloadPng')}
                   </button>
                   <button type="button" class="bighat-btn btn-xs btn-outline-danger btn-rz-shop-clear">
-                    Очистить
+                    ${t('common.clear')}
                   </button>
                 ` : ''}
               </div>
@@ -2365,18 +2403,18 @@ class App {
             <!-- Assembly Header Toolbar -->
             <div class="assembly-toolbar">
               <div class="assembly-toolbar-left">
-                <span class="assembly-mode-tag">Режим сборки скриншота</span>
+                <span class="assembly-mode-tag">${t('card.assemblyModeTag')}</span>
               </div>
               <div class="assembly-toolbar-actions">
                 ${assemblyBlocks.length > 0 ? `
                   <button type="button" class="bighat-btn btn-xs btn-outline-gold btn-assembly-preview">
-                    Просмотр сборки
+                    ${t('card.previewAssembly')}
                   </button>
                   <button type="button" class="bighat-btn btn-xs btn-outline-gold btn-assembly-download">
-                    Скачать PNG
+                    ${t('card.downloadPng')}
                   </button>
                   <button type="button" class="bighat-btn btn-xs btn-outline-danger btn-assembly-clear">
-                    Очистить
+                    ${t('common.clear')}
                   </button>
                 ` : ''}
               </div>
@@ -2400,9 +2438,9 @@ class App {
                   </svg>
                 </div>
                 <div class="assembly-paste-zone-info">
-                  <span class="assembly-paste-zone-title">Добавить вкладку магазина</span>
+                  <span class="assembly-paste-zone-title">${t('card.addTabTitle')}</span>
                   <span class="assembly-paste-zone-sub">
-                    Скопируйте область (<span class="kbd-badge">Win + Shift + S</span>) и нажмите <span class="kbd-badge">Ctrl + V</span>
+                    ${t('card.addTabSub')}
                   </span>
                 </div>
                 <div class="assembly-paste-zone-actions">
@@ -2412,7 +2450,7 @@ class App {
                       <path d="M5 5.5 8 2.5l3 3"></path>
                       <path d="M2.5 10.5v2a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-2"></path>
                     </svg>
-                    Загрузить
+                    ${t('common.upload')}
                   </button>
                 </div>
               </div>
@@ -2430,13 +2468,13 @@ class App {
           <div class="card-slot-actions-row">
             ${isAssembly ? `
               <button type="button" class="btn-toggle-assembly-mode is-active" data-card-id="${card.id}" data-tab="${tab}">
-                Назад
+                ${t('common.back')}
               </button>
             ` : `
-              ${supportsShop(card) && !(isAutoShop && shopItems.length > 0) ? '<button type="button" class="bighat-btn btn-outline-gold rz-build"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 16h6"></path><path d="M19 13v6"></path><path d="M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14"></path><path d="m7.5 4.27 9 5.15"></path><polyline points="3.29 7 12 12 20.71 7"></polyline><line x1="12" x2="12" y1="22" y2="12"></line></svg>Автоматически заполнить ассортимент</button>' : ''}
+              ${supportsShop(card) && !(isAutoShop && shopItems.length > 0) ? `<button type="button" class="bighat-btn btn-outline-gold rz-build"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 16h6"></path><path d="M19 13v6"></path><path d="M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14"></path><path d="m7.5 4.27 9 5.15"></path><polyline points="3.29 7 12 12 20.71 7"></polyline><line x1="12" x2="12" y1="22" y2="12"></line></svg>${t('card.autoFillShop')}</button>` : ''}
               ${isAutoShop ? `
                 <button type="button" class="btn-exit-auto-shop" data-card-id="${card.id}" data-tab="${tab}">
-                  В обычные слоты
+                  ${t('card.toSlots')}
                 </button>
               ` : ''}
               <button type="button" class="btn-toggle-assembly-mode" data-card-id="${card.id}" data-tab="${tab}">
@@ -2445,7 +2483,7 @@ class App {
                   <path d="M5.5 13.5h5"></path>
                   <path d="M8 11v2.5"></path>
                 </svg>
-                В режим сборки скриншота
+                ${t('card.toAssemblyMode')}
               </button>
             `}
           </div>
@@ -2453,7 +2491,7 @@ class App {
           <div class="card-slot-actions-row">
             ${showBossBanner ? `
               <button type="button" class="btn-exit-auto-shop btn-boss-to-slots" data-card-id="${card.id}" data-tab="${tab}">
-                В обычные слоты
+                ${t('card.toSlots')}
               </button>
             ` : `
               <button type="button" class="bighat-btn btn-outline-gold rz-build btn-explore-bosspit" data-card-id="${card.id}" data-tab="${tab}">
@@ -2461,7 +2499,7 @@ class App {
                   <circle cx="11" cy="11" r="7.5"></circle>
                   <path d="m20.5 20.5-4.3-4.3"></path>
                 </svg>
-                ${isBossExplored ? 'Вернуться к боссу' : 'Отметить босспит исследованным'}
+                ${isBossExplored ? t('card.backToBoss') : t('card.markBosspitExplored')}
               </button>
             `}
           </div>
@@ -2477,12 +2515,12 @@ class App {
                   <polyline points="3.29 7 12 12 20.71 7"></polyline>
                   <line x1="12" x2="12" y1="22" y2="12"></line>
                 </svg>
-                Отобразить все предметы
+                ${t('card.showAllItems')}
               </button>
             ` : ''}
             ${isAutoShop ? `
               <button type="button" class="btn-exit-auto-shop" data-card-id="${card.id}" data-tab="${tab}">
-                В обычные слоты
+                ${t('card.toSlots')}
               </button>
             ` : ''}
           </div>
@@ -2629,7 +2667,7 @@ class App {
     if (isFav) {
       const starSpan = document.createElement('span');
       starSpan.className = 'gift-popover-fav-star';
-      starSpan.setAttribute('aria-label', 'В тир-листе');
+      starSpan.setAttribute('aria-label', t('tierlist.inTierlistAria'));
       starSpan.innerHTML = `<svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>`;
       children.push(starSpan);
     }
@@ -2654,7 +2692,7 @@ class App {
     condSection.className = 'gift-popover-section';
     const condLabel = document.createElement('div');
     condLabel.className = 'gift-popover-label';
-    condLabel.textContent = 'Условие получения:';
+    condLabel.textContent = t('popover.giftCondLabel');
     const condText = document.createElement('div');
     condText.className = 'gift-popover-condition';
     condText.textContent = data.condition;
@@ -2667,7 +2705,7 @@ class App {
     itemsSection.className = 'gift-popover-section';
     const itemsLabel = document.createElement('div');
     itemsLabel.className = 'gift-popover-label';
-    itemsLabel.textContent = data.isMultiQuest ? 'Награды за квесты' : 'Подарок';
+    itemsLabel.textContent = data.isMultiQuest ? t('popover.giftQuestRewards') : t('popover.giftSingle');
     itemsSection.appendChild(itemsLabel);
 
     if (data.groups.length > 0) {
@@ -2696,8 +2734,8 @@ class App {
       const empty = document.createElement('div');
       empty.className = 'gift-popover-empty';
       empty.textContent = data.hasGeneration
-        ? 'Данные о подарке не найдены в этой генерации'
-        : 'Импортируйте генерацию, чтобы увидеть предметы';
+        ? t('popover.giftNotFound')
+        : t('popover.giftNeedGen');
       itemsSection.appendChild(empty);
     }
 
@@ -2727,7 +2765,7 @@ class App {
         const thumbHtml = iconPath
           ? `<div class="boss-drop-item-thumb"><img src="./Icons_ds2/${escapeHtml(iconPath)}" alt="" class="boss-drop-item-icon" loading="lazy" /></div>`
           : `<div class="boss-drop-item-thumb is-fallback">${fallbackIconSvg}</div>`;
-        const favHtml = isFav ? `<span class="boss-drop-fav-star" aria-label="В тир-листе">${starSvg}</span>` : '';
+        const favHtml = isFav ? `<span class="boss-drop-fav-star" aria-label="${escapeHtml(t('tierlist.inTierlistAria'))}">${starSvg}</span>` : '';
         return `
           <div class="boss-drop-item-row${isFav ? ' is-tier-fav' : ''}">
             ${thumbHtml}
@@ -2740,8 +2778,8 @@ class App {
       bodyHtml = `<div class="boss-drops-list">${rowsHtml}</div>`;
     } else {
       const emptyText = dropData.hasGeneration
-        ? (dropData.emptyNote || 'Данные о дропе не найдены в этой генерации')
-        : 'Импортируйте генерацию, чтобы увидеть дроп с босса';
+        ? (dropData.emptyNote || t('popover.dropNotFound'))
+        : t('popover.dropNeedGen');
       bodyHtml = `<div class="boss-drops-empty">${escapeHtml(emptyText)}</div>`;
     }
 
@@ -2751,7 +2789,7 @@ class App {
 
     return `
       <div class="boss-drops-panel">
-        <div class="boss-drops-panel-label">Дроп с босса</div>
+        <div class="boss-drops-panel-label">${escapeHtml(t('popover.bossDropsPanelLabel'))}</div>
         ${bodyHtml}
         ${noteHtml}
       </div>
@@ -2769,7 +2807,7 @@ class App {
     itemsSection.className = 'gift-popover-section';
     const itemsLabel = document.createElement('div');
     itemsLabel.className = 'gift-popover-label';
-    itemsLabel.textContent = 'Дроп с босспита:';
+    itemsLabel.textContent = t('popover.bossDropsPopoverLabel');
     itemsSection.appendChild(itemsLabel);
 
     if (data.items.length > 0) {
@@ -2783,8 +2821,8 @@ class App {
       const empty = document.createElement('div');
       empty.className = 'gift-popover-empty';
       empty.textContent = data.hasGeneration
-        ? (data.emptyNote || 'Данные о дропе не найдены в этой генерации')
-        : 'Импортируйте генерацию, чтобы увидеть дроп с босспита';
+        ? (data.emptyNote || t('popover.dropNotFound'))
+        : t('popover.dropNeedGenArena');
       itemsSection.appendChild(empty);
     }
 
@@ -2825,7 +2863,7 @@ class App {
     locSection.className = 'gift-popover-section';
     const locLabel = document.createElement('div');
     locLabel.className = 'gift-popover-label';
-    locLabel.textContent = 'Где лежит:';
+    locLabel.textContent = t('popover.locWhere');
     locSection.appendChild(locLabel);
 
     if (entry.location) {
@@ -2837,7 +2875,7 @@ class App {
 
     const descEl = document.createElement('div');
     descEl.className = 'gift-popover-condition';
-    descEl.textContent = translateLocationDescription(entry.description) || 'Точное описание не указано в читшите';
+    descEl.textContent = translateLocationDescription(entry.description) || t('popover.locNoDesc');
     locSection.appendChild(descEl);
     pop.append(div1, locSection);
 
@@ -2848,7 +2886,7 @@ class App {
       origSection.className = 'gift-popover-section';
       const origLabel = document.createElement('div');
       origLabel.className = 'gift-popover-label';
-      origLabel.textContent = 'В оригинале на этом месте:';
+      origLabel.textContent = t('popover.locOriginal');
       origSection.appendChild(origLabel);
 
       const origList = document.createElement('div');
@@ -2909,7 +2947,7 @@ class App {
       div3.className = 'gift-popover-divider';
       const noteEl = document.createElement('div');
       noteEl.className = 'gift-popover-note';
-      noteEl.textContent = 'Отмечено как собранное (двойной клик ЛКМ — вернуть)';
+      noteEl.textContent = t('popover.locCollectedNote');
       pop.append(div3, noteEl);
     }
 
@@ -3064,6 +3102,7 @@ class App {
   }
 
   attachCardEventListeners(cardEl, card, tab, preservedCanvases = null) {
+    const cardDisplayName = getCardDisplayName(card, tab);
     const canPeekGift = tab === 'merchants' && hasNpcGiftInfo(card.id);
     const canPeekBossDrop = tab === 'bosses' && hasBossDropInfo(card.id);
 
@@ -3458,7 +3497,7 @@ class App {
             cardId,
             slotId,
             imageSrc: slotObj.image,
-            title: `${card.name} - ${slotObj.label || 'Скриншот'}`
+            title: `${cardDisplayName} - ${getSlotDisplayLabel(slotObj.label)}`
           });
         } else if (!slotObj || (slotObj.image !== 1 && slotObj.image !== true)) {
           pasteHandler.setActiveTarget(tab, cardId, slotId, slotEl);
@@ -3477,17 +3516,17 @@ class App {
         deleteBtn.addEventListener('click', async (e) => {
           e.stopPropagation();
           const ok = await confirmDialog.confirm({
-            title: 'УДАЛЕНИЕ СКРИНШОТА',
-            message: 'Удалить этот скриншот?',
-            details: `Скриншот будет удалён из слота «${slotObj ? slotObj.label : 'Слот'}».`,
-            confirmText: 'Удалить',
-            cancelText: 'Отмена',
+            title: t('card.deleteScreenTitle'),
+            message: t('card.deleteScreenMsg'),
+            details: t('card.deleteScreenDetails', { label: getSlotDisplayLabel(slotObj ? slotObj.label : '') }),
+            confirmText: t('common.delete'),
+            cancelText: t('common.cancel'),
             icon: '🗑',
             isDanger: true
           });
           if (ok) {
             storage.removeSlotImage(tab, cardId, slotId);
-            pasteHandler.showToast('Скриншот удалён', 'info');
+            pasteHandler.showToast(t('card.toastScreenDeleted'), 'info');
           }
         });
       }
@@ -3508,7 +3547,7 @@ class App {
         deleteEmptyBtn.addEventListener('click', (e) => {
           e.stopPropagation();
           storage.deleteSlot(tab, cardId, slotId);
-          pasteHandler.showToast('Слот удалён', 'info');
+          pasteHandler.showToast(t('card.toastSlotDeleted'), 'info');
         });
       }
     });
@@ -3537,7 +3576,7 @@ class App {
         e.stopPropagation();
         storage.setAutoShopMode(tab, card.id, false);
         this.scrollCardToTop(card.id);
-        pasteHandler.showToast('Переключено в обычные слоты', 'info');
+        pasteHandler.showToast(t('card.toastToSlots'), 'info');
       });
     }
     if (toggleAssemblyBtn) {
@@ -3546,7 +3585,7 @@ class App {
         const nextState = storage.toggleAssemblyMode(tab, card.id);
         if (nextState) {
           this.scrollCardToTop(card.id);
-          pasteHandler.showToast('Включен режим сборки скриншота', 'info');
+          pasteHandler.showToast(t('card.toastAssemblyOn'), 'info');
           // Automatically focus assembly target so user can paste immediately
           setTimeout(() => {
             const container = document.querySelector(`.assembly-canvas-container[data-card-id="${card.id}"]`);
@@ -3559,7 +3598,7 @@ class App {
           this.scrollCardToTop(card.id, { onlyIfAbove: true });
           const updatedCard = storage.getCard(tab, card.id);
           pasteHandler.showToast(
-            updatedCard?.isAutoShop ? 'Возврат к ассортименту торговца' : 'Переключено в обычные слоты',
+            updatedCard?.isAutoShop ? t('card.toastReturnToShop') : t('card.toastToSlots'),
             'info'
           );
           pasteHandler.clearActiveTarget();
@@ -3588,10 +3627,10 @@ class App {
               cardId: card.id,
               slotId: 'assembly',
               imageSrc: stitched,
-              title: `${card.name} - ${tab === 'locations' ? 'Предметы в локации' : 'Полный магазин'}`
+              title: `${cardDisplayName} - ${tab === 'locations' ? t('card.locItemsMode') : t('card.fullShopTitle')}`
             });
           } else {
-            pasteHandler.showToast(tab === 'locations' ? 'Список предметов пуст' : 'Ассортимент пуст', 'warning');
+            pasteHandler.showToast(tab === 'locations' ? t('card.locListEmpty') : t('card.shopEmpty'), 'warning');
           }
         });
       }
@@ -3601,8 +3640,8 @@ class App {
           e.stopPropagation();
           const stitched = await stitchAutoShop();
           if (stitched) {
-            downloadStitchedAssembly(card.name, stitched);
-            pasteHandler.showToast(tab === 'locations' ? 'Скриншот предметов сохранён' : 'Скриншот магазина сохранён', 'success');
+            downloadStitchedAssembly(cardDisplayName, stitched);
+            pasteHandler.showToast(tab === 'locations' ? t('card.locSaved') : t('card.shopSaved'), 'success');
           }
         });
       }
@@ -3611,21 +3650,21 @@ class App {
         shopClearBtn.addEventListener('click', async (e) => {
           e.stopPropagation();
           const ok = await confirmDialog.confirm({
-            title: tab === 'locations' ? 'ОЧИСТКА ПРЕДМЕТОВ' : 'ОЧИСТКА АССОРТИМЕНТА',
+            title: tab === 'locations' ? t('card.clearLocTitle') : t('card.clearShopTitle'),
             message: tab === 'locations'
-              ? 'Вы уверены, что хотите очистить загруженный список предметов локации?'
-              : 'Вы уверены, что хотите очистить автозаполненный ассортимент торговца?',
+              ? t('card.clearLocMsg')
+              : t('card.clearShopMsg'),
             details: tab === 'locations'
-              ? 'Предметы снова можно будет загрузить кнопкой «Отобразить все предметы».'
-              : 'Магазин снова можно будет заполнить кнопкой автозаполнения.',
-            confirmText: 'Очистить',
-            cancelText: 'Отмена',
+              ? t('card.clearLocDetails')
+              : t('card.clearShopDetails'),
+            confirmText: t('common.clear'),
+            cancelText: t('common.cancel'),
             icon: '⚔️',
             isDanger: true
           });
           if (ok) {
             storage.clearAutoShop(tab, card.id);
-            pasteHandler.showToast(tab === 'locations' ? 'Список предметов очищен' : 'Ассортимент очищен', 'info');
+            pasteHandler.showToast(tab === 'locations' ? t('card.toastLocCleared') : t('card.toastShopCleared'), 'info');
           }
         });
       }
@@ -3715,10 +3754,10 @@ class App {
               cardId: card.id,
               slotId: 'assembly',
               imageSrc: stitched,
-              title: `${card.name} - Полный магазин`
+              title: `${cardDisplayName} - ${t('card.fullShopTitle')}`
             });
           } else {
-            pasteHandler.showToast('Сборка пуста - добавьте хотя бы один скриншот', 'warning');
+            pasteHandler.showToast(t('card.assemblyEmpty'), 'warning');
           }
         });
       }
@@ -3730,8 +3769,8 @@ class App {
           e.stopPropagation();
           const stitched = await stitchShop();
           if (stitched) {
-            downloadStitchedAssembly(card.name, stitched);
-            pasteHandler.showToast('Скриншот магазина сохранён', 'success');
+            downloadStitchedAssembly(cardDisplayName, stitched);
+            pasteHandler.showToast(t('card.shopSaved'), 'success');
           }
         });
       }
@@ -3742,17 +3781,17 @@ class App {
         clearBtn.addEventListener('click', async (e) => {
           e.stopPropagation();
           const ok = await confirmDialog.confirm({
-            title: 'ОЧИСТКА СБОРКИ',
-            message: 'Вы уверены, что хотите удалить все скриншоты в сборке магазина?',
-            details: 'Все добавленные уровни и вкладки будут удалены.',
-            confirmText: 'Очистить',
-            cancelText: 'Отмена',
+            title: t('card.clearAssemblyTitle'),
+            message: t('card.clearAssemblyMsg'),
+            details: t('card.clearAssemblyDetails'),
+            confirmText: t('common.clear'),
+            cancelText: t('common.cancel'),
             icon: '⚔️',
             isDanger: true
           });
           if (ok) {
             storage.clearAssembly(tab, card.id);
-            pasteHandler.showToast('Сборка очищена', 'info');
+            pasteHandler.showToast(t('card.toastAssemblyCleared'), 'info');
           }
         });
       }
@@ -3791,7 +3830,7 @@ class App {
                 cardId: card.id,
                 slotId: 'assembly',
                 imageSrc: stitched,
-                title: `${card.name} - Полный магазин`
+                title: `${cardDisplayName} - ${t('card.fullShopTitle')}`
               });
             }
           };
@@ -3827,7 +3866,7 @@ class App {
           delBtn.addEventListener('click', (e) => {
             e.stopPropagation();
             storage.deleteAssemblyBlock(tab, card.id, blockId);
-            pasteHandler.showToast('Скриншот удалён из сборки', 'info');
+            pasteHandler.showToast(t('card.toastRemovedFromAssembly'), 'info');
           });
         }
 
@@ -3880,7 +3919,7 @@ class App {
     void preloadDropIconLookup();
 
     if (!snapshot) {
-      if (countEl) countEl.textContent = 'Нет генерации';
+      if (countEl) countEl.textContent = t('codex.noGenCount');
       const hasFolders = hasConfiguredGenerationFolders();
       container.innerHTML = `
         <div class="codex-workspace">
@@ -3891,12 +3930,12 @@ class App {
                 <polyline points="10 2 10 10 13 7 16 10 16 2"></polyline>
               </svg>
             </div>
-            <h3 class="empty-state-title">Глобальный поиск предметов недоступен</h3>
-            <p class="empty-state-desc">Чтобы искать точное расположение предметов по всем торговцам, локациям и боссам, импортируйте файлы генерации рандомайзера.</p>
+            <h3 class="empty-state-title">${t('codex.unavailableTitle')}</h3>
+            <p class="empty-state-desc">${t('codex.unavailableDesc')}</p>
             <div class="codex-empty-actions">
               ${hasFolders
-                ? '<button type="button" class="bighat-btn btn-secondary" id="codex-btn-attach-gen">Импортировать в текущий забег</button>'
-                : '<button type="button" class="bighat-btn btn-secondary" id="codex-btn-open-settings">Открыть настройки генерации</button>'
+                ? `<button type="button" class="bighat-btn btn-secondary" id="codex-btn-attach-gen">${t('settings.importCurrent')}</button>`
+                : `<button type="button" class="bighat-btn btn-secondary" id="codex-btn-open-settings">${t('codex.openSettings')}</button>`
               }
             </div>
           </div>
@@ -3927,7 +3966,7 @@ class App {
 
     const index = buildGlobalItemIndex(snapshot, storage.data);
     if (countEl) {
-      countEl.textContent = `${index.items.length} предм.`;
+      countEl.textContent = t('codex.itemsCountShort', { n: index.items.length });
     }
 
     container.innerHTML = '';
@@ -3939,17 +3978,17 @@ class App {
     hero.className = 'codex-search-hero';
     hero.innerHTML = `
       <div class="codex-hero-head">
-        <div class="codex-hero-title">Где найти нужный предмет?</div>
-        <div class="codex-hero-sub">Поиск по всем торговцам, локациям, боссам и NPC текущей генерации (${index.counts.totalItems} уник. предметов · ${index.counts.totalPlacements} мест)</div>
+        <div class="codex-hero-title">${t('codex.heroTitle')}</div>
+        <div class="codex-hero-sub">${t('codex.heroSub', { items: index.counts.totalItems, places: index.counts.totalPlacements })}</div>
       </div>
       <div class="codex-search-box" id="codex-search-box">
         <svg class="codex-search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="11" cy="11" r="7"></circle>
           <path d="M20 20l-3.5-3.5"></path>
         </svg>
-        <input type="text" id="item-codex-input" class="codex-search-input" autocomplete="off" spellcheck="false" placeholder="Введите название предмета (например: Fragrant Branch, Forgotten Key, ветвь, эстус...)" value="${escapeHtml(this.itemSearchQuery)}">
-        <button type="button" id="item-codex-clear" class="codex-search-clear${this.itemSearchQuery ? '' : ' is-hidden'}" title="Очистить" aria-label="Очистить поиск предметов">&times;</button>
-        <div class="codex-suggestions dropdown-hidden" id="item-codex-suggestions" role="listbox" aria-label="Подсказки предметов"></div>
+        <input type="text" id="item-codex-input" class="codex-search-input" autocomplete="off" spellcheck="false" placeholder="${escapeHtml(t('codex.inputPlaceholder'))}" value="${escapeHtml(this.itemSearchQuery)}">
+        <button type="button" id="item-codex-clear" class="codex-search-clear${this.itemSearchQuery ? '' : ' is-hidden'}" title="${escapeHtml(t('codex.clearTitle'))}" aria-label="${escapeHtml(t('codex.clearAria'))}">&times;</button>
+        <div class="codex-suggestions dropdown-hidden" id="item-codex-suggestions" role="listbox" aria-label="${escapeHtml(t('codex.suggestionsAria'))}"></div>
       </div>
     `;
     workspace.appendChild(hero);
@@ -4012,7 +4051,7 @@ class App {
       if (!matches.length) {
         const emptyRow = document.createElement('div');
         emptyRow.className = 'codex-suggestion-empty';
-        emptyRow.textContent = `В текущей генерации ничего не найдено по «${q}»`;
+        emptyRow.textContent = t('codex.noMatches', { q });
         suggestionsEl.appendChild(emptyRow);
         suggestionsEl.classList.remove('dropdown-hidden');
         return;
@@ -4032,17 +4071,17 @@ class App {
         const isFav = isTierlistFavorite({ name: item.name, itemId: item.itemId });
         const nameRow = document.createElement('div');
         nameRow.className = 'codex-suggestion-name';
-        nameRow.innerHTML = `${isFav ? '<span class="codex-fav-star" title="Фаворит тирлиста">★</span>' : ''}${highlightQueryMatch(item.name, q)}`;
+        nameRow.innerHTML = `${isFav ? `<span class="codex-fav-star" title="${escapeHtml(t('codex.tierFavTitle'))}">★</span>` : ''}${highlightQueryMatch(item.name, q)}`;
         info.appendChild(nameRow);
 
         const metaRow = document.createElement('div');
         metaRow.className = 'codex-suggestion-badges';
         const parts = [];
-        if (item.counts.merchant) parts.push(`<span class="codex-mini-badge is-merchant">Торговцы: ${item.counts.merchant}</span>`);
-        if (item.counts.location) parts.push(`<span class="codex-mini-badge is-location">Локации: ${item.counts.location}</span>`);
-        if (item.counts.boss) parts.push(`<span class="codex-mini-badge is-boss">Боссы: ${item.counts.boss}</span>`);
+        if (item.counts.merchant) parts.push(`<span class="codex-mini-badge is-merchant">${t('codex.badgeMerchants', { n: item.counts.merchant })}</span>`);
+        if (item.counts.location) parts.push(`<span class="codex-mini-badge is-location">${t('codex.badgeLocations', { n: item.counts.location })}</span>`);
+        if (item.counts.boss) parts.push(`<span class="codex-mini-badge is-boss">${t('codex.badgeBosses', { n: item.counts.boss })}</span>`);
         const otherCnt = (item.counts.npc || 0) + (item.counts.covenant || 0) + (item.counts.event || 0);
-        if (otherCnt) parts.push(`<span class="codex-mini-badge is-other">NPC/Соб.: ${otherCnt}</span>`);
+        if (otherCnt) parts.push(`<span class="codex-mini-badge is-other">${t('codex.badgeOther', { n: otherCnt })}</span>`);
         metaRow.innerHTML = parts.join('');
         info.appendChild(metaRow);
 
@@ -4067,7 +4106,7 @@ class App {
       if (totalMatches > matches.length) {
         const moreEl = document.createElement('div');
         moreEl.className = 'codex-suggestion-more';
-        moreEl.textContent = `Показаны первые ${matches.length} из ${totalMatches} совпадений — уточните запрос`;
+        moreEl.textContent = t('codex.showingFirst', { shown: matches.length, total: totalMatches });
         suggestionsEl.appendChild(moreEl);
       }
 
@@ -4190,8 +4229,8 @@ class App {
       const header = document.createElement('div');
       header.className = 'codex-shelf-header';
       header.innerHTML = `
-        <span class="codex-shelf-title">Часто ищут — ключевые и полезные предметы</span>
-        <span class="codex-shelf-hint">Выберите предмет ниже или начните вводить название (на английском или русском)</span>
+        <span class="codex-shelf-title">${t('codex.shelfTitle')}</span>
+        <span class="codex-shelf-hint">${t('codex.shelfHint')}</span>
       `;
       shelf.appendChild(header);
 
@@ -4245,20 +4284,22 @@ class App {
     titleRow.className = 'codex-selected-title-row';
     const isFav = isTierlistFavorite({ name: selectedItem.name, itemId: selectedItem.itemId });
     const activeTier = isFav ? getActiveTierlist() : null;
+    const placeCount = selectedItem.sources.length;
+    const placeWord = isEn() ? (placeCount === 1 ? t('codex.placeSingular') : t('codex.placePlural')) : pluralizeRuPlaces(placeCount);
     titleRow.innerHTML = `
       <span class="codex-selected-name">${escapeHtml(selectedItem.name)}</span>
-      <span class="codex-selected-total">Всего в генерации: ${selectedItem.hasInfinite ? '∞' : `x${selectedItem.totalQuantity}`} (${selectedItem.sources.length} ${selectedItem.sources.length === 1 ? 'место' : selectedItem.sources.length < 5 ? 'места' : 'мест'})</span>
+      <span class="codex-selected-total">${t('codex.totalInGen', { total: selectedItem.hasInfinite ? '∞' : `x${selectedItem.totalQuantity}`, places: placeCount, placeWord })}</span>
       ${activeTier ? `<span class="codex-selected-tier">★ ${escapeHtml(activeTier.label)}</span>` : ''}
     `;
 
     const summaryBadges = document.createElement('div');
     summaryBadges.className = 'codex-selected-badges';
-    if (selectedItem.counts.merchant) summaryBadges.innerHTML += `<span class="codex-mini-badge is-merchant">У торговцев: ${selectedItem.counts.merchant}</span>`;
-    if (selectedItem.counts.location) summaryBadges.innerHTML += `<span class="codex-mini-badge is-location">В локациях: ${selectedItem.counts.location}</span>`;
-    if (selectedItem.counts.boss) summaryBadges.innerHTML += `<span class="codex-mini-badge is-boss">С боссов: ${selectedItem.counts.boss}</span>`;
-    if (selectedItem.counts.npc) summaryBadges.innerHTML += `<span class="codex-mini-badge is-other">От NPC: ${selectedItem.counts.npc}</span>`;
-    if (selectedItem.counts.covenant) summaryBadges.innerHTML += `<span class="codex-mini-badge is-other">Ковенанты: ${selectedItem.counts.covenant}</span>`;
-    if (selectedItem.counts.event) summaryBadges.innerHTML += `<span class="codex-mini-badge is-other">События: ${selectedItem.counts.event}</span>`;
+    if (selectedItem.counts.merchant) summaryBadges.innerHTML += `<span class="codex-mini-badge is-merchant">${t('codex.summaryMerchants', { n: selectedItem.counts.merchant })}</span>`;
+    if (selectedItem.counts.location) summaryBadges.innerHTML += `<span class="codex-mini-badge is-location">${t('codex.summaryLocations', { n: selectedItem.counts.location })}</span>`;
+    if (selectedItem.counts.boss) summaryBadges.innerHTML += `<span class="codex-mini-badge is-boss">${t('codex.summaryBosses', { n: selectedItem.counts.boss })}</span>`;
+    if (selectedItem.counts.npc) summaryBadges.innerHTML += `<span class="codex-mini-badge is-other">${t('codex.summaryNpcs', { n: selectedItem.counts.npc })}</span>`;
+    if (selectedItem.counts.covenant) summaryBadges.innerHTML += `<span class="codex-mini-badge is-other">${t('codex.summaryCovenants', { n: selectedItem.counts.covenant })}</span>`;
+    if (selectedItem.counts.event) summaryBadges.innerHTML += `<span class="codex-mini-badge is-other">${t('codex.summaryEvents', { n: selectedItem.counts.event })}</span>`;
 
     metaCol.append(titleRow, summaryBadges);
     leftHead.append(bigThumb, metaCol);
@@ -4266,7 +4307,7 @@ class App {
     const resetBtn = document.createElement('button');
     resetBtn.type = 'button';
     resetBtn.className = 'bighat-btn btn-secondary btn-sm codex-btn-reset-item';
-    resetBtn.textContent = 'К списку ключевых';
+    resetBtn.textContent = t('codex.backToShelf');
     resetBtn.addEventListener('click', () => {
       this.selectedCodexItemKey = null;
       this.itemSearchQuery = '';
@@ -4282,10 +4323,10 @@ class App {
 
     // Group sources cleanly
     const GROUP_DEFS = [
-      { key: 'merchant', title: 'У торговцев', types: ['merchant'] },
-      { key: 'location', title: 'В локациях мира', types: ['location'] },
-      { key: 'boss', title: 'Дроп с боссов', types: ['boss'] },
-      { key: 'other', title: 'Подарки NPC, ковенанты и события', types: ['npc', 'covenant', 'event'] }
+      { key: 'merchant', title: t('codex.grpMerchants'), types: ['merchant'] },
+      { key: 'location', title: t('codex.grpLocations'), types: ['location'] },
+      { key: 'boss', title: t('codex.grpBosses'), types: ['boss'] },
+      { key: 'other', title: t('codex.grpOther'), types: ['npc', 'covenant', 'event'] }
     ];
 
     for (const grp of GROUP_DEFS) {
@@ -4319,7 +4360,7 @@ class App {
     strip.className = 'codex-orig-strip';
     const label = document.createElement('span');
     label.className = 'codex-orig-label';
-    label.textContent = 'В оригинале:';
+    label.textContent = t('codex.originalLabel');
     strip.appendChild(label);
 
     for (const orig of parsed) {
@@ -4387,12 +4428,12 @@ class App {
     if (src.purchased) {
       const st = document.createElement('span');
       st.className = 'codex-status-pill is-done';
-      st.textContent = src.sourceType === 'merchant' ? 'Выкуплено' : src.sourceType === 'boss' ? 'Побеждён' : 'Собрано';
+      st.textContent = src.sourceType === 'merchant' ? t('shop.purchased') : src.sourceType === 'boss' ? t('codex.statusDefeated') : t('shop.collected');
       topRow.appendChild(st);
     } else if (src.marked) {
       const st = document.createElement('span');
       st.className = 'codex-status-pill is-marked';
-      st.textContent = 'Отмечено ★';
+      st.textContent = t('codex.statusMarked');
       topRow.appendChild(st);
     }
     content.appendChild(topRow);
@@ -4409,10 +4450,10 @@ class App {
       const priceBadge = document.createElement('span');
       priceBadge.className = `codex-price-pill${src.trade ? ' is-trade' : ''}`;
       if (src.trade) {
-        const extra = src.price != null ? ` + ${src.price.toLocaleString('ru-RU')} душ` : '';
+        const extra = src.price != null ? ` + ${t('codex.soulsAmount', { n: formatNumber(src.price) })}` : '';
         priceBadge.textContent = `${src.tradeSoulRu}${extra}`;
       } else {
-        priceBadge.textContent = src.price != null ? `${src.price.toLocaleString('ru-RU')} душ` : 'Цена скрыта';
+        priceBadge.textContent = src.price != null ? t('codex.soulsAmount', { n: formatNumber(src.price) }) : t('codex.priceHidden');
       }
 
       const condBadge = document.createElement('span');
@@ -4436,7 +4477,7 @@ class App {
       if (src.spawnedBossName) {
         const spEl = document.createElement('div');
         spEl.className = 'codex-loc-tag';
-        spEl.textContent = `Заспавнившийся босс: ${src.spawnedBossName}`;
+        spEl.textContent = t('codex.spawnedBossPrefix', { name: src.spawnedBossName });
         content.appendChild(spEl);
       }
       if (src.bossNote) {
@@ -4468,10 +4509,10 @@ class App {
       jumpBtn.type = 'button';
       jumpBtn.className = 'bighat-btn btn-secondary btn-sm codex-btn-jump';
       jumpBtn.textContent = src.sourceType === 'merchant' || src.sourceType === 'npc'
-        ? 'Показать у торговца →'
+        ? t('codex.jumpMerchant')
         : src.sourceType === 'location'
-          ? 'Показать в локации →'
-          : 'Перейти к боссу →';
+          ? t('codex.jumpLocation')
+          : t('codex.jumpBoss');
       jumpBtn.addEventListener('click', () => {
         void this.jumpToCodexSource(src);
       });
@@ -4590,7 +4631,7 @@ class App {
         try {
           await previewShop(card);
         } catch (err) {
-          pasteHandler.showToast(err.message || 'Не удалось открыть магазин торговца', 'error');
+          pasteHandler.showToast(err.message || t('rz.openShopFailed'), 'error');
         }
       }
       this.setActiveTab('merchants');
@@ -4613,7 +4654,7 @@ class App {
         try {
           await previewLocationItems(card);
         } catch (err) {
-          pasteHandler.showToast(err.message || 'Не удалось загрузить предметы локации', 'error');
+          pasteHandler.showToast(err.message || t('rz.openLocFailed'), 'error');
         }
       }
       this.setActiveTab('locations');
