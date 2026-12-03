@@ -912,12 +912,22 @@ class App {
     });
   }
 
+  _syncTopHeaderItemsMode(isItems = this.currentTab === 'items') {
+    const shellMain = document.querySelector('.app-shell-main');
+    if (shellMain) shellMain.classList.toggle('is-items-tab', isItems);
+    const topSearchInput = document.getElementById('search-input');
+    if (topSearchInput) {
+      topSearchInput.disabled = isItems;
+      topSearchInput.tabIndex = isItems ? -1 : 0;
+      if (isItems && document.activeElement === topSearchInput) topSearchInput.blur();
+    }
+  }
+
   setActiveTab(tab) {
     const tabButtons = document.querySelectorAll('.tab-button');
     tabButtons.forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
     this.currentTab = tab;
-    const shellMain = document.querySelector('.app-shell-main');
-    if (shellMain) shellMain.classList.toggle('is-items-tab', tab === 'items');
+    this._syncTopHeaderItemsMode(tab === 'items');
     this.syncSearchCategoryUi();
     pasteHandler.clearActiveTarget();
   }
@@ -1702,8 +1712,7 @@ class App {
     const container = document.getElementById('main-content-container');
     if (!container) return;
 
-    const shellMain = document.querySelector('.app-shell-main');
-    if (shellMain) shellMain.classList.toggle('is-items-tab', this.currentTab === 'items');
+    this._syncTopHeaderItemsMode(this.currentTab === 'items');
 
     this.updateTabFilterIndicators();
     this.syncSearchCategoryUi();
@@ -1712,7 +1721,7 @@ class App {
       merchants: 'Торговцы',
       bosses: 'Боссы',
       locations: 'Локации',
-      items: 'Поиск предметов'
+      items: 'Поиск'
     };
     const titleEl = document.getElementById('toolbar-section-title');
     if (titleEl) titleEl.textContent = TAB_TITLES[this.currentTab] || 'Трекер';
@@ -3930,7 +3939,7 @@ class App {
     hero.className = 'codex-search-hero';
     hero.innerHTML = `
       <div class="codex-hero-head">
-        <div class="codex-hero-title">Где найти нужный предмет</div>
+        <div class="codex-hero-title">Где найти нужный предмет?</div>
         <div class="codex-hero-sub">Поиск по всем торговцам, локациям, боссам и NPC текущей генерации (${index.counts.totalItems} уник. предметов · ${index.counts.totalPlacements} мест)</div>
       </div>
       <div class="codex-search-box" id="codex-search-box">
