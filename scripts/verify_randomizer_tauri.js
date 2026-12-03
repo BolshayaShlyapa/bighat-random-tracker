@@ -118,6 +118,8 @@ try {
   assert.deepEqual(contents.slice(0,3),['461494255511659','410883171662446',54]);
   assert.ok(contents[3]>0 && contents[4]===4);
   await verifyBundle(page);
+  assert.equal(await page.evaluate(() => document.documentElement.style.zoom), '1.5');
+  await page.evaluate(() => window.bigHatApp.applyUiScale('1', false));
   await page.setViewportSize({width:1360,height:840});
   await page.waitForFunction(()=>innerWidth===1360 && innerHeight===840);
   for(const id of ['m_staraya_torgovka_melentiya','m_torgovets_brony_maglin']){

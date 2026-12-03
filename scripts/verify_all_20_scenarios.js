@@ -122,7 +122,9 @@ try {
     felkin: { name: 'Felkin', role: 'Hex Merchant', location: "Huntsman's Copse" }
   });
   assert.equal(await page.evaluate(() => document.documentElement.lang), 'en', 'Default language on fresh install must be English');
-  console.log('[PASS] Scenario 1: App loaded in English by default, 24 tracker cards rendered (16 non-merchants excluded, updated metadata verified)');
+  assert.equal(await page.evaluate(() => document.documentElement.style.zoom), '1.5', 'Default UI scale on fresh install must be 150% (1.5)');
+  assert.equal(await page.locator('#select-ui-scale').inputValue(), '1.5', 'Default #select-ui-scale value must be 1.5');
+  console.log('[PASS] Scenario 1: App loaded in English & 150% UI scale by default, 24 tracker cards rendered (16 non-merchants excluded, updated metadata verified)');
 
   await page.locator('.btn-close-help').click();
   // Verify desktop shell interactions: Ctrl+K search focus, compact pinned sidebar, quick hints popover
@@ -145,33 +147,29 @@ try {
     await page.waitForTimeout(80);
     const topState = await page.evaluate(() => {
       const footer = document.querySelector('.sidebar-footer').getBoundingClientRect();
-      const hints = document.getElementById('btn-quick-hints').getBoundingClientRect();
       const help = document.getElementById('btn-help').getBoundingClientRect();
-      return { ih: window.innerHeight, footer, hints, help };
+      return { ih: window.innerHeight, footer, help };
     });
     assert.ok(topState.footer.top >= 0 && topState.footer.bottom <= topState.ih + 1, `Sidebar footer must stay inside viewport bottom at top (zoom=${zoomValue})`);
-    assert.ok(topState.hints.bottom <= topState.ih + 1 && topState.help.bottom <= topState.ih + 1, `Sidebar utility buttons must stay visible at top (zoom=${zoomValue})`);
+    assert.ok(topState.help.bottom <= topState.ih + 1, `Sidebar utility buttons must stay visible at top (zoom=${zoomValue})`);
 
     await page.evaluate(() => window.scrollTo(0, 1200));
     await page.waitForTimeout(80);
     const scrolledState = await page.evaluate(() => {
       const footer = document.querySelector('.sidebar-footer').getBoundingClientRect();
-      const hints = document.getElementById('btn-quick-hints').getBoundingClientRect();
       const help = document.getElementById('btn-help').getBoundingClientRect();
-      return { ih: window.innerHeight, footer, hints, help };
+      return { ih: window.innerHeight, footer, help };
     });
     assert.ok(scrolledState.footer.top >= 0 && scrolledState.footer.bottom <= scrolledState.ih + 1, `Sidebar footer must stay pinned at viewport bottom when scrolled (zoom=${zoomValue})`);
-    assert.ok(scrolledState.hints.bottom <= scrolledState.ih + 1 && scrolledState.help.bottom <= scrolledState.ih + 1, `Sidebar utility buttons must stay visible when scrolled (zoom=${zoomValue})`);
+    assert.ok(scrolledState.help.bottom <= scrolledState.ih + 1, `Sidebar utility buttons must stay visible when scrolled (zoom=${zoomValue})`);
   }
   await page.evaluate(() => {
-    document.documentElement.style.zoom = '1';
+    window.bigHatApp.applyUiScale('1', false);
     window.scrollTo(0, 0);
   });
 
-  await page.locator('#btn-quick-hints').click();
-  assert.equal(await page.locator('#paste-instruction-banner').evaluate(el => !el.classList.contains('banner-hidden')), true, 'Quick hints popover should open from sidebar');
-  await page.locator('#btn-close-banner').click();
-  assert.equal(await page.locator('#paste-instruction-banner').evaluate(el => el.classList.contains('banner-hidden')), true);
+  assert.equal(await page.locator('#btn-quick-hints').count(), 0, 'Hotkeys icon button must be removed from sidebar');
+  assert.equal(await page.locator('#btn-restore-banner').count(), 0, 'Show Hotkeys button must be removed from guide footer');
 
   const melentiaId = 'm_staraya_torgovka_melentiya';
   const legacyRun = await page.evaluate(async id => {

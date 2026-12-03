@@ -17,7 +17,7 @@
 
   <!-- Stylesheets -->
   <link rel="stylesheet" href="./css/dark-souls-theme.css?v=13">
-  <link rel="stylesheet" href="./css/components.css?v=154">
+  <link rel="stylesheet" href="./css/components.css?v=156">
 
   <!-- Restore persisted UI scale and language immediately to prevent flash -->
   <script>
@@ -25,10 +25,11 @@
       const savedLang = localStorage.getItem('bighat_ui_lang');
       document.documentElement.lang = savedLang === 'ru' ? 'ru' : 'en';
       const savedScale = localStorage.getItem('bighat_ui_scale');
-      if (savedScale && parseFloat(savedScale) >= 0.5 && parseFloat(savedScale) <= 3) {
-        document.documentElement.style.zoom = savedScale;
-        document.documentElement.style.setProperty('--ui-scale', String(parseFloat(savedScale)));
-      }
+      const initialScale = (savedScale && parseFloat(savedScale) >= 0.5 && parseFloat(savedScale) <= 3)
+        ? String(parseFloat(savedScale))
+        : '1.5';
+      document.documentElement.style.zoom = initialScale;
+      document.documentElement.style.setProperty('--ui-scale', initialScale);
       localStorage.removeItem('bighat_sidebar_expanded');
     } catch (_) {}
   </script>
@@ -88,19 +89,6 @@
       </div>
 
       <div class="sidebar-footer">
-        <button type="button" class="sidebar-utility-btn" id="btn-quick-hints" data-tooltip="Hotkeys" data-i18n-tooltip="nav.hotkeysTooltip" aria-label="Hotkeys and quick tips" data-i18n-aria="nav.hotkeysAria">
-          <svg class="nav-svg-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect width="20" height="16" x="2" y="4" rx="2"></rect>
-            <path d="M6 8h.001"></path>
-            <path d="M10 8h.001"></path>
-            <path d="M14 8h.001"></path>
-            <path d="M18 8h.001"></path>
-            <path d="M8 12h.001"></path>
-            <path d="M12 12h.001"></path>
-            <path d="M16 12h.001"></path>
-            <path d="M7 16h10"></path>
-          </svg>
-        </button>
         <button type="button" class="sidebar-utility-btn btn-help" id="btn-help" data-tooltip="Guide" data-i18n-tooltip="nav.helpTooltip" aria-label="Help and guide" data-i18n-aria="nav.helpAria">
           <svg class="nav-svg-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
@@ -290,200 +278,261 @@
           <div class="instruction-intro-header">
             <span class="instruction-intro-badge" data-i18n="help.badge">USER GUIDE</span>
             <h2 class="instruction-intro-title" data-i18n="help.introTitle">How to set up auto-fill and use the tracker</h2>
-            <p class="instruction-intro-subtitle" data-i18n="help.introSub">Follow these steps to enable randomizer auto-fill or quickly capture and organize runs manually:</p>
+            <p class="instruction-intro-subtitle" data-i18n="help.introSub">Choose your preferred workflow — automatic randomizer integration or manual screenshots:</p>
           </div>
 
-          <div class="instruction-steps-list">
+          <div class="instruction-mode-tabs" role="tablist" aria-label="Guide modes">
+            <button type="button" class="instruction-mode-tab active" data-guide-tab="auto" role="tab" aria-selected="true" aria-controls="guide-panel-auto">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3l1.9 4.5L18.5 9l-4.6 1.5L12 15l-1.9-4.5L5.5 9l4.6-1.5L12 3z"></path>
+              </svg>
+              <span data-i18n="help.tabAuto">Auto-fill</span>
+              <span class="instruction-mode-badge" data-i18n="help.tabAutoBadge">Recommended</span>
+            </button>
+            <button type="button" class="instruction-mode-tab" data-guide-tab="manual" role="tab" aria-selected="false" aria-controls="guide-panel-manual">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                <circle cx="12" cy="12" r="3.2"></circle>
+              </svg>
+              <span data-i18n="help.tabManual">Manual Mode (Screenshots)</span>
+            </button>
+          </div>
 
-            <!-- STEP 1: Write cheatsheet -->
-            <div class="instruction-step-card">
-              <div class="instruction-step-header">
-                <div class="instruction-step-number">1</div>
-                <div class="instruction-step-title-wrap">
-                  <h4 class="instruction-step-title" data-i18n="help.stepAuto1.title">Enable "Write cheatsheet" in the Randomizer</h4>
-                  <p class="instruction-step-text" data-i18n="help.stepAuto1.text">
-                    Before randomizing a seed, make sure the Write cheatsheet option is checked in the randomizer.
-                  </p>
+          <!-- PANEL 1: AUTO-FILL -->
+          <div class="instruction-tab-panel" id="guide-panel-auto" role="tabpanel">
+            <div class="instruction-steps-list">
+
+              <!-- AUTO STEP 1: Write cheatsheet -->
+              <div class="instruction-step-card">
+                <div class="instruction-step-header">
+                  <div class="instruction-step-number">1</div>
+                  <div class="instruction-step-title-wrap">
+                    <h4 class="instruction-step-title" data-i18n="help.stepAuto1.title">Enable "Write cheatsheet" in the Randomizer</h4>
+                    <p class="instruction-step-text" data-i18n="help.stepAuto1.text">
+                      Before randomizing a seed, make sure the Write cheatsheet option is checked in the randomizer.
+                    </p>
+                  </div>
+                </div>
+                <div class="instruction-step-body">
+                  <div class="instruction-img-container">
+                    <img src="./assets/images/Info_1/instruction_3.png" alt="Enabling the Write cheatsheet checkbox in DS2 Randomizer" data-i18n-alt="help.stepAuto1.alt" class="instruction-step-img" loading="eager">
+                  </div>
+                  <div class="instruction-step-note" data-i18n-html="help.stepAuto1.note">
+                    <span class="note-icon">📝</span> Without <strong>Write cheatsheet</strong> enabled, the randomizer will not generate the cheatsheet text files required for auto-fill.
+                  </div>
                 </div>
               </div>
-              <div class="instruction-step-body">
-                <div class="instruction-img-container">
-                  <img src="./assets/images/Info_1/instruction_3.png" alt="Enabling the Write cheatsheet checkbox in DS2 Randomizer" data-i18n-alt="help.stepAuto1.alt" class="instruction-step-img" loading="eager">
+
+              <!-- AUTO STEP 2: Auto-fill folders video -->
+              <div class="instruction-step-card">
+                <div class="instruction-step-header">
+                  <div class="instruction-step-number">2</div>
+                  <div class="instruction-step-title-wrap">
+                    <h4 class="instruction-step-title" data-i18n="help.stepAuto2.title">Connect the Cheatsheets and Param Folders</h4>
+                    <p class="instruction-step-text" data-i18n="help.stepAuto2.text">
+                      Open Settings and point the tracker to the cheatsheets and Param folders inside your randomizer directory.
+                    </p>
+                  </div>
                 </div>
-                <div class="instruction-step-note" data-i18n-html="help.stepAuto1.note">
-                  <span class="note-icon">📝</span> Without <strong>Write cheatsheet</strong> enabled, the randomizer will not generate the cheatsheet text files required for auto-fill.
+                <div class="instruction-step-body">
+                  <div class="instruction-img-container instruction-video-container">
+                    <video
+                      class="instruction-step-video"
+                      src="./assets/images/Info_1/video_1.mp4"
+                      autoplay
+                      loop
+                      muted
+                      playsinline
+                      preload="auto"
+                      disablepictureinpicture
+                      disableremoteplayback
+                      tabindex="-1"
+                      aria-hidden="true"
+                    ></video>
+                  </div>
+                  <div class="instruction-step-note" data-i18n-html="help.stepAuto2.note">
+                    <span class="note-icon">📂</span> As shown in the video above, pick both folders once — after that, new generations will be detected automatically.
+                  </div>
                 </div>
               </div>
+
+              <!-- AUTO STEP 3: Click Auto-fill -->
+              <div class="instruction-step-card">
+                <div class="instruction-step-header">
+                  <div class="instruction-step-number">3</div>
+                  <div class="instruction-step-title-wrap">
+                    <h4 class="instruction-step-title" data-i18n="help.stepAuto3.title">Click "Auto-fill" to See Inventory</h4>
+                    <p class="instruction-step-text" data-i18n="help.stepAuto3.text">
+                      Once the generation is loaded, click the Auto-fill button on any merchant, boss, or location card — the tracker will immediately reveal its randomized inventory, boss, or pickups.
+                    </p>
+                  </div>
+                </div>
+                <div class="instruction-step-body">
+                  <div class="instruction-demo-autofill" aria-hidden="true">
+                    <div class="instruction-demo-autofill-caption" data-i18n="help.stepAuto3.demoCaption">Auto-fill buttons on tracker cards:</div>
+                    <div class="instruction-demo-autofill-row">
+                      <span class="instruction-demo-pill">
+                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 16h6"></path><path d="M19 13v6"></path><path d="M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14"></path><path d="m7.5 4.27 9 5.15"></path><polyline points="3.29 7 12 12 20.71 7"></polyline><line x1="12" x2="12" y1="22" y2="12"></line></svg>
+                        <span data-i18n="card.autoFillShop">Auto-fill shop</span>
+                      </span>
+                      <span class="instruction-demo-pill">
+                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7.5"></circle><path d="m20.5 20.5-4.3-4.3"></path></svg>
+                        <span data-i18n="card.markBosspitExplored">Mark Arena Explored</span>
+                      </span>
+                      <span class="instruction-demo-pill">
+                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 16h6"></path><path d="M19 13v6"></path><path d="M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14"></path><path d="m7.5 4.27 9 5.15"></path><polyline points="3.29 7 12 12 20.71 7"></polyline><line x1="12" x2="12" y1="22" y2="12"></line></svg>
+                        <span data-i18n="card.showAllItems">Show all items</span>
+                      </span>
+                    </div>
+                  </div>
+                  <div class="instruction-step-note" data-i18n-html="help.stepAuto3.note">
+                    <span class="note-icon">✨</span> Double-click any item to mark it purchased/collected, or right-click to highlight it in gold. You can also search any item across the entire seed in the <strong>Search</strong> tab.
+                  </div>
+                </div>
+              </div>
+
             </div>
+          </div>
 
-            <!-- STEP 2: Auto-fill folders video -->
-            <div class="instruction-step-card">
-              <div class="instruction-step-header">
-                <div class="instruction-step-number">2</div>
-                <div class="instruction-step-title-wrap">
-                  <h4 class="instruction-step-title" data-i18n="help.stepAuto2.title">Connect the Cheatsheets and Param Folders</h4>
-                  <p class="instruction-step-text" data-i18n="help.stepAuto2.text">
-                    Open Settings and point the tracker to the cheatsheets and Param folders inside your randomizer directory.
-                  </p>
-                </div>
-              </div>
-              <div class="instruction-step-body">
-                <div class="instruction-img-container instruction-video-container">
-                  <video
-                    class="instruction-step-video"
-                    src="./assets/images/Info_1/video_1.mp4"
-                    autoplay
-                    loop
-                    muted
-                    playsinline
-                    preload="auto"
-                    disablepictureinpicture
-                    disableremoteplayback
-                    tabindex="-1"
-                    aria-hidden="true"
-                  ></video>
-                </div>
-                <div class="instruction-step-note" data-i18n-html="help.stepAuto2.note">
-                  <span class="note-icon">📂</span> As shown in the video above, pick both folders once — after that, new generations will be detected automatically.
-                </div>
-              </div>
-            </div>
+          <!-- PANEL 2: MANUAL MODE -->
+          <div class="instruction-tab-panel" id="guide-panel-manual" role="tabpanel" hidden>
+            <div class="instruction-steps-list">
 
-            <!-- STEP 3 -->
-            <div class="instruction-step-card">
-              <div class="instruction-step-header">
-                <div class="instruction-step-number">3</div>
-                <div class="instruction-step-title-wrap">
-                  <h4 class="instruction-step-title" data-i18n="help.step1.title">Game Windowed Mode</h4>
-                  <p class="instruction-step-text" data-i18n="help.step1.text">
-                    Switch the game to Windowed mode in its graphics settings.
-                  </p>
+              <!-- MANUAL STEP 1 -->
+              <div class="instruction-step-card">
+                <div class="instruction-step-header">
+                  <div class="instruction-step-number">1</div>
+                  <div class="instruction-step-title-wrap">
+                    <h4 class="instruction-step-title" data-i18n="help.step1.title">Game Windowed Mode</h4>
+                    <p class="instruction-step-text" data-i18n="help.step1.text">
+                      Switch the game to Windowed mode in its graphics settings.
+                    </p>
+                  </div>
+                </div>
+                <div class="instruction-step-body">
+                  <div class="instruction-img-container">
+                    <img src="./assets/images/Info_1/instrukciya_1.png" alt="Enabling Windowed mode in game graphics settings" data-i18n-alt="help.step1.alt" class="instruction-step-img" loading="eager">
+                  </div>
+                  <div class="instruction-step-note" data-i18n-html="help.step1.note">
+                    <span class="note-icon">💡</span> In Exclusive Fullscreen mode you cannot capture a screen region or quickly <span class="kbd-badge">Alt + Tab</span> between the game and the tracker.
+                  </div>
                 </div>
               </div>
-              <div class="instruction-step-body">
-                <div class="instruction-img-container">
-                  <img src="./assets/images/Info_1/instrukciya_1.png" alt="Enabling Windowed mode in game graphics settings" data-i18n-alt="help.step1.alt" class="instruction-step-img" loading="eager">
-                </div>
-                <div class="instruction-step-note" data-i18n-html="help.step1.note">
-                  <span class="note-icon">💡</span> In Exclusive Fullscreen mode you cannot capture a screen region or quickly <span class="kbd-badge">Alt + Tab</span> between the game and the tracker.
-                </div>
-              </div>
-            </div>
 
-            <!-- STEP 4 -->
-            <div class="instruction-step-card">
-              <div class="instruction-step-header">
-                <div class="instruction-step-number">4</div>
-                <div class="instruction-step-title-wrap">
-                  <h4 class="instruction-step-title" data-i18n="help.step2.title">Capture Shop Region</h4>
-                  <p class="instruction-step-text" data-i18n-html="help.step2.text">
-                    Take a region screenshot with <span class="kbd-badge">Win + Shift + S</span> or <span class="kbd-badge">PrtSc</span> and select the active merchant inventory area.
-                  </p>
+              <!-- MANUAL STEP 2 -->
+              <div class="instruction-step-card">
+                <div class="instruction-step-header">
+                  <div class="instruction-step-number">2</div>
+                  <div class="instruction-step-title-wrap">
+                    <h4 class="instruction-step-title" data-i18n="help.step2.title">Capture Shop Region</h4>
+                    <p class="instruction-step-text" data-i18n-html="help.step2.text">
+                      Take a region screenshot with <span class="kbd-badge">Win + Shift + S</span> or <span class="kbd-badge">PrtSc</span> and select the active merchant inventory area.
+                    </p>
+                  </div>
+                </div>
+                <div class="instruction-step-body">
+                  <div class="instruction-img-container">
+                    <img src="./assets/images/Info_1/instrukciya_2.png" alt="Selecting the active merchant inventory region" data-i18n-alt="help.step2.alt" class="instruction-step-img" loading="eager">
+                  </div>
+                  <div class="instruction-step-note" data-i18n-html="help.step2.note">
+                    <span class="note-icon">🎯</span> Capture just the item grid — the screenshot scales cleanly so item icons and prices stay crisp inside the card.
+                  </div>
                 </div>
               </div>
-              <div class="instruction-step-body">
-                <div class="instruction-img-container">
-                  <img src="./assets/images/Info_1/instrukciya_2.png" alt="Selecting the active merchant inventory region" data-i18n-alt="help.step2.alt" class="instruction-step-img" loading="eager">
-                </div>
-                <div class="instruction-step-note" data-i18n-html="help.step2.note">
-                  <span class="note-icon">🎯</span> Capture just the item grid — the screenshot scales cleanly so item icons and prices stay crisp inside the card.
-                </div>
-              </div>
-            </div>
 
-            <!-- STEP 5 -->
-            <div class="instruction-step-card">
-              <div class="instruction-step-header">
-                <div class="instruction-step-number">5</div>
-                <div class="instruction-step-title-wrap">
-                  <h4 class="instruction-step-title" data-i18n="help.step3.title">Paste Screenshot into Tracker</h4>
-                  <p class="instruction-step-text" data-i18n-html="help.step3.text">
-                    Select a screenshot slot and paste with <span class="kbd-badge">Ctrl + V</span>.
-                  </p>
+              <!-- MANUAL STEP 3 -->
+              <div class="instruction-step-card">
+                <div class="instruction-step-header">
+                  <div class="instruction-step-number">3</div>
+                  <div class="instruction-step-title-wrap">
+                    <h4 class="instruction-step-title" data-i18n="help.step3.title">Paste Screenshot into Tracker</h4>
+                    <p class="instruction-step-text" data-i18n-html="help.step3.text">
+                      Select a screenshot slot and paste with <span class="kbd-badge">Ctrl + V</span>.
+                    </p>
+                  </div>
                 </div>
-              </div>
-              <div class="instruction-step-body">
-                <div class="instruction-demo-slot-container">
-                  <div class="instruction-demo-slot-caption" data-i18n="help.step3.demoCaption">Example of an active slot (waiting for clipboard image):</div>
-                  <div class="screenshot-slot is-empty slot-active-target instruction-demo-slot" aria-hidden="true">
-                    <div class="slot-empty-prompt">
-                      <span class="slot-empty-icon">&#128247;</span>
-                      <div class="slot-empty-texts">
-                        <span class="slot-empty-title" data-i18n="help.step3.slotTitle">Screenshot Slot</span>
-                        <span class="slot-paste-hint" data-i18n-html="help.step3.slotHint">Slot active: press <span class="kbd-badge">Ctrl + V</span> to paste</span>
-                      </div>
-                      <div class="instruction-slot-badge" data-i18n-html="help.step3.waitingBadge">
-                        <span class="instruction-slot-dot"></span>
-                        WAITING FOR PASTE
+                <div class="instruction-step-body">
+                  <div class="instruction-demo-slot-container">
+                    <div class="instruction-demo-slot-caption" data-i18n="help.step3.demoCaption">Example of an active slot (waiting for clipboard image):</div>
+                    <div class="screenshot-slot is-empty slot-active-target instruction-demo-slot" aria-hidden="true">
+                      <div class="slot-empty-prompt">
+                        <span class="slot-empty-icon">&#128247;</span>
+                        <div class="slot-empty-texts">
+                          <span class="slot-empty-title" data-i18n="help.step3.slotTitle">Screenshot Slot</span>
+                          <span class="slot-paste-hint" data-i18n-html="help.step3.slotHint">Slot active: press <span class="kbd-badge">Ctrl + V</span> to paste</span>
+                        </div>
+                        <div class="instruction-slot-badge" data-i18n-html="help.step3.waitingBadge">
+                          <span class="instruction-slot-dot"></span>
+                          WAITING FOR PASTE
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
-                <div class="instruction-step-note" data-i18n-html="help.step3.note">
-                  <span class="note-icon">🔥</span> Click an empty slot on the desired card once (it will glow gold) and press <span class="kbd-badge">Ctrl + V</span>. Drag &amp; Drop is also supported.
-                </div>
-              </div>
-            </div>
-
-            <!-- STEP 6 -->
-            <div class="instruction-step-card">
-              <div class="instruction-step-header">
-                <div class="instruction-step-number">6</div>
-                <div class="instruction-step-title-wrap">
-                  <h4 class="instruction-step-title" data-i18n="help.step4.title">Add Tags for Instant Search</h4>
-                  <p class="instruction-step-text" data-i18n="help.step4.text">
-                    Add tags for quick filtering across merchants and locations.
-                  </p>
-                </div>
-              </div>
-              <div class="instruction-step-body">
-                <div class="instruction-demo-tags-container">
-                  <div class="instruction-demo-tags-caption" data-i18n="help.step4.demoCaption">Sample item tags for quick card labeling:</div>
-                  <div class="instruction-demo-tags-list">
-                    <div class="tag-pill demo-tag-pill">
-                      <span class="tag-pill-icon"><img src="./assets/images/ikonki_tegov/Kolco.png" class="tag-pill-icon-img" alt=""></span>
-                      <span class="tag-pill-label" data-i18n="help.step4.tag1">Ring</span>
-                    </div>
-                    <div class="tag-pill demo-tag-pill">
-                      <span class="tag-pill-icon"><img src="./assets/images/ikonki_tegov/oruzhie.png" class="tag-pill-icon-img" alt=""></span>
-                      <span class="tag-pill-label" data-i18n="help.step4.tag2">Weapon</span>
-                    </div>
-                    <div class="tag-pill demo-tag-pill">
-                      <span class="tag-pill-icon"><img src="./assets/images/ikonki_tegov/Spell_na_uron.png" class="tag-pill-icon-img" alt=""></span>
-                      <span class="tag-pill-label" data-i18n="help.step4.tag3">Spell</span>
-                    </div>
-                    <div class="tag-pill demo-tag-pill">
-                      <span class="tag-pill-icon"><img src="./assets/images/ikonki_tegov/obizhni_titanit.png" class="tag-pill-icon-img" alt=""></span>
-                      <span class="tag-pill-label" data-i18n="help.step4.tag4">Titanite</span>
-                    </div>
-                    <div class="tag-pill demo-tag-pill">
-                      <span class="tag-pill-icon"><img src="./assets/images/ikonki_tegov/dusha.png" class="tag-pill-icon-img" alt=""></span>
-                      <span class="tag-pill-label" data-i18n="help.step4.tag5">Soul</span>
-                    </div>
-                    <div class="btn-add-tag demo-add-tag">
-                      <span class="btn-add-tag-icon">+</span>
-                    </div>
+                  <div class="instruction-step-note" data-i18n-html="help.step3.note">
+                    <span class="note-icon">🔥</span> Click an empty slot on the desired card once (it will glow gold) and press <span class="kbd-badge">Ctrl + V</span>. Drag &amp; Drop is also supported.
                   </div>
                 </div>
-                <div class="instruction-step-note" data-i18n-html="help.step4.note">
-                  <span class="note-icon">⚡</span> Click <span class="tag-demo-plus">+</span> below the slots on a card to pick a preset tag or type your own. Then filter any merchant or location right from the top search bar!
+              </div>
+
+              <!-- MANUAL STEP 4 -->
+              <div class="instruction-step-card">
+                <div class="instruction-step-header">
+                  <div class="instruction-step-number">4</div>
+                  <div class="instruction-step-title-wrap">
+                    <h4 class="instruction-step-title" data-i18n="help.step4.title">Add Tags for Instant Search</h4>
+                    <p class="instruction-step-text" data-i18n="help.step4.text">
+                      Add tags for quick filtering across merchants and locations.
+                    </p>
+                  </div>
+                </div>
+                <div class="instruction-step-body">
+                  <div class="instruction-demo-tags-container">
+                    <div class="instruction-demo-tags-caption" data-i18n="help.step4.demoCaption">Sample item tags for quick card labeling:</div>
+                    <div class="instruction-demo-tags-list">
+                      <div class="tag-pill demo-tag-pill">
+                        <span class="tag-pill-icon"><img src="./assets/images/ikonki_tegov/Kolco.png" class="tag-pill-icon-img" alt=""></span>
+                        <span class="tag-pill-label" data-i18n="help.step4.tag1">Ring</span>
+                      </div>
+                      <div class="tag-pill demo-tag-pill">
+                        <span class="tag-pill-icon"><img src="./assets/images/ikonki_tegov/oruzhie.png" class="tag-pill-icon-img" alt=""></span>
+                        <span class="tag-pill-label" data-i18n="help.step4.tag2">Weapon</span>
+                      </div>
+                      <div class="tag-pill demo-tag-pill">
+                        <span class="tag-pill-icon"><img src="./assets/images/ikonki_tegov/Spell_na_uron.png" class="tag-pill-icon-img" alt=""></span>
+                        <span class="tag-pill-label" data-i18n="help.step4.tag3">Spell</span>
+                      </div>
+                      <div class="tag-pill demo-tag-pill">
+                        <span class="tag-pill-icon"><img src="./assets/images/ikonki_tegov/obizhni_titanit.png" class="tag-pill-icon-img" alt=""></span>
+                        <span class="tag-pill-label" data-i18n="help.step4.tag4">Titanite</span>
+                      </div>
+                      <div class="tag-pill demo-tag-pill">
+                        <span class="tag-pill-icon"><img src="./assets/images/ikonki_tegov/dusha.png" class="tag-pill-icon-img" alt=""></span>
+                        <span class="tag-pill-label" data-i18n="help.step4.tag5">Soul</span>
+                      </div>
+                      <div class="btn-add-tag demo-add-tag">
+                        <span class="btn-add-tag-icon">+</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="instruction-step-note" data-i18n-html="help.step4.note">
+                    <span class="note-icon">⚡</span> Click <span class="tag-demo-plus">+</span> below the slots on a card to pick a preset tag or type your own. Then filter any merchant or location right from the top search bar!
+                  </div>
                 </div>
               </div>
+
             </div>
 
-          </div>
-
-          <!-- Tips card -->
-          <div class="instruction-tips-card">
-            <div class="instruction-tips-icon">🔍</div>
-            <div class="instruction-tips-text" data-i18n-html="help.tips">
-              <strong>Good to know:</strong> Click any saved screenshot on a card to inspect it fullscreen with mouse-wheel zoom. To reopen this guide anytime, click the book icon (<strong style="color:var(--gold-bright);">Guide</strong>) in the sidebar.
+            <!-- Tips card -->
+            <div class="instruction-tips-card">
+              <div class="instruction-tips-icon">🔍</div>
+              <div class="instruction-tips-text" data-i18n-html="help.tips">
+                <strong>Good to know:</strong> Click any saved screenshot on a card to inspect it fullscreen with mouse-wheel zoom. To reopen this guide anytime, click the book icon (<strong style="color:var(--gold-bright);">Guide</strong>) in the sidebar.
+              </div>
             </div>
           </div>
         </div>
 
         <div class="modal-footer">
-          <button type="button" class="bighat-btn btn-sm btn-secondary" id="btn-restore-banner" style="margin-right: auto;" data-i18n="help.showHotkeys">Show Hotkeys</button>
           <button type="button" class="bighat-btn btn-gold btn-close-help" data-i18n="common.close">Close</button>
         </div>
       </div>
@@ -611,12 +660,12 @@
                   </div>
                   <div class="settings-pref-control">
                     <select id="select-ui-scale" class="settings-select">
-                      <option value="1" selected data-i18n="settings.scaleDefault">100% (Default)</option>
+                      <option value="1">100%</option>
                       <option value="1.1">110%</option>
                       <option value="1.2">120%</option>
                       <option value="1.25">125%</option>
                       <option value="1.35">135%</option>
-                      <option value="1.5">150%</option>
+                      <option value="1.5" selected data-i18n="settings.scaleDefault">150% (Default)</option>
                       <option value="1.75">175%</option>
                       <option value="2">200%</option>
                     </select>
@@ -774,6 +823,6 @@
     <button class="bighat-btn" data-i18n="common.cancel">Cancel</button>
     <button type="button" class="bighat-btn btn-gold" id="rz-apply" data-i18n="common.apply">Apply</button></form></dialog>
   <dialog id="rz-busy" aria-label="Generation import" data-i18n-aria="rz.busyLabel" data-i18n="rz.busyText" oncancel="event.preventDefault()">Loading generation files…</dialog>
-  <script type="module" src="./js/app.js?v=96"></script>
+  <script type="module" src="./js/app.js?v=98"></script>
 </body>
 </html>

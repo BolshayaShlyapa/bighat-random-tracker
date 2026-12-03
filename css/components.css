@@ -4636,9 +4636,116 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
    INSTRUCTION MODAL CONTENT & STEPS
    -------------------------------------------------------------------------- */
 .instruction-intro-header {
-  margin-bottom: 22px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid rgba(var(--accent-rgb), 0.2);
+  margin-bottom: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(var(--accent-rgb), 0.16);
+}
+
+.instruction-mode-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 5px;
+  margin-bottom: 20px;
+  background: var(--bg-slot);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+}
+
+.instruction-mode-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 14px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.instruction-mode-tab:hover {
+  color: var(--text-main);
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.instruction-mode-tab.active {
+  background:
+    radial-gradient(circle at 50% 20%, rgba(230, 184, 76, 0.16) 0%, rgba(230, 184, 76, 0.04) 70%),
+    #1c1812;
+  border-color: rgba(230, 184, 76, 0.55);
+  color: var(--gold-light);
+  font-weight: 600;
+  box-shadow: inset 0 1px 0 rgba(255, 224, 130, 0.14), 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.instruction-mode-badge {
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 600;
+  background: rgba(var(--accent-rgb), 0.12);
+  border: 1px solid rgba(var(--accent-rgb), 0.3);
+  color: var(--gold-primary);
+}
+
+.instruction-tab-panel[hidden] {
+  display: none;
+}
+
+.instruction-demo-autofill {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+  user-select: none;
+}
+
+.instruction-demo-autofill-caption {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  letter-spacing: 0.01em;
+  color: var(--text-muted);
+}
+
+.instruction-demo-autofill-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 14px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+}
+
+.instruction-demo-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 15px;
+  border-radius: 9px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  background: linear-gradient(180deg, #F2DCA5 0%, #DEC185 100%);
+  border: 1px solid #F0D9A0;
+  color: #201A10;
+  box-shadow: inset 0 1px 0 rgba(255, 253, 245, 0.7), 0 0 14px rgba(242, 220, 165, 0.26), 0 2px 6px rgba(0, 0, 0, 0.35);
+  white-space: nowrap;
+}
+
+.instruction-demo-pill svg {
+  color: #201A10;
+  flex-shrink: 0;
 }
 
 .instruction-intro-badge {

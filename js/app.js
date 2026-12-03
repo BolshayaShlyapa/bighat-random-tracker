@@ -3,6 +3,8 @@
  * Dark Souls 2: Scholar of the First Sin Randomizer
  */
 import { storage } from './storage.js';
+
+const DEFAULT_UI_SCALE = '1.5';
 import { startGeneration, checkGenerationFreshness, isGenerationOutdated, clearGenerationOutdated, hasConfiguredGenerationFolders, loadNewerGenerationIfAvailable, attachGenerationToCurrentRun, showGenerationError } from './generation-import.js';
 import {initIntegration, supportsShop, previewShop, supportsLocationItems, previewLocationItems, exploreBossArena, attachShopTiles, detachShopTiles, collectRenderedShopCanvases, shopTileCacheKey, itemDescription, syncThumbTierStar, drawTile} from './shop-integration.js';
 import { SHOP_CATEGORIES, getItemCategory } from './randomizer-data.js';
@@ -141,7 +143,7 @@ class App {
 
   syncWindowMinSize(scaleOverride = null) {
     if (!window.__TAURI_INTERNALS__ || !window.__TAURI__?.core?.invoke) return;
-    const scale = parseFloat(scaleOverride ?? document.documentElement.style.zoom) || 1;
+    const scale = parseFloat(scaleOverride ?? document.documentElement.style.zoom) || parseFloat(DEFAULT_UI_SCALE);
     const width = Math.round(1160 * scale);
     const height = Math.round(640 * Math.min(Math.max(scale, 1), 1.35));
     window.__TAURI__.core.invoke('set_window_min_size', { width, height }).catch(() => {});
@@ -166,9 +168,9 @@ class App {
 
   // UI Scale & Zoom Control (Persists user preference across sessions)
   initUiScale() {
-    let savedScale = '1';
+    let savedScale = DEFAULT_UI_SCALE;
     try {
-      savedScale = localStorage.getItem('bighat_ui_scale') || '1';
+      savedScale = localStorage.getItem('bighat_ui_scale') || DEFAULT_UI_SCALE;
     } catch (_) {}
 
     this.applyUiScale(savedScale, false);
@@ -234,7 +236,7 @@ class App {
   }
 
   resetUiScale() {
-    this.applyUiScale('1', true);
+    this.applyUiScale(DEFAULT_UI_SCALE, true);
     pasteHandler.showToast(t('settings.toastScaleReset'), 'info');
   }
 
@@ -1641,7 +1643,9 @@ class App {
 
   syncInstructionVideos(shouldPlay) {
     document.querySelectorAll('#help-modal .instruction-step-video').forEach((video) => {
-      if (shouldPlay) {
+      const panel = video.closest('.instruction-tab-panel');
+      const panelVisible = !panel || !panel.hidden;
+      if (shouldPlay && panelVisible) {
         video.muted = true;
         video.loop = true;
         video.play().catch(() => {});
@@ -1655,6 +1659,27 @@ class App {
     // Large Instruction Modal (with blurred background)
     const helpModal = document.getElementById('help-modal');
     if (helpModal) {
+      const guideBody = document.getElementById('instruction-modal-body');
+      const guideTabs = Array.from(helpModal.querySelectorAll('.instruction-mode-tab'));
+      const setGuideTab = (tabKey) => {
+        guideTabs.forEach((tabBtn) => {
+          const isActive = tabBtn.dataset.guideTab === tabKey;
+          tabBtn.classList.toggle('active', isActive);
+          tabBtn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+          const panelId = tabBtn.getAttribute('aria-controls');
+          const panel = panelId ? document.getElementById(panelId) : null;
+          if (panel) panel.hidden = !isActive;
+        });
+        if (guideBody) guideBody.scrollTop = 0;
+        this.syncInstructionVideos(!helpModal.classList.contains('modal-hidden'));
+      };
+
+      guideTabs.forEach((tabBtn) => {
+        tabBtn.addEventListener('click', () => {
+          setGuideTab(tabBtn.dataset.guideTab);
+        });
+      });
+
       const closeInstructionModal = () => {
         helpModal.classList.add('modal-hidden');
         document.body.classList.remove('instruction-open');

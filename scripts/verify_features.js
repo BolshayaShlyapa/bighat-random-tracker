@@ -51,31 +51,31 @@ async function runVerification() {
   console.log('✔ #settings-scale-reset-btn found in settings modal');
 
   // Check scale change in settings
-  await page.selectOption('#select-ui-scale', '1.5');
+  await page.selectOption('#select-ui-scale', '1.25');
   const zoomAfterChange = await page.evaluate(() => document.documentElement.style.zoom);
-  console.log(`✔ Scale changed to 1.5 in settings -> document.documentElement.style.zoom = ${zoomAfterChange}`);
-  if (zoomAfterChange !== '1.5') throw new Error(`Expected zoom 1.5, got ${zoomAfterChange}`);
+  console.log(`✔ Scale changed to 1.25 in settings -> document.documentElement.style.zoom = ${zoomAfterChange}`);
+  if (zoomAfterChange !== '1.25') throw new Error(`Expected zoom 1.25, got ${zoomAfterChange}`);
 
-  // Test emergency reset Ctrl + 0
+  // Test emergency reset Ctrl + 0 (resets to default 150%)
   await page.keyboard.press('Control+Digit0');
   const zoomAfterReset = await page.evaluate(() => document.documentElement.style.zoom);
   const selectValAfterReset = await page.evaluate(() => document.getElementById('select-ui-scale').value);
   console.log(`✔ Ctrl+0 pressed -> zoom = ${zoomAfterReset}, select value = ${selectValAfterReset}`);
-  if (zoomAfterReset !== '1' || selectValAfterReset !== '1') throw new Error('Ctrl+0 did not reset zoom to 1');
+  if (zoomAfterReset !== '1.5' || selectValAfterReset !== '1.5') throw new Error('Ctrl+0 did not reset zoom to 1.5');
 
   // Test reset hint click in settings
   await page.selectOption('#select-ui-scale', '1.25');
   await page.click('#settings-scale-reset-btn');
   const zoomAfterHintClick = await page.evaluate(() => document.documentElement.style.zoom);
   console.log(`✔ Reset hint clicked in settings -> zoom = ${zoomAfterHintClick}`);
-  if (zoomAfterHintClick !== '1') throw new Error('Reset hint click failed to reset zoom to 1');
+  if (zoomAfterHintClick !== '1.5') throw new Error('Reset hint click failed to reset zoom to 1.5');
 
   // Close settings modal
   await page.click('#btn-close-settings-x');
 
   // Test scale persistence across reloads / reopen
   await page.click('#btn-settings');
-  await page.selectOption('#select-ui-scale', '1.5');
+  await page.selectOption('#select-ui-scale', '1.25');
   await page.click('#btn-close-settings-x');
 
   // Reload the page to simulate closing and reopening the app
@@ -90,11 +90,11 @@ async function runVerification() {
   const zoomAfterReload = await page.evaluate(() => document.documentElement.style.zoom);
   const selectValAfterReload = await page.evaluate(() => document.getElementById('select-ui-scale').value);
   console.log(`✔ Scale persistence across reopen: zoom = ${zoomAfterReload}, select = ${selectValAfterReload}`);
-  if (zoomAfterReload !== '1.5' || selectValAfterReload !== '1.5') {
-    throw new Error(`Scale persistence failed! Expected 1.5, got zoom: ${zoomAfterReload}, select: ${selectValAfterReload}`);
+  if (zoomAfterReload !== '1.25' || selectValAfterReload !== '1.25') {
+    throw new Error(`Scale persistence failed! Expected 1.25, got zoom: ${zoomAfterReload}, select: ${selectValAfterReload}`);
   }
 
-  // Reset back to 100% using Ctrl+0
+  // Reset back to 150% default using Ctrl+0
   await page.keyboard.press('Control+Digit0');
   const zoomAfterResetBack = await page.evaluate(() => document.documentElement.style.zoom);
   console.log(`✔ Ctrl+0 reset back to 1: ${zoomAfterResetBack}`);
