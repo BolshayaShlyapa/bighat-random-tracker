@@ -2,6 +2,8 @@ node_modules/
 src-tauri/target/
 src-tauri/gen/
 dist/
+release/
+saves/
 scratch/
 test_*.png
 *.log
