@@ -1371,9 +1371,42 @@ class App {
       return Boolean((card.spawnedBoss && card.spawnedBoss.id && card.spawnedBoss.id !== 'unknown') || card.status?.defeated);
     }
     if (tab === 'locations') {
-      return (card.slots || []).some(slot => Boolean(slot.image));
+      return (card.slots || []).some(slot => Boolean(slot.image)) || this.cardHasAsceticMarkedItem(card);
     }
     return false;
+  }
+
+  cardHasAsceticMarkedItem(card) {
+    return Array.isArray(card?.shopItems) && card.shopItems.some(blk => Boolean(blk?.shopEntry?.asceticMarked));
+  }
+
+  syncLocationAshStatus(cardEl, card) {
+    if (!cardEl || !card) return;
+    const boxEl = cardEl.querySelector('.location-status-indicators .status-box-found');
+    if (!boxEl) return;
+    const hasSlotImg = (card.slots || []).some(slot => Boolean(slot.image));
+    const hasAsceticMark = this.cardHasAsceticMarkedItem(card);
+    const isStateFound = hasSlotImg || hasAsceticMark;
+
+    boxEl.classList.toggle('is-found', isStateFound);
+    boxEl.classList.toggle('active', isStateFound);
+    boxEl.classList.toggle('not-found', !isStateFound);
+    boxEl.classList.toggle('has-ascetic-mark', hasAsceticMark);
+    boxEl.setAttribute('aria-label', isStateFound ? t('card.foundLocation') : t('card.notFoundLocation'));
+
+    const checkEl = boxEl.querySelector('.status-checkbox-ui');
+    if (checkEl) {
+      checkEl.innerHTML = isStateFound
+        ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`
+        : '';
+    }
+    const leftEl = boxEl.querySelector('.status-control-left');
+    const oldGlyph = leftEl?.querySelector('.status-glyph-svg');
+    if (oldGlyph) {
+      oldGlyph.outerHTML = isStateFound
+        ? `<svg class="status-glyph-svg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 9.6-2"></path></svg>`
+        : `<svg class="status-glyph-svg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>`;
+    }
   }
 
   updateTabFilterIndicators() {
@@ -2159,12 +2192,13 @@ class App {
       `;
     } else {
       const s = card.status || {};
-      isStateFound = (card.slots || []).some(slot => Boolean(slot.image));
+      const hasAsceticMark = this.cardHasAsceticMarkedItem(card);
+      isStateFound = (card.slots || []).some(slot => Boolean(slot.image)) || hasAsceticMark;
       foundTooltip = isStateFound ? t('card.foundLocation') : t('card.notFoundLocation');
 
       statusControlsHtml = `
         <div class="status-indicators location-status-indicators">
-          <div class="status-box status-control-row status-box-found ${isStateFound ? 'is-found active' : 'not-found'}" role="status" aria-label="${foundTooltip}">
+          <div class="status-box status-control-row status-box-found ${isStateFound ? 'is-found active' : 'not-found'}${hasAsceticMark ? ' has-ascetic-mark' : ''}" role="status" aria-label="${foundTooltip}">
             <span class="status-control-left">
               ${makeLockGlyphSvg(isStateFound)}
               <span class="status-control-label">${t('card.statusAsh')}</span>
@@ -3749,16 +3783,92 @@ class App {
       cardEl.querySelectorAll('.rz-shop-list .rz-tile').forEach(tileEl => {
         const thumbWrap = tileEl.querySelector('.rz-thumb');
         if (!thumbWrap) return;
+
+        const syncTileMarkVisuals = (entry) => {
+          thumbWrap.classList.toggle('is-ascetic-marked', Boolean(entry.asceticMarked));
+          thumbWrap.classList.toggle('is-marked', Boolean(entry.marked && !entry.purchased && !entry.asceticMarked));
+          thumbWrap.setAttribute('aria-label', itemDescription(entry));
+        };
+
+        let suppressNextContextMenu = false;
+        let suppressResetTimer = null;
+
+        if (tab === 'locations') {
+          const ASCETIC_HOLD_MS = 240;
+          thumbWrap.addEventListener('mousedown', (e) => {
+            if (e.button !== 2) return;
+            let holdTriggered = false;
+            let finished = false;
+            let holdTimer = null;
+
+            const cleanup = () => {
+              if (finished) return;
+              finished = true;
+              if (holdTimer) {
+                clearTimeout(holdTimer);
+                holdTimer = null;
+              }
+              window.removeEventListener('mouseup', onMouseUp, true);
+              window.removeEventListener('blur', cleanup);
+              thumbWrap.removeEventListener('mouseleave', cleanup);
+            };
+
+            const onMouseUp = (upEvent) => {
+              if (upEvent.button !== 2) return;
+              cleanup();
+              if (holdTriggered) {
+                suppressNextContextMenu = true;
+                if (suppressResetTimer) clearTimeout(suppressResetTimer);
+                suppressResetTimer = setTimeout(() => {
+                  suppressNextContextMenu = false;
+                }, 300);
+              }
+            };
+
+            holdTimer = setTimeout(() => {
+              holdTimer = null;
+              if (finished) return;
+              holdTriggered = true;
+              const block = card.shopItems?.[Number(tileEl.dataset.index)];
+              if (!block?.shopEntry) return;
+              block.shopEntry.asceticMarked = !block.shopEntry.asceticMarked;
+              if (block.shopEntry.asceticMarked) {
+                block.shopEntry.marked = false;
+              }
+              syncTileMarkVisuals(block.shopEntry);
+              this.syncLocationAshStatus(cardEl, card);
+              storage.saveData(storage.data);
+            }, ASCETIC_HOLD_MS);
+
+            window.addEventListener('mouseup', onMouseUp, true);
+            window.addEventListener('blur', cleanup);
+            thumbWrap.addEventListener('mouseleave', cleanup);
+          });
+        }
+
         thumbWrap.addEventListener('contextmenu', (e) => {
           e.preventDefault();
           e.stopPropagation();
+          if (suppressNextContextMenu) {
+            suppressNextContextMenu = false;
+            if (suppressResetTimer) {
+              clearTimeout(suppressResetTimer);
+              suppressResetTimer = null;
+            }
+            return;
+          }
           const block = card.shopItems?.[Number(tileEl.dataset.index)];
           if (!block?.shopEntry) return;
+          if (tab === 'locations' && block.shopEntry.asceticMarked) {
+            block.shopEntry.asceticMarked = false;
+            syncTileMarkVisuals(block.shopEntry);
+            this.syncLocationAshStatus(cardEl, card);
+            storage.saveData(storage.data);
+            return;
+          }
           if (block.shopEntry.purchased && !block.shopEntry.marked) return;
           block.shopEntry.marked = !block.shopEntry.marked;
-          thumbWrap.classList.toggle('is-marked', Boolean(block.shopEntry.marked));
-          const desc = itemDescription(block.shopEntry);
-          thumbWrap.setAttribute('aria-label', desc);
+          syncTileMarkVisuals(block.shopEntry);
           storage.saveData(storage.data);
         });
         thumbWrap.addEventListener('dblclick', async (e) => {

@@ -145,9 +145,11 @@ export function itemDescription(entry) {
     if (entry.hidePrice) {
       return [
         displayName,
+        entry.asceticMarked ? t('shop.markedAsceticLoc') : '',
+        entry.marked ? t('shop.markedImportantLoc') : '',
         t('shop.collectedZero'),
         t('shop.doubleClickReturnLoc')
-      ].join('\n');
+      ].filter(Boolean).join('\n');
     }
     return [
       displayName,
@@ -161,6 +163,7 @@ export function itemDescription(entry) {
     return [
       displayName,
       activeTier ? t('tierlist.favLabel', { label: activeTier.label }) : '',
+      entry.asceticMarked ? t('shop.markedAsceticLoc') : '',
       entry.marked ? t('shop.markedImportantLoc') : '',
       entry.description ? t('shop.placePrefix') + translateLocationDescription(entry.description) : '',
       t('shop.qtyPrefix') + (entry.quantity ?? '?')
@@ -305,7 +308,8 @@ export async function previewLocationItems(card) {
         shopEntry: {
           ...fresh,
           ...(b.shopEntry.purchased ? { purchased: true } : {}),
-          ...(b.shopEntry.marked && !b.shopEntry.purchased ? { marked: true } : {})
+          ...(b.shopEntry.marked && !b.shopEntry.purchased ? { marked: true } : {}),
+          ...(b.shopEntry.asceticMarked ? { asceticMarked: true } : {})
         }
       };
     }),
@@ -376,7 +380,8 @@ export function attachShopTiles(cardEl,card,preservedCanvases=null) {
     tile.shopEntry=block.shopEntry;
     const cacheKey = shopTileCacheKey(card, block.shopEntry);
     tile.dataset.rzCacheKey = cacheKey;
-    tile.classList.toggle('is-marked', Boolean(block.shopEntry.marked && !block.shopEntry.purchased));
+    tile.classList.toggle('is-marked', Boolean(block.shopEntry.marked && !block.shopEntry.purchased && !block.shopEntry.asceticMarked));
+    tile.classList.toggle('is-ascetic-marked', Boolean(block.shopEntry.asceticMarked));
     tile.setAttribute('aria-label', itemDescription(block.shopEntry));
     const cachedCanvas = preservedCanvases?.get(cacheKey);
     if (cachedCanvas) {

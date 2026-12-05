@@ -280,7 +280,8 @@ function buildLiveCardItemStateMap(storageData) {
       if (blk?.shopEntry?.line != null) {
         byLine.set(blk.shopEntry.line, {
           purchased: Boolean(blk.shopEntry.purchased),
-          marked: Boolean(blk.shopEntry.marked)
+          marked: Boolean(blk.shopEntry.marked),
+          asceticMarked: Boolean(blk.shopEntry.asceticMarked)
         });
       }
     }
@@ -294,7 +295,8 @@ function buildLiveCardItemStateMap(storageData) {
       if (blk?.shopEntry?.line != null) {
         byLine.set(blk.shopEntry.line, {
           purchased: Boolean(blk.shopEntry.purchased),
-          marked: Boolean(blk.shopEntry.marked)
+          marked: Boolean(blk.shopEntry.marked),
+          asceticMarked: Boolean(blk.shopEntry.asceticMarked)
         });
       }
     }
@@ -404,7 +406,8 @@ export function buildGlobalItemIndex(snapshot, storageData) {
         original: String(entry.original || '').trim(),
         rawDescription: '',
         purchased: Boolean(liveState?.purchased),
-        marked: Boolean(liveState?.marked)
+        marked: Boolean(liveState?.marked),
+        asceticMarked: Boolean(liveState?.asceticMarked)
       });
     }
   }

@@ -1747,6 +1747,23 @@ html.is-search-cat-scrubbing .search-wrapper .search-icon {
   color: color-mix(in srgb, var(--text-main) 88%, var(--text-muted));
 }
 
+.status-box.status-box-found.has-ascetic-mark,
+.status-box.status-box-found.has-ascetic-mark:hover {
+  background: linear-gradient(135deg, rgba(164, 44, 20, 0.24), rgba(242, 102, 34, 0.14));
+  border-color: rgba(242, 102, 34, 0.62);
+  color: #ffd7c2;
+}
+
+.status-box.status-box-found.has-ascetic-mark .status-glyph-svg {
+  color: #ff8647;
+}
+
+.status-box.status-box-found.has-ascetic-mark .status-checkbox-ui {
+  background: linear-gradient(135deg, #e04b1f, #ff873b);
+  border-color: #ff9a52;
+  color: #180904;
+}
+
 .status-counter-badge {
   display: inline-flex;
   align-items: center;
@@ -6469,11 +6486,24 @@ label.settings-row-title {
 .rz-thumb.is-marked {
   box-shadow: 0 0 8px rgba(242, 198, 84, 0.55), 0 0 14px rgba(212, 175, 55, 0.35);
 }
-.rz-thumb.is-marked::before {
+.rz-thumb.is-ascetic-marked {
+  box-shadow: 0 0 9px rgba(255, 92, 34, 0.65), 0 0 16px rgba(208, 46, 20, 0.45);
+}
+.rz-thumb.is-marked::before,
+.rz-thumb.is-ascetic-marked::before {
   content: '';
   position: absolute;
   inset: 0;
   padding: 2px;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 4;
+  animation: rz-gold-shimmer 2.8s linear infinite;
+}
+.rz-thumb.is-marked::before {
   background: conic-gradient(
     from var(--rz-gold-angle),
     #7b581b 0deg,
@@ -6485,13 +6515,19 @@ label.settings-row-title {
     #fff3b0 295deg,
     #7b581b 360deg
   );
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  mask-composite: exclude;
-  pointer-events: none;
-  z-index: 4;
-  animation: rz-gold-shimmer 2.8s linear infinite;
+}
+.rz-thumb.is-ascetic-marked::before {
+  background: conic-gradient(
+    from var(--rz-gold-angle),
+    #6b1409 0deg,
+    #d43818 45deg,
+    #ff9848 85deg,
+    #ff5a22 125deg,
+    #7d190b 190deg,
+    #c93214 250deg,
+    #ffa052 295deg,
+    #6b1409 360deg
+  );
 }
 @keyframes rz-tier-star-glow {
   0%, 100% {
