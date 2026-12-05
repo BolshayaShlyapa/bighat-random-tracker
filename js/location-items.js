@@ -1,6 +1,6 @@
 import { bundledIcons, iconBlob } from './bundled-icons.js';
 import { sortShopEntries } from './randomizer-data.js';
-import { drawSpriteOnPedestal, prepareIconSprite } from './shop-cards.js';
+import { drawSpriteOnPedestal, drawUpgradeBadgeOnTile, loadRingTierTextures, prepareIconSprite } from './shop-cards.js';
 import { getActiveTierlist, isTierlistFavorite } from './tierlists.js';
 import { t } from './i18n.js';
 
@@ -436,7 +436,11 @@ export async function drawLocationCard(entry, options = {}) {
     locIcons.set(key, pending);
   }
 
-  const [[cardBg, cell, pedestal, infinityIcon], icon] = await Promise.all([locTextures, key != null ? locIcons.get(key) : null]);
+  const [[cardBg, cell, pedestal, infinityIcon], ringTierImgs, icon] = await Promise.all([
+    locTextures,
+    loadRingTierTextures(),
+    key != null ? locIcons.get(key) : null
+  ]);
   const canvas = document.createElement('canvas');
   canvas.width = locTileWidth;
   canvas.height = locTileHeight;
@@ -475,6 +479,7 @@ export async function drawLocationCard(entry, options = {}) {
   } else {
     drawQty(String(entry.quantity ?? '?'), '#e3dfd4');
   }
+  drawUpgradeBadgeOnTile(ctx, entry, purchased, ringTierImgs);
 
   const activeTier = isTierlistFavorite(entry) ? getActiveTierlist() : null;
   if (options.includeTierStar && activeTier) {

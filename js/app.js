@@ -3683,25 +3683,10 @@ class App {
       attachShopTiles(cardEl, card, preservedCanvases);
       const shopClearBtn = cardEl.querySelector('.btn-rz-shop-clear');
       if (shopClearBtn) {
-        shopClearBtn.addEventListener('click', async (e) => {
+        shopClearBtn.addEventListener('click', (e) => {
           e.stopPropagation();
-          const ok = await confirmDialog.confirm({
-            title: tab === 'locations' ? t('card.clearLocTitle') : t('card.clearShopTitle'),
-            message: tab === 'locations'
-              ? t('card.clearLocMsg')
-              : t('card.clearShopMsg'),
-            details: tab === 'locations'
-              ? t('card.clearLocDetails')
-              : t('card.clearShopDetails'),
-            confirmText: t('common.clear'),
-            cancelText: t('common.cancel'),
-            icon: '⚔️',
-            isDanger: true
-          });
-          if (ok) {
-            storage.clearAutoShop(tab, card.id);
-            pasteHandler.showToast(tab === 'locations' ? t('card.toastLocCleared') : t('card.toastShopCleared'), 'info');
-          }
+          storage.clearAutoShop(tab, card.id);
+          pasteHandler.showToast(tab === 'locations' ? t('card.toastLocCleared') : t('card.toastShopCleared'), 'info');
         });
       }
       cardEl.querySelectorAll('.rz-shop-list .rz-tile').forEach(tileEl => {
@@ -3814,21 +3799,10 @@ class App {
       // Clear entire assembly
       const clearBtn = cardEl.querySelector('.btn-assembly-clear');
       if (clearBtn) {
-        clearBtn.addEventListener('click', async (e) => {
+        clearBtn.addEventListener('click', (e) => {
           e.stopPropagation();
-          const ok = await confirmDialog.confirm({
-            title: t('card.clearAssemblyTitle'),
-            message: t('card.clearAssemblyMsg'),
-            details: t('card.clearAssemblyDetails'),
-            confirmText: t('common.clear'),
-            cancelText: t('common.cancel'),
-            icon: '⚔️',
-            isDanger: true
-          });
-          if (ok) {
-            storage.clearAssembly(tab, card.id);
-            pasteHandler.showToast(t('card.toastAssemblyCleared'), 'info');
-          }
+          storage.clearAssembly(tab, card.id);
+          pasteHandler.showToast(t('card.toastAssemblyCleared'), 'info');
         });
       }
 

@@ -12,8 +12,8 @@ const DS2_ICON_BASELINE_Y = 115;            // lands squarely on pedestal surfac
 const DS2_CELL_CLIP = { x: 10, y: 8, w: 124, h: 122 };
 
 const icons = new Map();
-let textures, adaptedCellTile, adaptedCardBg;
-export function invalidateIcons() { icons.clear(); adaptedCellTile = null; adaptedCardBg = null; }
+let textures, ringTierTextures, adaptedCellTile, adaptedCardBg;
+export function invalidateIcons() { icons.clear(); ringTierTextures = null; adaptedCellTile = null; adaptedCardBg = null; }
 const load = src => new Promise((resolve,reject) => {
   const img = new Image();
   img.onload = () => resolve(img);
@@ -140,6 +140,106 @@ export function drawSpriteOnPedestal(ctx, icon, destTileWidth) {
   ctx.restore();
 }
 
+/**
+ * Lazily loads and caches the +1/+2/+3 golden ring tier emblems.
+ */
+export function loadRingTierTextures() {
+  ringTierTextures ??= Promise.all(
+    ['item_tier_1', 'item_tier_2', 'item_tier_3'].map(n => load('./assets/randomizer/' + n + '.png').catch(() => null))
+  );
+  return ringTierTextures;
+}
+
+/**
+ * Extracts the integer reinforcement/upgrade level (1..15) from an entry
+ * or item name suffix, ignoring non-upgrade suffixes like "NG+2".
+ */
+export function getItemUpgradeLevel(entry) {
+  const rawNum = Number(entry?.upgrade ?? entry?.reinforce);
+  if (Number.isInteger(rawNum) && rawNum >= 1 && rawNum <= 15) {
+    return rawNum;
+  }
+  const name = String(entry?.name || '').trim();
+  if (/\bNG\s*\+\s*\d+$/i.test(name)) return null;
+  const match = name.match(/\+(\d{1,2})$/);
+  if (!match) return null;
+  const lvl = Number(match[1]);
+  return Number.isInteger(lvl) && lvl >= 1 && lvl <= 15 ? lvl : null;
+}
+
+/**
+ * Extracts a normalized reinforcement/upgrade label (e.g. "+2", "+3", "+10").
+ */
+export function getItemUpgradeBadge(entry) {
+  const lvl = getItemUpgradeLevel(entry);
+  return lvl != null ? `+${lvl}` : null;
+}
+
+/**
+ * Returns true if an entry represents a Dark Souls II ring (eligible for golden tier emblems).
+ */
+export function isRingEntry(entry) {
+  if (!entry) return false;
+  if (entry.category === 'rings') return true;
+  if (/^AS_IC_/i.test(String(entry.iconFile || ''))) return true;
+  for (const cand of [entry.itemId, entry.equipId, entry.iconId]) {
+    const num = Number(cand);
+    if (Number.isInteger(num) && num >= 40000000 && num < 50000000) return true;
+  }
+  return /\b(Ring|Band)\b/i.test(String(entry.name || ''));
+}
+
+const RING_TIER_LAYOUT = {
+  1: { h: 30, right: 130, top: 11 },
+  2: { h: 30, right: 130, top: 11 },
+  3: { h: 31, right: 130, top: 10 }
+};
+
+/**
+ * Renders either the ornate golden emblem (for rings +1/+2/+3) or a crisp white
+ * reinforcement badge ("+5", "+10") in the top-right corner of an item tile.
+ */
+export function drawUpgradeBadgeOnTile(ctx, entry, purchased = false, ringTierImgs = null) {
+  const lvl = getItemUpgradeLevel(entry);
+  if (lvl == null) return;
+  const tierImg = (isRingEntry(entry) && lvl >= 1 && lvl <= 3) ? ringTierImgs?.[lvl - 1] : null;
+  if (tierImg) {
+    const layout = RING_TIER_LAYOUT[lvl];
+    const h = layout.h;
+    const w = h * (tierImg.width / tierImg.height);
+    const x = layout.right - w;
+    const y = layout.top;
+    ctx.save();
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.85)';
+    ctx.shadowBlur = 4;
+    ctx.shadowOffsetY = 1;
+    if (purchased) ctx.filter = 'grayscale(1) brightness(0.55)';
+    ctx.drawImage(tierImg, x, y, w, h);
+    ctx.restore();
+    return;
+  }
+
+  const badge = `+${lvl}`;
+  ctx.save();
+  ctx.font = '700 26px Inter, "Segoe UI", sans-serif';
+  ctx.textAlign = 'right';
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = 4.5;
+  ctx.strokeStyle = '#14110d';
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.75)';
+  ctx.shadowBlur = 4;
+  ctx.shadowOffsetY = 1;
+  ctx.strokeText(badge, 128, 33, 84);
+  ctx.shadowColor = 'transparent';
+  ctx.shadowBlur = 0;
+  ctx.shadowOffsetY = 0;
+  ctx.fillStyle = purchased ? '#9e988e' : '#f3efe6';
+  ctx.fillText(badge, 128, 33, 84);
+  ctx.restore();
+}
+
 async function localIcon(id, hint, fallbackIds) {
   const file = await iconBlob(id, hint, fallbackIds);
   if (!file) return null;
@@ -179,7 +279,11 @@ export async function drawCard(entry, options = {}) {
     });
     icons.set(key, pending);
   }
-  const [[cardBg, cell, pedestal, infinityIcon], icon] = await Promise.all([textures, key != null ? icons.get(key) : null]);
+  const [[cardBg, cell, pedestal, infinityIcon], ringTierImgs, icon] = await Promise.all([
+    textures,
+    loadRingTierTextures(),
+    key != null ? icons.get(key) : null
+  ]);
   const canvas = document.createElement('canvas');
   canvas.width=tileWidth; canvas.height=tileHeight;
   const ctx=canvas.getContext('2d');
@@ -207,6 +311,7 @@ export async function drawCard(entry, options = {}) {
   } else {
     caption(String(entry.quantity ?? '?'),129,123,34,'right','#e3dfd4',116);
   }
+  drawUpgradeBadgeOnTile(ctx, entry, purchased, ringTierImgs);
   function drawCanvasTierStar(cx, cy, outerR, innerR, dim) {
     ctx.save();
     ctx.beginPath();
