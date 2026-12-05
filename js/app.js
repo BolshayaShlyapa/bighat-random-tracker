@@ -127,16 +127,20 @@ class App {
       : Promise.resolve();
     await Promise.all([minSizeReady, fontsReady]);
 
-    // Wait two frames so the compositor commits final layout + fonts, then reveal window cleanly once
-    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    // Force synchronous style/layout commit while hidden, then clear booting state before reveal.
+    // Note: avoid requestAnimationFrame before window.show() because hidden WebView2 pauses rAF ticks.
+    void document.documentElement.offsetHeight;
+    await new Promise(resolve => setTimeout(resolve, 32));
     document.documentElement.classList.remove('app-booting');
     if (window.__TAURI_INTERNALS__ && window.__TAURI__?.core?.invoke) {
       await window.__TAURI__.core.invoke('show_main_window').catch(() => {});
     }
-    const helpModal = document.getElementById('help-modal');
-    if (helpModal && !helpModal.classList.contains('modal-hidden')) {
-      this.syncInstructionVideos(true);
-    }
+    requestAnimationFrame(() => {
+      const helpModal = document.getElementById('help-modal');
+      if (helpModal && !helpModal.classList.contains('modal-hidden')) {
+        this.syncInstructionVideos(true);
+      }
+    });
 
     // Seamlessly upgrade older cached generation snapshots in the background without jarring visible re-renders
     upgradeActiveGenerationIfNeeded().then((upgraded) => {
@@ -1728,6 +1732,7 @@ class App {
 
       const closeInstructionModal = () => {
         helpModal.classList.add('modal-hidden');
+        helpModal.classList.remove('is-initial-open');
         document.body.classList.remove('instruction-open');
         this.syncInstructionVideos(false);
       };

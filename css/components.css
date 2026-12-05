@@ -3706,6 +3706,10 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
   overflow: hidden;
 }
 
+#help-modal.is-initial-open .modal-window {
+  animation: none;
+}
+
 @keyframes modalEnter {
   from { opacity: 0; transform: scale(0.97) translateY(6px); }
   to { opacity: 1; transform: scale(1) translateY(0); }

@@ -23,8 +23,7 @@ fn set_cursor_position(window: tauri::WebviewWindow, x: f64, y: f64) -> Result<(
         .map_err(|e| e.to_string())
 }
 
-#[tauri::command]
-fn set_window_min_size(window: tauri::WebviewWindow, width: f64, height: f64) {
+fn apply_min_and_clamp_size(window: &tauri::WebviewWindow, width: f64, height: f64) {
     let mut target_w = width.clamp(1160.0, 3840.0);
     let mut target_h = height.clamp(640.0, 2160.0);
 
@@ -50,6 +49,11 @@ fn set_window_min_size(window: tauri::WebviewWindow, width: f64, height: f64) {
             }
         }
     }
+}
+
+#[tauri::command]
+fn set_window_min_size(window: tauri::WebviewWindow, width: f64, height: f64) {
+    apply_min_and_clamp_size(&window, width, height);
 }
 
 #[inline]
@@ -227,7 +231,7 @@ pub fn run() {
             // Enforce minimum desktop window dimensions and apply bundled app icon
             if let Some(window) = app.get_webview_window("main") {
                 apply_windows_titlebar_theme(&window);
-                let _ = window.set_min_size(Some(LogicalSize::new(1160.0, 640.0)));
+                apply_min_and_clamp_size(&window, 1740.0, 864.0);
                 if let Some(icon) = app.default_window_icon() {
                     let _ = window.set_icon(icon.clone());
                 }
