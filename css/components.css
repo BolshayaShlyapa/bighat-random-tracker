@@ -3671,7 +3671,7 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
   padding: 16px;
   box-sizing: border-box;
   overflow-y: auto;
-  transition: opacity 0.25s ease, visibility 0s;
+  transition: opacity 0.18s ease, visibility 0s;
 }
 
 .modal-hidden,
@@ -3681,14 +3681,13 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.25s ease, visibility 0s linear 0.25s;
+  transition: opacity 0.18s ease, visibility 0s linear 0.18s;
 }
 
 .modal-backdrop {
   position: absolute;
   inset: 0;
-  background: var(--bg-overlay);
-  backdrop-filter: blur(8px);
+  background: rgba(6, 6, 8, 0.78);
 }
 
 .modal-window {
@@ -3702,13 +3701,18 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
   flex-direction: column;
   max-height: calc(100% - 32px);
   margin: auto;
-  animation: modalEnter var(--transition-modal);
+  transform: scale(1) translateY(0);
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
   overflow: hidden;
 }
 
-#help-modal.is-initial-open .modal-window,
 .modal-hidden .modal-window {
-  animation: none;
+  transform: scale(0.985) translateY(4px);
+}
+
+#help-modal.is-initial-open .modal-window {
+  transition: none;
+  transform: none;
 }
 
 @keyframes modalEnter {
@@ -3782,8 +3786,7 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
    CONFIRMATION MODAL (Dark Souls In-App Styled Confirmation)
    -------------------------------------------------------------------------- */
 .confirm-backdrop {
-  background: rgba(6, 6, 6, 0.9);
-  backdrop-filter: blur(10px);
+  background: rgba(6, 6, 8, 0.84);
 }
 
 .confirm-modal-window {
@@ -5159,17 +5162,15 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
 }
 
 .instruction-backdrop {
-  background: rgba(6, 6, 6, 0.82) !important;
+  background: rgba(6, 6, 8, 0.84) !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
 
-/* Background blur behind the instruction modal */
+/* Lock background interaction cleanly behind the instruction modal without full-page blur flicker */
 body.instruction-open .app-header,
 body.instruction-open .paste-instruction-banner,
 body.instruction-open .main-content {
-  filter: blur(10px);
-  -webkit-filter: blur(10px);
   pointer-events: none;
   user-select: none;
 }
@@ -5181,12 +5182,6 @@ html.app-booting .paste-instruction-banner,
 html.app-booting .main-content {
   animation: none !important;
   transition: none !important;
-}
-
-.app-header,
-.paste-instruction-banner,
-.main-content {
-  transition: filter 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .help-step-item {
@@ -6385,7 +6380,7 @@ label.settings-row-title {
   text-shadow: 0 1px 3px #000;
 }
 #rz-preview p { margin: 0 0 .5rem; color: var(--text-muted); }
-#rz-preview::backdrop { background: var(--bg-overlay); backdrop-filter: blur(6px); }
+#rz-preview::backdrop { background: rgba(6, 6, 8, 0.72); }
 /* Protected Merchant Inventory Component (Zero Visual Drift Isolation) */
 .rz-shop-container {
   background: transparent;
@@ -6627,7 +6622,7 @@ label.settings-row-title {
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9);
   margin: auto;
 }
-#rz-busy::backdrop { background: var(--bg-overlay); backdrop-filter: blur(4px); }
+#rz-busy::backdrop { background: rgba(6, 6, 8, 0.72); }
 .rz-shop-container[data-tab="locations"] .rz-thumb { aspect-ratio: 144 / 138; }
 .rz-shop-container[data-tab="locations"] .rz-thumb::after { inset: 5.8% 6.9% 5.8% 6.9%; }
 

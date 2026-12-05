@@ -159,10 +159,10 @@ class ConfirmDialogService {
 
     return new Promise((resolve) => {
       this.currentResolve = resolve;
-      // Focus cancel button by default to prevent accidental trigger
-      setTimeout(() => {
-        if (cancelBtn) cancelBtn.focus();
-      }, 50);
+      // Focus cancel button cleanly without delayed scroll jump
+      requestAnimationFrame(() => {
+        if (cancelBtn) cancelBtn.focus({ preventScroll: true });
+      });
     });
   }
 }

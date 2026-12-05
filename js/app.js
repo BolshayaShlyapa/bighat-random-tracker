@@ -575,7 +575,7 @@ class App {
       }
     });
 
-    const clearUiAfterRunReset = () => {
+    const clearUiAfterRunReset = ({ rerender = true } = {}) => {
       pasteHandler.clearActiveTarget();
       const hadActiveFilter = Object.values(this.tabFilters).some(v => v !== 'all') || Object.values(this.tabCategoryFilters).some(Boolean);
       this.tabFilters = { merchants: 'all', bosses: 'all', locations: 'all' };
@@ -585,16 +585,14 @@ class App {
       this._codexLastGenHash = null;
       this.updateTabFilterIndicators();
       const searchInput = document.getElementById('search-input');
-      if (searchInput && searchInput.value) {
+      const hadSearch = Boolean(searchInput && searchInput.value);
+      if (hadSearch) {
         searchInput.value = '';
         this.searchQuery = '';
-        this.syncSearchCategoryUi();
+      }
+      this.syncSearchCategoryUi();
+      if (rerender && (hadSearch || hadActiveFilter || this.currentTab === 'items')) {
         this.renderCurrentTab();
-      } else {
-        this.syncSearchCategoryUi();
-        if (hadActiveFilter || this.currentTab === 'items') {
-          this.renderCurrentTab();
-        }
       }
     };
 
@@ -640,16 +638,23 @@ class App {
         const busy = document.getElementById('rz-busy');
         newRunBtn.disabled = true;
         const checkFolders = hasFreshGen || hasConfiguredGenerationFolders();
-        if (checkFolders) busy?.showModal();
+        let busyTimer = null;
+        if (checkFolders) {
+          busyTimer = setTimeout(() => {
+            if (busy && !busy.open) busy.showModal();
+          }, 250);
+        }
         let startedFresh = false;
         const previousRandomizer = storage.data.randomizer || null;
         try {
           if (hasFreshGen) {
+            clearUiAfterRunReset({ rerender: false });
             await startGeneration({ archive: false });
             startedFresh = true;
           } else {
             const newerSnapshot = checkFolders ? await loadNewerGenerationIfAvailable() : null;
             startedFresh = Boolean(newerSnapshot);
+            clearUiAfterRunReset({ rerender: false });
             await storage.startRun(newerSnapshot || previousRandomizer, { archive: false });
             clearGenerationOutdated();
           }
@@ -658,10 +663,10 @@ class App {
           pasteHandler.showToast(t('newRun.toastError', { error: localizeBackendError(err.message || err) }), 'error');
           return;
         } finally {
-          busy?.close();
+          if (busyTimer) clearTimeout(busyTimer);
+          if (busy?.open) busy.close();
           newRunBtn.disabled = false;
         }
-        clearUiAfterRunReset();
         pasteHandler.showToast(
           startedFresh
             ? t('newRun.toastStartedFresh')
@@ -771,7 +776,6 @@ class App {
             if (res && res.success) {
               if (loadRunModal) loadRunModal.classList.add('modal-hidden');
               pasteHandler.clearActiveTarget();
-              this.renderCurrentTab();
               pasteHandler.showToast(t('loadRun.toastLoaded', { name: run.filename }), 'success');
             } else {
               pasteHandler.showToast(t('loadRun.toastError', { error: res?.error || t('loadRun.readFailed') }), 'error');
@@ -836,7 +840,6 @@ class App {
           if (res && res.success) {
             if (loadRunModal) loadRunModal.classList.add('modal-hidden');
             pasteHandler.clearActiveTarget();
-            this.renderCurrentTab();
             pasteHandler.showToast(t('loadRun.toastLoadedFile', { name: file.name }), 'success');
           } else {
             pasteHandler.showToast(t('loadRun.toastReadError', { error: res?.error || t('loadRun.invalidFormat') }), 'error');

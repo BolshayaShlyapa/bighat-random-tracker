@@ -355,7 +355,7 @@ export function bindGenerationSettings() {
     if (startGenBtn.disabled) return;
     const busy=el('rz-busy');
     startGenBtn.disabled=true;
-    busy?.showModal();
+    const busyTimer=setTimeout(()=>{ if(busy && !busy.open) busy.showModal(); }, 250);
     try {
       await startGeneration({ archive: true });
       setGenerationStatus('');
@@ -364,18 +364,22 @@ export function bindGenerationSettings() {
     } catch(err) {
       showGenerationError(err);
     } finally {
-      busy?.close();
+      clearTimeout(busyTimer);
+      if (busy?.open) busy.close();
       startGenBtn.disabled=false;
     }
   };
   const importCurrentBtn=el('rz-import-current');
   if (importCurrentBtn) importCurrentBtn.onclick=async()=>{
     const busy=el('rz-busy');
-    busy.showModal();
+    const busyTimer=setTimeout(()=>{ if(busy && !busy.open) busy.showModal(); }, 250);
     try {
       await attachGenerationToCurrentRun();
       el('settings-modal').classList.add('modal-hidden');
-    } catch(err) {showGenerationError(err);} finally {busy.close();}
+    } catch(err) {showGenerationError(err);} finally {
+      clearTimeout(busyTimer);
+      if (busy?.open) busy.close();
+    }
   };
   el('rz-backup').onclick=async()=>{
     const backup=await idbStorage.getRandomizer(el('rz-archives').value);
