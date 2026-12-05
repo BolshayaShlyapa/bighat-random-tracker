@@ -2185,12 +2185,27 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
 }
 
 .status-box.status-ascetic.active {
-  color: var(--text-main);
+  background: linear-gradient(135deg, rgba(164, 44, 20, 0.24), rgba(242, 102, 34, 0.14));
+  border-color: rgba(242, 102, 34, 0.62);
+  color: #ffd7c2;
+}
+
+.status-box.status-ascetic.active:hover {
+  background: linear-gradient(135deg, rgba(188, 52, 24, 0.34), rgba(255, 114, 42, 0.22));
+  border-color: rgba(255, 134, 71, 0.78);
+  color: #ffe8db;
+}
+
+.status-box.status-ascetic.active .status-glyph-svg {
+  color: #ff8647;
+  opacity: 1;
 }
 
 .status-box.status-ascetic.active .status-counter-badge {
-  color: var(--text-main);
-  border-color: var(--border-main);
+  background: linear-gradient(135deg, #e04b1f, #ff873b);
+  border-color: #ff9a52;
+  color: #180904;
+  font-weight: 700;
 }
 
 /* --------------------------------------------------------------------------
