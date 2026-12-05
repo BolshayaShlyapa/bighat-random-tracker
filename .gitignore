@@ -2,4 +2,6 @@ node_modules/
 src-tauri/target/
 src-tauri/gen/
 dist/
+scratch/
+test_*.png
 *.log

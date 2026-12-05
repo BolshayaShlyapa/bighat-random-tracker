@@ -189,7 +189,7 @@ fn open_external_url(url: String) -> Result<(), String> {
                 res.0 as isize
             ));
         }
-        return Ok(());
+        Ok(())
     }
 
     #[cfg(target_os = "macos")]
@@ -198,7 +198,7 @@ fn open_external_url(url: String) -> Result<(), String> {
             .arg(trimmed)
             .spawn()
             .map_err(|e| e.to_string())?;
-        return Ok(());
+        Ok(())
     }
 
     #[cfg(all(unix, not(target_os = "macos")))]
@@ -207,7 +207,7 @@ fn open_external_url(url: String) -> Result<(), String> {
             .arg(trimmed)
             .spawn()
             .map_err(|e| e.to_string())?;
-        return Ok(());
+        Ok(())
     }
 }
 

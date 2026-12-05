@@ -100,13 +100,32 @@ fs.mkdirSync(distDir, { recursive: true });
 // Copy index.html
 fs.copyFileSync(path.join(rootDir, 'index.html'), path.join(distDir, 'index.html'));
 
-// Copy directories: css, js, assets, tierlists
-const dirsToCopy = ['css', 'js', 'assets', 'tierlists'];
+const UNUSED_ASSET_PREFIXES = [
+  'images/informaciya_po_rezistam',
+  'images/Icon1',
+  'images/ds2_sotfs_logo.png',
+  'images/Iconca/app_icon.png',
+  'images/Iconca/background_logo.png',
+  'images/Iconca/bacrkground_logo2.png',
+  'images/Iconca/bighat_icon.png'
+];
+
+// Copy directories: css, js, assets (tierlists are already compiled into js/tierlists-data.js)
+const dirsToCopy = ['css', 'js', 'assets'];
 for (const dir of dirsToCopy) {
   const src = path.join(rootDir, dir);
   const dest = path.join(distDir, dir);
   if (fs.existsSync(src)) {
-    fs.cpSync(src, dest, { recursive: true });
+    fs.cpSync(src, dest, {
+      recursive: true,
+      filter: dir === 'assets'
+        ? (itemPath) => {
+            const rel = path.relative(src, itemPath).replace(/\\/g, '/');
+            if (!rel) return true;
+            return !UNUSED_ASSET_PREFIXES.some(prefix => rel === prefix || rel.startsWith(`${prefix}/`));
+          }
+        : undefined
+    });
   }
 }
 

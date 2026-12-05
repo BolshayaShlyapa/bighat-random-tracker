@@ -105,7 +105,7 @@ fn list_in_dir(dir: &Path) -> Result<Vec<SavedRunMeta>, String> {
             modified: mtime,
         });
     }
-    runs.sort_by(|a, b| b.mtime.cmp(&a.mtime));
+    runs.sort_by_key(|a| std::cmp::Reverse(a.mtime));
     Ok(runs)
 }
 
