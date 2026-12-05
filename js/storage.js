@@ -299,6 +299,9 @@ class StorageService {
     if (next.randomizer?.locations?.length) {
       await idbStorage.cacheRandomizer([['active-randomizer-locations', next.randomizer.locations]]);
     }
+    if (next.randomizer?.enemyDrops?.length) {
+      await idbStorage.cacheRandomizer([['active-randomizer-enemy-drops', next.randomizer.enemyDrops]]);
+    }
     this.saveData(next);
     this.data=next;
     for(const [kind,seed] of Object.entries(next.seeds)) {
@@ -345,6 +348,9 @@ class StorageService {
     if (snapshot?.locations) {
       await idbStorage.cacheRandomizer([['active-randomizer-locations', snapshot.locations]]);
     }
+    if (snapshot?.enemyDrops) {
+      await idbStorage.cacheRandomizer([['active-randomizer-enemy-drops', snapshot.enemyDrops]]);
+    }
     this.notify();
   }
 
@@ -356,9 +362,17 @@ class StorageService {
       } catch (quotaErr) {
         if (lightweight?.randomizer?.locations) {
           idbStorage.cacheRandomizer([['active-randomizer-locations', lightweight.randomizer.locations]]).catch(() => {});
+          if (lightweight?.randomizer?.enemyDrops) {
+            idbStorage.cacheRandomizer([['active-randomizer-enemy-drops', lightweight.randomizer.enemyDrops]]).catch(() => {});
+          }
           const slim = {
             ...lightweight,
-            randomizer: { ...lightweight.randomizer, locationsOffloaded: true, locations: [] }
+            randomizer: {
+              ...lightweight.randomizer,
+              locationsOffloaded: true,
+              locations: [],
+              ...(lightweight.randomizer.enemyDrops ? { enemyDropsOffloaded: true, enemyDrops: [] } : {})
+            }
           };
           localStorage.setItem(STORAGE_KEY, JSON.stringify(slim));
         } else {
@@ -376,6 +390,12 @@ class StorageService {
         const savedLocations = await idbStorage.getRandomizer('active-randomizer-locations');
         if (Array.isArray(savedLocations)) {
           this.data.randomizer.locations = savedLocations;
+        }
+      }
+      if (this.data?.randomizer?.enemyDropsOffloaded && (!this.data.randomizer.enemyDrops || !this.data.randomizer.enemyDrops.length)) {
+        const savedDrops = await idbStorage.getRandomizer('active-randomizer-enemy-drops');
+        if (Array.isArray(savedDrops)) {
+          this.data.randomizer.enemyDrops = savedDrops;
         }
       }
       const map = await idbStorage.getAllScreenshotsMap();

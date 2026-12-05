@@ -6924,6 +6924,12 @@ label.settings-row-title {
   border-color: rgba(131, 168, 139, 0.20);
 }
 
+.codex-mini-badge.is-enemy {
+  color: #D2B2C9;
+  background: rgba(176, 124, 164, 0.10);
+  border-color: rgba(176, 124, 164, 0.22);
+}
+
 .codex-suggestion-qty {
   flex-shrink: 0;
   font-size: 12px;
@@ -6993,6 +6999,17 @@ label.settings-row-title {
   background: #1C1C20;
   border-color: rgba(255, 255, 255, 0.18);
   transform: translateY(-1px);
+}
+
+.codex-quick-chip.is-absent {
+  opacity: 0.48;
+  cursor: default;
+}
+
+.codex-quick-chip.is-absent:hover {
+  background: #141416;
+  border-color: rgba(255, 255, 255, 0.07);
+  transform: none;
 }
 
 .codex-quick-text {
@@ -7174,6 +7191,15 @@ label.settings-row-title {
   height: 100%;
   object-fit: cover;
   display: block;
+}
+
+.codex-source-item-icon {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  display: block;
+  transform: translateY(-4px);
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.7));
 }
 
 .codex-source-content {

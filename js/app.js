@@ -5,7 +5,7 @@
 import { storage } from './storage.js';
 
 const DEFAULT_UI_SCALE = '1.5';
-import { startGeneration, checkGenerationFreshness, isGenerationOutdated, clearGenerationOutdated, hasConfiguredGenerationFolders, loadNewerGenerationIfAvailable, attachGenerationToCurrentRun, showGenerationError } from './generation-import.js';
+import { startGeneration, checkGenerationFreshness, isGenerationOutdated, clearGenerationOutdated, hasConfiguredGenerationFolders, loadNewerGenerationIfAvailable, attachGenerationToCurrentRun, upgradeActiveGenerationIfNeeded, showGenerationError } from './generation-import.js';
 import {initIntegration, supportsShop, previewShop, supportsLocationItems, previewLocationItems, exploreBossArena, attachShopTiles, detachShopTiles, collectRenderedShopCanvases, shopTileCacheKey, itemDescription, syncThumbTierStar, drawTile} from './shop-integration.js';
 import { SHOP_CATEGORIES, getItemCategory, getTradeSoulInfo } from './randomizer-data.js';
 import {drawCard} from './shop-cards.js';
@@ -120,6 +120,9 @@ class App {
 
     // Render all tabs with fully loaded screenshot data
     this.renderAll();
+
+    // Seamlessly upgrade older cached generation snapshots (v1 -> v2 with mimics/lizards/enemyDrops/Dyna&Tillo)
+    void upgradeActiveGenerationIfNeeded();
 
     // Wait for first paint before revealing desktop window and enabling transitions
     requestAnimationFrame(() => {
@@ -1400,13 +1403,6 @@ class App {
         ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`
         : '';
     }
-    const leftEl = boxEl.querySelector('.status-control-left');
-    const oldGlyph = leftEl?.querySelector('.status-glyph-svg');
-    if (oldGlyph) {
-      oldGlyph.outerHTML = isStateFound
-        ? `<svg class="status-glyph-svg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 9.6-2"></path></svg>`
-        : `<svg class="status-glyph-svg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>`;
-    }
   }
 
   updateTabFilterIndicators() {
@@ -2200,7 +2196,7 @@ class App {
         <div class="status-indicators location-status-indicators">
           <div class="status-box status-control-row status-box-found ${isStateFound ? 'is-found active' : 'not-found'}${hasAsceticMark ? ' has-ascetic-mark' : ''}" role="status" aria-label="${foundTooltip}">
             <span class="status-control-left">
-              ${makeLockGlyphSvg(isStateFound)}
+              ${flameSvg}
               <span class="status-control-label">${t('card.statusAsh')}</span>
             </span>
             <span class="status-checkbox-ui">${isStateFound ? checkSvg : ''}</span>
@@ -4270,6 +4266,7 @@ class App {
         if (item.counts.boss) parts.push(`<span class="codex-mini-badge is-boss">${t('codex.badgeBosses', { n: item.counts.boss })}</span>`);
         const otherCnt = (item.counts.npc || 0) + (item.counts.covenant || 0) + (item.counts.event || 0);
         if (otherCnt) parts.push(`<span class="codex-mini-badge is-other">${t('codex.badgeOther', { n: otherCnt })}</span>`);
+        if (item.counts.enemy) parts.push(`<span class="codex-mini-badge is-enemy">${t('codex.badgeEnemies', { n: item.counts.enemy })}</span>`);
         metaRow.innerHTML = parts.join('');
         info.appendChild(metaRow);
 
@@ -4428,7 +4425,8 @@ class App {
       for (const qItem of quickItems) {
         const chip = document.createElement('button');
         chip.type = 'button';
-        chip.className = 'codex-quick-chip';
+        chip.className = `codex-quick-chip${qItem.isAbsent ? ' is-absent' : ''}`;
+        if (qItem.isAbsent) chip.disabled = true;
 
         const thumb = this._createCodexIconThumb(qItem, 40);
         const textWrap = document.createElement('div');
@@ -4448,7 +4446,9 @@ class App {
 
         textWrap.append(nameDiv, hintDiv);
         chip.append(thumb, textWrap, countSpan);
-        chip.addEventListener('click', () => onSelectItem(qItem));
+        if (!qItem.isAbsent) {
+          chip.addEventListener('click', () => onSelectItem(qItem));
+        }
         grid.appendChild(chip);
       }
       shelf.appendChild(grid);
@@ -4464,7 +4464,8 @@ class App {
       { key: 'merchant', title: t('codex.grpMerchants'), types: ['merchant'] },
       { key: 'location', title: t('codex.grpLocations'), types: ['location'] },
       { key: 'boss', title: t('codex.grpBosses'), types: ['boss'] },
-      { key: 'other', title: t('codex.grpOther'), types: ['npc', 'covenant', 'event'] }
+      { key: 'other', title: t('codex.grpOther'), types: ['npc', 'covenant', 'event'] },
+      { key: 'enemy', title: t('codex.grpEnemies'), types: ['enemy'] }
     ];
 
     for (const grp of GROUP_DEFS) {
@@ -4533,6 +4534,12 @@ class App {
       img.alt = src.cardName || '';
       img.className = 'codex-source-avatar';
       media.appendChild(img);
+    } else if (src.sourceType === 'enemy') {
+      const img = document.createElement('img');
+      img.src = './Icons_ds2/IT_IC_0060320000.png';
+      img.alt = '';
+      img.className = 'codex-source-item-icon';
+      media.appendChild(img);
     } else {
       media.classList.add('is-glyph');
       media.innerHTML = src.sourceType === 'covenant' ? '⚜️' : src.sourceType === 'event' ? '✦' : '👤';
@@ -4546,7 +4553,7 @@ class App {
 
     const titleText = src.sourceType === 'merchant' || src.sourceType === 'location' || src.sourceType === 'boss'
       ? src.cardName
-      : (src.npcNameRu || src.covenantLabelRu || src.eventLabelRu);
+      : (src.npcNameRu || src.covenantLabelRu || src.eventLabelRu || src.enemyNameRu);
     const titleSpan = document.createElement('span');
     titleSpan.className = 'codex-source-title';
     titleSpan.textContent = titleText;
@@ -4628,6 +4635,11 @@ class App {
         ? `${src.questStepLabel} · ${src.npcConditionRu}`
         : src.npcConditionRu;
       content.appendChild(condEl);
+    } else if (src.sourceType === 'enemy') {
+      const descEl = document.createElement('div');
+      descEl.className = 'codex-loc-desc';
+      descEl.textContent = t('codex.enemyDropDesc');
+      content.appendChild(descEl);
     }
 
     if (src.sourceType !== 'merchant') {

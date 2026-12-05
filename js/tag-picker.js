@@ -237,6 +237,14 @@ class TagPicker {
     this.dropdownEl.style.top = `${Math.round(top)}px`;
   }
 
+  getAvailablePresets() {
+    const tab = this.currentContext?.tab;
+    if (tab === 'merchants') {
+      return PRESET_TAGS.filter(tag => tag.id !== 'silny_vrag');
+    }
+    return PRESET_TAGS;
+  }
+
   renderList(query) {
     if (!this.currentContext) return;
     const { tab, cardId } = this.currentContext;
@@ -256,9 +264,10 @@ class TagPicker {
     }
 
     // 2. Filter proposed preset tags (match both EN and RU names/hints)
-    let matchingPresets = PRESET_TAGS.slice();
+    const availablePresets = this.getAvailablePresets();
+    let matchingPresets = availablePresets.slice();
     if (q) {
-      matchingPresets = PRESET_TAGS.filter(tag => {
+      matchingPresets = availablePresets.filter(tag => {
         const disp = getTagDisplay(tag);
         return disp.searchText.toLowerCase().includes(q);
       });
@@ -404,7 +413,7 @@ class TagPicker {
     const text = this.inputEl.value.trim();
     if (text) {
       // Check if exact match with a preset tag name
-      const exactPreset = PRESET_TAGS.find(tag =>
+      const exactPreset = this.getAvailablePresets().find(tag =>
         getTagDisplay(tag).name.toLowerCase() === text.toLowerCase() ||
         tag.name.toLowerCase() === text.toLowerCase()
       );

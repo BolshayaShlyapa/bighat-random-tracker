@@ -261,6 +261,25 @@ export async function attachGenerationToCurrentRun() {
   return snapshot;
 }
 
+export async function upgradeActiveGenerationIfNeeded() {
+  if (!hasConfiguredGenerationFolders()) return false;
+  try {
+    const current = storage.data.randomizer;
+    if (!current || (current.parserVersion || 0) >= 2) return false;
+    const { sources } = await discover();
+    const seeds = await Promise.all([sources[0], sources[3]].map(async source => {
+      const header = await (await read(source, true)).text();
+      return header.match(/^#SEED[ \t]+(\d+)\s*$/m)?.[1] || '';
+    }));
+    if (seeds[0] !== current.itemSeed || seeds[1] !== current.enemySeed) return false;
+    const { snapshot } = await loadGenerationSnapshot();
+    await storage.attachRandomizer(snapshot);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export async function loadNewerGenerationIfAvailable() {
   if (!hasConfiguredGenerationFolders()) return null;
   try {

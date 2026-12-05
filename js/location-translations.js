@@ -57,6 +57,7 @@ export const LOCATION_TAG_RU = {
   "Drangleic Castle - Chest": "Замок Дранглик — Сундук",
   "Earthen Peak": "Земляной Пик",
   "Earthen Peak - Chest": "Земляной Пик — Сундук",
+  "Earthen Peak - Harvest Valley": "Земляной Пик — Долина Жатвы",
   "Eleum Loyce": "Ледяная Элеум Лойс",
   "Eleum Loyce - Chest": "Ледяная Элеум Лойс — Сундук",
   "Event": "Событие",
@@ -65,6 +66,7 @@ export const LOCATION_TAG_RU = {
   "Event - Black Gulch Giants": "Событие — Гиганты в Чёрной Расселине",
   "Event - Complete No Bonfire Run": "Событие — Прохождение без костров",
   "Event - Complete No Death Run": "Событие — Прохождение без смертей",
+  "Event - Dyna & Tillo": "Гнездо Дины и Тилло (Междумирье)",
   "Event - Dragon Memories": "Событие — Память Дракона",
   "Event - Dragon Shrine Covenant Room": "Событие — Комната ковенанта в Храме Дракона",
   "Event - Giant Memories": "Событие — Память Гигантов",
@@ -112,6 +114,7 @@ export const LOCATION_TAG_RU = {
   "Shrine of Amana - Chest": "Храм Аманы — Сундук",
   "Shulva": "Шульва, Священный Город",
   "Shulva - Chest": "Шульва, Священный Город — Сундук",
+  "Shulva - Dragon's Sanctum": "Шульва — Святилище Дракона",
   "The Gutter": "Помойка",
   "The Gutter - Chest": "Помойка — Сундук",
   "Things Betwixt": "Междумирье",
@@ -912,7 +915,65 @@ export const LOCATION_DESC_RU = {
   "Metal chest on the flooded floor.": "Железный сундук на затопленном нижнем ярусе ротонды.",
   "Corpse in an alcove on first floor.": "Труп в нише на верхнем ярусе ротонды.",
   "Corpse on a railing on the flooded floor.": "Труп на перилах затопленного нижнего яруса ротонды.",
-  "Corpse in an alcove on the first floor.": "Труп в нише на верхнем ярусе ротонды."
+  "Corpse in an alcove on the first floor.": "Труп в нише на верхнем ярусе ротонды.",
+
+  // === Special Enemy / Mimic / Crystal Lizard Drops ===
+  "Crystal Lizad - Shaded": "Кристальная ящерица в Темнолесье.",
+  "Crystal Lizard - Aerie": "Кристальная ящерица в Гнезде Дракона.",
+  "Crystal Lizard - Brume Tower": "Кристальная ящерица во Мглистой Башне.",
+  "Crystal Lizard - Copse": "Кристальная ящерица в Роще Охотника.",
+  "Crystal Lizard - Dragon Sanctum Interior": "Кристальная ящерица в Святилище Дракона.",
+  "Crystal Lizard - Grave of Saints": "Кристальная ящерица в Могиле Святых.",
+  "Crystal Lizard -Forest of Fallen Giants": "Кристальная ящерица в Лесу Павших Гигантов.",
+  "Crystal Lizard Iron Keep": "Кристальная ящерица в Железной Цитадели.",
+  "Crystal Lizard drop in Tseldora": "Кристальная ящерица в Бухте Брайтстоун-Тселдора.",
+  "Crystal Lizard in No Mans Warf": "Кристальная ящерица на Безлюдной Пристани.",
+  "Crystal Lizard x3 in Harvest Valley before poison pools": "Кристальная ящерица в Долине Жатвы (тройка перед ядовитыми озёрами).",
+  "Crystal Lizard- Castle": "Кристальная ящерица в Замке Дранглик.",
+  "Cyrstal Lizard - Doors of Pharros": "Кристальная ящерица в Дверях Фарроса.",
+  "Red Crystal Lizard drop in Tseldora": "Красная кристальная ящерица в Бухте Брайтстоун-Тселдора.",
+  "Red Crystal Lizard in Aldias Keep": "Красная кристальная ящерица в Цитадели Алдии.",
+  "Mimic - Aldia's Keep": "Мимик в Цитадели Алдии.",
+  "Mimic in Aldias Keep": "Мимик в Цитадели Алдии.",
+  "Mimic - Castle": "Мимик в Замке Дранглик.",
+  "Mimic - Castle NG+": "Мимик в Замке Дранглик (НГ+).",
+  "Mimic - Eleum Loyce": "Мимик в Ледяной Элеум Лойс.",
+  "Mimic - Gutter": "Мимик на Помойке.",
+  "Mimic - Majula NG+": "Мимик в Маджуле (НГ+).",
+  "Mimic Iron Keep": "Мимик в Железной Цитадели.",
+  "Mimic drop in Tseldora": "Мимик в Бухте Брайтстоун-Тселдора.",
+  "Mimic in Harvest Valley": "Мимик в Долине Жатвы.",
+  "Poison Moth - Aldias": "Ядовитый мотылёк в Цитадели Алдии.",
+  "Poison Moth - Amana": "Ядовитый мотылёк в Храме Аманы.",
+  "Poison Moth - Shaded": "Ядовитый мотылёк в Темнолесье.",
+  "Poison Moth - Undead Crypt": "Ядовитый мотылёк в Склепе Нежити.",
+  "Poison moth Harvest Valley/Gutter": "Ядовитый мотылёк в Долине Жатвы / на Помойке.",
+  "Posion Moth - Copse": "Ядовитый мотылёк в Роще Охотника.",
+  "Posion Moth drop in Tseldora": "Ядовитый мотылёк в Бухте Брайтстоун-Тселдора.",
+  "Posion Moth in Bastille": "Ядовитый мотылёк в Забытой Крепости.",
+  "Pursuer - Castle left one in duo fight NG+": "Преследователь в Замке Дранглик (левый в парном бою, НГ+).",
+  "Pursuer - Castle right one in duo fight NG+": "Преследователь в Замке Дранглик (правый в парном бою, НГ+).",
+  "Pursuer - Castle right one in duo fight NG+2": "Преследователь в Замке Дранглик (правый в парном бою, НГ+2).",
+  "Pursuer in Bastille - Courtyard": "Преследователь в Забытой Крепости (двор).",
+  "Pursuer in Bastille - Illusory Walls": "Преследователь в Забытой Крепости (тайник за иллюзорными стенами).",
+  "Pursuer in Bastille - Servant Quarters": "Преследователь в Забытой Крепости (покои слуг).",
+  "Pursuer in Bastille - Tower Apart": "Преследователь в Забытой Крепости (отдалённая башня).",
+  "Pursuer in Iron Keep-Smelter Demon room": "Преследователь в Железной Цитадели (зал Демона из Плавильни).",
+  "Dragonrider - Amana": "Драконий всадник в Храме Аманы.",
+  "Dragonrider - Undead Crypt": "Драконий всадник в Склепе Нежити.",
+  "Executioner Chariot - Castle": "Колесница палача (конь) в Замке Дранглик.",
+  "Flexile Sentry in Bastille": "Гибкий часовой в Забытой Крепости.",
+  "Gargoyle - Castle": "Горгулья в Замке Дранглик.",
+  "Gargoyle drop in Aldias Keep": "Горгулья в Цитадели Алдии.",
+  "Guardian Dragon - Aerie": "Дракон-страж в Гнезде Дракона.",
+  "Guardian Dragon - Heide": "Дракон-страж в Огненной Башне Хейда.",
+  "Insolent Knight - Undead Crypt after torching scones": "Дерзкий рыцарь в Склепе Нежити (после зажжения факела/статуи).",
+  "Invader - Things Betwixt after lighting scones": "Фантом-вторженец в Междумирье (после зажжения всех жаровен).",
+  "Petrified Lion Warrior - Shaded next to Golden Lion": "Окаменевший лев-воин в Темнолесье (рядом с золотым львом).",
+  "Petrified Ogre in Aldias Keep": "Окаменевший огр в Цитадели Алдии.",
+  "Petrified Undead Traveler in Aldias": "Окаменевший странник-нежить в Цитадели Алдии.",
+  "Skeletons - Majula house": "Скелеты в подвале особняка Маджулы.",
+  "Undead Aberration in Aldias": "Искажённая нежить в Цитадели Алдии."
 };
 
 function normKey(str) {
@@ -946,7 +1007,8 @@ const EN_TAG_FIXES = {
   "Huntman's Copse": "Huntsman's Copse",
   "Aldia's keep": "Aldia's Keep",
   "Shulva- Sanctum City": "Shulva, Sanctum City",
-  "Sinner's Rise": "Sinners' Rise"
+  "Sinner's Rise": "Sinners' Rise",
+  "Dyna & Tillo": "Dyna & Tillo Nest (Things Betwixt)"
 };
 
 export function translateLocationTag(rawTag) {
@@ -975,9 +1037,26 @@ export function translateLocationDescription(rawDesc) {
   if (!key) return '';
   if (isEn()) {
     if (key.toLowerCase() === 'desc.') return 'Exact location not specified in cheatsheet.';
-    return key;
+    return key
+      .replace(/\b(?:Crystal Lizad|Cyrstal Lizard)\b/gi, 'Crystal Lizard')
+      .replace(/\bPosion Moth\b/gi, 'Poison Moth')
+      .replace(/\bNo Mans Warf\b/gi, "No-Man's Wharf")
+      .replace(/\btorching scones\b/gi, 'lighting torches')
+      .replace(/\blighting scones\b/gi, 'lighting sconces')
+      .replace(/\bAldias\b/gi, "Aldia's Keep");
   }
   if (LOCATION_DESC_RU[key]) return LOCATION_DESC_RU[key];
   const lower = getDescLowerMap().get(key.toLowerCase());
-  return lower || key;
+  if (lower) return lower;
+  if (/^(?:red )?(?:crystal lizad|cyrstal lizard|crystal lizard)/i.test(key)) {
+    return /^red /i.test(key) ? `Красная кристальная ящерица (${key}).` : `Кристальная ящерица (${key}).`;
+  }
+  if (/^mimic\b/i.test(key)) return `Мимик (${key}).`;
+  if (/^(?:poison|posion) moth\b/i.test(key)) return `Ядовитый мотылёк (${key}).`;
+  if (/^pursuer\b/i.test(key)) return `Преследователь (${key}).`;
+  if (/^guardian dragon\b/i.test(key)) return `Дракон-страж (${key}).`;
+  if (/^gargoyle\b/i.test(key)) return `Горгулья (${key}).`;
+  if (/^dragonrider\b/i.test(key)) return `Драконий всадник (${key}).`;
+  if (/^invader\b/i.test(key)) return `Фантом-вторженец (${key}).`;
+  return key;
 }

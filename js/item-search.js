@@ -114,36 +114,39 @@ const COVENANT_NAME_RU = {
 };
 
 export const KEY_ITEM_SHORTCUTS = [
-  { name: 'Fragrant Branch of Yore', hintRu: 'Оживляет окаменевших существ', hintEn: 'Unpetrifies statues' },
-  { name: 'Forgotten Key', hintRu: 'Двери в яме Маджулы и Помойке', hintEn: 'Majula pit & sealed doors' },
+  { name: 'Soldier Key', hintRu: 'Двери в Лесу Павших Гигантов', hintEn: 'Forest of Fallen Giants doors' },
   { name: "King's Ring", hintRu: 'Открывает Королевские врата', hintEn: "Opens King's Gates" },
   { name: 'Ashen Mist Heart', hintRu: 'Вход в Воспоминания Гигантов', hintEn: 'Enter Giant Memories' },
+  { name: "Giant's Kinship", hintRu: 'Доступ к Трону Желания (финал)', hintEn: 'Unlocks Throne of Want finale' },
+  { name: "Lenigrast's Key", hintRu: 'Открывает кузницу Лениграста в Маджуле', hintEn: "Opens Lenigrast's smithy in Majula" },
   { name: 'Dull Ember', hintRu: 'Закалка оружия у МакДаффа', hintEn: 'Unlocks McDuff infusions' },
-  { name: 'Rotunda Lockstone', hintRu: 'Поворачивает ротонду в Маджуле', hintEn: 'Path to Huntsman’s Copse' },
-  { name: 'Soldier Key', hintRu: 'Двери в Лесу Павших Гигантов', hintEn: 'Forest of Fallen Giants doors' },
-  { name: 'Bastille Key', hintRu: 'Камеры в Забытой Крепости и Башня Луны', hintEn: 'Lost Bastille & Belfry gates' },
   { name: 'Fang Key', hintRu: 'Освобождает кузнеца Орнифекс', hintEn: 'Frees Weaponsmith Ornifex' },
-  { name: 'Aldia Key', hintRu: 'Открывает двери в Цитадели Алдии', hintEn: "Aldia's Keep gates" },
+  { name: 'Moon Butterfly Skirt', hintRu: 'Увеличивает дальность прыжка', hintEn: 'Extends jump distance' },
   { name: 'Estus Flask Shard', hintRu: '+1 заряд Фляги с Эстусом', hintEn: '+1 Estus Flask charge' },
   { name: 'Sublime Bone Dust', hintRu: 'Усиливает лечение Фляги с Эстусом', hintEn: 'Upgrades Estus healing' },
-  { name: "Pharros' Lockstone", hintRu: 'Активирует механизмы Фарроса', hintEn: 'Activates Pharros contraptions' },
-  { name: 'Bonfire Ascetic', hintRu: 'Возрождает боссов и лут у костра', hintEn: 'Respawns bosses & resets chest loot' },
-  { name: 'Smelter Wedge', hintRu: 'Уничтожает пепельных идолов', hintEn: 'Destroys Ashen Idols (Brume Tower)' },
-  { name: 'Eye of the Priestess', hintRu: 'Делает Ааву и призраков видимыми', hintEn: 'Makes Aava & spirits visible' },
+  { name: 'Fragrant Branch of Yore', hintRu: 'Оживляет окаменевших существ', hintEn: 'Unpetrifies statues' },
+  { name: 'Soul Vessel', hintRu: 'Сброс характеристик персонажа', hintEn: 'Respec character stats' },
   { name: 'Dragon Talon', hintRu: 'Ключ к DLC: Шульва', hintEn: 'Sunken King DLC key' },
   { name: 'Heavy Iron Key', hintRu: 'Ключ к DLC: Мглистая Башня', hintEn: 'Old Iron King DLC key' },
   { name: 'Frozen Flower', hintRu: 'Ключ к DLC: Элеум Лойс', hintEn: 'Ivory King DLC key' },
-  { name: 'Soul Vessel', hintRu: 'Сброс характеристик персонажа', hintEn: 'Respec character stats' }
+  { name: 'Bonfire Ascetic', hintRu: 'Возрождает боссов и лут у костра', hintEn: 'Respawns bosses & resets chest loot' },
+  { name: "Flynn's Ring", hintRu: 'Бонус физ. урона при низкой загрузке', hintEn: 'Physical attack bonus at low max load' },
+  { name: 'Crystal Soul Spear', hintRu: 'Мощное заклинание чар', hintEn: 'High-damage piercing sorcery' },
+  { name: 'Ice Rapier', hintRu: 'Рапира с дальнобойной силовой атакой', hintEn: 'Thrusting sword with frost projectile' },
+  { name: 'Dark Orb', hintRu: 'Боевое заклинание порчи', hintEn: 'Core dark damage hex' }
 ];
 
 const RU_ITEM_SEARCH_ALIASES = [
   { terms: ['ветвь', 'ароматная ветвь'], match: ['fragrant branch of yore'] },
+  { terms: ['род гиганта'], match: ["giant's kinship"] },
+  { terms: ['ключ лениграста', 'лениграст'], match: ["lenigrast's key"] },
+  { terms: ['юбка бабочки', 'юбка лунной бабочки'], match: ['moon butterfly skirt'] },
   { terms: ['забытый ключ'], match: ['forgotten key'] },
   { terms: ['кольцо короля'], match: ["king's ring"] },
   { terms: ['сердце пепельного', 'пепельный туман'], match: ['ashen mist heart'] },
   { terms: ['тусклый уголь', 'уголь макдаффа'], match: ['dull ember'] },
   { terms: ['ротонда', 'камень ротонды'], match: ['rotunda lockstone'] },
-  { terms: ['ключ солдата'], match: ['soldier key'] },
+  { terms: ['ключ солдата', 'солдатский ключ'], match: ['soldier key'] },
   { terms: ['ключ бастилии', 'ключ от бастилии'], match: ['bastille key'] },
   { terms: ['ключ клык', 'клык'], match: ['fang key'] },
   { terms: ['ключ алдии'], match: ['aldia key'] },
@@ -155,8 +158,12 @@ const RU_ITEM_SEARCH_ALIASES = [
   { terms: ['глаз жрицы'], match: ['eye of the priestess'] },
   { terms: ['коготь дракона'], match: ['dragon talon'] },
   { terms: ['тяжелый железный ключ', 'железный ключ'], match: ['heavy iron key'] },
-  { terms: ['ледяной цветок', 'замерзший цветок'], match: ['frozen flower'] },
+  { terms: ['ледяной цветок', 'замерзший цветок', 'замороженный цветок'], match: ['frozen flower'] },
   { terms: ['сосуд души', 'респек', 'сброс'], match: ['soul vessel'] },
+  { terms: ['кольцо флинна', 'флинн'], match: ["flynn's ring"] },
+  { terms: ['кристальное копье души', 'ккд'], match: ['crystal soul spear'] },
+  { terms: ['морозная рапира', 'ледяная рапира'], match: ['ice rapier'] },
+  { terms: ['сфера тьмы'], match: ['dark orb'] },
   { terms: ['человеческая фигурка', 'фигурка', 'эффигия'], match: ['human effigy'] },
   { terms: ['самоцвет жизни', 'лайфгем'], match: ['lifegem'] },
   { terms: ['титанит', 'осколок титанита', 'кусок титанита'], match: ['titanite'] },
@@ -312,7 +319,95 @@ const SOURCE_ORDER = {
   boss: 3,
   npc: 4,
   covenant: 5,
-  event: 6
+  event: 6,
+  enemy: 7
+};
+
+const ENEMY_NAME_RU = {
+  'Abandoned Hollow': 'Брошенный полый',
+  'Acid Horn Beetle': 'Кислотный жук-рогач',
+  'Alonne Captain': 'Капитан Алонна',
+  'Alonne Knight': 'Рыцарь Алонна',
+  'Amana Aberration': 'Тварь Аманы',
+  'Amana Shrine Maiden': 'Жрица Аманы',
+  'Artificial Undead': 'Искусственная нежить',
+  'Ashen Warrior': 'Пепельный воин',
+  'Barrel Carrier': 'Носильщик бочек',
+  'Basilisk': 'Василиск',
+  'Black Hollow Mage': 'Чёрный полый маг',
+  'Corpse Rat': 'Трупная крыса',
+  'Crystal Golem': 'Кристальный голем',
+  'Dark Priestess': 'Тёмная жрица',
+  'Dark Stalker': 'Тёмный сталкер',
+  'Darksucker': 'Пожиратель тьмы',
+  'Desert Sorceress': 'Пустынная волшебница',
+  'Dragon Acolyte': 'Аколит дракона',
+  'Drakekeeper': 'Драконий страж',
+  'Forest Grotesque': 'Лесной гротеск',
+  'Forest Spirit': 'Лесной дух',
+  'Forgotten Giant': 'Забытый гигант',
+  'Frozen Reindeer': 'Ледяной олень',
+  'Fume Sorcerer': 'Дымный маг',
+  'Giant': 'Гигант',
+  'Giant Acid Horn Beetle': 'Гигантский кислотный жук',
+  'Giant Basilisk': 'Гигантский василиск',
+  'Giant Undead Boar': 'Гигантский кабан-нежить',
+  'Grave Warden': 'Страж могил',
+  'Gyrm': 'Гирм',
+  'Gyrm Warrior': 'Воин гирмов',
+  'Headless Vengarl': 'Безголовый Венгарл',
+  'Heide Knight': 'Рыцарь Хейда',
+  'Hollow Falconer': 'Полый сокольничий',
+  'Hollow Infantry': 'Полый пехотинец',
+  'Hollow Priest': 'Полый жрец',
+  'Hollow Rogue': 'Полый разбойник',
+  'Hollow Soldier': 'Полый солдат',
+  'Hunting Dog': 'Охотничий пёс',
+  'Imperfect': 'Несовершенный',
+  'Imperious Knight': 'Властный рыцарь',
+  'Infantry': 'Пехотинец',
+  'Iron Warrior': 'Железный воин',
+  'Ironclad Soldier': 'Железный воин (Черепаха)',
+  'Kobold': 'Кобольд',
+  'Leydia Pyromancer': 'Пиромант Лейдии',
+  'Lindelt Cleric': 'Клирик Линдельта',
+  'Lion Clan Mage': 'Маг клана львов',
+  'Lion Clan Warrior': 'Воин клана львов',
+  'Manikin': 'Манекен',
+  'Mongrel Rat': 'Крыса-дворняга',
+  'Mounted Overseer': 'Надзиратель-наездник',
+  'Ogre': 'Огр',
+  'Old Knight': 'Старый рыцарь',
+  'Parasite Spider': 'Паук-паразит',
+  'Parasitized Undead': 'Заражённая нежить',
+  'Poison Horn Beetle': 'Ядовитый жук-рогач',
+  'Poison Moth': 'Ядовитый мотылёк',
+  'Poison Statue Cluster': 'Скопление ядовитых статуй',
+  'Rampart Golem': 'Голем бастиона',
+  'Rampart Hedgehog': 'Ледяной ёж',
+  'Razorback Nightcrawler': 'Колючий ползун',
+  'Rotten Vermin': 'Гниющая тварь',
+  'Royal Soldier': 'Королевский солдат',
+  'Rupturing Hollow': 'Взрывающийся полый',
+  'Sanctum Priestess': 'Жрица святилища',
+  'Sanctum Soldier': 'Воин святилища',
+  'Skeleton': 'Скелет',
+  'Skeleton Lords - Skeleton': 'Скелет (Повелители скелетов)',
+  'Stone Knight': 'Каменный рыцарь',
+  'Stone Soldier': 'Каменный солдат',
+  'Stray Dog': 'Бродячий пёс',
+  'Suspicious Shadow': 'Подозрительная тень',
+  'Syan Knight': 'Рыцарь Сиана',
+  'Torturer': 'Палач',
+  'Undead Aberration': 'Искажённая нежить',
+  'Undead Jailer': 'Нежить-тюремщик',
+  'Undead Peasant': 'Полый крестьянин',
+  'Undead Steelworker': 'Рабочий-нежить',
+  'Undead Traveler': 'Странник-нежить',
+  'Undead with Head Bandage': 'Нежить с повязкой на голове',
+  'Varangian Sailor': 'Варангианский моряк',
+  'Wall Ghost': 'Призрак стены',
+  'White Hollow Mage': 'Белый полый маг'
 };
 
 /**
@@ -349,7 +444,7 @@ export function buildGlobalItemIndex(snapshot, storageData) {
         iconFile: rawEntry.iconFile || null,
         totalQuantity: 0,
         hasInfinite: false,
-        counts: { merchant: 0, location: 0, boss: 0, npc: 0, covenant: 0, event: 0 },
+        counts: { merchant: 0, location: 0, boss: 0, npc: 0, covenant: 0, event: 0, enemy: 0 },
         sources: []
       };
       byKey.set(key, group);
@@ -535,7 +630,30 @@ export function buildGlobalItemIndex(snapshot, storageData) {
       quantity: entry.quantity ?? 1,
       original: String(entry.original || '').trim(),
       purchased: Boolean(liveState?.purchased),
-      marked: Boolean(liveState?.marked)
+      marked: Boolean(liveState?.marked),
+      asceticMarked: Boolean(liveState?.asceticMarked)
+    });
+  }
+
+  // 3. Index regular enemy drops (<Item> dropped by [<Enemy>])
+  const enemyDrops = Array.isArray(snapshot.enemyDrops) ? snapshot.enemyDrops : [];
+  for (const drop of enemyDrops) {
+    if (!drop || !drop.name) continue;
+    const rawEnemy = String(drop.enemy || '').trim();
+    const enemyNameRu = rawEnemy
+      ? (isEn() ? rawEnemy : (ENEMY_NAME_RU[rawEnemy] || rawEnemy))
+      : (isEn() ? 'Unspecified Enemy' : 'Неуказанный враг');
+    addSource(drop, {
+      sourceType: 'enemy',
+      cardId: null,
+      enemyName: rawEnemy,
+      enemyNameRu,
+      entryLine: drop.line ?? null,
+      quantity: drop.quantity ?? 1,
+      original: '',
+      rawDescription: '',
+      purchased: false,
+      marked: false
     });
   }
 
@@ -645,13 +763,27 @@ export function getQuickKeyItems(index) {
   const en = isEn();
   const out = [];
   for (const cfg of KEY_ITEM_SHORTCUTS) {
-    const item = index.byKey.get(normKey(cfg.name));
-    if (!item) continue;
-    out.push({
-      ...item,
-      hintRu: en ? cfg.hintEn : cfg.hintRu,
-      iconPath: getDropIconPathSync(item)
-    });
+    const key = normKey(cfg.name);
+    const item = index.byKey.get(key);
+    if (item) {
+      out.push({
+        ...item,
+        hintRu: en ? cfg.hintEn : cfg.hintRu,
+        iconPath: getDropIconPathSync(item)
+      });
+    } else {
+      out.push({
+        key,
+        name: cfg.name,
+        totalQuantity: 0,
+        hasInfinite: false,
+        sources: [],
+        counts: { merchant: 0, location: 0, boss: 0, npc: 0, covenant: 0, event: 0, enemy: 0 },
+        isAbsent: true,
+        hintRu: en ? cfg.hintEn : cfg.hintRu,
+        iconPath: getDropIconPathSync({ name: cfg.name })
+      });
+    }
   }
   return out;
 }
