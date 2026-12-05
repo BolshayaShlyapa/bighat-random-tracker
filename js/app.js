@@ -19,7 +19,7 @@ import { stitchAssemblyBlocks, downloadStitchedAssembly } from './assembly-stitc
 import { hasNpcGiftInfo, getNpcGiftData } from './npc-gifts.js';
 import { hasBossDropInfo, getBossDropData, preloadDropIconLookup, getDropIconPathSync } from './boss-drops.js';
 import { translateLocationTag, translateLocationDescription } from './location-translations.js';
-import { buildGlobalItemIndex, searchGlobalItems, getQuickKeyItems, parseOriginalItemsList, translateShopCondition } from './item-search.js';
+import { buildGlobalItemIndex, searchGlobalItems, getQuickKeyItems, parseOriginalItemsList } from './item-search.js';
 import {
   applyStaticTranslations,
   formatDateTime,
@@ -3068,9 +3068,6 @@ class App {
       const soulFull = getTradeSoulInfo(entry)?.full || entry.materialName || '';
       if (soulFull) extraParts.push(soulFull);
     }
-    if (entry.condition) {
-      extraParts.push(translateShopCondition(entry.condition));
-    }
     if (extraParts.length) {
       const divider = document.createElement('div');
       divider.className = 'gift-popover-divider';
@@ -4485,11 +4482,7 @@ class App {
         priceBadge.textContent = src.price != null ? t('codex.soulsAmount', { n: formatNumber(src.price) }) : t('codex.priceHidden');
       }
 
-      const condBadge = document.createElement('span');
-      condBadge.className = 'codex-cond-pill';
-      condBadge.textContent = src.unlockConditionRu;
-
-      offerBar.append(smallThumb, itemLabel, priceBadge, condBadge);
+      offerBar.append(smallThumb, itemLabel, priceBadge);
       content.appendChild(offerBar);
     } else if (src.sourceType === 'location') {
       if (src.locationTagRu) {

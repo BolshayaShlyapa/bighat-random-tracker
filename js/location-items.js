@@ -1,6 +1,6 @@
 import { bundledIcons, iconBlob } from './bundled-icons.js';
 import { sortShopEntries } from './randomizer-data.js';
-import { drawSpriteOnPedestal, drawUpgradeBadgeOnTile, loadRingTierTextures, prepareIconSprite } from './shop-cards.js';
+import { drawSpriteOnPedestal, drawUpgradeBadgeOnTile, loadUpgradeBadgeTexture, prepareIconSprite } from './shop-cards.js';
 import { getActiveTierlist, isTierlistFavorite } from './tierlists.js';
 import { getItemDisplayName, t } from './i18n.js';
 
@@ -276,9 +276,12 @@ export function getLocationEntries(cardId, snapshot) {
   snapshot.locations.forEach((entry, idx) => {
     if (!matchesLocationRule(entry, rule)) return;
     const key = normName(entry.name);
+    const baseKey = key.replace(/\s*\+\d{1,2}$/, '').trim();
+    const uninfusedKey = baseKey.replace(/^(?:fire|magic|lightning|dark|poison|bleed|raw|enchanted|mundane)\s*/i, '').trim();
     const meta = (Number.isInteger(entry.itemId) ? itemCatalog?.byId.get(entry.itemId) : null)
       || itemCatalog?.byName.get(key)
-      || itemCatalog?.byName.get(key.replace(/\s*\+\d+$/, ''))
+      || (baseKey ? itemCatalog?.byName.get(baseKey) : null)
+      || (uninfusedKey ? itemCatalog?.byName.get(uninfusedKey) : null)
       || null;
 
     const itemId = entry.itemId ?? meta?.itemId;
@@ -436,9 +439,9 @@ export async function drawLocationCard(entry, options = {}) {
     locIcons.set(key, pending);
   }
 
-  const [[cardBg, cell, pedestal, infinityIcon], ringTierImgs, icon] = await Promise.all([
+  const [[cardBg, cell, pedestal, infinityIcon], upgradeBadgeImg, icon] = await Promise.all([
     locTextures,
-    loadRingTierTextures(),
+    loadUpgradeBadgeTexture(entry),
     key != null ? locIcons.get(key) : null
   ]);
   const canvas = document.createElement('canvas');
@@ -479,7 +482,7 @@ export async function drawLocationCard(entry, options = {}) {
   } else {
     drawQty(String(entry.quantity ?? '?'), '#e3dfd4');
   }
-  drawUpgradeBadgeOnTile(ctx, entry, purchased, ringTierImgs);
+  drawUpgradeBadgeOnTile(ctx, entry, purchased, upgradeBadgeImg);
 
   const activeTier = isTierlistFavorite(entry) ? getActiveTierlist() : null;
   if (options.includeTierStar && activeTier) {

@@ -12,8 +12,15 @@ const DS2_ICON_BASELINE_Y = 115;            // lands squarely on pedestal surfac
 const DS2_CELL_CLIP = { x: 10, y: 8, w: 124, h: 122 };
 
 const icons = new Map();
+const equipTierTextures = new Map();
 let textures, ringTierTextures, adaptedCellTile, adaptedCardBg;
-export function invalidateIcons() { icons.clear(); ringTierTextures = null; adaptedCellTile = null; adaptedCardBg = null; }
+export function invalidateIcons() {
+  icons.clear();
+  equipTierTextures.clear();
+  ringTierTextures = null;
+  adaptedCellTile = null;
+  adaptedCardBg = null;
+}
 const load = src => new Promise((resolve,reject) => {
   const img = new Image();
   img.onload = () => resolve(img);
@@ -151,6 +158,32 @@ export function loadRingTierTextures() {
 }
 
 /**
+ * Lazily loads and caches an individual +1..+10 golden equipment reinforcement emblem.
+ */
+export function loadEquipTierTexture(lvl) {
+  if (!Number.isInteger(lvl) || lvl < 1 || lvl > 10) return Promise.resolve(null);
+  if (!equipTierTextures.has(lvl)) {
+    equipTierTextures.set(lvl, load(`./assets/randomizer/equip_tier_${lvl}.png`).catch(() => null));
+  }
+  return equipTierTextures.get(lvl);
+}
+
+/**
+ * Resolves the appropriate golden tier emblem texture for an entry (rings +1..+3 or weapons/armor +1..+10).
+ */
+export function loadUpgradeBadgeTexture(entry) {
+  const lvl = getItemUpgradeLevel(entry);
+  if (lvl == null) return Promise.resolve(null);
+  if (isRingEntry(entry) && lvl >= 1 && lvl <= 3) {
+    return loadRingTierTextures().then(arr => arr?.[lvl - 1] ?? null);
+  }
+  if (!isRingEntry(entry) && lvl >= 1 && lvl <= 10) {
+    return loadEquipTierTexture(lvl);
+  }
+  return Promise.resolve(null);
+}
+
+/**
  * Extracts the integer reinforcement/upgrade level (1..15) from an entry
  * or item name suffix, ignoring non-upgrade suffixes like "NG+2".
  */
@@ -195,16 +228,32 @@ const RING_TIER_LAYOUT = {
   3: { h: 31, right: 130, top: 10 }
 };
 
+const EQUIP_TIER_LAYOUT = {
+  1: { h: 30, right: 130, top: 11 },
+  2: { h: 30, right: 130, top: 11 },
+  3: { h: 30, right: 130, top: 11 },
+  4: { h: 30, right: 130, top: 11 },
+  5: { h: 30, right: 130, top: 11 },
+  6: { h: 30, right: 130, top: 11 },
+  7: { h: 30, right: 130, top: 11 },
+  8: { h: 30, right: 130, top: 11 },
+  9: { h: 30, right: 130, top: 11 },
+  10: { h: 28, right: 130, top: 11 }
+};
+
 /**
- * Renders either the ornate golden emblem (for rings +1/+2/+3) or a crisp white
- * reinforcement badge ("+5", "+10") in the top-right corner of an item tile.
+ * Renders either the ornate golden emblem (for rings +1/+2/+3 or equipment +1..+10)
+ * or a crisp white reinforcement badge ("+11..+15") in the top-right corner of an item tile.
  */
-export function drawUpgradeBadgeOnTile(ctx, entry, purchased = false, ringTierImgs = null) {
+export function drawUpgradeBadgeOnTile(ctx, entry, purchased = false, upgradeAsset = null) {
   const lvl = getItemUpgradeLevel(entry);
   if (lvl == null) return;
-  const tierImg = (isRingEntry(entry) && lvl >= 1 && lvl <= 3) ? ringTierImgs?.[lvl - 1] : null;
-  if (tierImg) {
-    const layout = RING_TIER_LAYOUT[lvl];
+  const ring = isRingEntry(entry);
+  const tierImg = Array.isArray(upgradeAsset)
+    ? ((ring && lvl >= 1 && lvl <= 3) ? upgradeAsset[lvl - 1] : null)
+    : upgradeAsset;
+  const layout = ring ? RING_TIER_LAYOUT[lvl] : EQUIP_TIER_LAYOUT[lvl];
+  if (tierImg && layout) {
     const h = layout.h;
     const w = h * (tierImg.width / tierImg.height);
     const x = layout.right - w;
@@ -279,9 +328,9 @@ export async function drawCard(entry, options = {}) {
     });
     icons.set(key, pending);
   }
-  const [[cardBg, cell, pedestal, infinityIcon], ringTierImgs, icon] = await Promise.all([
+  const [[cardBg, cell, pedestal, infinityIcon], upgradeBadgeImg, icon] = await Promise.all([
     textures,
-    loadRingTierTextures(),
+    loadUpgradeBadgeTexture(entry),
     key != null ? icons.get(key) : null
   ]);
   const canvas = document.createElement('canvas');
@@ -311,7 +360,7 @@ export async function drawCard(entry, options = {}) {
   } else {
     caption(String(entry.quantity ?? '?'),129,123,34,'right','#e3dfd4',116);
   }
-  drawUpgradeBadgeOnTile(ctx, entry, purchased, ringTierImgs);
+  drawUpgradeBadgeOnTile(ctx, entry, purchased, upgradeBadgeImg);
   function drawCanvasTierStar(cx, cy, outerR, innerR, dim) {
     ctx.save();
     ctx.beginPath();

@@ -77,7 +77,12 @@ self.onmessage = async ({data}) => {
       if(place && product && rawNext.startsWith('Replaces ')) {
         const name = product[1].trim();
         const normKey = normItemKey(name);
-        const itemId = itemNameToId.get(normKey) ?? itemNameToId.get(normKey.replace(/\s*\+\d+$/, '')) ?? null;
+        const baseKey = normKey.replace(/\s*\+\d{1,2}$/, '').trim();
+        const uninfusedKey = baseKey.replace(/^(?:fire|magic|lightning|dark|poison|bleed|raw|enchanted|mundane)\s*/i, '').trim();
+        const itemId = itemNameToId.get(normKey)
+          ?? (baseKey ? itemNameToId.get(baseKey) : null)
+          ?? (uninfusedKey ? itemNameToId.get(uninfusedKey) : null)
+          ?? null;
         const itemParam = itemId != null ? items.get(itemId) : null;
         const iconId = itemParam?.iconId ?? itemId;
         const iconEntry = (iconId != null ? index.get(iconId)?.[0] : null) ?? (itemId != null ? index.get(itemId)?.[0] : null);
