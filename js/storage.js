@@ -39,7 +39,9 @@ function stripImagesForLocalStorage(data) {
 
 function syncBuiltInMerchantsMetadata(merchants) {
   if (!Array.isArray(merchants)) return merchants;
-  const defMap = new Map(getInitialData().merchants.map(m => [m.id, m]));
+  const initial = getInitialData().merchants;
+  const defMap = new Map(initial.map(m => [m.id, m]));
+  const orderMap = new Map(initial.map((m, idx) => [m.id, idx]));
   merchants.forEach(m => {
     if (!m) return;
     const def = defMap.get(m.id);
@@ -49,6 +51,11 @@ function syncBuiltInMerchantsMetadata(merchants) {
       m.location = def.location;
       m.covenant = def.covenant || null;
     }
+  });
+  merchants.sort((a, b) => {
+    const idxA = orderMap.has(a?.id) ? orderMap.get(a.id) : Number.MAX_SAFE_INTEGER;
+    const idxB = orderMap.has(b?.id) ? orderMap.get(b.id) : Number.MAX_SAFE_INTEGER;
+    return idxA - idxB;
   });
   return merchants;
 }
@@ -314,7 +321,7 @@ class StorageService {
     this.notifyListenersOnly();
   }
 
-  async attachRandomizer(snapshot) {
+  async attachRandomizer(snapshot, { silent = false } = {}) {
     this.data.randomizer = snapshot;
     this.data.seeds = { items: snapshot?.itemSeed || '', enemies: snapshot?.enemySeed || '' };
     const history = [...(this.data.generationHistory || [])];
@@ -351,7 +358,11 @@ class StorageService {
     if (snapshot?.enemyDrops) {
       await idbStorage.cacheRandomizer([['active-randomizer-enemy-drops', snapshot.enemyDrops]]);
     }
-    this.notify();
+    if (silent) {
+      this.saveData(this.data);
+    } else {
+      this.notify();
+    }
   }
 
   saveData(data) {

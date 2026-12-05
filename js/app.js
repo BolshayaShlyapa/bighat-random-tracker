@@ -75,6 +75,7 @@ class App {
       bosses: 'all',
       locations: 'all'
     };
+    this._lastWindowMinSizeKey = null;
     this.init();
   }
 
@@ -83,10 +84,9 @@ class App {
     try {
       localStorage.removeItem('bighat_sidebar_expanded');
     } catch (_) {}
-    this.syncWindowMinSize();
     applyStaticTranslations(document);
     this.initStickyHeaderOffset();
-    this.initUiScale();
+    const minSizeReady = this.initUiScale();
     this.bindProtectionAndShortcuts();
     this.bindHeaderEvents();
     this.bindMiniBanner();
@@ -121,18 +121,29 @@ class App {
     // Render all tabs with fully loaded screenshot data
     this.renderAll();
 
-    // Seamlessly upgrade older cached generation snapshots (v1 -> v2 with mimics/lizards/enemyDrops/Dyna&Tillo)
-    void upgradeActiveGenerationIfNeeded();
+    // Wait for initial window sizing and web fonts (capped) before first reveal
+    const fontsReady = document.fonts?.ready
+      ? Promise.race([document.fonts.ready.catch(() => {}), new Promise(r => setTimeout(r, 350))])
+      : Promise.resolve();
+    await Promise.all([minSizeReady, fontsReady]);
 
-    // Wait for first paint before revealing desktop window and enabling transitions
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        document.documentElement.classList.remove('app-booting');
-        if (window.__TAURI_INTERNALS__ && window.__TAURI__?.core?.invoke) {
-          window.__TAURI__.core.invoke('show_main_window').catch(() => {});
-        }
-      });
-    });
+    // Wait two frames so the compositor commits final layout + fonts, then reveal window cleanly once
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    document.documentElement.classList.remove('app-booting');
+    if (window.__TAURI_INTERNALS__ && window.__TAURI__?.core?.invoke) {
+      await window.__TAURI__.core.invoke('show_main_window').catch(() => {});
+    }
+    const helpModal = document.getElementById('help-modal');
+    if (helpModal && !helpModal.classList.contains('modal-hidden')) {
+      this.syncInstructionVideos(true);
+    }
+
+    // Seamlessly upgrade older cached generation snapshots in the background without jarring visible re-renders
+    upgradeActiveGenerationIfNeeded().then((upgraded) => {
+      if (upgraded && (this.currentTab === 'items' || this.currentTab === 'locations')) {
+        this.renderCurrentTab();
+      }
+    }).catch(() => {});
 
     // Keyboard shortcut '/' to focus search
     window.addEventListener('keydown', (e) => {
@@ -147,11 +158,14 @@ class App {
   }
 
   syncWindowMinSize(scaleOverride = null) {
-    if (!window.__TAURI_INTERNALS__ || !window.__TAURI__?.core?.invoke) return;
+    if (!window.__TAURI_INTERNALS__ || !window.__TAURI__?.core?.invoke) return Promise.resolve();
     const scale = parseFloat(scaleOverride ?? document.documentElement.style.zoom) || parseFloat(DEFAULT_UI_SCALE);
     const width = Math.round(1160 * scale);
     const height = Math.round(640 * Math.min(Math.max(scale, 1), 1.35));
-    window.__TAURI__.core.invoke('set_window_min_size', { width, height }).catch(() => {});
+    const key = `${width}x${height}`;
+    if (this._lastWindowMinSizeKey === key) return Promise.resolve();
+    this._lastWindowMinSizeKey = key;
+    return window.__TAURI__.core.invoke('set_window_min_size', { width, height }).catch(() => {});
   }
 
   initStickyHeaderOffset() {
@@ -178,7 +192,7 @@ class App {
       savedScale = localStorage.getItem('bighat_ui_scale') || DEFAULT_UI_SCALE;
     } catch (_) {}
 
-    this.applyUiScale(savedScale, false);
+    const minSizePromise = this.applyUiScale(savedScale, false);
 
     const settingsScaleSelect = document.getElementById('select-ui-scale');
     if (settingsScaleSelect) {
@@ -191,6 +205,7 @@ class App {
         this.resetUiScale();
       });
     }
+    return minSizePromise;
   }
 
   applyUiScale(scaleVal, persist = true) {
@@ -215,7 +230,7 @@ class App {
     // Keep all screenshot sizes invariant to UI scale changes (size at 100% is default constant)
     this.updateAllScreenshotScales(numScale);
     this.updateStickyHeaderOffset();
-    this.syncWindowMinSize(numScale);
+    return this.syncWindowMinSize(numScale);
   }
 
   updateAllScreenshotScales(numScale) {
@@ -1716,10 +1731,6 @@ class App {
         document.body.classList.remove('instruction-open');
         this.syncInstructionVideos(false);
       };
-
-      if (!helpModal.classList.contains('modal-hidden')) {
-        this.syncInstructionVideos(true);
-      }
 
       helpModal.querySelector('.modal-backdrop')?.addEventListener('click', closeInstructionModal);
       helpModal.querySelector('.modal-close-btn')?.addEventListener('click', closeInstructionModal);

@@ -273,7 +273,7 @@ export async function upgradeActiveGenerationIfNeeded() {
     }));
     if (seeds[0] !== current.itemSeed || seeds[1] !== current.enemySeed) return false;
     const { snapshot } = await loadGenerationSnapshot();
-    await storage.attachRandomizer(snapshot);
+    await storage.attachRandomizer(snapshot, { silent: true });
     return true;
   } catch {
     return false;

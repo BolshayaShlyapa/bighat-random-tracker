@@ -301,9 +301,10 @@ try {
   await secondThumb.click({ button: 'right' });
   await page.waitForFunction(() => document.querySelectorAll('.rz-thumb')[1]?.classList.contains('is-marked'));
   await page.reload();
-  await page.waitForSelector('.rz-thumb canvas');
   await page.locator('.btn-close-help:visible').click({ timeout: 1000 }).catch(() => {});
   const reloadedMelentia = page.locator(`.tracker-card[data-card-id="${melentiaId}"]`);
+  await reloadedMelentia.locator('.rz-thumb').first().scrollIntoViewIfNeeded();
+  await reloadedMelentia.locator('.rz-thumb canvas').first().waitFor();
   const reloadedAria = await reloadedMelentia.locator('.rz-thumb').first().locator('canvas').getAttribute('aria-label');
   assert.match(reloadedAria, /0 · Purchased/);
   assert.equal(await reloadedMelentia.locator('.rz-thumb').nth(1).evaluate(el => el.classList.contains('is-marked')), true, 'RMB gold mark must persist across reload');

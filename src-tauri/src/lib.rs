@@ -45,6 +45,9 @@ fn set_window_min_size(window: tauri::WebviewWindow, width: f64, height: f64) {
         let cur_h = inner.height as f64 / scale;
         if cur_w + 1.0 < target_w || cur_h + 1.0 < target_h {
             let _ = window.set_size(LogicalSize::new(cur_w.max(target_w), cur_h.max(target_h)));
+            if !window.is_visible().unwrap_or(true) {
+                let _ = window.center();
+            }
         }
     }
 }
@@ -68,7 +71,7 @@ fn apply_windows_titlebar_theme(window: &tauri::WebviewWindow) {
         WTNCA_NOSYSMENU,
     };
     use windows::Win32::UI::WindowsAndMessaging::{
-        SetWindowPos, SWP_FRAMECHANGED, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER,
+        SetWindowPos, SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER,
     };
 
     let Ok(raw_hwnd) = window.hwnd() else {
@@ -134,7 +137,7 @@ fn apply_windows_titlebar_theme(window: &tauri::WebviewWindow) {
             0,
             0,
             0,
-            SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_FRAMECHANGED,
+            SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED,
         );
     }
 }
@@ -144,9 +147,10 @@ fn apply_windows_titlebar_theme(_window: &tauri::WebviewWindow) {}
 
 #[tauri::command]
 fn show_main_window(window: tauri::WebviewWindow) {
-    apply_windows_titlebar_theme(&window);
-    let _ = window.show();
-    let _ = window.set_focus();
+    if !window.is_visible().unwrap_or(false) {
+        let _ = window.show();
+        let _ = window.set_focus();
+    }
 }
 
 #[tauri::command]
