@@ -1963,6 +1963,12 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
   animation: gift-popover-in 110ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+.gift-info-popover.is-shop-item-peek {
+  min-width: 0;
+  padding: 8px 10px;
+  gap: 6px;
+}
+
 .gift-info-popover.dropdown-hidden {
   display: none !important;
 }
@@ -2086,6 +2092,13 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
   font-size: 11.5px;
   line-height: 1.35;
   color: var(--text-dim);
+}
+
+.gift-popover-item-desc {
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--text-muted);
+  margin-top: 4px;
 }
 
 .gift-popover-loc-tag {

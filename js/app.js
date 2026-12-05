@@ -7,7 +7,7 @@ import { storage } from './storage.js';
 const DEFAULT_UI_SCALE = '1.5';
 import { startGeneration, checkGenerationFreshness, isGenerationOutdated, clearGenerationOutdated, hasConfiguredGenerationFolders, loadNewerGenerationIfAvailable, attachGenerationToCurrentRun, showGenerationError } from './generation-import.js';
 import {initIntegration, supportsShop, previewShop, supportsLocationItems, previewLocationItems, exploreBossArena, attachShopTiles, detachShopTiles, collectRenderedShopCanvases, shopTileCacheKey, itemDescription, syncThumbTierStar, drawTile} from './shop-integration.js';
-import { SHOP_CATEGORIES, getItemCategory } from './randomizer-data.js';
+import { SHOP_CATEGORIES, getItemCategory, getTradeSoulInfo } from './randomizer-data.js';
 import {drawCard} from './shop-cards.js';
 import { getTierlistGroups, getActiveTierlistId, getActiveTierlist, setActiveTierlistId, subscribeTierlist, isTierlistFavorite } from './tierlists.js';
 import { TAG_CATEGORIES, PRESET_TAGS, LEGACY_TAG_MAP, DS2_BOSSES, renderResistancesHtml, renderLocationBadgesHtml, stemRussianWord, getBossArenaSouls, getBossHp } from './mock-data.js';
@@ -19,7 +19,7 @@ import { stitchAssemblyBlocks, downloadStitchedAssembly } from './assembly-stitc
 import { hasNpcGiftInfo, getNpcGiftData } from './npc-gifts.js';
 import { hasBossDropInfo, getBossDropData, preloadDropIconLookup, getDropIconPathSync } from './boss-drops.js';
 import { translateLocationTag, translateLocationDescription } from './location-translations.js';
-import { buildGlobalItemIndex, searchGlobalItems, getQuickKeyItems, parseOriginalItemsList } from './item-search.js';
+import { buildGlobalItemIndex, searchGlobalItems, getQuickKeyItems, parseOriginalItemsList, translateShopCondition } from './item-search.js';
 import {
   applyStaticTranslations,
   formatDateTime,
@@ -32,6 +32,8 @@ import {
   getCardDisplayName,
   getCardDisplayRole,
   getCardSearchHaystack,
+  getItemDisplayName,
+  getItemSimpleDescription,
   getLang,
   getShopCategoryLabel,
   getSlotDisplayLabel,
@@ -2706,8 +2708,8 @@ class App {
   }
 
   createPopoverItemRow(item) {
-    const iconPath = getDropIconPathSync(item);
-    const isFav = isTierlistFavorite({ name: item.name, itemId: item.itemId });
+    const iconPath = item.iconFile || getDropIconPathSync(item);
+    const isFav = isTierlistFavorite({ name: item.name, itemId: item.itemId ?? item.equipId });
     const row = document.createElement('div');
     row.className = `gift-popover-item${isFav ? ' is-tier-fav' : ''}`;
 
@@ -2731,7 +2733,7 @@ class App {
 
     const nameSpan = document.createElement('span');
     nameSpan.className = 'gift-popover-item-name';
-    nameSpan.textContent = item.name;
+    nameSpan.textContent = getItemDisplayName(item);
 
     const children = [thumb, nameSpan];
     if (isFav) {
@@ -2742,10 +2744,12 @@ class App {
       children.push(starSpan);
     }
 
-    const qtySpan = document.createElement('span');
-    qtySpan.className = 'gift-popover-item-qty';
-    qtySpan.textContent = `x${item.quantity}`;
-    children.push(qtySpan);
+    if (item.quantity === '∞' || item.quantity != null) {
+      const qtySpan = document.createElement('span');
+      qtySpan.className = 'gift-popover-item-qty';
+      qtySpan.textContent = item.quantity === '∞' ? '∞' : `x${item.quantity}`;
+      children.push(qtySpan);
+    }
 
     row.append(...children);
     return row;
@@ -2756,6 +2760,7 @@ class App {
     if (!data) return;
 
     const pop = this.ensureGiftInfoPopover();
+    pop.classList.remove('is-shop-item-peek');
     pop.replaceChildren();
 
     const condSection = document.createElement('div');
@@ -2839,7 +2844,7 @@ class App {
         return `
           <div class="boss-drop-item-row${isFav ? ' is-tier-fav' : ''}">
             ${thumbHtml}
-            <span class="boss-drop-item-name">${escapeHtml(item.name)}</span>
+            <span class="boss-drop-item-name">${escapeHtml(getItemDisplayName(item))}</span>
             ${favHtml}
             <span class="boss-drop-item-qty">×${escapeHtml(item.quantity)}</span>
           </div>
@@ -2871,6 +2876,7 @@ class App {
     if (!data) return;
 
     const pop = this.ensureGiftInfoPopover();
+    pop.classList.remove('is-shop-item-peek');
     pop.replaceChildren();
 
     const itemsSection = document.createElement('div');
@@ -2920,11 +2926,19 @@ class App {
   showLocationItemPopover(triggerEl, entry) {
     if (!entry) return;
     const pop = this.ensureGiftInfoPopover();
+    pop.classList.remove('is-shop-item-peek');
     pop.replaceChildren();
 
     const itemSection = document.createElement('div');
     itemSection.className = 'gift-popover-section';
     itemSection.appendChild(this.createPopoverItemRow(entry));
+    const simpleDesc = getItemSimpleDescription(entry);
+    if (simpleDesc) {
+      const simpleEl = document.createElement('div');
+      simpleEl.className = 'gift-popover-item-desc';
+      simpleEl.textContent = simpleDesc;
+      itemSection.appendChild(simpleEl);
+    }
     pop.appendChild(itemSection);
 
     const div1 = document.createElement('div');
@@ -2998,7 +3012,7 @@ class App {
         }
         const origText = document.createElement('span');
         origText.className = 'gift-popover-original-name';
-        origText.textContent = origItem.name;
+        origText.textContent = getItemDisplayName({ name: origItem.name });
         origRow.append(thumb, origText);
         if (origItem.qty) {
           const qtySpan = document.createElement('span');
@@ -3028,10 +3042,55 @@ class App {
     pop.style.visibility = '';
   }
 
+  /**
+   * Shows compact Hold-LMB popover displaying the hovered merchant shop item name.
+   */
+  showShopItemPopover(triggerEl, entry) {
+    if (!entry) return;
+    const pop = this.ensureGiftInfoPopover();
+    pop.replaceChildren();
+    pop.classList.add('is-shop-item-peek');
+
+    const itemSection = document.createElement('div');
+    itemSection.className = 'gift-popover-section';
+    itemSection.appendChild(this.createPopoverItemRow(entry));
+    const simpleDesc = getItemSimpleDescription(entry);
+    if (simpleDesc) {
+      const simpleEl = document.createElement('div');
+      simpleEl.className = 'gift-popover-item-desc';
+      simpleEl.textContent = simpleDesc;
+      itemSection.appendChild(simpleEl);
+    }
+    pop.appendChild(itemSection);
+
+    const extraParts = [];
+    if (entry.trade) {
+      const soulFull = getTradeSoulInfo(entry)?.full || entry.materialName || '';
+      if (soulFull) extraParts.push(soulFull);
+    }
+    if (entry.condition) {
+      extraParts.push(translateShopCondition(entry.condition));
+    }
+    if (extraParts.length) {
+      const divider = document.createElement('div');
+      divider.className = 'gift-popover-divider';
+      const noteEl = document.createElement('div');
+      noteEl.className = 'gift-popover-note';
+      noteEl.textContent = extraParts.join(' · ');
+      pop.append(divider, noteEl);
+    }
+
+    pop.style.visibility = 'hidden';
+    pop.classList.remove('dropdown-hidden');
+    pop.setAttribute('aria-hidden', 'false');
+    this.positionGiftInfoPopover(triggerEl);
+    pop.style.visibility = '';
+  }
+
   hideGiftInfoPopover() {
     if (!this.giftInfoPopoverEl) return;
     this.giftInfoPopoverEl.classList.add('dropdown-hidden');
-    this.giftInfoPopoverEl.classList.remove('open-upwards');
+    this.giftInfoPopoverEl.classList.remove('open-upwards', 'is-shop-item-peek');
     this.giftInfoPopoverEl.setAttribute('aria-hidden', 'true');
   }
 
@@ -3722,15 +3781,15 @@ class App {
           thumbWrap.replaceChildren(updatedCanvas);
           syncThumbTierStar(thumbWrap, block.shopEntry);
         });
-        if (tab === 'locations') {
-          this.bindHoldPeekCheckbox(thumbWrap, {
-            onQuickToggle: null,
-            onShowPopover: (el) => {
-              const blk = card.shopItems?.[Number(tileEl.dataset.index)];
-              if (blk?.shopEntry) this.showLocationItemPopover(el, blk.shopEntry);
-            }
-          });
-        }
+        this.bindHoldPeekCheckbox(thumbWrap, {
+          onQuickToggle: null,
+          onShowPopover: (el) => {
+            const blk = card.shopItems?.[Number(tileEl.dataset.index)];
+            if (!blk?.shopEntry) return;
+            if (tab === 'locations') this.showLocationItemPopover(el, blk.shopEntry);
+            else this.showShopItemPopover(el, blk.shopEntry);
+          }
+        });
       });
     }
 
@@ -3975,6 +4034,12 @@ class App {
     this._codexLastGenHash = genHash;
 
     const index = buildGlobalItemIndex(snapshot, storage.data);
+    if (this.selectedCodexItemKey) {
+      const activeSelected = index.byKey.get(this.selectedCodexItemKey);
+      if (activeSelected) {
+        this.itemSearchQuery = getItemDisplayName(activeSelected);
+      }
+    }
     if (countEl) {
       countEl.textContent = t('codex.itemsCountShort', { n: index.items.length });
     }
@@ -4023,9 +4088,10 @@ class App {
 
     const selectCodexItem = (item) => {
       if (!item) return;
+      const displayName = getItemDisplayName(item);
       this.selectedCodexItemKey = item.key;
-      this.itemSearchQuery = item.name;
-      inputEl.value = item.name;
+      this.itemSearchQuery = displayName;
+      inputEl.value = displayName;
       clearBtn.classList.remove('is-hidden');
       closeSuggestions();
       this._renderCodexResultsBody(bodyEl, index, selectCodexItem);
@@ -4035,8 +4101,9 @@ class App {
       const cleanText = String(text || '');
       const cleanQ = String(query || '').trim();
       if (!cleanQ) return escapeHtml(cleanText);
-      const lowerText = cleanText.toLowerCase();
-      const idx = lowerText.indexOf(cleanQ.toLowerCase());
+      const normText = cleanText.toLowerCase().replace(/ё/g, 'е');
+      const normQ = cleanQ.toLowerCase().replace(/ё/g, 'е');
+      const idx = normText.indexOf(normQ);
       if (idx === -1) return escapeHtml(cleanText);
       const before = escapeHtml(cleanText.slice(0, idx));
       const hit = escapeHtml(cleanText.slice(idx, idx + cleanQ.length));
@@ -4079,9 +4146,10 @@ class App {
         info.className = 'codex-suggestion-info';
 
         const isFav = isTierlistFavorite({ name: item.name, itemId: item.itemId });
+        const displayName = getItemDisplayName(item);
         const nameRow = document.createElement('div');
         nameRow.className = 'codex-suggestion-name';
-        nameRow.innerHTML = `${isFav ? `<span class="codex-fav-star" title="${escapeHtml(t('codex.tierFavTitle'))}">★</span>` : ''}${highlightQueryMatch(item.name, q)}`;
+        nameRow.innerHTML = `${isFav ? `<span class="codex-fav-star" title="${escapeHtml(t('codex.tierFavTitle'))}">★</span>` : ''}${highlightQueryMatch(displayName, q)}`;
         info.appendChild(nameRow);
 
         const metaRow = document.createElement('div');
@@ -4131,7 +4199,8 @@ class App {
     inputEl.addEventListener('focus', () => {
       const q = inputEl.value.trim();
       const selectedItem = this.selectedCodexItemKey ? index.byKey.get(this.selectedCodexItemKey) : null;
-      if (q && (!selectedItem || q.toLowerCase() !== selectedItem.name.toLowerCase())) {
+      const selectedDisplay = selectedItem ? getItemDisplayName(selectedItem).toLowerCase() : '';
+      if (q && (!selectedItem || (q.toLowerCase() !== selectedItem.name.toLowerCase() && q.toLowerCase() !== selectedDisplay))) {
         updateSuggestions(true);
       }
     });
@@ -4257,7 +4326,7 @@ class App {
 
         const nameDiv = document.createElement('div');
         nameDiv.className = 'codex-quick-name';
-        nameDiv.textContent = qItem.name;
+        nameDiv.textContent = getItemDisplayName(qItem);
 
         const hintDiv = document.createElement('div');
         hintDiv.className = 'codex-quick-hint';
@@ -4334,7 +4403,8 @@ class App {
         pill.appendChild(img);
       }
       const txt = document.createElement('span');
-      txt.textContent = orig.qty ? `${orig.name} x${orig.qty}` : orig.name;
+      const origDisplay = getItemDisplayName({ name: orig.name });
+      txt.textContent = orig.qty ? `${origDisplay} x${orig.qty}` : origDisplay;
       pill.appendChild(txt);
       strip.appendChild(pill);
     }
@@ -4404,7 +4474,7 @@ class App {
       const smallThumb = this._createCodexIconThumb(item, 24);
       const itemLabel = document.createElement('span');
       itemLabel.className = 'codex-merchant-item-name';
-      itemLabel.textContent = item.name;
+      itemLabel.textContent = getItemDisplayName(item);
 
       const priceBadge = document.createElement('span');
       priceBadge.className = `codex-price-pill${src.trade ? ' is-trade' : ''}`;

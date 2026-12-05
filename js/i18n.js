@@ -3,6 +3,16 @@
  * Supports English ('en', default on fresh install) and Russian ('ru') with live switching.
  */
 
+import {
+  DS2_ITEM_RU_BY_ID,
+  DS2_ITEM_RU_BY_EN,
+  DS2_ITEM_DESC_RU_BY_ID,
+  DS2_ITEM_DESC_RU_BY_EN,
+  DS2_ITEM_DESC_EN_BY_ID,
+  DS2_ITEM_DESC_EN_BY_EN,
+  DS2_INFUSION_RU
+} from './ds2-localization-ru.js';
+
 export const LANG_STORAGE_KEY = 'bighat_ui_lang';
 
 function readStoredLang() {
@@ -914,7 +924,7 @@ const DICT = {
     'codex.itemsCountShort': '{n} предм.',
     'codex.heroTitle': 'Где найти нужный предмет?',
     'codex.heroSub': 'Поиск по всем торговцам, локациям, боссам и NPC текущей генерации ({items} уник. предметов · {places} мест)',
-    'codex.inputPlaceholder': 'Введите название предмета (например: Fragrant Branch, Forgotten Key, ветвь, эстус...)',
+    'codex.inputPlaceholder': 'Введите название предмета (например: Ароматная ветвь, Забытый ключ, Кольцо Клоранти...)',
     'codex.clearTitle': 'Очистить',
     'codex.clearAria': 'Очистить поиск предметов',
     'codex.suggestionsAria': 'Подсказки предметов',
@@ -1482,4 +1492,115 @@ export function localizeBackendError(rawMessage) {
   if (m) return `Failed to read save file: ${m[1]}`;
 
   return msg;
+}
+
+const INFUSION_PREFIX_RE = /^(fire|magic|lightning|dark|poison|bleed|raw|enchanted|mundane)\s+(.+)$/i;
+
+function normEnItemKey(value) {
+  return String(value || '')
+    .toLowerCase()
+    .replace(/[,.\-']/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function extractItemNameAndId(itemOrName) {
+  if (itemOrName && typeof itemOrName === 'object') {
+    const rawName = String(itemOrName.name || itemOrName.itemName || '').trim();
+    const rawId = itemOrName.itemId ?? itemOrName.equipId ?? null;
+    const numId = rawId != null && Number.isFinite(Number(rawId)) ? Number(rawId) : null;
+    return { rawName, numId };
+  }
+  return { rawName: String(itemOrName || '').trim(), numId: null };
+}
+
+function parseUpgradeSuffix(rawName) {
+  if (!rawName || /\bNG\s*\+\s*\d+$/i.test(rawName)) return { base: rawName, plus: '' };
+  const m = rawName.match(/^(.+?)\s*\+(\d{1,2})$/);
+  if (!m) return { base: rawName, plus: '' };
+  return { base: m[1].trim(), plus: m[2] };
+}
+
+/**
+ * Resolves the official Dark Souls II: SotFS Russian item name (from itemname.fmg),
+ * preserving weapon/ring upgrade suffixes (+N) and elemental infusions.
+ */
+export function getItemRussianName(itemOrName) {
+  const { rawName, numId } = extractItemNameAndId(itemOrName);
+  const { base, plus } = parseUpgradeSuffix(rawName);
+
+  // 1. Exact ID lookup (exact-match IDs such as +1/+2/+3 rings already include "+N")
+  if (numId != null && Object.hasOwn(DS2_ITEM_RU_BY_ID, numId)) {
+    const byId = DS2_ITEM_RU_BY_ID[numId];
+    if (plus && !/\+\s*\d+$/.test(byId)) {
+      return `${byId} +${plus}`;
+    }
+    return byId;
+  }
+
+  // 2. Exact normalized EN name match (covers Base, Ring+N, Fire Orb, Dark Greatsword, etc.)
+  const fullKey = normEnItemKey(rawName);
+  if (fullKey && Object.hasOwn(DS2_ITEM_RU_BY_EN, fullKey)) {
+    return DS2_ITEM_RU_BY_EN[fullKey];
+  }
+
+  // 3. Base name lookup preserving +N suffix
+  if (plus) {
+    const baseKey = normEnItemKey(base);
+    if (baseKey && Object.hasOwn(DS2_ITEM_RU_BY_EN, baseKey)) {
+      return `${DS2_ITEM_RU_BY_EN[baseKey]} +${plus}`;
+    }
+  }
+
+  // 4. Infused item fallback (ONLY after exact matches fail, so Dark Greatsword etc. stay exact)
+  const targetForInfusion = plus ? base : rawName;
+  const infMatch = targetForInfusion.match(INFUSION_PREFIX_RE);
+  if (infMatch) {
+    const infTag = DS2_INFUSION_RU[infMatch[1].toLowerCase()];
+    const subKey = normEnItemKey(infMatch[2]);
+    if (infTag && subKey && Object.hasOwn(DS2_ITEM_RU_BY_EN, subKey)) {
+      const infName = `${DS2_ITEM_RU_BY_EN[subKey]} ${infTag}`;
+      return plus ? `${infName} +${plus}` : infName;
+    }
+  }
+
+  return rawName;
+}
+
+/**
+ * Returns the localized display name for an item: strictly original English in EN mode,
+ * or official in-game Russian in RU mode.
+ */
+export function getItemDisplayName(itemOrName) {
+  const { rawName } = extractItemNameAndId(itemOrName);
+  if (isEn()) return rawName;
+  return getItemRussianName(itemOrName) || rawName;
+}
+
+/**
+ * Returns a concise 1-line item effect/summary from official simpleexplanation.fmg if available.
+ */
+export function getItemSimpleDescription(itemOrName) {
+  const { rawName, numId } = extractItemNameAndId(itemOrName);
+  const byId = isEn() ? DS2_ITEM_DESC_EN_BY_ID : DS2_ITEM_DESC_RU_BY_ID;
+  const byEn = isEn() ? DS2_ITEM_DESC_EN_BY_EN : DS2_ITEM_DESC_RU_BY_EN;
+
+  if (numId != null && Object.hasOwn(byId, numId)) {
+    return byId[numId];
+  }
+
+  const fullKey = normEnItemKey(rawName);
+  if (fullKey && Object.hasOwn(byEn, fullKey)) {
+    return byEn[fullKey];
+  }
+
+  const { base, plus } = parseUpgradeSuffix(rawName);
+  if (plus) {
+    const baseKey = normEnItemKey(base);
+    if (baseKey && Object.hasOwn(byEn, baseKey)) {
+      return byEn[baseKey];
+    }
+  }
+
+  return '';
 }

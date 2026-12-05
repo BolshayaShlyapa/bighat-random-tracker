@@ -1,7 +1,7 @@
 import {iconBlob} from './bundled-icons.js';
 import {getTradeSoulInfo} from './randomizer-data.js';
 import {getActiveTierlist, isTierlistFavorite} from './tierlists.js';
-import {t} from './i18n.js';
+import {getItemDisplayName, t} from './i18n.js';
 
 // Render at twice the normal display density so PNG export keeps text and sprites sharp.
 export const tileWidth = 144, tileHeight = 168;
@@ -383,7 +383,7 @@ export async function drawCard(entry, options = {}) {
   canvas.setAttribute('role','img');
   const tradeDesc = entry.trade ? t('shop.tradePrefix') + soulInfo.full : '';
   canvas.setAttribute('aria-label',[
-    entry.name,
+    getItemDisplayName(entry),
     purchased ? '0' : (entry.quantity ?? '?'),
     purchased ? t('shop.purchased') : (tradeDesc || (entry.price ?? 'Unknown')),
     activeTier ? '★ ' + activeTier.label : ''

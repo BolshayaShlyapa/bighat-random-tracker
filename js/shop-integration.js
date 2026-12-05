@@ -6,7 +6,7 @@ import {supportsLocationItems, loadLocationItemCatalog, getLocationEntries, draw
 import {translateLocationDescription} from './location-translations.js';
 import {storage} from './storage.js';
 import {getActiveTierlist, isTierlistFavorite, subscribeTierlist} from './tierlists.js';
-import {getLang, getShopCategoryLabel, isEn, subscribeLang, t} from './i18n.js';
+import {getLang, getShopCategoryLabel, getItemDisplayName, isEn, subscribeLang, t} from './i18n.js';
 
 const merchants = Object.fromEntries(Object.entries({
   staraya_torgovka_melentiya:'Merchant Hag Melentia', torgovets_brony_maglin:'Maughlin the Armourer',
@@ -130,7 +130,7 @@ export function refreshVisibleTierlistStars() {
       const tradeDesc = entry.trade ? t('shop.tradePrefix') + soulFull : '';
       const fav = isTierlistFavorite(entry, active);
       canvas.setAttribute('aria-label', [
-        entry.name,
+        getItemDisplayName(entry),
         purchased ? '0' : (entry.quantity ?? '?'),
         purchased ? (entry.hidePrice ? t('shop.collected') : t('shop.purchased')) : (entry.hidePrice ? '' : (tradeDesc || (entry.price ?? 'Unknown'))),
         fav && active ? '★ ' + active.label : ''
@@ -140,16 +140,17 @@ export function refreshVisibleTierlistStars() {
 }
 
 export function itemDescription(entry) {
+  const displayName = getItemDisplayName(entry);
   if (entry.purchased) {
     if (entry.hidePrice) {
       return [
-        entry.name,
+        displayName,
         t('shop.collectedZero'),
         t('shop.doubleClickReturnLoc')
       ].join('\n');
     }
     return [
-      entry.name,
+      displayName,
       t('shop.purchasedZero'),
       t('shop.doubleClickReturnShop')
     ].join('\n');
@@ -158,7 +159,7 @@ export function itemDescription(entry) {
   const activeTier = isTierlistFavorite(entry) ? getActiveTierlist() : null;
   if (entry.hidePrice) {
     return [
-      entry.name,
+      displayName,
       activeTier ? t('tierlist.favLabel', { label: activeTier.label }) : '',
       entry.marked ? t('shop.markedImportantLoc') : '',
       entry.description ? t('shop.placePrefix') + translateLocationDescription(entry.description) : '',
@@ -166,7 +167,7 @@ export function itemDescription(entry) {
     ].filter(Boolean).join('\n');
   }
   return [
-    entry.name,
+    displayName,
     activeTier ? t('tierlist.favLabel', { label: activeTier.label }) : '',
     entry.marked ? t('shop.markedBuyShop') : '',
     entry.trade ? t('shop.requiresPrefix') + soulFull : '',

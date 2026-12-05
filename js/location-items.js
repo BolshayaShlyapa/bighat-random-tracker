@@ -2,7 +2,7 @@ import { bundledIcons, iconBlob } from './bundled-icons.js';
 import { sortShopEntries } from './randomizer-data.js';
 import { drawSpriteOnPedestal, drawUpgradeBadgeOnTile, loadRingTierTextures, prepareIconSprite } from './shop-cards.js';
 import { getActiveTierlist, isTierlistFavorite } from './tierlists.js';
-import { t } from './i18n.js';
+import { getItemDisplayName, t } from './i18n.js';
 
 export const locTileWidth = 144;
 export const locTileHeight = 138;
@@ -509,7 +509,7 @@ export async function drawLocationCard(entry, options = {}) {
 
   canvas.setAttribute('role', 'img');
   canvas.setAttribute('aria-label', [
-    entry.name,
+    getItemDisplayName(entry),
     purchased ? '0' : (entry.quantity ?? '?'),
     purchased ? t('shop.collected') : '',
     activeTier ? '★ ' + activeTier.label : ''

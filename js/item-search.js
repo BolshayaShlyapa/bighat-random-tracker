@@ -4,7 +4,7 @@ import { MERCHANT_ID_BY_NAME } from './shop-integration.js';
 import { BOSS_DROP_INFO, getDropIconPathSync } from './boss-drops.js';
 import { NPC_GIFT_INFO } from './npc-gifts.js';
 import { translateLocationTag, translateLocationDescription } from './location-translations.js';
-import { getBossDisplayName, getCardDisplayLocation, getCardDisplayName, isEn } from './i18n.js';
+import { getBossDisplayName, getCardDisplayLocation, getCardDisplayName, getItemDisplayName, getItemRussianName, isEn } from './i18n.js';
 
 const SHOP_CONDITION_EN = {
   '1 Major Boss': 'After 1 Major Boss',
@@ -114,26 +114,26 @@ const COVENANT_NAME_RU = {
 };
 
 export const KEY_ITEM_SHORTCUTS = [
-  { name: 'Fragrant Branch of Yore', hintRu: 'Ароматная ветвь былого', hintEn: 'Unpetrifies statues' },
-  { name: 'Forgotten Key', hintRu: 'Забытый ключ (яма Маджулы)', hintEn: 'Majula pit & sealed doors' },
-  { name: "King's Ring", hintRu: 'Кольцо Короля', hintEn: "Opens King's Gates" },
-  { name: 'Ashen Mist Heart', hintRu: 'Сердце Пепельного Тумана', hintEn: 'Enter Giant Memories' },
-  { name: 'Dull Ember', hintRu: 'Тусклый уголь (МакДафф)', hintEn: 'Unlocks McDuff infusions' },
-  { name: 'Rotunda Lockstone', hintRu: 'Камень-ключ от ротонды', hintEn: 'Path to Huntsman’s Copse' },
-  { name: 'Soldier Key', hintRu: 'Ключ солдата', hintEn: 'Forest of Fallen Giants doors' },
-  { name: 'Bastille Key', hintRu: 'Ключ от Бастилии', hintEn: 'Lost Bastille & Belfry gates' },
-  { name: 'Fang Key', hintRu: 'Ключ-клык (Орнифекс)', hintEn: 'Frees Weaponsmith Ornifex' },
-  { name: 'Aldia Key', hintRu: 'Ключ Алдии', hintEn: "Aldia's Keep gates" },
-  { name: 'Estus Flask Shard', hintRu: 'Осколок фляги с эстусом', hintEn: '+1 Estus Flask charge' },
-  { name: 'Sublime Bone Dust', hintRu: 'Горящий костяной прах', hintEn: 'Upgrades Estus healing' },
-  { name: "Pharros' Lockstone", hintRu: 'Камень Фарроса', hintEn: 'Activates Pharros contraptions' },
-  { name: 'Bonfire Ascetic', hintRu: 'Уголь вражды', hintEn: 'Respawns bosses & resets chest loot' },
-  { name: 'Smelter Wedge', hintRu: 'Клинок плавильни', hintEn: 'Destroys Ashen Idols (Brume Tower)' },
-  { name: 'Eye of the Priestess', hintRu: 'Глаз жрицы', hintEn: 'Makes Aava & spirits visible' },
-  { name: 'Dragon Talon', hintRu: 'Коготь дракона (вход в Шульву)', hintEn: 'Sunken King DLC key' },
-  { name: 'Heavy Iron Key', hintRu: 'Тяжёлый железный ключ (Мглистая Башня)', hintEn: 'Old Iron King DLC key' },
-  { name: 'Frozen Flower', hintRu: 'Замёрзший цветок (Элеум Лойс)', hintEn: 'Ivory King DLC key' },
-  { name: 'Soul Vessel', hintRu: 'Сосуд души (сброс статов)', hintEn: 'Respec character stats' }
+  { name: 'Fragrant Branch of Yore', hintRu: 'Оживляет окаменевших существ', hintEn: 'Unpetrifies statues' },
+  { name: 'Forgotten Key', hintRu: 'Двери в яме Маджулы и Помойке', hintEn: 'Majula pit & sealed doors' },
+  { name: "King's Ring", hintRu: 'Открывает Королевские врата', hintEn: "Opens King's Gates" },
+  { name: 'Ashen Mist Heart', hintRu: 'Вход в Воспоминания Гигантов', hintEn: 'Enter Giant Memories' },
+  { name: 'Dull Ember', hintRu: 'Закалка оружия у МакДаффа', hintEn: 'Unlocks McDuff infusions' },
+  { name: 'Rotunda Lockstone', hintRu: 'Поворачивает ротонду в Маджуле', hintEn: 'Path to Huntsman’s Copse' },
+  { name: 'Soldier Key', hintRu: 'Двери в Лесу Павших Гигантов', hintEn: 'Forest of Fallen Giants doors' },
+  { name: 'Bastille Key', hintRu: 'Камеры в Забытой Крепости и Башня Луны', hintEn: 'Lost Bastille & Belfry gates' },
+  { name: 'Fang Key', hintRu: 'Освобождает кузнеца Орнифекс', hintEn: 'Frees Weaponsmith Ornifex' },
+  { name: 'Aldia Key', hintRu: 'Открывает двери в Цитадели Алдии', hintEn: "Aldia's Keep gates" },
+  { name: 'Estus Flask Shard', hintRu: '+1 заряд Фляги с Эстусом', hintEn: '+1 Estus Flask charge' },
+  { name: 'Sublime Bone Dust', hintRu: 'Усиливает лечение Фляги с Эстусом', hintEn: 'Upgrades Estus healing' },
+  { name: "Pharros' Lockstone", hintRu: 'Активирует механизмы Фарроса', hintEn: 'Activates Pharros contraptions' },
+  { name: 'Bonfire Ascetic', hintRu: 'Возрождает боссов и лут у костра', hintEn: 'Respawns bosses & resets chest loot' },
+  { name: 'Smelter Wedge', hintRu: 'Уничтожает пепельных идолов', hintEn: 'Destroys Ashen Idols (Brume Tower)' },
+  { name: 'Eye of the Priestess', hintRu: 'Делает Ааву и призраков видимыми', hintEn: 'Makes Aava & spirits visible' },
+  { name: 'Dragon Talon', hintRu: 'Ключ к DLC: Шульва', hintEn: 'Sunken King DLC key' },
+  { name: 'Heavy Iron Key', hintRu: 'Ключ к DLC: Мглистая Башня', hintEn: 'Old Iron King DLC key' },
+  { name: 'Frozen Flower', hintRu: 'Ключ к DLC: Элеум Лойс', hintEn: 'Ivory King DLC key' },
+  { name: 'Soul Vessel', hintRu: 'Сброс характеристик персонажа', hintEn: 'Respec character stats' }
 ];
 
 const RU_ITEM_SEARCH_ALIASES = [
@@ -220,7 +220,7 @@ export function parseOriginalItemsList(rawOriginal, rawDescription = '') {
   return parsed;
 }
 
-function translateShopCondition(condition) {
+export function translateShopCondition(condition) {
   const clean = String(condition || '').trim();
   if (!clean) return isEn() ? 'Available immediately' : 'Доступно сразу';
   return isEn() ? (SHOP_CONDITION_EN[clean] || clean) : (SHOP_CONDITION_RU[clean] || clean);
@@ -336,9 +336,12 @@ export function buildGlobalItemIndex(snapshot, storageData) {
     if (!key) return null;
     let group = byKey.get(key);
     if (!group) {
+      const ruName = getItemRussianName(rawEntry);
       group = {
         key,
         name: cleanName,
+        ruName,
+        ruKey: normRu(ruName),
         itemId: rawEntry.itemId ?? null,
         iconId: rawEntry.iconId ?? null,
         iconFile: rawEntry.iconFile || null,
@@ -545,7 +548,7 @@ export function buildGlobalItemIndex(snapshot, storageData) {
     });
   }
 
-  items.sort((a, b) => a.name.localeCompare(b.name, 'en'));
+  items.sort((a, b) => getItemDisplayName(a).localeCompare(getItemDisplayName(b), sortLocale));
 
   return {
     items,
@@ -578,24 +581,19 @@ export function searchGlobalItems(index, rawQuery, limit = 40) {
   const queryTokens = q.split(/\s+/).filter(Boolean);
   const scored = [];
 
+  const scoreField = (haystack) => {
+    if (!haystack) return 0;
+    if (haystack === q) return 100;
+    if (haystack.startsWith(q)) return 85;
+    if (haystack.indexOf(' ' + q) !== -1) return 75;
+    if (haystack.includes(q)) return 62;
+    if (queryTokens.length > 1 && queryTokens.every(tok => haystack.includes(tok))) return 52;
+    return 0;
+  };
+
   for (const item of index.items) {
     const lowerName = item.key;
-    let score = 0;
-
-    if (lowerName === q) {
-      score = 100;
-    } else if (lowerName.startsWith(q)) {
-      score = 85;
-    } else {
-      const wordBoundaryIdx = lowerName.indexOf(' ' + q);
-      if (wordBoundaryIdx !== -1) {
-        score = 75;
-      } else if (lowerName.includes(q)) {
-        score = 62;
-      } else if (queryTokens.length > 1 && queryTokens.every(tok => lowerName.includes(tok))) {
-        score = 52;
-      }
-    }
+    let score = Math.max(scoreField(lowerName), scoreField(item.ruKey));
 
     let matchedByAlias = false;
     if (score === 0 && aliasTargets.length) {
@@ -617,9 +615,10 @@ export function searchGlobalItems(index, rawQuery, limit = 40) {
     }
   }
 
+  const sortLocale = isEn() ? 'en' : 'ru';
   scored.sort((a, b) => {
     if (b.score !== a.score) return b.score - a.score;
-    return a.item.name.localeCompare(b.item.name, 'en');
+    return getItemDisplayName(a.item).localeCompare(getItemDisplayName(b.item), sortLocale);
   });
 
   const sliced = scored.slice(0, limit).map(entry => ({

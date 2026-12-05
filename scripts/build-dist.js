@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { iconCatalog } from './icon-catalog.js';
+import { buildFmgLocalizationModule } from './build-fmg-localization.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -85,6 +86,10 @@ function buildTierlistsModule() {
 
 console.log('Building dist folder for Tauri...');
 buildTierlistsModule();
+const fmgStats = buildFmgLocalizationModule(rootDir);
+if (fmgStats) {
+  console.log(`FMG localization generated (${fmgStats.itemCountById} items, ${fmgStats.descCountRu} descriptions, ${Math.round(fmgStats.byteLength / 1024)} KB)`);
+}
 
 // Clean dist directory
 if (fs.existsSync(distDir)) {
