@@ -2049,19 +2049,102 @@ export const DS2_CUSTOM_BOSS_HP = {
   'Заллен, питомец короля': 5070
 };
 
+export const DS2_ASCETIC_HP_CYCLE_FACTORS = [1, 1.0, 1.2, 1.4, 1.5, 1.6, 1.7, 1.9, 1.9];
+
+export const DS2_BOSS_NG1_HP_MULT = {
+  last_giant: 2.1,
+  dragonrider: 2.1,
+  pursuer: 2.0,
+  old_dragonslayer: 2.0,
+  flexile_sentry: 2.0,
+  skeleton_lords: 2.0,
+  belfry_gargoyles: 1.9,
+  covetous_demon: 1.9,
+  mytha: 1.9,
+  royal_rat_vanguard: 1.9,
+  lost_sinner: 1.8,
+  ruin_sentinels: 1.8,
+  chariot: 1.8,
+  scorpioness_najka: 1.75,
+  old_iron_king: 1.7,
+  freja: 1.6,
+  prowling_magus: 1.6,
+  royal_rat_authority: 1.6,
+  twin_dragonriders: 1.6,
+  rotten: 1.5,
+  smelter_demon: 1.4,
+  looking_glass_knight: 1.4,
+  gank_squad: 1.4,
+  elana: 1.4,
+  sinh: 1.4,
+  fume_knight: 1.4,
+  sir_alonne: 1.4,
+  blue_smelter_demon: 1.4,
+  aava: 1.4,
+  lud_and_zallen: 1.4,
+  burnt_ivory_king: 1.4,
+  demon_of_song: 1.3,
+  velstadt: 1.3,
+  guardian_dragon: 1.3,
+  vendrik: 1.3,
+  giant_lord: 1.2,
+  throne_duo: 1.2,
+  nashandra: 1.2,
+  ancient_dragon: 1.2,
+  darklurker: 1.2,
+  aldia: 1.2
+};
+
+export const DS2_CUSTOM_BOSS_NG1_HP_MULT = {
+  'Защитник трона': 1.2,
+  'Смотритель трона': 1.2,
+  'Повелитель скелетов': 2.0,
+  'Страж Руин': 1.8,
+  'Горгулья с башни': 1.9,
+  'Луд, питомец короля': 1.4,
+  'Заллен, питомец короля': 1.4
+};
+
 /**
- * Returns base NG HP for a boss or specific replacement enemy.
+ * Computes boss HP and multiplier for a boss or replacement enemy scaled by Bonfire Ascetic level (0..8).
  */
-export function getBossHp(bossObj) {
+export function getBossHpInfo(bossObj, asceticCount = 0) {
   if (!bossObj) return null;
   const customKey = bossObj.customName || bossObj.name;
+  let baseHp = null;
   if (customKey && Object.hasOwn(DS2_CUSTOM_BOSS_HP, customKey)) {
-    return DS2_CUSTOM_BOSS_HP[customKey];
+    baseHp = DS2_CUSTOM_BOSS_HP[customKey];
+  } else if (bossObj.id && Object.hasOwn(DS2_BOSS_HP, bossObj.id)) {
+    baseHp = DS2_BOSS_HP[bossObj.id];
   }
-  if (bossObj.id && Object.hasOwn(DS2_BOSS_HP, bossObj.id)) {
-    return DS2_BOSS_HP[bossObj.id];
+  if (baseHp == null) return null;
+
+  const level = Math.max(0, Math.min(Math.trunc(Number(asceticCount) || 0), DS2_ASCETIC_HP_CYCLE_FACTORS.length - 1));
+  if (level === 0) {
+    return { baseHp, asceticCount: 0, multiplier: 1, hp: baseHp };
   }
-  return null;
+
+  let ng1Mult = 1.4;
+  if (customKey && Object.hasOwn(DS2_CUSTOM_BOSS_NG1_HP_MULT, customKey)) {
+    ng1Mult = DS2_CUSTOM_BOSS_NG1_HP_MULT[customKey];
+  } else if (bossObj.id && Object.hasOwn(DS2_BOSS_NG1_HP_MULT, bossObj.id)) {
+    ng1Mult = DS2_BOSS_NG1_HP_MULT[bossObj.id];
+  }
+
+  const rawMult = ng1Mult * DS2_ASCETIC_HP_CYCLE_FACTORS[level];
+  return {
+    baseHp,
+    asceticCount: level,
+    multiplier: Number(rawMult.toFixed(2)),
+    hp: Math.round(baseHp * rawMult)
+  };
+}
+
+/**
+ * Returns HP for a boss or specific replacement enemy, optionally scaled by Bonfire Ascetic level (0..8).
+ */
+export function getBossHp(bossObj, asceticCount = 0) {
+  return getBossHpInfo(bossObj, asceticCount)?.hp ?? null;
 }
 
 /**

@@ -10,7 +10,7 @@ import {initIntegration, supportsShop, previewShop, supportsLocationItems, previ
 import { SHOP_CATEGORIES, getItemCategory, getTradeSoulInfo } from './randomizer-data.js';
 import {drawCard} from './shop-cards.js';
 import { getTierlistGroups, getActiveTierlistId, getActiveTierlist, setActiveTierlistId, subscribeTierlist, isTierlistFavorite } from './tierlists.js';
-import { TAG_CATEGORIES, PRESET_TAGS, LEGACY_TAG_MAP, DS2_BOSSES, renderResistancesHtml, renderLocationBadgesHtml, stemRussianWord, getBossArenaSouls, getBossHp } from './mock-data.js';
+import { TAG_CATEGORIES, PRESET_TAGS, LEGACY_TAG_MAP, DS2_BOSSES, renderResistancesHtml, renderLocationBadgesHtml, stemRussianWord, getBossArenaSouls, getBossHpInfo } from './mock-data.js';
 import { pasteHandler } from './paste-handler.js';
 import { tagPicker } from './tag-picker.js';
 import { lightbox } from './lightbox.js';
@@ -2207,16 +2207,17 @@ class App {
         </svg>`;
       const asceticCount = typeof card.status?.asceticCount === 'number' ? card.status.asceticCount : 0;
       const soulInfo = getBossArenaSouls(card.id, asceticCount);
-      const hpValue = getBossHp(activeBoss);
-      const hpBadgeHtml = hpValue !== null ? `
-        <div class="boss-spawn-hp">
+      const hpInfo = getBossHpInfo(activeBoss, asceticCount);
+      const hpBadgeHtml = hpInfo !== null ? `
+        <div class="boss-spawn-hp ${hpInfo.asceticCount > 0 ? 'is-scaled' : ''}">
           <svg class="boss-spawn-hp-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
           </svg>
           <span class="boss-spawn-pill-text">
-            <span class="boss-spawn-hp-val">${formatNumber(hpValue)}</span>
+            <span class="boss-spawn-hp-val">${formatNumber(hpInfo.hp)}</span>
             <span class="boss-spawn-hp-unit">HP</span>
           </span>
+          ${hpInfo.asceticCount > 0 ? `<span class="boss-spawn-hp-mult">×${hpInfo.multiplier}</span>` : ''}
         </div>
       ` : '';
       const soulsBadgeHtml = soulInfo !== null ? `
