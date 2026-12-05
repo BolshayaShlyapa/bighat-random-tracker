@@ -3766,6 +3766,7 @@ class App {
           e.stopPropagation();
           const block = card.shopItems?.[Number(tileEl.dataset.index)];
           if (!block?.shopEntry) return;
+          if (block.shopEntry.quantity === '∞' && !block.shopEntry.purchased) return;
           block.shopEntry.purchased = !block.shopEntry.purchased;
           if (block.shopEntry.purchased) {
             block.shopEntry.marked = false;
@@ -3917,6 +3918,7 @@ class App {
               clearTimeout(clickTimer);
               const block = card.assemblyBlocks?.[Number(blockEl.dataset.index)];
               if (!block?.shopEntry) return;
+              if (block.shopEntry.quantity === '∞' && !block.shopEntry.purchased) return;
               block.shopEntry.purchased = !block.shopEntry.purchased;
               storage.saveData(storage.data);
               const desc = itemDescription(block.shopEntry);
