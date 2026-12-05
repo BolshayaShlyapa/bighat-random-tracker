@@ -3706,7 +3706,8 @@ html.is-search-cat-scrubbing .boss-spawn-banner.has-spawned-boss:hover {
   overflow: hidden;
 }
 
-#help-modal.is-initial-open .modal-window {
+#help-modal.is-initial-open .modal-window,
+.modal-hidden .modal-window {
   animation: none;
 }
 

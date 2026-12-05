@@ -887,6 +887,7 @@ class App {
       helpBtn.addEventListener('click', () => {
         const helpModal = document.getElementById('help-modal');
         if (helpModal) {
+          helpModal.classList.remove('is-initial-open');
           helpModal.classList.remove('modal-hidden');
           document.body.classList.add('instruction-open');
           this.syncInstructionVideos(true);
@@ -1732,7 +1733,6 @@ class App {
 
       const closeInstructionModal = () => {
         helpModal.classList.add('modal-hidden');
-        helpModal.classList.remove('is-initial-open');
         document.body.classList.remove('instruction-open');
         this.syncInstructionVideos(false);
       };
